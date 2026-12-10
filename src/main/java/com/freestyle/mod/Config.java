@@ -15,6 +15,7 @@ public final class Config {
   public static final IntValue PROGRESSION_WINS;
   public static final BooleanValue LOYALTY_ENABLED;
   public static final DoubleValue LOYALTY_LINE_CHANCE;
+  public static final BooleanValue IELTS_MODE;
 
   private Config() {}
 
@@ -45,6 +46,10 @@ public final class Config {
         b.comment(
                 "Chance that a mob uses a loyalty line (respect / low / bottom) instead of its own intro or win line.")
             .defineInRange("loyaltyLineChance", 0.6, 0.0, 1.0);
+    IELTS_MODE =
+        b.comment(
+                "Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.")
+            .define("ieltsMode", true);
     SPEC = b.build();
   }
 }

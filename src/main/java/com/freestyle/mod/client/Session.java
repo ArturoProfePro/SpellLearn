@@ -4,6 +4,7 @@ import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.audio.BeatPlayer;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.battle.Round;
@@ -338,6 +339,9 @@ public final class Session {
     if (frozen != 0L) {
       g = Math.min(g, Math.max(0.0, 1.0 - (System.nanoTime() - frozen) / 4.0E8));
     }
+    if (this.plan != null && IeltsBank.isIelts(this.plan)) {
+      g *= 0.12;
+    }
 
     return g;
   }
@@ -644,6 +648,9 @@ public final class Session {
         this.finalAccuracy = v.score() / 100.0F;
         this.mobAccuracy = v.mobScore() / 100.0F;
         this.won = v.playerWon();
+        if (IeltsBank.isIelts(this.plan)) {
+          sendIeltsChatVerdict(v);
+        }
         FreestyleMod.LOGGER.info(
             "AI judge score={} words_hit={} mob_score={} player={} mob={} coherence={} comment=\"{}\"",
             new Object[] {
@@ -678,6 +685,33 @@ public final class Session {
       }
     } else {
       FreestyleMod.LOGGER.info("AI judge late verdict ignored id={}", id);
+    }
+  }
+
+  private void sendIeltsChatVerdict(AiJudge.Verdict v) {
+    String part = IeltsBank.partLabel(this.plan.tier());
+    String myBand = IeltsBank.formatBand(v.score());
+    String targetBand = IeltsBank.formatBand(v.mobScore());
+    say(
+        Component.literal(
+                "[IELTS "
+                    + part
+                    + "] Band "
+                    + myBand
+                    + " / Target "
+                    + targetBand
+                    + " — "
+                    + (v.playerWon() ? "PASS!" : "FAIL"))
+            .withStyle(
+                v.playerWon() ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD));
+    if (!v.comment().isEmpty()) {
+      say(Component.literal(v.comment()).withStyle(ChatFormatting.WHITE));
+    }
+    if (!v.bestLine().isEmpty()) {
+      say(Component.literal("Band 7.0 Fix: " + v.bestLine()).withStyle(ChatFormatting.AQUA));
+    }
+    if (!v.commentAlt().isEmpty()) {
+      say(Component.literal("RU: " + v.commentAlt()).withStyle(ChatFormatting.GRAY));
     }
   }
 

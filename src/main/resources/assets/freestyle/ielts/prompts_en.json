@@ -1,0 +1,669 @@
+{
+  "tiers": {
+    "1": [
+      {
+        "id": "p1_routine",
+        "topic": "Daily Routine",
+        "examiner": "Examiner Moo [P1 · 5.5]",
+        "intro": "Good day, candidate. Let's start Part 1.",
+        "passLine": "Clear routine, candidate. Band achieved!",
+        "failLine": "Too short on details. Retake Part 1!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Daily Routine.",
+              "What does your morning",
+              "look like, and how do",
+              "you cope with busy days?"
+            ],
+            "targets": ["routine", "cope", "balance", "focus"]
+          }
+        ]
+      },
+      {
+        "id": "p1_hobbies",
+        "topic": "Hobbies & Games",
+        "examiner": "Examiner Wool [P1 · 5.5]",
+        "intro": "Part 1 begins. Tell me about free time.",
+        "passLine": "Natural examples! You pass Part 1.",
+        "failLine": "Expand your answers next time, candidate.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Free Time.",
+              "What games or hobbies do",
+              "you enjoy, and do you",
+              "mingle with friends?"
+            ],
+            "targets": ["hobby", "mingle", "relax", "enjoy"]
+          }
+        ]
+      },
+      {
+        "id": "p1_music",
+        "topic": "Music & Mood",
+        "examiner": "Examiner Cluck [P1 · 5.5]",
+        "intro": "Welcome to Part 1. Let's talk music.",
+        "passLine": "Good rhythm and clear reasons. Pass!",
+        "failLine": "Too repetitive. Watch your grammar!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Music.",
+              "What music helps you",
+              "focus, and does your",
+              "taste ever expire?"
+            ],
+            "targets": ["music", "mood", "expire", "daily"]
+          }
+        ]
+      },
+      {
+        "id": "p1_hometown",
+        "topic": "Hometown",
+        "examiner": "Examiner Bacon [P1 · 5.5]",
+        "intro": "Candidate, describe your hometown briefly.",
+        "passLine": "Solid description. Moving up to Part 1+!",
+        "failLine": "Needs clearer examples, candidate.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Hometown.",
+              "Where did you grow up,",
+              "and would you settle",
+              "there in the future?"
+            ],
+            "targets": ["city", "settle", "modern", "crowd"]
+          }
+        ]
+      },
+      {
+        "id": "p1_health",
+        "topic": "Food & Health",
+        "examiner": "Examiner Goat [P1 · 5.5]",
+        "intro": "Part 1: let's talk about healthy habits.",
+        "passLine": "Well explained! Band 5.5 cleared.",
+        "failLine": "Mind your tenses! Back to basics.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Health.",
+              "How do you stay healthy,",
+              "and what makes new",
+              "habits sprout fast?"
+            ],
+            "targets": ["habit", "sprout", "energy", "diet"]
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "p1_uni_jobs",
+        "topic": "University & Jobs",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: education and career choices.",
+        "passLine": "Good academic lexis! Band 6.0 passed.",
+        "failLine": "Watch your modals and articles!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Study & Work.",
+              "Why have people sought",
+              "university degrees, and",
+              "does it guarantee jobs?"
+            ],
+            "targets": ["degree", "sought", "career", "skill", "however", "benefit"]
+          }
+        ]
+      },
+      {
+        "id": "p1_art",
+        "topic": "Art & Creativity",
+        "examiner": "Examiner Web [P1+ · 6.0]",
+        "intro": "Tell me about creativity and practice.",
+        "passLine": "Sharp linking words! Band 6.0 earned.",
+        "failLine": "Avoid fragments. Speak full clauses!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Art & Talent.",
+              "Does art depend entirely",
+              "on natural flair, or on",
+              "daily discipline too?"
+            ],
+            "targets": ["flair", "entirely", "talent", "practice", "moreover", "create"]
+          }
+        ]
+      },
+      {
+        "id": "p1_social_media",
+        "topic": "Social Media",
+        "examiner": "Examiner Rotten [P1+ · 6.0]",
+        "intro": "Part 1+: let's discuss online platforms.",
+        "passLine": "Clear examples and steady flow. Pass!",
+        "failLine": "Less slang, more Band 6 structure!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Social Media.",
+              "Why do people rant or",
+              "spout opinions online",
+              "instead of in person?"
+            ],
+            "targets": ["online", "rant", "spout", "opinion", "impact", "instance"]
+          }
+        ]
+      },
+      {
+        "id": "p1_focus",
+        "topic": "Sleep & Focus",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Candidate, tell me about focus and rest.",
+        "passLine": "Calm, structured answer. Band 6.0!",
+        "failLine": "Your focus wandered. Fix 'would'!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Sleep & Focus.",
+              "How do you clear mental",
+              "clutter when stress",
+              "makes your mind numb?"
+            ],
+            "targets": ["clutter", "numb", "pressure", "sleep", "overall", "crucial"]
+          }
+        ]
+      },
+      {
+        "id": "p1_money",
+        "topic": "Shopping & Budget",
+        "examiner": "Examiner Emerald [P1+ · 6.0]",
+        "intro": "Part 1+: let's check money habits.",
+        "passLine": "Smart budget vocabulary. Exam passed!",
+        "failLine": "Check verb forms after 'will'!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Spending.",
+              "Should schools teach kids",
+              "to manage budgets and",
+              "deduct wasted costs?"
+            ],
+            "targets": ["budget", "deduct", "value", "future", "doubt", "smart"]
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "id": "p2_skill",
+        "topic": "A Difficult Skill",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: speak clearly in both turns.",
+        "passLine": "Strong Part 2 story! Band 6.5 cleared.",
+        "failLine": "Cue card incomplete. Work on past tenses!",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: A Hard Skill.",
+              "- What skill you learned",
+              "- Why it felt tough",
+              "- How you avoided stutter"
+            ],
+            "targets": ["acquire", "stutter", "cope", "practice", "daily", "progress"]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- One real setback",
+              "- What naysayer you ignored",
+              "- Why it mattered overall"
+            ],
+            "targets": ["naysayer", "however", "result", "retain", "effort", "overall"]
+          }
+        ]
+      },
+      {
+        "id": "p2_place",
+        "topic": "A Place to Visit",
+        "examiner": "Examiner Witch [P2 · 6.5]",
+        "intro": "Here is your Cue Card about travel.",
+        "passLine": "Vivid description and structure! 6.5!",
+        "failLine": "Missed cue bullets. Keep talking!",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: A Dream Place.",
+              "- Where it is located",
+              "- Who you'd mingle with",
+              "- What stands out most"
+            ],
+            "targets": ["travel", "mingle", "culture", "unique", "scope", "explore"]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Best season to go",
+              "- Why you sought this trip",
+              "- How long you'd stay"
+            ],
+            "targets": ["sought", "season", "instance", "balance", "budget", "benefit"]
+          }
+        ]
+      },
+      {
+        "id": "p2_person",
+        "topic": "Inspiring Person",
+        "examiner": "Examiner Guard [P2 · 6.5]",
+        "intro": "Part 2: describe someone you admire.",
+        "passLine": "Great lexical range! Band 6.5 achieved.",
+        "failLine": "Too many 'I would' mistakes, candidate.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Someone Admired.",
+              "- Describe their looks",
+              "- Why not a burly bully",
+              "- How they inspired you"
+            ],
+            "targets": ["burly", "inspire", "mentor", "patient", "respect", "support"]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- How they cope with strife",
+              "- One lesson you retained",
+              "- Your opinion today"
+            ],
+            "targets": ["strife", "retain", "moreover", "example", "honest", "future"]
+          }
+        ]
+      },
+      {
+        "id": "p2_challenge",
+        "topic": "A Hard Challenge",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Cue Card: tell me about a tough deadline.",
+        "passLine": "Resilient story, solid Band 6.5!",
+        "failLine": "Passive voice broke down under speed!",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Tough Challenge.",
+              "- What problem occurred",
+              "- Why chaos did conspire",
+              "- How you stayed calm"
+            ],
+            "targets": ["conspire", "stress", "clutter", "plan", "method", "focus"]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- How you solved it",
+              "- Before time could expire",
+              "- What changed afterwards"
+            ],
+            "targets": ["expire", "settle", "sustain", "crucial", "growth", "impact"]
+          }
+        ]
+      },
+      {
+        "id": "p2_tech",
+        "topic": "Useful Technology",
+        "examiner": "Examiner Ghast [P2 · 6.5]",
+        "intro": "Part 2 Cue Card on modern tools.",
+        "passLine": "Accurate tech vocab! Band 6.5 passed.",
+        "failLine": "Organize cause and effect more clearly!",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Useful Tech.",
+              "- What tool you use daily",
+              "- How it extends scope",
+              "- Why people rely on it"
+            ],
+            "targets": ["device", "scope", "remote", "study", "fast", "useful"]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Any downside or doubt",
+              "- How to balance screen",
+              "- Will it replace books?"
+            ],
+            "targets": ["doubt", "balance", "entirely", "decline", "however", "future"]
+          }
+        ]
+      }
+    ],
+    "4": [
+      {
+        "id": "p3_ai_jobs",
+        "topic": "AI & Future Jobs",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3 Discussion: think abstractly, Band 7.0.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "Too informal for Part 3, candidate.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: AI & Work.",
+              "Will automation entirely",
+              "replace human jobs, or",
+              "expand career scope?"
+            ],
+            "targets": ["entirely", "scope", "replace", "skill", "however", "future"]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "How should universities",
+              "help workers adapt and",
+              "cope with rapid shifts?"
+            ],
+            "targets": ["cope", "acquire", "policy", "retrain", "moreover", "society"]
+          }
+        ]
+      },
+      {
+        "id": "p3_uni_vs_skills",
+        "topic": "Degrees vs Skills",
+        "examiner": "Examiner Vex [P3 · 7.0]",
+        "intro": "Part 3: discuss both views on higher education.",
+        "passLine": "Well-structured argument! Band 7.0.",
+        "failLine": "Fix passive verbs and noun phrases!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Universities.",
+              "Is a degree only sought",
+              "for higher pay, or also",
+              "to mingle & grow?"
+            ],
+            "targets": ["sought", "mingle", "benefit", "society", "career", "crucial"]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Should employers deduct",
+              "value if candidates lack",
+              "practical experience?"
+            ],
+            "targets": ["deduct", "practice", "instance", "balance", "hire", "overall"]
+          }
+        ]
+      },
+      {
+        "id": "p3_cities",
+        "topic": "Urban Housing",
+        "examiner": "Examiner Golem [P3 · 7.0]",
+        "intro": "Part 3: let's examine rapid urbanization.",
+        "passLine": "C1 urban vocabulary on point! Band 7.0.",
+        "failLine": "Shallow ideas. Add policy examples!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Megacities.",
+              "Why do urban slums and",
+              "squalor sprout when cities",
+              "grow too quickly?"
+            ],
+            "targets": ["slum", "squalor", "sprout", "housing", "crowd", "impact"]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Can governments settle",
+              "this strife with public",
+              "transport & funding?"
+            ],
+            "targets": ["settle", "strife", "funding", "sustain", "policy", "reform"]
+          }
+        ]
+      },
+      {
+        "id": "p3_art_debate",
+        "topic": "Talent vs Practice",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: argue clearly on talent vs discipline.",
+        "passLine": "Sharp reasoning! You hit Band 7.0.",
+        "failLine": "Don't repeat words — paraphrase!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Mastery.",
+              "Is great art born from",
+              "innate flair, or does",
+              "every doubt vanish?"
+            ],
+            "targets": ["flair", "doubt", "talent", "practice", "however", "skill"]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Why do many naysayers",
+              "claim digital tools make",
+              "creativity decline?"
+            ],
+            "targets": ["naysayer", "decline", "create", "effort", "moreover", "impact"]
+          }
+        ]
+      },
+      {
+        "id": "p3_media",
+        "topic": "Media & Truth",
+        "examiner": "Examiner Brute [P3 · 7.0]",
+        "intro": "Part 3: evaluate media bias and debate.",
+        "passLine": "Critically argued! Band 7.0 secured.",
+        "failLine": "Unsupported claims. Give an instance!",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: News Media.",
+              "Why do news outlets push",
+              "a political slant or",
+              "spout viral outrage?"
+            ],
+            "targets": ["slant", "spout", "media", "public", "trust", "decline"]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "How can citizens filter",
+              "online clutter and verify",
+              "sources without fail?"
+            ],
+            "targets": ["clutter", "verify", "source", "crucial", "instance", "overall"]
+          }
+        ]
+      }
+    ],
+    "5": [
+      {
+        "id": "p3_funding",
+        "topic": "Arts vs Science",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: defend a Band 7.5 thesis.",
+        "passLine": "Exceptional C1 argument! Band 7.5!",
+        "failLine": "Warden denies Band 7.5. Precision needed!",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Funding.",
+              "Should states prioritize",
+              "science over arts, or",
+              "keep funding balanced?"
+            ],
+            "targets": ["funding", "balance", "science", "culture", "priority", "however"]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Counter.",
+              "Some naysayers want to",
+              "deduct arts grants in",
+              "times of economic strife."
+            ],
+            "targets": ["naysayer", "deduct", "strife", "budget", "moreover", "value"]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Long-term.",
+              "What if public trust in",
+              "creativity goes numb in",
+              "a purely STEM society?"
+            ],
+            "targets": ["numb", "society", "sustain", "entirely", "overall", "impact"]
+          }
+        ]
+      },
+      {
+        "id": "p3_privacy",
+        "topic": "Privacy vs Safety",
+        "examiner": "Chief Dragon [P3 · 7.5]",
+        "intro": "Final Examiner: justify safety vs privacy.",
+        "passLine": "Masterful Band 7.5 discourse! Victory!",
+        "failLine": "Grammatical slips cost you Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Surveillance.",
+              "Should city cameras expand",
+              "their scope, even if",
+              "privacy laws expire?"
+            ],
+            "targets": ["privacy", "scope", "expire", "safety", "public", "debate"]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Risk.",
+              "Could state agencies",
+              "conspire to silence",
+              "critical slant & speech?"
+            ],
+            "targets": ["conspire", "slant", "control", "law", "however", "risk"]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Resolution.",
+              "How do democracies settle",
+              "security and freedom",
+              "beyond a shadow of doubt?"
+            ],
+            "targets": ["settle", "doubt", "policy", "trust", "crucial", "balance"]
+          }
+        ]
+      },
+      {
+        "id": "p3_climate",
+        "topic": "Climate vs Growth",
+        "examiner": "Chief Wither [P3 · 7.5]",
+        "intro": "Boss Exam: climate urgency vs economic growth.",
+        "passLine": "Authoritative C1 fluency! Band 7.5!",
+        "failLine": "Weak linking clauses. Tighten syntax!",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Climate.",
+              "Can nations sustain fast",
+              "growth without ignoring",
+              "climate policy goals?"
+            ],
+            "targets": ["sustain", "policy", "growth", "energy", "carbon", "crucial"]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Burden.",
+              "Poor districts near slums",
+              "cope worst when floods",
+              "and heatwaves strike."
+            ],
+            "targets": ["slum", "cope", "impact", "squalor", "moreover", "unfair"]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Action.",
+              "How can green tech sprout",
+              "faster without causing",
+              "social strife or panic?"
+            ],
+            "targets": ["sprout", "strife", "funding", "global", "instance", "overall"]
+          }
+        ]
+      },
+      {
+        "id": "p3_education",
+        "topic": "Global Inequality",
+        "examiner": "Chief Elder [P3 · 7.5]",
+        "intro": "Boss Part 3: analyze unequal access to knowledge.",
+        "passLine": "Cohesive, persuasive Band 7.5 answer!",
+        "failLine": "Too many hesitations for Band 7.5!",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Access.",
+              "Why have millions sought",
+              "remote study, yet gaps",
+              "in quality still persist?"
+            ],
+            "targets": ["sought", "remote", "access", "quality", "society", "gap"]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Barriers.",
+              "How do poverty and lack",
+              "of mentorship conspire",
+              "to limit talent early?"
+            ],
+            "targets": ["conspire", "talent", "acquire", "mentor", "however", "budget"]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Reform.",
+              "Which long-term reform",
+              "would retain teachers",
+              "and uplift whole regions?"
+            ],
+            "targets": ["reform", "retain", "funding", "benefit", "sustain", "overall"]
+          }
+        ]
+      },
+      {
+        "id": "p3_automation",
+        "topic": "Universal Income",
+        "examiner": "Chief Ravager [P3 · 7.5]",
+        "intro": "Boss Exam: defend or critique basic income.",
+        "passLine": "Nuanced Band 7.5 debate! Well played.",
+        "failLine": "Needs stronger conditionals and passive!",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Basic Pay.",
+              "As automation grows, will",
+              "basic income settle",
+              "public fear of job loss?"
+            ],
+            "targets": ["settle", "future", "income", "work", "impact", "society"]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Critics.",
+              "Critics rant that free",
+              "money could deduct work",
+              "drive and slow progress."
+            ],
+            "targets": ["rant", "deduct", "effort", "doubt", "however", "budget"]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Verdict.",
+              "How do we retain human",
+              "purpose when routine",
+              "tasks run on autopilot?"
+            ],
+            "targets": ["retain", "skill", "cope", "balance", "crucial", "overall"]
+          }
+        ]
+      }
+    ]
+  }
+}

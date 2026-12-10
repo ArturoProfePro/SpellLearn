@@ -4,6 +4,7 @@ import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.Lang;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.Progress;
@@ -116,6 +117,7 @@ public final class BattleManager {
   private static final Map<UUID, Vec3> ANCHOR = new HashMap<>();
   private static final int NOTICE_GRAY = 13159642;
   private static final int NOTICE_GOLD = 16766554;
+  private static final Map<UUID, List<String>> RECENT_IELTS = new HashMap<>();
   private static int nextId = 1;
   private static String lastBeat = "";
 
@@ -443,75 +445,119 @@ public final class BattleManager {
                 ? tier.level + 1
                 : tier.level;
         BeatInfo beat = beat(beatTier);
-        String lang = lang(player);
+        boolean ieltsMode = WorldSetup.ielts(player.server);
+        String lang = ieltsMode ? "en" : lang(player);
         int meetingNo = wins + 1;
-        BattleManager.Content main = content(type, tier.level, lang, meetingNo);
-        String altLang = Layer.other(lang);
-        BattleManager.Content other = content(type, tier.level, altLang, meetingNo);
         int lines = tier.lines + 2 * (Math.min(meetingNo, 5) - 1);
-        List<List<String>> pool = main.pool();
-        String verseKey = main.verseKey();
-        List<Integer> order = new ArrayList<>();
-
-        for (int i = 0; i < pool.size(); i++) {
-          order.add(i);
-        }
-
-        if (!main.ordered()) {
-          Collections.shuffle(order, RANDOM);
-        }
-
+        String verseKey;
         List<Integer> numbers = new ArrayList<>();
         List<List<String>> verses = new ArrayList<>();
         List<List<String>> altVerses = new ArrayList<>();
+        List<List<String>> words = new ArrayList<>();
+        List<List<String>> altWords = new ArrayList<>();
+        Verses.Section sec;
+        Verses.Section altSec;
+        String altLang = Layer.other(lang);
+        Layer.Two alias;
+        String mobLang;
+        String altMobLang;
+        Layer.Two intro;
+        float threshold;
+        IeltsBank.Prompt ieltsPrompt = null;
 
-        for (int r = 0; r < tier.rounds; r++) {
-          int idx = order.get(r % order.size());
-          numbers.add(idx + 1);
-          verses.add(pool.get(idx));
-          altVerses.add(other.pool().get(idx % other.pool().size()));
+        if (ieltsMode) {
+          List<String> recentIelts =
+              RECENT_IELTS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
+          ieltsPrompt = IeltsBank.pick(tier.level, RANDOM, recentIelts);
+          verseKey = IeltsBank.verseKey(tier.level);
+          for (int r = 0; r < ieltsPrompt.rounds().size(); r++) {
+            IeltsBank.RoundPrompt rp = ieltsPrompt.rounds().get(r);
+            numbers.add(r + 1);
+            verses.add(rp.lines());
+            altVerses.add(rp.lines());
+            words.add(rp.targets());
+            altWords.add(rp.targets());
+          }
+          lines = words.isEmpty() ? tier.lines : words.get(0).size();
+          sec =
+              new Verses.Section(
+                  verseKey,
+                  List.of("en"),
+                  List.of(ieltsPrompt.examiner()),
+                  List.of(ieltsPrompt.intro()),
+                  List.of(ieltsPrompt.failLine()),
+                  List.of(ieltsPrompt.passLine()),
+                  verses);
+          altSec = sec;
+          alias = new Layer.Two(ieltsPrompt.examiner(), ieltsPrompt.examiner());
+          mobLang = "en";
+          altMobLang = "en";
+          intro = new Layer.Two(ieltsPrompt.intro(), ieltsPrompt.intro());
+          threshold = IeltsBank.targetScore(tier.level) / 100.0F;
+        } else {
+          BattleManager.Content main = content(type, tier.level, lang, meetingNo);
+          BattleManager.Content other = content(type, tier.level, altLang, meetingNo);
+          List<List<String>> pool = main.pool();
+          verseKey = main.verseKey();
+          List<Integer> order = new ArrayList<>();
+
+          for (int i = 0; i < pool.size(); i++) {
+            order.add(i);
+          }
+
+          if (!main.ordered()) {
+            Collections.shuffle(order, RANDOM);
+          }
+
+          for (int r = 0; r < tier.rounds; r++) {
+            int idx = order.get(r % order.size());
+            numbers.add(idx + 1);
+            verses.add(pool.get(idx));
+            altVerses.add(other.pool().get(idx % other.pool().size()));
+          }
+
+          sec = main.sec();
+          altSec = other.sec();
+          List<String> recent = recentRhymes(player);
+          words =
+              RhymeBank.forRounds(
+                  lang,
+                  tier.level,
+                  stage,
+                  tier.rounds,
+                  lines,
+                  (Boolean) Config.MAT.get(),
+                  WorldSetup.easy(player.server),
+                  RANDOM,
+                  recent);
+          altWords =
+              RhymeBank.forRounds(
+                  altLang,
+                  tier.level,
+                  stage,
+                  tier.rounds,
+                  lines,
+                  (Boolean) Config.MAT.get(),
+                  WorldSetup.easy(player.server),
+                  RANDOM,
+                  new ArrayList<>(recent));
+          saveRecentRhymes(player, recent);
+          alias =
+              sec.aliases().isEmpty()
+                  ? new Layer.Two("", "")
+                  : pick(sec.aliases(), altSec.aliases());
+          mobLang = sec.lang().isEmpty() ? "" : sec.lang().get(0);
+          altMobLang = altSec.lang().isEmpty() ? "" : altSec.lang().get(0);
+          intro =
+              Loyalty.line(
+                  player,
+                  "intro",
+                  pick(sec.intro(), altSec.intro()),
+                  playerTitle(player).getString(),
+                  RANDOM);
+          threshold = (float) Math.min(0.95, tier.threshold + 0.1 * stage);
         }
-
-        Verses.Section sec = main.sec();
-        List<String> recent = recentRhymes(player);
-        List<List<String>> words =
-            RhymeBank.forRounds(
-                lang,
-                tier.level,
-                stage,
-                tier.rounds,
-                lines,
-                (Boolean) Config.MAT.get(),
-                WorldSetup.easy(player.server),
-                RANDOM,
-                recent);
-        List<List<String>> altWords =
-            RhymeBank.forRounds(
-                altLang,
-                tier.level,
-                stage,
-                tier.rounds,
-                lines,
-                (Boolean) Config.MAT.get(),
-                WorldSetup.easy(player.server),
-                RANDOM,
-                new ArrayList<>(recent));
-        saveRecentRhymes(player, recent);
-        Layer.Two alias =
-            sec.aliases().isEmpty()
-                ? new Layer.Two("", "")
-                : pick(sec.aliases(), other.sec().aliases());
-        String mobLang = sec.lang().isEmpty() ? "" : sec.lang().get(0);
-        String altMobLang = other.sec().lang().isEmpty() ? "" : other.sec().lang().get(0);
         int loyalty = Loyalty.get(player);
-        Layer.Two intro =
-            Loyalty.line(
-                player,
-                "intro",
-                pick(sec.intro(), other.sec().intro()),
-                playerTitle(player).getString(),
-                RANDOM);
-        float threshold = (float) Math.min(0.95, tier.threshold + 0.1 * stage);
         float window = (float) (tier.window * (stage == 0 ? 1.0 : (stage == 1 ? 0.85 : 0.7)));
         String judge = WorldSetup.effectiveJudge(player.server);
         if (WorldSetup.ai(WorldSetup.judge(player.server)) && !WorldSetup.ai(judge)) {
@@ -559,7 +605,7 @@ public final class BattleManager {
                 mob,
                 tier,
                 sec,
-                other.sec(),
+                altSec,
                 mob.isNoAi(),
                 tick + length + 3600L,
                 tick,
@@ -585,6 +631,9 @@ public final class BattleManager {
         forget(player);
         Net.toPlayer(player, new Net.Start(plan));
         say(player, plan, intro);
+        if (ieltsPrompt != null) {
+          sendIeltsPromptCard(player, tier.level, ieltsPrompt);
+        }
         FreestyleMod.LOGGER.info(
             "Battle start mob={} tier={} beat={} by={} id={} stage={} challenge={}/{} verse={}#{} line1=\"{}\" words={} loyalty={} lang={} lines={} judge={}",
             new Object[] {
@@ -612,6 +661,28 @@ public final class BattleManager {
             });
         plate(b, tick);
       }
+    }
+  }
+
+  private static void sendIeltsPromptCard(ServerPlayer player, int tier, IeltsBank.Prompt p) {
+    String targetBand = IeltsBank.formatBand(IeltsBank.targetScore(tier));
+    player.sendSystemMessage(
+        Component.literal(
+                "[IELTS "
+                    + IeltsBank.partLabel(tier)
+                    + " — "
+                    + p.topic()
+                    + "] Target: Band "
+                    + targetBand)
+            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+    for (int r = 0; r < p.rounds().size(); r++) {
+      IeltsBank.RoundPrompt rp = p.rounds().get(r);
+      String q = String.join(" ", rp.lines());
+      String prefix = p.rounds().size() > 1 ? "R" + (r + 1) + ": " : "Q: ";
+      player.sendSystemMessage(Component.literal(prefix + q).withStyle(ChatFormatting.WHITE));
+      player.sendSystemMessage(
+          Component.literal("   Targets: " + String.join(", ", rp.targets()))
+              .withStyle(ChatFormatting.AQUA));
     }
   }
 

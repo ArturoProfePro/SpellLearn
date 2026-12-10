@@ -1,6 +1,7 @@
 package com.freestyle.mod.client;
 
 import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.JudgeFail;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.Round;
@@ -696,6 +697,7 @@ final class ShowHud {
     float age = resultAge(s);
     if (!(age < 0.0F)) {
       boolean draw = noContest(s);
+      boolean ielts = s.plan != null && IeltsBank.isIelts(s.plan);
       float k = (float) ease(Math.min(1.0F, age / 0.3F));
       int w = Math.min(Math.min(sw - 40, 380), 2 * (Math.min(thermoLeft, sw) - 10 - sw / 2));
       int pad = 8;
@@ -708,12 +710,16 @@ final class ShowHud {
                     "freestyle.hud.card.no_contest", "Судья не ответил — ничья"),
                 (int) ((w - 2 * pad) / cs));
       } else if (s.verdict != null && !s.verdict.comment().isEmpty()) {
-        String comment = Layer.pick(s.plan.lang(), s.verdict.comment(), s.verdict.commentAlt());
+        String comment =
+            ielts
+                ? s.verdict.comment()
+                : Layer.pick(s.plan.lang(), s.verdict.comment(), s.verdict.commentAlt());
         lines = font.split(Component.literal("«" + comment + "»"), (int) ((w - 2 * pad) / cs));
       }
 
-      if (lines.size() > 3) {
-        lines = lines.subList(0, 3);
+      int maxLines = ielts ? 4 : 3;
+      if (lines.size() > maxLines) {
+        lines = lines.subList(0, maxLines);
       }
 
       List<FormattedCharSequence> why = List.of();
@@ -749,32 +755,75 @@ final class ShowHud {
           draw
               ? Component.translatableWithFallback(
                   "freestyle.hud.card.title_failed", "СУДЬЯ МОЛЧИТ")
-              : (s.ai
-                  ? Component.translatableWithFallback("freestyle.hud.card.by_judge", "СУДЬЯ")
-                  : Component.translatableWithFallback("freestyle.hud.card.by_rhythm", "РИТМ"));
+              : (ielts
+                  ? Component.literal("IELTS EXAMINER")
+                  : (s.ai
+                      ? Component.translatableWithFallback("freestyle.hud.card.by_judge", "СУДЬЯ")
+                      : Component.translatableWithFallback(
+                          "freestyle.hud.card.by_rhythm", "РИТМ")));
       tab(g, font, title, x0 - 2, top - 1, 1381660, -10662);
       int y = top + 10;
       if (!draw) {
-        int mobDeg = Round.degrees(Mth.clamp(s.mobAccuracy, 0.0F, 1.0F));
-        int meDeg = Round.degrees(s.finalAccuracy);
         int signW = 34;
         int pw = (w - 2 * pad - signW) / 2;
-        String rival =
-            s.plan.isPvp()
-                ? mobAlias(s).getString()
-                : s.plan.mobName().getString().toUpperCase(Locale.ROOT);
-        tempPlate(g, font, rival, 16751164, mobDeg, !s.won, x0 + pad, y, pw, plateH);
-        tempPlate(g, font, alias(), 7268095, meDeg, s.won, x0 + w - pad - pw, y, pw, plateH);
-        String sign = mobDeg > meDeg ? ">" : (mobDeg < meDeg ? "<" : "=");
-        text(
-            g,
-            font,
-            Component.literal(sign),
-            sw / 2.0F,
-            y + plateH / 2.0F - 13.0F,
-            3.0F,
-            16777215,
-            true);
+        if (ielts) {
+          int mobBandScore = Math.round(Mth.clamp(s.mobAccuracy, 0.0F, 1.0F) * 100.0F);
+          int meBandScore = Math.round(Mth.clamp(s.finalAccuracy, 0.0F, 1.0F) * 100.0F);
+          int meColor = s.won ? 0x55FF55 : 0xFF5555;
+          bandPlate(
+              g,
+              font,
+              "TARGET",
+              16751164,
+              "Band " + IeltsBank.formatBand(mobBandScore),
+              16777215,
+              !s.won,
+              x0 + pad,
+              y,
+              pw,
+              plateH);
+          bandPlate(
+              g,
+              font,
+              alias(),
+              7268095,
+              "Band " + IeltsBank.formatBand(meBandScore),
+              meColor,
+              s.won,
+              x0 + w - pad - pw,
+              y,
+              pw,
+              plateH);
+          String sign = s.won ? "✓" : "✗";
+          text(
+              g,
+              font,
+              Component.literal(sign),
+              sw / 2.0F,
+              y + plateH / 2.0F - 13.0F,
+              3.0F,
+              meColor,
+              true);
+        } else {
+          int mobDeg = Round.degrees(Mth.clamp(s.mobAccuracy, 0.0F, 1.0F));
+          int meDeg = Round.degrees(s.finalAccuracy);
+          String rival =
+              s.plan.isPvp()
+                  ? mobAlias(s).getString()
+                  : s.plan.mobName().getString().toUpperCase(Locale.ROOT);
+          tempPlate(g, font, rival, 16751164, mobDeg, !s.won, x0 + pad, y, pw, plateH);
+          tempPlate(g, font, alias(), 7268095, meDeg, s.won, x0 + w - pad - pw, y, pw, plateH);
+          String sign = mobDeg > meDeg ? ">" : (mobDeg < meDeg ? "<" : "=");
+          text(
+              g,
+              font,
+              Component.literal(sign),
+              sw / 2.0F,
+              y + plateH / 2.0F - 13.0F,
+              3.0F,
+              16777215,
+              true);
+        }
         y += plateH + 6;
       }
 
@@ -798,6 +847,37 @@ final class ShowHud {
 
       g.pose().popPose();
     }
+  }
+
+  private static void bandPlate(
+      GuiGraphics g,
+      Font font,
+      String name,
+      int nameColor,
+      String bandText,
+      int bandColor,
+      boolean winner,
+      int x,
+      int y,
+      int w,
+      int h) {
+    g.fill(x, y, x + w, y + h, winner ? -13751782 : -14934486);
+    if (winner) {
+      outline(g, x - 1, y - 1, x + w + 1, y + h + 1, -10662);
+    }
+
+    float ns = Math.min(1.0F, (w - 8.0F) / Math.max(1, font.width(name)));
+    g.pose().pushPose();
+    g.pose().translate(x + w / 2.0F, y + 4, 0.0F);
+    g.pose().scale(ns, ns, 1.0F);
+    g.drawString(font, name, -font.width(name) / 2, 0, nameColor, false);
+    g.pose().popPose();
+    float sc = Math.min(1.6F, (w - 6.0F) / Math.max(1, font.width(bandText)));
+    g.pose().pushPose();
+    g.pose().translate(x + w / 2.0F, y + 16, 0.0F);
+    g.pose().scale(sc, sc, 1.0F);
+    g.drawString(font, bandText, -font.width(bandText) / 2, 0, bandColor, false);
+    g.pose().popPose();
   }
 
   private static void tempPlate(

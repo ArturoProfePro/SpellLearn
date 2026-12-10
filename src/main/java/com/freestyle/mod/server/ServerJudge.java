@@ -127,7 +127,9 @@ public final class ServerJudge {
   }
 
   public static void onCommand(ServerPlayer p, String action) {
-    if (action.startsWith("words")) {
+    if (action.startsWith("ielts")) {
+      WorldSetup.ielts(p, action.substring(5).strip());
+    } else if (action.startsWith("words")) {
       WorldSetup.words(p, action.substring(5).strip());
     } else if (action.equals("test")) {
       test(p);

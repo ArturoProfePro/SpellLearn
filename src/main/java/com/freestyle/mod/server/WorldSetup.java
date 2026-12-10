@@ -1,5 +1,6 @@
 package com.freestyle.mod.server;
 
+import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.client.RapNames;
 import com.freestyle.mod.net.Net;
@@ -26,6 +27,52 @@ public final class WorldSetup {
 
   static boolean easy(MinecraftServer server) {
     return data(server).easy;
+  }
+
+  public static boolean ielts(MinecraftServer server) {
+    WorldSetup.WorldData d = data(server);
+    if (d.ieltsMode == 1) {
+      return true;
+    }
+    if (d.ieltsMode == 2) {
+      return false;
+    }
+    return Boolean.TRUE.equals(Config.IELTS_MODE.get());
+  }
+
+  static void ielts(ServerPlayer p, String arg) {
+    WorldSetup.WorldData d = data(p.server);
+    String clean = arg.toLowerCase(java.util.Locale.ROOT);
+    if (!clean.isEmpty()) {
+      if (!host(p) && !p.hasPermissions(2)) {
+        p.sendSystemMessage(
+            Component.translatableWithFallback(
+                    "freestyle.ielts.no_op", "Менять режим может только хозяин мира или оператор.")
+                .withStyle(ChatFormatting.RED));
+        return;
+      }
+
+      if (clean.equals("on") || clean.equals("ielts") || clean.equals("true")) {
+        d.ieltsMode = 1;
+        d.setDirty();
+      } else if (clean.equals("off") || clean.equals("rap") || clean.equals("false")) {
+        d.ieltsMode = 2;
+        d.setDirty();
+      }
+      FreestyleMod.LOGGER.info(
+          "IELTS mode ieltsMode={} active={} by={}",
+          d.ieltsMode,
+          ielts(p.server),
+          p.getName().getString());
+    }
+
+    boolean on = ielts(p.server);
+    p.sendSystemMessage(
+        Component.literal(
+                on
+                    ? "IELTS Examiner Mode: ON (Part 1-3, Band 5.5-7.5)"
+                    : "IELTS Examiner Mode: OFF (Classic Rap Battle)")
+            .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
   }
 
   static void words(ServerPlayer p, String arg) {
@@ -335,17 +382,20 @@ public final class WorldSetup {
   private static final class WorldData extends SavedData {
     String judge = "";
     boolean easy;
+    int ieltsMode;
 
     static WorldSetup.WorldData load(CompoundTag tag) {
       WorldSetup.WorldData d = new WorldSetup.WorldData();
       d.judge = tag.getString("judge");
       d.easy = tag.getBoolean("easy");
+      d.ieltsMode = tag.getInt("ieltsMode");
       return d;
     }
 
     public CompoundTag save(CompoundTag tag) {
       tag.putString("judge", this.judge);
       tag.putBoolean("easy", this.easy);
+      tag.putInt("ieltsMode", this.ieltsMode);
       return tag;
     }
   }

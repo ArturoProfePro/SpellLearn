@@ -476,6 +476,14 @@ public final class FriCommands {
                                                 .executes(c -> words("words normal")))))
                         .then(
                             ((LiteralArgumentBuilder)
+                                    ((LiteralArgumentBuilder)
+                                            Commands.literal("ielts").executes(c -> words("ielts")))
+                                        .then(
+                                            Commands.literal("on")
+                                                .executes(c -> words("ielts on"))))
+                                .then(Commands.literal("off").executes(c -> words("ielts off"))))
+                        .then(
+                            ((LiteralArgumentBuilder)
                                     Commands.literal("ai").executes(c -> aiStatus()))
                                 .then(Commands.literal("test").executes(c -> aiTest()))))
                 .then(

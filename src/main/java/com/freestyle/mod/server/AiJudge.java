@@ -3,6 +3,7 @@ package com.freestyle.mod.server;
 import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Verses;
 import com.google.gson.JsonArray;
@@ -178,6 +179,7 @@ public final class AiJudge {
           fake, CompletableFuture.delayedExecutor(1500L, TimeUnit.MILLISECONDS));
     } else {
       int lines = round.lines.size();
+      boolean ielts = IeltsBank.isIelts(plan);
       if (JudgeConfig.groq(mode)) {
         FreestyleMod.LOGGER.info(
             "AI judge request mode={} provider={} whisper={} model={} audio={} bytes",
@@ -186,9 +188,9 @@ public final class AiJudge {
                 prompt(plan, round, starts, (wav.length - 44) / 32000.0F, alias, null),
                 plan.lang(),
                 List.of(new Groq.Take("", wav, Groq.hint(round), false)),
-                schema(),
+                schema(ielts),
                 mode)
-            .thenApply(s -> parse(s, lines));
+            .thenApply(s -> parse(s, lines, plan));
       } else {
         return CompletableFuture.<JsonObject>supplyAsync(
                 () -> {
@@ -207,7 +209,7 @@ public final class AiJudge {
                           audio));
                   JsonObject gen = new JsonObject();
                   gen.addProperty("responseMimeType", "application/json");
-                  gen.add("responseJsonSchema", schema());
+                  gen.add("responseJsonSchema", schema(ielts));
                   if ("fast".equals(mode)) {
                     JsonObject thinking = new JsonObject();
                     thinking.addProperty("thinkingBudget", 1024);
@@ -224,7 +226,7 @@ public final class AiJudge {
                   return body;
                 })
             .thenCompose(b -> send(b, mode))
-            .thenApply(a -> parse(text(a.json()), lines));
+            .thenApply(a -> parse(text(a.json()), lines, plan));
       }
     }
   }
@@ -405,11 +407,16 @@ public final class AiJudge {
     }
   }
 
-  private static AiJudge.Verdict parse(String text, int lines) {
+  static AiJudge.Verdict parse(String text, int lines) {
+    return parse(text, lines, null);
+  }
+
+  static AiJudge.Verdict parse(String text, int lines, BattlePlan plan) {
     int a = text.indexOf(123);
     int b = text.lastIndexOf(125);
     if (a >= 0 && b > a) {
       JsonObject o = JsonParser.parseString(text.substring(a, b + 1)).getAsJsonObject();
+      boolean ielts = IeltsBank.isIelts(plan);
       int score = Math.max(0, num(o, "score", 50, 100));
       List<AiJudge.LineVerdict> perLine = new ArrayList<>();
       if (o.has("lines") && o.get("lines").isJsonArray()) {
@@ -428,14 +435,22 @@ public final class AiJudge {
         hits = (int) perLine.stream().filter(AiJudge.LineVerdict::hit).count();
       }
 
-      int mob = num(o, "mob_score", 50, 100);
-      String winner = str(o, "winner").toLowerCase(Locale.ROOT);
-      boolean playerWins = winner.startsWith("p") || !winner.startsWith("m") && score >= mob;
-      if (playerWins != score >= mob) {
-        int mid = (score + mob) / 2;
-        int hi = Math.max(2, Math.min(100, mid + 1));
-        score = playerWins ? hi : hi - 2;
-        mob = playerWins ? hi - 2 : hi;
+      int mob;
+      boolean playerWins;
+      if (ielts) {
+        score = IeltsBank.roundToHalfBandScore(score);
+        mob = IeltsBank.targetScore(plan.tier());
+        playerWins = score >= mob;
+      } else {
+        mob = num(o, "mob_score", 50, 100);
+        String winner = str(o, "winner").toLowerCase(Locale.ROOT);
+        playerWins = winner.startsWith("p") || !winner.startsWith("m") && score >= mob;
+        if (playerWins != score >= mob) {
+          int mid = (score + mob) / 2;
+          int hi = Math.max(2, Math.min(100, mid + 1));
+          score = playerWins ? hi : hi - 2;
+          mob = playerWins ? hi - 2 : hi;
+        }
       }
 
       return new AiJudge.Verdict(
@@ -601,6 +616,9 @@ public final class AiJudge {
       float wavSeconds,
       String alias,
       AiJudge.Pair duo) {
+    if (IeltsBank.isIelts(plan)) {
+      return promptIelts(plan, round, starts, wavSeconds, alias);
+    }
     if (!plan.lang().equals("ru")) {
       return promptEn(plan, round, starts, wavSeconds, alias, duo);
     }
@@ -829,7 +847,7 @@ public final class AiJudge {
         .append(
             "where to look for each line and its word; pauses, line breaks and being a beat off are fine, do not penalize them:\n");
     if (duo == null) {
-      markup(sb, plan, round, starts, wavSeconds, false);
+      markup(sb, plan, round, starts != null ? starts : new float[0], wavSeconds, false);
     } else {
       markupDuo(sb, plan, round, duo, false);
       sb.append("\nThis is a duo battle: ")
@@ -957,22 +975,125 @@ public final class AiJudge {
     return sb.toString();
   }
 
+  static String promptIelts(
+      BattlePlan plan, Round round, float[] starts, float wavSeconds, String alias) {
+    String mob = plan.mobName().getString();
+    String examiner = plan.mobAlias().isEmpty() ? mob : plan.mobAlias();
+    String candidate = alias == null || alias.isEmpty() ? "the candidate" : alias;
+    int target = IeltsBank.targetScore(plan.tier());
+    String targetBand = IeltsBank.formatBand(target);
+    String part = IeltsBank.partLabel(plan.tier());
+
+    StringBuilder sb = new StringBuilder();
+    sb.append(
+            "You are an official, strict yet witty IELTS Speaking Examiner playing the character ")
+        .append(examiner)
+        .append(" (")
+        .append(mob)
+        .append(") in Minecraft. Candidate: ")
+        .append(candidate)
+        .append(".\n")
+        .append("Exam task: IELTS Speaking ")
+        .append(part)
+        .append(" (Target passing score: Band ")
+        .append(targetBand)
+        .append(").\n")
+        .append(
+            "IMPORTANT: This is an IELTS Speaking test, NOT a rap battle! DO NOT grade rhyming, "
+                + "rap flow, disses, or punchlines. Grade natural, coherent, fluent spoken English "
+                + "answering the examiner's question(s).\n\n")
+        .append("Examiner question / Cue Card shown to the candidate:\n");
+
+    for (int r = 0; r < plan.rounds(); r++) {
+      sb.append("Turn ").append(r + 1).append(": ");
+      sb.append(String.join(" ", plan.verses().get(r))).append('\n');
+    }
+
+    sb.append(
+            "\nThe screen showed target vocabulary words/connectors for each turn. A soft background "
+                + "pulse kept pacing, and pauses/natural breathing are fine.\n")
+        .append("Rough segment timing & target words:\n");
+    markup(sb, plan, round, starts != null ? starts : new float[0], wavSeconds, false);
+
+    sb.append(
+            "\nGrade the candidate strictly on the 4 official IELTS Speaking criteria (0.0 to 9.0):\n")
+        .append(
+            "1. FC (Fluency & Coherence): directly answers the question(s), maintains flow without "
+                + "long stalling, uses logical connectors (however, moreover, for instance, as a result). "
+                + "Silence, gibberish, or panic profanity (e.g. 'fuck you') severely lowers FC and Register.\n")
+        .append(
+            "2. LR (Lexical Resource): integrates the target words accurately in meaning and form "
+                + "(e.g. 'cope with' is a verb phrase, 'squalor' and 'strife' are nouns, 'entirely' is an adverb). "
+                + "Gluing target words into nonsense gets 0 credit.\n")
+        .append(
+            "3. GRA (Grammatical Range & Accuracy): explicitly detect & penalize these recurring errors: "
+                + "(a) overusing 'I would' instead of 'I will' or Present Simple for real plans/facts; "
+                + "(b) missing 'be' in passives ('will done', 'would store'); "
+                + "(c) modal + 'to' ('couldn't to hire', 'like to don't'); "
+                + "(d) missing or wrong articles ('a armadillo', 'in cage'); "
+                + "(e) wrong part of speech.\n")
+        .append("4. P (Pronunciation): clarity, word stress, intelligibility.\n\n")
+        .append("Scoring & JSON rules:\n")
+        .append(
+            "- score: integer 0..90 equal to round(overall_band * 10) in steps of 5 "
+                + "(e.g. 50=Band 5.0, 55=Band 5.5, 60=Band 6.0, 65=Band 6.5, 70=Band 7.0, 75=Band 7.5). "
+                + "Silence or incomprehensible mumbling scores at most 20.\n")
+        .append("- mob_score: MUST equal exact integer ")
+        .append(target)
+        .append(" (Band ")
+        .append(targetBand)
+        .append(").\n")
+        .append("- winner: \"player\" if score >= ")
+        .append(target)
+        .append(", else \"mob\".\n")
+        .append("- coherence: overall FC cohesion score 0..100.\n")
+        .append(
+            "- lines: array matching the timing order above; said = candidate words for that window, "
+                + "hit = true if that target word was used meaningfully, fit = 0..100 for natural grammatical integration.\n")
+        .append(
+            "- comment: <= 22 words in English starting with the 4 criteria: "
+                + "\"FC X.X | LR X.X | GRA X.X | P X.X — <short sharp examiner remark>\". "
+                + "Never include '%' or degree '°' symbols.\n")
+        .append(
+            "- best_line: 1 concise actionable Band 7.0 upgrade in English (<= 24 words), e.g. "
+                + "\"Fix: 'I would study' -> 'I will study' | Band 7: 'To cope with pressure, I organize my day.'\".\n")
+        .append(
+            "- comment_alt: 1 short Russian sentence (<= 20 words) summarizing the key error or praise.\n")
+        .append("Return valid JSON matching the schema.");
+    return sb.toString();
+  }
+
   static String languageName(String lang) {
     return "ru".equals(lang) ? "Russian" : ("de".equals(lang) ? "German" : "English");
   }
 
   private static JsonObject schema() {
+    return schema(false);
+  }
+
+  private static JsonObject schema(boolean ielts) {
     JsonObject props = new JsonObject();
     List<String> keys =
-        List.of(
-            "transcript",
-            "lines",
-            "coherence",
-            "mob_score",
-            "score",
-            "winner",
-            "comment",
-            "comment_alt");
+        ielts
+            ? List.of(
+                "transcript",
+                "lines",
+                "coherence",
+                "mob_score",
+                "score",
+                "winner",
+                "comment",
+                "best_line",
+                "comment_alt")
+            : List.of(
+                "transcript",
+                "lines",
+                "coherence",
+                "mob_score",
+                "score",
+                "winner",
+                "comment",
+                "comment_alt");
 
     for (String k : keys) {
       if (k.equals("lines")) {
@@ -981,7 +1102,11 @@ public final class AiJudge {
         props.add(k, winnerSchema());
       } else {
         props.add(
-            k, type(!k.equals("transcript") && !k.startsWith("comment") ? "integer" : "string"));
+            k,
+            type(
+                !k.equals("transcript") && !k.startsWith("comment") && !k.equals("best_line")
+                    ? "integer"
+                    : "string"));
       }
     }
 
