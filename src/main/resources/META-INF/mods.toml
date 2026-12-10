@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved — © 2026 VKM. See LICENSE.txt."
+
+[[mods]]
+modId = "freestyle"
+version = "1.0.0"
+displayName = "Freestyle Battle"
+authors = "VKM"
+displayURL = "https://t.me/vkmmods_bot"
+description = '''
+Mobs don't fight anymore. They battle.
+Out-rap them on the beat or get roasted.
+'''
+
+[[dependencies.freestyle]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.freestyle]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

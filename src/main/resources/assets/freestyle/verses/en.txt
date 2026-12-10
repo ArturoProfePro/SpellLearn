@@ -1,0 +1,1181 @@
+
+
+@minecraft:chicken
+lang: Chicken
+alias: MC Cluck
+alias: Lil Nugget
+intro: Bawk! Uhh... hi. Wait, is this thing on? Okay. Bawk.
+intro: I prepared a verse. Then I ate it. It was a seed.
+win: Bawk! I won? I won! Mom! I beat a guy!
+win: Uhh... good game? Bawk. I don't know what else people say.
+lose: Bawk... okay. I'll go stand in the corner. Facing the wall.
+lose: Fine. I forgot my second verse anyway.
+=
+Uhh, yo, I'm a chicken, that's my name,
+Wait, no, my name is... it's the same.
+I laid an egg this morning, cool,
+Bawk, uhh... you smell like a pool.
+=
+Yo, check it, bawk, I got a beak,
+I used it, uhh, last Tuesday... week?
+You live in dirt, and dirt is brown,
+My favorite color's... also brown.
+
+@minecraft:rabbit
+lang: Rabbit
+alias: Lil Carrot
+alias: MC Floppy Ears
+intro: Uh, hi, I'm a rabbit. You can tell by the... ears.
+intro: Wait, wait, I was gonna hop away. Too late? Okay. Battle.
+win: I won? Cool. I'm gonna hop around for like an hour.
+win: Uhh, nice. Carrots on me. Not literally, I ate them.
+lose: Okay, bye. I'm hopping away. Slowly. So you can watch.
+lose: Mom said I'm bad at rap. Mom was right.
+=
+Yo, uhh, I'm a bunny, hop-hop-hop,
+I hop so much I... cannot stop.
+Your face is, uhh... a face, I guess,
+I'm fluffy. That's the end. Unless...
+=
+I eat a carrot, crunch-crunch-crunch,
+I had a dandelion for lunch.
+You build a house, I live in grass,
+Uhh, wait, I lost it. Okay, pass.
+
+@minecraft:sheep
+lang: Sheep
+alias: MC Baa-Baa
+alias: Big Wool
+intro: Baa. Uhh... I'm here for the battle? Or the grass? Both.
+intro: Baa-aa. Sorry, I got distracted. There was grass.
+win: Baa! I won. I'm gonna go chew something about it.
+win: Uhh... baa? That means "good game" in sheep.
+lose: Baa... okay. I didn't want to win anyway. I wanted grass.
+lose: Fine. Shear me. I'm cold either way.
+=
+Baa, uhh, yo, I'm a sheep, I'm white,
+Except the black ones, they're alright.
+You took my wool to make a bed,
+And, uhh... I'm hungry. Grass. I said.
+=
+Baa-baa, I'm fluffy, yo, it's true,
+Somebody dyed my butt in blue.
+You're like a wolf, but, uhh, a guy,
+Baa. What rhymes with "guy"? Uhh... pie.
+
+@minecraft:pig
+lang: Pig
+alias: Lil Oink
+alias: MC Bacon
+intro: Oink. Uhh, is there food after this? They said there's food.
+intro: Hi. I'm a pig. That's... yeah. That's my intro.
+win: Oink! I won! Somebody give me a carrot, I earned it.
+win: Uhh... oink oink? That's a victory oink.
+lose: Oink... okay. I'll go lie in the mud and think about my bars.
+lose: Fine. I wasn't ready. I was thinking about potatoes.
+=
+Oink, yo, I'm pink and kinda round,
+I like to, uhh, lie on the ground.
+You've got a sword, I've got a snout,
+I smell your... wait, what's this about?
+=
+I ate a carrot, then one more,
+Then, uhh, another, maybe four.
+Your house is ugly, I'm a pig,
+My bars are small, my belly's big.
+
+@minecraft:cow
+lang: Cow
+alias: Moo-C
+alias: Big Beef
+intro: Moo. Uhh... I'm a cow. They told me to rap. So... moo.
+intro: Hi, I give milk. That's my whole thing. Okay, let's go.
+win: Moo? I won? I'm gonna tell the grass.
+win: Uhh, good. Moo. I'll go stand somewhere now.
+lose: Moo... okay. I forgot the words. There was one word. Moo.
+lose: Fine. Take the milk. It's the only thing I'm good at.
+=
+Moo, yo, I'm a cow, I'm black and white,
+I stand around all day and night.
+You milk me with a bucket, wow,
+Uhh... moo. I'm still a cow right now.
+=
+Your rap is, uhh, it's like... a field,
+And fields are big. I think. Concealed?
+I chew my grass and chew again,
+I think I chewed my verse back then.
+
+@minecraft:fox
+lang: Fox
+alias: MC Sly Tail
+alias: Lil Ginger
+intro: Yip! Uhh, I just woke up. Is this a battle or a dream?
+intro: I stole your verse. Wait, no, I stole a berry. Same thing.
+win: Yip! I won. I'm gonna steal something to celebrate.
+win: Uhh, cool. I'm going back to sleep. Wake me for the next one.
+lose: Yip... fine. I was half asleep the whole time. Doesn't count.
+lose: Okay, I'm gonna go hide in a bush. A sad bush.
+=
+Yip, yo, I'm sneaky, I'm a fox,
+I sleep all day in, uhh... a box?
+No, not a box, I sleep in snow,
+I'm orange. That's it. You know.
+=
+I stole your sword and dropped it, oops,
+I jumped in snow and did some loops.
+You chase me, but I'm, uhh, asleep,
+And, yip... a berry! Can I keep?
+
+@minecraft:panda
+lang: Panda
+alias: Big Bamboo
+alias: MC Panda Party
+intro: Uhh... hi. Can we do this lying down? Okay. Lying down.
+intro: I was gonna write some bars, but I took a nap instead.
+win: I won? Without getting up? Nice. Nap time.
+win: Uhh, thanks. I'll celebrate by not moving.
+lose: Okay. I'll go roll somewhere. Very slowly.
+lose: Ah-choo. Sorry. Also, you won. Bye.
+=
+Uhh, yo, I'm a panda, black and white,
+Like a cow, but, uhh... not quite.
+I eat bamboo, I eat it slow,
+Then I sneeze. Ah-choo. Let's go.
+=
+You're running round, you're sweaty, gross,
+I'm lying here, I'm, uhh... comatose.
+My rhymes are lazy, so am I,
+Okay, that's it. I'm done. Goodbye.
+
+@minecraft:llama
+lang: Llama
+alias: Lil Spit
+alias: Don Llama
+intro: Ptoo. Oops, that was an accident. Hi. I'm a llama.
+intro: Uhh, I'm only here because the trader forgot me here.
+win: Ptoo! I won! That was a happy spit.
+win: Uhh, nice. Sorry about your face. Kind of.
+lose: Ptoo... I missed. I missed the battle. And the spit.
+lose: Fine. I'll go stand in the caravan and be quiet.
+=
+Ptoo, yo, I'm a llama, I can spit,
+I don't know why. I just do it.
+I've got a carpet on my back,
+It's, uhh, it's red. Or kinda black.
+=
+I carry chests, I'm like a truck,
+A fluffy truck. Uhh... yeah. Good luck.
+You're kinda tall, I'm kinda too,
+Ptoo! Oh no, I spat on you.
+
+@minecraft:goat
+lang: Goat
+alias: MC Horns
+alias: Lil Scream
+intro: MEH-EH-EH! Sorry. That's just how I talk.
+intro: Uhh, I'll headbutt you after this. Or before. Haven't decided.
+win: MEH! I won! I'm gonna scream about it. MEH!
+win: Uhh, good. I'll go stand on a tiny rock now.
+lose: Meh-eh... okay. I'll go scream at the mountain. It listens.
+lose: Fine. Take a horn. I've got another one. Somewhere.
+=
+Meh-eh, yo, I'm a goat, I jump,
+I jump on rocks, and, uhh... I bump.
+I'll bump you off a cliff, I think,
+Meh-eh-eh! Sorry. Need a drink.
+=
+I climb so high, I'm on a peak,
+I screamed so much I cannot speak.
+You've got... uhh, legs? Yeah, me too,
+MEH! Okay. That's all. I'm through.
+
+@minecraft:turtle
+lang: Turtle
+alias: MC Slowpoke
+alias: Lil Shell
+intro: Uhh... hello... I started this intro yesterday.
+intro: Wait... I'm getting... there... okay. Battle.
+win: I won? I'll... tell... everyone... by next week.
+win: Slow and steady. And, uhh... yeah. That's it.
+lose: Okay... I'll crawl home... see you... in a month.
+lose: Fine... I'll hide in my shell... and think about rhyming.
+=
+Uhh... yo... I'm a turtle, I am slow,
+I'm still on line one, did you know?
+I've got a shell, it's on my back,
+I lost my... wait, what's on my back?
+=
+I live a hundred years or more,
+I spent them all on, uhh... the shore.
+My eggs are in the sand, they're round,
+I came to rap, but... lost. Not found.
+
+
+@minecraft:zombie
+lang: Zombie
+alias: MC Rotten
+alias: Lil Brains
+intro: Uuurgh... I forgot my verse. And my name. And how to walk.
+intro: Braaains... no, wait. Rhymes. I'm here for rhymes. Uuurgh.
+win: Uuurgh! I won? I don't remember how. Uuurgh.
+win: Braaains... yeah. That's my victory speech.
+lose: Uuurgh... okay. I'll go stand in the sun. On purpose.
+lose: I lost? I'm dead anyway. Doesn't count.
+=
+Uuurgh, I'm a zombie, I am green,
+The greenest guy you've, uhh... seen.
+I walk with arms out, like a... yeah,
+I don't know why. They're just out there.
+=
+Brains, brains, I really want some brains,
+Or carrots, or, uhh... iron... chains?
+I knock your door, it's made of wood,
+Uuurgh, I forgot. That's... it. Good.
+
+@minecraft:skeleton
+lang: Bone
+alias: Big Bones
+alias: Lil Skelly
+intro: Yo, I've got a bow. Uhh... the arrows are somewhere.
+intro: Rattle rattle. That's my beat. I made it with my ribs.
+win: I won? I hit something? Cool. First time.
+win: Uhh, rattle. That's a happy rattle.
+lose: Okay... I'll go burn in the sun. I was gonna anyway.
+lose: Fine. Take my bones. Feed a dog. Whatever.
+=
+Yo, I'm a skeleton, I'm bones,
+I shoot my arrows... uhh, at stones.
+I missed you three times, that's a lot,
+But four's a charm. Or, uhh... it's not.
+=
+I've got no skin, I've got no meat,
+I've got these bones, and, uhh... feet.
+My ribs are cold, my skull is white,
+I'm, uhh... a skeleton. Goodnight.
+
+@minecraft:spider
+lang: Spider
+alias: MC Eight Legs
+alias: Lil Web
+intro: Hiss. Uhh, I've got eight eyes and I'm still lost.
+intro: I was on the ceiling. Fell off. Anyway, battle.
+win: Hiss! I won! All eight legs are dancing. Badly.
+win: Uhh, cool. I'll wrap that up. The win. In web.
+lose: Okay... I'll go climb a wall and cry from up there.
+lose: Fine. Take my string. Make a bow. Whatever.
+=
+Yo, I've got eight legs, count 'em, eight,
+Or, uhh, is it seven? Wait.
+I've got eight eyes and they see you,
+They see your shoes. Your shoes are blue.
+=
+I climb the wall, I climb so high,
+I'm, uhh, a spider. That's no lie.
+My web is sticky, so's my mouth,
+I'm going north. Or maybe south.
+
+@minecraft:slime
+lang: Slime
+alias: Lil Booger
+alias: MC Jelly
+intro: Blorp. Uhh... I bounced here. It took a while.
+intro: Hi, I'm a cube. A green one. That's all I've got.
+win: Blorp! I won! I'm gonna split from joy.
+win: Uhh, sticky win. Blorp.
+lose: Blorp... I'll split up into smaller, sadder cubes.
+lose: Okay. I'll go back to the swamp. It doesn't judge me.
+=
+Blorp, yo, I'm a cube, I'm green,
+The bounciest cube you've ever seen.
+I bounce up here, I bounce down there,
+Uhh, blorp... I bounce, like, everywhere.
+=
+Hit me once and there's two of me,
+Hit me again, now three. Or, uhh, three?
+I'm sticky, and I'm kinda wet,
+I haven't got a rhyme for that yet.
+
+@minecraft:villager
+lang: Hmm
+alias: MC Hmm
+alias: Big Emerald
+intro: Hmm. Uhh. Hmm. Battle? Hmm. Okay.
+intro: Hmm, I wrote a verse. Then I sold it. For one emerald.
+win: Hmm! I won! Hmm. Discount for me. From me.
+win: Hmm. Good. Hmm. Back to work.
+lose: Hmm... okay. Hmm. I'll go stand by my lectern.
+lose: Hmm. Bad trade. Very bad trade.
+=
+Hmm, yo, I'm a villager, hmm,
+I trade some stuff, it's, uhh... hmm.
+I sell you paper, wheat and bread,
+Hmm. That's my verse. That's what I said.
+=
+I sleep in bed when it gets dark,
+Hmm, I'm afraid of, uhh... a bark.
+The zombies come, I yell "hmm, hmm!"
+And shut my door. I'm, hmm... calm.
+
+@minecraft:husk
+lang: Desert Zombie
+alias: MC Sandman
+alias: Lil Jerky
+intro: Uuurgh... it's hot. Is it hot? I'm a husk, I can't tell.
+intro: I've got sand in my mouth. Sorry if the bars are crunchy.
+win: Uuurgh! I won! I'll celebrate with... more sand.
+win: Uhh, good. I'm thirsty. I'm always thirsty.
+lose: Uuurgh... I'll go back to the desert. It's sandy there.
+lose: Fine. I'm dry. I'm dry inside. Bye.
+=
+Uuurgh, I'm from the desert, hot,
+I'm made of sand. Or, uhh... I'm not.
+I'm like a zombie, but I'm brown,
+And I don't burn. I'm, uhh... in town.
+=
+I've got sand in my eyes and nose,
+And in my, uhh... between my toes.
+You touch me and you're hungry, yeah,
+I'm hungry too. Is there food there?
+
+@minecraft:stray
+lang: Frostbitten
+alias: Ice Bones
+alias: MC Frostbite
+intro: Brr. Uhh... it's cold. Did you bring a coat? No? Me neither.
+intro: I've got slowness arrows. And slowness bars. Sorry.
+win: Brr! I won! I'm gonna shiver about it.
+win: Uhh, cool. Get it? Cool. Because I'm cold.
+lose: Brr... okay. Back to the snow. It's cold there. Like me.
+lose: Fine. I'm frozen. I can't even feel the shame.
+=
+Brr, I'm a stray, I'm, uhh... cold,
+I'm made of ice and also old.
+My arrows make you kinda slow,
+Like me. I'm slow. Uhh... yeah. Snow.
+=
+I live where snowy things are white,
+And, brr, my teeth chatter at night.
+You've got a jacket? Can I... no?
+Okay. Then, uhh... I'll shoot you. Go.
+
+@minecraft:zombie_villager
+lang: Zombie Hmm
+alias: MC Hmm-Dead
+alias: Lil Rotten Dealer
+intro: Hmm-uuurgh... I was a trader. Now I'm... hmm. Battle?
+intro: Uhh, hmm, braaains... no, emeralds... no, battle. Hmm.
+win: Hmm-uuurgh! I won! Hmm. I don't know what that means anymore.
+win: Hmm... uuurgh. That's victory in two languages.
+lose: Hmm-uuurgh... okay. Maybe give me a golden apple. For the road.
+lose: Hmm... I forgot how to lose. And how to trade. Hmm.
+=
+Hmm-uuurgh, I used to trade,
+Now I just rot. Hmm. That's my grade?
+I sold you wheat for, uhh... a stick,
+Hmm, uuurgh. I'm kinda sick.
+=
+Hmm, cure me with an apple, gold,
+Uuurgh, this verse is getting old.
+I'm half a villager, half dead,
+Hmm. I forgot what else I said.
+
+@minecraft:silverfish
+lang: Silverfish
+alias: Lil Scales
+alias: MC Itchy
+intro: Shhh... uhh, hi. I'm small. Like, really small. Hi.
+intro: I came out of a block. I can go back. Should I go back?
+win: Shhh! I won! I'm gonna tell the other blocks.
+win: Uhh, cool. Tiny win. For a tiny guy.
+lose: Shhh... okay. Back into the stone. Nobody saw that.
+lose: Fine. I'm a bug. What did you expect?
+=
+Shhh, yo, I'm a silverfish, I'm grey,
+I'm in the wall, I, uhh... stay.
+I'm really small, like, really tiny,
+My back is shiny. Kinda... shiny.
+=
+You break a block and there I am,
+I'm, uhh... a bug. That's... yeah. Bam.
+I bite your toes, it doesn't hurt,
+Shhh. Wait. Is this a stone or dirt?
+
+@minecraft:wandering_trader
+lang: Trader
+alias: Llama Hustler
+alias: MC Markup
+intro: Uhh, good day. I'm selling things. Also battling. Also things.
+intro: Hi. I got lost. I'm always lost. That's the job.
+win: Oh, I won? Uhh... want to buy a seashell? To celebrate?
+win: Good day! Very good day. For me.
+lose: Ah. Well. I'll drink a potion and disappear now. Bye.
+lose: Fine. My llamas saw that. They'll never respect me again.
+=
+Uhh, good day, I'm wandering around,
+I've got some stuff, I've got, uhh... ground?
+I'll sell a fish for emeralds, five,
+Is that a lot? I'm... still alive.
+=
+My llamas spit, I don't know why,
+I've got a potion, uhh... a guy?
+I'm here at noon and gone at night,
+I'm lost again. Is this... the right?
+
+
+@minecraft:creeper
+lang: Creeper
+alias: MC Kaboom
+alias: Lil Ssss
+intro: Ssss... uhh, sorry, that wasn't a fuse. I'm just nervous.
+intro: Ssss... come closer. No, closer. I want a hug. That's normal.
+win: Ssss... I won! I'd explode from joy, but I'm saving it.
+win: Ssss... uhh, boom? Is that what winners say?
+lose: Ssss... okay. I'll go explode alone. In the bushes. Quietly.
+lose: Fine. I didn't even get to go boom. Worst day ever.
+=
+Ssss, I'm a creeper, I am green,
+I'm like a cactus, but, uhh, mean.
+I walk up slow, I hug, I blow,
+Uhh, wait, that's spoiling it. Oh no.
+=
+I creep around your house at night,
+I'm scared of cats. That's... not polite.
+Your house is wood, it's kinda nice,
+I'll blow it up. Or... think twice.
+=
+Ssss, my fuse is lit, it's going,
+Ssss, uhh... ssss... it's slowly... going.
+You run away, that's smart, I guess,
+I'm, uhh, a creeper. Nothing less.
+
+@minecraft:witch
+lang: Witch
+alias: Madam Potion
+alias: MC Brew
+intro: Hee-hee-hee! Uhh, wait, which potion was the rap one?
+intro: I brewed a potion of good bars. It tasted bad. Hee-hee.
+win: Hee-hee! I won! Must've been the right potion.
+win: Hee-hee... uhh, I'll go stir something now.
+lose: Hee... I drank the wrong one. That was the potion of losing.
+lose: Fine. Back to my hut. My cat won't look at me either.
+=
+Hee-hee, I'm a witch, I've got a pot,
+It's full of stuff, and stuff is hot.
+I put a spider eye in there,
+And, uhh, some sugar. And a hair.
+=
+I throw a potion, splash, it's green,
+Or purple? Uhh, it's in between.
+You're poisoned now, or maybe slow,
+Or healed. Oh no. I didn't know.
+=
+My hut is on some sticks in water,
+I'd have a broom, but I forgot her.
+My cat is black, he's kinda rude,
+Hee-hee, your rap's like, uhh... bad food.
+
+@minecraft:drowned
+lang: Gurgle
+alias: MC Glug-Glug
+alias: Lil Trident
+intro: Blub... uhh, I can't hear you, I've got water in my ears.
+intro: Glug glug. Sorry, that's how I clear my throat. Battle.
+win: Blub! I won! I'll go tell the fish. They won't care.
+win: Uhh, blub. That's a winning blub.
+lose: Blub... okay. I'll sink. I'm good at sinking.
+lose: Fine. Keep your boat. I don't even like boats.
+=
+Glug, I'm a drowned, I'm from the deep,
+I'm wet all day, I'm wet asleep.
+I've got a trident... wait, I don't,
+I've got a fish. It's, uhh... it won't.
+=
+Blub-blub, I walk along the sand,
+Down underwater. Hold my hand?
+You're in a boat, I'm, uhh, below,
+I'll bite your boat. Or not. Dunno.
+=
+I've got a shell, I found it there,
+It's in my hand, it's, uhh... somewhere.
+You came to swim? The water's cold,
+And so's my rap. Uhh... and it's old.
+
+@minecraft:piglin
+lang: Piglin
+alias: Gold Oink
+alias: MC Barter
+intro: Hrrr-oink! Uhh, is that gold? No? Then why are we talking?
+intro: Oink. I was dancing. You interrupted. Battle now, I guess.
+win: Oink-ha! I won! Do I get gold for that? I want gold.
+win: Hrrr... uhh, shiny. That's how winning feels.
+lose: Hrrr... okay. Throw me one ingot so I feel better.
+lose: Fine. I'll go dance with my gold. My gold doesn't rap.
+=
+Oink, I love gold, gold is great,
+I'd marry gold. Uhh... on a date?
+You don't have gold, that makes me mad,
+Hrrr-oink... gold. Gold. Gold. That's sad.
+=
+I've got a crossbow, also, uhh,
+A sword? I'm not sure which. Or who.
+I'll trade you gravel for a bar,
+Hrrr. Gravel's good. It goes far.
+=
+I live in the Nether, it is red,
+And hot, and lava. Like I said.
+Your boots are iron, that's a crime,
+Oink! Uhh, gold. I'm out of rhyme.
+
+@minecraft:hoglin
+lang: Hoglin
+alias: Big Boar
+alias: MC Ram
+intro: HRAA! Uhh... I forgot what I wanted to say. HRAA!
+intro: I don't do words much. Mostly I push things.
+win: HRAA! Won! I'll push something to celebrate.
+win: Uhh, HRAA. Yeah. That's the speech.
+lose: Hraa... okay. I'll go eat a mushroom. A sad one.
+lose: Fine. I'm scared of blue mushrooms anyway.
+=
+HRAA, I'm a hoglin, I am big,
+I'm like a pig, but... bigger pig.
+I push you up, you fall back down,
+Uhh, HRAA. I've got no more. I'm brown.
+=
+I live in crimson woods, they're red,
+The trees are mushrooms. Like I said.
+You're small and weird and, uhh, you smell,
+Like flowers. Hraa. I like that. Well.
+=
+I'm scared of fungus when it's blue,
+I'm also, uhh... scared of you.
+Wait, no, I'm not, I'm tough and wide,
+HRAA! I'll go... hide inside.
+
+@minecraft:ghast
+lang: Ghast
+alias: Lil Crybaby
+alias: MC Fireball
+intro: Waaah! Sorry, I'm not sad. That's just my voice.
+intro: Uhh... I made a fireball for you. It's handmade.
+win: Waaah! I won! These are happy tears! I think!
+win: Uhh, waaah. That's me cheering.
+lose: Waaah! See? This is why I cry all the time.
+lose: Fine. Take a tear. It's free. I have so many.
+=
+Waaah, I'm a ghast, I'm big and white,
+I cry all day and also night.
+I shoot a fireball, it goes,
+Uhh... somewhere. Nobody knows.
+=
+I've got these legs that hang down there,
+I don't know why. I float in air.
+You hit my fireball back? That's mean,
+Waaah! That's the meanest thing I've seen.
+=
+I'm like a cloud, but, uhh... sad,
+The saddest cloud you've ever had.
+My tears make potions. That's a fact.
+Waaah... I forgot the rest. That's that.
+
+@minecraft:shulker
+lang: Shulker
+alias: MC Box
+alias: Lil Levitation
+intro: Click. Uhh... I opened. Was I supposed to? Click.
+intro: Hi. I'm a box. I live in a wall. Life's weird.
+win: Click! I won! I'll close and open about it.
+win: Uhh, click-click. That's applause.
+lose: Click... okay. I'll close. And stay closed. Forever. Maybe.
+lose: Fine. I didn't want to come out today anyway.
+=
+Click, I open, click, I close,
+Uhh, I'm a box. That's how it goes.
+I shoot a bullet, then you float,
+Up like a... uhh... flying goat.
+=
+I'm purple, I live in the End,
+I've got a wall, it's my best friend.
+Inside my shell there's, uhh, a face,
+It's kinda small. It's in a place.
+=
+You float up high and then you drop,
+And that's the trick. That's all. Full stop.
+Click-click, I'm open, now I'm not,
+I'm, uhh, closed. Okay, that's all I've got.
+
+@minecraft:magma_cube
+lang: Magma
+alias: Lil Lava Bun
+alias: MC Hop-Hop
+intro: Hop! Uhh, hot! Hop! Sorry, I can't sit still. Hot floor.
+intro: I'm like a slime, but spicy. That's my whole intro.
+win: Hop-hop! I won! I'm gonna bounce till I melt.
+win: Uhh, sizzle. That's how we say "good game".
+lose: Psssh... okay. I'll cool off. In a corner.
+lose: Fine. I'm a rock now. Don't talk to me.
+=
+Hop, I'm a magma cube, I'm hot,
+I jump a lot, I like to... hop.
+I'm made of lava, kinda, yeah,
+Hop-hop, uhh... I'm everywhere.
+=
+I split in two, in four, in eight,
+In sixteen? Uhh... I'll calculate.
+You hit me, I get small and cute,
+Hop-hop! I'm on your... boot.
+=
+I live in the Nether, it's like me,
+It's hot and red, as you can see.
+You're cold and, uhh... kinda blue,
+Hop! Wait. What was I... oh, you.
+
+@minecraft:wither_skeleton
+lang: Withered
+alias: Don Black Bones
+alias: MC Withered
+intro: I'm tall, I'm black, I've got a sword. Uhh... that's it, I think.
+intro: I'm from the fortress. Uhh, it's made of bricks. Nether bricks.
+win: I won. Uhh. I don't know what to say. I'm tall?
+win: Withered. Wait, who? You. Yeah. You.
+lose: Okay. Take my skull. Everybody wants it. Not sure why.
+lose: Fine. I'll go stand in the fortress. Tall. Sad. Tall.
+=
+I'm tall, I'm black, I've got a blade,
+It's made of stone. It's... handmade.
+I hit you once, you wither, see,
+Your hearts go black. Uhh, like me.
+=
+I live inside a fortress, big,
+I'm not a piglin, not a pig.
+I'm a skeleton, but, uhh, dark,
+Like coal. I'm coal. I've got no spark.
+=
+My skull is rare, they want my skull,
+Three skulls, a Wither. Pretty dull?
+No, wait, that's scary. Uhh, beware,
+You'll wither... somewhere... over there.
+
+@minecraft:guardian
+lang: Fish
+alias: MC Laser
+alias: Lil Spikes
+intro: Blub. I'm looking at you. With my eye. My one eye. Uhh... battle.
+intro: Uhh, my laser is charging. It takes a while. Talk amongst yourselves.
+win: Blub! I won! I'll go swim in a circle about it.
+win: Uhh, zap. That's a winner's zap.
+lose: Blub... okay. I'll close my eye and pretend it didn't happen.
+lose: Fine. My laser missed. And my bars missed.
+=
+Blub, I'm a guardian, I'm a fish,
+I've got one eye. That's... uhh... my wish?
+I live inside a temple, deep,
+I've got some spikes. I, uhh... sleep.
+=
+My laser charges, beep-beep-beep,
+It's, uhh, still charging. Count some sheep.
+It's almost ready, wait, hold on,
+Blub. Zap! Oh wait, you're... gone?
+=
+I've got some spikes, they come out, see,
+You hit me, then you hit... you? Me?
+Uhh, you get hurt if you attack,
+Blub. Don't. Or do. I'll hit you back.
+
+
+@minecraft:enderman
+lang: Ender
+alias: MC Don't Look
+alias: Lil Teleport
+intro: Hrrm... don't look at me. Uhh, okay, you can look. I'm shy.
+intro: I took a block from your house. A grass block. I don't know why.
+win: Hrrm! I won! I'll teleport around a bit. Out of joy.
+win: Uhh, hrrm. I'll put your block back. Probably not.
+lose: Hrrm... okay. I'll teleport somewhere. Anywhere. Bye.
+lose: Fine. It's gonna rain anyway. I hate rain.
+=
+Hrrm, I'm an enderman, I'm tall,
+I take your blocks, I take them all.
+Well, one. A dirt one. And a flower,
+Uhh... I've been holding it an hour.
+=
+Don't look me in the eyes, okay?
+Uhh, now you looked. Ugh. Go away.
+No, wait, come back, I'll... teleport,
+Hrrm, I'm behind you. Sorry. Short.
+=
+I hate the rain, I hate the sea,
+I hate when people look at me.
+I'm kinda tall, my legs are thin,
+Uhh, hrrm... where did this begin?
+
+@minecraft:phantom
+lang: Phantom
+alias: MC Insomnia
+alias: Lil Nightlight
+intro: Shriek! Uhh... you haven't slept, so... here I am. Hi.
+intro: I'm your nightmare. Kind of. I'm small though. Shriek.
+win: Shriek! I won! Now go to sleep, please.
+win: Uhh, good. I'll fly in circles. That's what I do.
+lose: Shriek... okay. The sun's coming up anyway. I'm burning. Ow.
+lose: Fine. Just sleep next time, and we won't have to do this.
+=
+Shriek, I'm a phantom, blue and flat,
+I fly around. I'm like a bat.
+But bigger. And I've got, uhh, wings,
+And teeth. And other flying things.
+=
+You didn't sleep for three whole nights,
+So now I come, and, uhh... bites.
+I bite you once, I fly away,
+Then I come back. That's... every day.
+=
+I dive at you, I miss, I swoop,
+I fly back up and do a loop.
+Uhh, I'm a nightmare, that's my thing,
+Go sleep. I'm tired. Shriek. Ding.
+
+@minecraft:pillager
+lang: Raider
+alias: MC Crossbow
+alias: Big Raid
+intro: Hrrm. Uhh, we're raiding. They told me to say something scary. Boo.
+intro: My crossbow's loaded. I think. Let me check. Yeah. Mostly.
+win: Ha! I won! I'll tell the captain. He'll give me... nothing.
+win: Uhh, raid successful? Is that how this works?
+lose: Hrrm... okay. Fall back. That's me. I'm falling back.
+lose: Fine. I'll go stand at the outpost and look grumpy.
+=
+Hrrm, I'm a pillager, I'm grey,
+I raid the village every day.
+Well, not each day. On, uhh, a Tuesday,
+Or when the captain says. Like... newsday.
+=
+My crossbow goes click-clack, it's cool,
+I shoot the bolts, uhh... at a pool?
+I'm grumpy, that's my face, it's stuck,
+I don't know why. Hrrm. Bad luck.
+=
+We've got a banner, it's like... grey,
+And white, and has a face. Hooray?
+We've got a ravager, it's big,
+Hrrm. I ride it. Like a pig.
+
+@minecraft:vindicator
+lang: Axe
+alias: Johnny Axe
+alias: MC Chopper
+intro: I've got an axe. Uhh... that's my whole personality.
+intro: My name is Johnny. Uhh, here's Johnny? Is that the line?
+win: Johnny wins! Uhh, that's me. I'm Johnny.
+win: Chop chop. That's my celebration.
+lose: Okay. Johnny's going home. To the mansion. Sad Johnny.
+lose: Fine. I'll go chop a door. To feel something.
+=
+I'm Johnny, and I've got an axe,
+I chop the doors, I chop the, uhh... wax?
+I live inside a mansion, big,
+I chop the trees. I chopped a... twig.
+=
+Here's Johnny! That's my line, it's mine,
+I chop your door, uhh... that's the line.
+I'm angry all the time, it's weird,
+I don't know why. And I've got no beard.
+=
+My axe is iron, that's not gold,
+I'm grumpy, and I'm, uhh... old?
+I'm not old. I'm grey. It's cool.
+Hrrm, Johnny's... going back to school.
+
+@minecraft:blaze
+lang: Blaze
+alias: MC Heat
+alias: Lil Spark
+intro: Fwoosh! Uhh, sorry, that's just my breathing. I'm on fire.
+intro: I spin. That's my move. I've got one move. Spinning.
+win: Fwoosh! I won! I'll spin faster. Out of joy.
+win: Uhh, hot win. Like me. I'm hot.
+lose: Psssh... okay. I'll go spin somewhere colder. Wait, no.
+lose: Fine. Someone throw a snowball. Get it over with.
+=
+Fwoosh, I'm a blaze, I spin, I burn,
+I've got these rods, they turn and turn.
+I shoot three fireballs, one, two, uhh,
+And three. Wait, did I count to two?
+=
+I'm yellow, kinda orange, bright,
+I float around and give off light.
+You need my rod to make a brew,
+Uhh, fwoosh. And I don't need you.
+=
+I live inside a fortress, hot,
+The spawner spawns me. Like a pot?
+I'm scared of snow, it makes me cry,
+Fwoosh... uhh, steam comes out. Bye.
+
+@minecraft:piglin_brute
+lang: Brute
+alias: Big Brute
+alias: MC Battleaxe
+intro: Hrrgh. I don't take gold. I don't take... uhh, questions.
+intro: I'm a guard. I guard. That's what I do. Hrrgh. Battle.
+win: Hrrgh. Won. Back to guarding.
+win: Uhh, hrrgh. Good. Hrrgh.
+lose: Hrrgh... okay. Guard's on break.
+lose: Fine. Hrrgh. Don't tell the others.
+=
+Hrrgh, I'm a brute, I've got an axe,
+It's golden, and, uhh... it attacks.
+I don't want gold, I don't want stuff,
+I hit you. Hrrgh. That's enough.
+=
+I guard the bastion, that's my job,
+I stand all day, I'm like a... knob.
+No, not a knob. A guard. A wall.
+Hrrgh. I don't talk much at all.
+=
+I hit you once, I hit you twice,
+I hit you. Hitting's... very nice.
+Hrrgh, my brain is kinda small,
+But, uhh, my axe is big. That's all.
+
+@minecraft:evoker
+lang: Evoker
+alias: MC Fangs
+alias: Lil Totem
+intro: I summon fangs. And vexes. And, uhh... awkward silence. Like now.
+intro: Ahem. Rise, my fangs! ...Okay, they're slow today.
+win: Ha! I won! I'll summon a vex to clap for me.
+win: Uhh, fangs out. That's a smile, for fangs.
+lose: Hmm. Okay. I'll drop my totem. Here. Don't lose it.
+lose: Fine. My vexes are laughing at me. Little bastards.
+=
+I am an evoker, I do spells,
+I summon fangs, and, uhh... bells?
+No, not bells. I summon vex,
+They're little guys. They're, uhh, complex.
+=
+I raise my arms, the fangs come up,
+Out of the ground, like, uhh... a cup?
+They snap your feet, it's really cool,
+I learned it in, uhh... magic school.
+=
+I've got a totem, it's like gold,
+It saves your life, or so I'm told.
+I wave my hands, I make a sound,
+Uhh... the fangs went back in the ground.
+
+@minecraft:zoglin
+lang: Zoglin
+alias: Baby Zomboar
+alias: MC Rot
+intro: HRRAAA! Uhh... where am I? Who are you? HRRAAA!
+intro: I'm a zombie pig. Or a pig zombie. I forget which.
+win: HRRAA! I won? I forgot I was battling. Cool.
+win: Uhh, hrraa. Good. Who are you again?
+lose: Hrraa... okay. I'll go rot somewhere.
+lose: I forgot what I was gonna say. And I lost. Hrraa.
+=
+HRRAA, I'm a zoglin, I am mad,
+I'm mad at, uhh... the brain I had?
+I had a brain, it rotted out,
+Hrraa! What is this all about?
+=
+I was a hoglin, now I'm green,
+The rottenest pig you've ever seen.
+I push you, push the trees, the air,
+Uhh... hrraa. I push, like, everywhere.
+=
+I hit my friends, I hit the stones,
+I hit myself. It hurts my bones.
+Hrraa, I don't remember why,
+I'm, uhh... a zoglin. Hi. Bye.
+
+@minecraft:iron_golem
+lang: Iron
+alias: Big Iron
+alias: MC Security
+intro: Uhh, hello. I protect the village. And I give flowers. Here, a flower.
+intro: I am iron. I am big. Uhh, I don't know rhymes, I know punching.
+win: I won. Uhh... here's another flower.
+win: Good. The villagers can stop hiding behind me now.
+lose: Okay... I'll go stand by the well and think.
+lose: Fine. Don't hit the villagers, okay? That's all I ask.
+=
+I am a golem made of iron,
+My best friend is a, uhh... lion?
+No, villagers. I love them all,
+I'm, uhh, really big and tall.
+=
+I've got a poppy in my hand,
+I give it to the kids. It's... grand.
+I throw you up into the sky,
+And then you fall. Uhh... bye.
+=
+I've got some cracks, I'm getting old,
+I'm made of iron, so I'm told.
+Four iron blocks and one, uhh, pumpkin,
+And that's me. I'm, uhh... a... something.
+
+
+@minecraft:warden
+lang: Deep Dark
+alias: MC I Hear You
+alias: Big Deep
+intro: Shhh... I can't see you. But I hear your knees shaking.
+intro: Rustle, step, breath. I know where you are, noob.
+win: I'm blind, and you still couldn't hit me.
+win: Silence. The best sound after your rap.
+lose: Going back underground... don't make noise, please. At least now.
+lose: I didn't see you win. But I fucking heard it.
+=
+I can't see you, but I hear,
+You rustle like a mouse in fear.
+Your heartbeat thumping, boom, boom,
+I follow it straight to your tomb.
+=
+Step on sculk, and here I come,
+Noob, you're fucked. Now play dumb.
+Darkness is my gift to you,
+And your torch? A stub. You're through.
+=
+You came down here to loot and steal,
+You'll leave a corpse. That's the deal.
+Sonic boom right through the wall,
+Find a backup, noob. You'll fall.
+=
+I don't need eyes to see,
+I hear your tears fall, one, two, three.
+Thought you'd sneak by nice and slow?
+Fuck no. I'm everywhere below.
+
+@minecraft:ravager
+lang: Ravager
+alias: MC Wreck
+alias: Big Bull
+intro: RRRAAA! I trample fields, villages, and guys like you.
+intro: I'm the battering ram of the raid. You're a carrot patch.
+win: I trampled you and didn't even notice. Hurts, huh?
+win: RRRA! Was a noob, now a lawn.
+lose: Rrr... fine, I'll go to the pen. By myself. No leash.
+lose: I got stunned. Emotionally too, I think.
+=
+I trample leaves, I trample crops,
+A tank with no brakes, no stops.
+One roar from me and you go deaf,
+One step, your final breath.
+=
+A pillager sits on my back,
+And you're already dead. Fade to black.
+Your harvest's mashed, your field is through,
+This game don't need a fuck like you.
+=
+I'm the hammer, you're the nail,
+Uninvited guest. You fail.
+A ton of muscle, rage, and hate,
+And you're a shit stain on a plate.
+=
+Rrraa! Your walls turn into dust,
+Your house is scrap, a pile of rust.
+Ten villages I've trampled flat,
+You're number eleven. Picture that.
+
+@minecraft:elder_guardian
+lang: Ancient Fish
+alias: Grandpa Laser
+alias: MC Fatigue
+intro: Mining Fatigue for you, noob. Now dig as slowly as you think.
+intro: I'm older than your world and smarter than everyone born in it.
+win: I'll show up in front of your eyes tonight. You know how.
+win: In my day, noobs at least drowned with dignity.
+lose: Fine... take the sponges. At least wipe your tears with them.
+lose: Getting old... back in my day I'd drown you in a second.
+=
+My face is filling up your screen,
+You jumped. The scariest thing you've seen.
+Dig now like a turtle, slow,
+Shaking from the fear below.
+=
+In my day, noobs had more brains,
+You're dumber than rocks, fuck, it's plain.
+Came for a sponge? Well, take it, then,
+You'll drown from the inside. Amen.
+=
+Ancient guardian of the deep,
+You're a bubble. Go to sleep.
+Water is my throne, my home,
+You'll float up later, all alone.
+=
+You hit me, and it barely stings,
+You'll die, bitch, and lose your things.
+A thousand years down in the dark,
+You're dust upon my rock. No mark.
+
+@minecraft:wither
+lang: Three-Headed
+alias: MC Three Heads
+alias: Big Wither
+intro: You summoned me yourself, noob. Three heads, and all three hate you.
+intro: I exploded the moment I was born. Imagine what happens in a battle.
+win: Three heads, and all three are laughing.
+win: No Nether Star for you. Take the shame instead. I've got plenty.
+lose: Fine... take the star. Build a beacon, so everyone sees your win.
+lose: Three heads, and not one figured out how to beat you.
+=
+I have three heads, count them, three,
+You have half a head, I see.
+You summoned me yourself, you clown,
+Now run, everyone, underground!
+=
+I was born and all caught fire,
+You're an ember in the pyre.
+Catch my blue skull, take the hit,
+You thought you'd win, bitch? Holy shit.
+=
+I'm the end of everything,
+You aren't worth a single thing.
+Your hearts are black, they're turning dark,
+Black like your dreams, without a spark.
+=
+Want the Nether Star? Get real,
+That's not your league, that's not your deal.
+Three heads, three opinions, true,
+All three agree: your rap is shit, dude.
+
+@minecraft:ender_dragon
+lang: Dragon
+alias: Final Boss
+alias: MC The End
+intro: You walked the whole game to reach me, noob. And you brought this?
+intro: Welcome to the End. Only credits after this. And you won't see them.
+win: No credits. You don't even deserve those.
+win: Fall into the void. It's been waiting for you.
+lose: Fine... take the egg. Just don't drop it in the void, like everything else.
+lose: Beautiful... the credits are rolling, and my name isn't in them.
+=
+You played the whole game for me,
+To fall into the void, I see.
+You shoot the crystals with your bow,
+And miss them, noob. Boring show.
+=
+One flap of wings, and off you fly
+Into the void. Fuck, why so shy?
+Want my egg? Well, come and try,
+Touch it and it jumps. Goodbye!
+=
+I'm the last chapter of the tale,
+You're a weed. You're bound to fail.
+A hundred hours played, and now
+The noob stands gaping. Holy cow.
+=
+Waiting for the credits? Fuck no,
+The credits will be all my show.
+The portal home is closed for good,
+You're stuck here, noob, forgotten. Good.
+
+
+
+@default_1
+lang: Critter
+alias: Lil Beast
+alias: MC Critter
+intro: Uhh, hi. I'm a... animal. Not sure which. Battle?
+intro: Mom said don't talk to strangers. Uhh. Hi, stranger.
+win: I won? Uhh... I'm telling Mom!
+win: Squeak! That's a happy squeak.
+lose: Okay. I'm going home. To Mom.
+lose: Aw. I forgot my second verse. Again.
+=
+Uhh, yo, I'm small, I'm, uhh, a thing,
+I've got a tail. Or maybe a wing.
+I'm cute, that's what everybody said,
+I'm hungry. Uhh... I want some bread.
+=
+I live in grass, the grass is green,
+I'm, uhh, the smallest guy you've seen.
+You're really big, that's kinda rude,
+Uhh, squeak. Do you have any food?
+
+@default_2
+lang: Mob
+alias: MC Creature
+alias: Lil Mob
+intro: Uhh... I crawled out of the dark. It was dark. Very dark.
+intro: Grr. Uhh, that's my scary noise. Is it working?
+win: Grr! I won! Uhh, I'll go back to the dark to celebrate.
+win: Uhh, good. Dark wins. Again. Sometimes.
+lose: Okay... back into the dark. Nobody saw. It's dark.
+lose: Fine. I'll go bump into a torch.
+=
+I crawled out of the dark at night,
+And, uhh, I'm scared of torches. Light.
+I'm kinda scary, kinda not,
+Grr. That's, uhh... all I've got.
+=
+I'm not the main bad guy, I'm small,
+Uhh, medium. I'm medium tall.
+You've got a sword, I've got, uhh, hands,
+Grr. And feet. I've got some... plans.
+
+@default_3
+lang: Mob
+alias: MC Midtier
+alias: Big Mob
+intro: Uhh, you don't know me. I don't know me either. Let's go.
+intro: I'm just passing through. Uhh, which way is out?
+win: I won. Uhh, okay. Didn't plan that far.
+win: Nothing personal. Uhh... it was a little personal.
+lose: Fine. I'll pass through somewhere else.
+lose: Okay. Nobody knows my name, so nobody will know I lost.
+=
+You don't know who I am, that's fine,
+I'm just a guy. Uhh... that's my line.
+I came from nowhere, here I stand,
+I've got a... thing. It's in my hand.
+=
+I'm like a shadow on the wall,
+But, uhh, a shadow kinda small.
+You've got some armor, that's okay,
+I've got... uhh... a really bad day.
+
+@default_4
+lang: Mob
+alias: MC Serious
+alias: Big Threat
+intro: I'm serious. Uhh... I'm serious. I'm being serious.
+intro: I'm not here for loot. Uhh, I'm here for... I forgot. You.
+win: Weak. Uhh, you. Not me. I'm strong.
+win: Serious win. Uhh, I'll write it down.
+lose: Okay. I'm leaving. Seriously. Bye.
+lose: Fine. I'll be serious somewhere else.
+=
+I'm fast and mean, I'm serious too,
+I'm, uhh, more serious than you.
+I've got a face, it doesn't smile,
+It's stuck like that. It's been a while.
+=
+You thought this would be easy? Ha!
+Uhh, wait, it is? Then... blah blah blah.
+I hit you hard, I hit you twice,
+I'm serious. Uhh... not nice.
+
+@default_5
+lang: Boss
+alias: Boss of Bosses
+alias: MC Finale
+intro: I'm the last thing you'll see in this world. Not counting the credits.
+intro: Thousands of noobs came here. None of them left.
+win: Another one. I'll add you to the collection.
+win: You were brave. Stupid, but brave.
+lose: Impossible... I'll be back. I always come back.
+lose: You beat me. Remember this day. There won't be another.
+=
+I'm the thunder in the night,
+Sharpen that sword with all your might.
+Hundreds came here just like you,
+Today you're number one-oh-two.
+=
+I don't forgive a single slip,
+So wipe that smile off your lip.
+You'll lie here, bitch, in the dirt,
+Where all your pride goes. That will hurt.

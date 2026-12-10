@@ -1,0 +1,248 @@
+
+Freestyle Battle ("Фристайл") — Proprietary License
+Copyright (c) 2026 VKM. All Rights Reserved.
+
+================================================================
+EN — All Rights Reserved
+================================================================
+
+This software, including all source code, compiled binaries, assets
+(textures, sounds, models, configuration files) and accompanying
+materials (collectively, "the Mod"), is the exclusive intellectual
+property of VKM.
+
+The Mod is licensed, not sold. Any use not expressly permitted by
+this license is prohibited.
+
+----------------------------------------------------------------
+OFFICIAL SOURCES
+----------------------------------------------------------------
+The Mod is officially distributed only through:
+  - https://t.me/vkmmods_bot
+  - project pages published by the author's official accounts:
+      CurseForge: https://www.curseforge.com/members/vkm_mods/projects
+      Modrinth:   https://modrinth.com/user/VKM
+
+Any copy hosted anywhere else is unauthorized.
+
+Author / Copyright holder:
+    VKM
+
+Authorized representative for permissions, translations, licensing
+inquiries and takedown correspondence (not the developer):
+    Telegram: https://t.me/kdmfyz
+    E-mail:   denisgradeshow@gmail.com
+
+----------------------------------------------------------------
+PERMITTED without additional permission:
+----------------------------------------------------------------
+1. Playing the Mod in singleplayer, over LAN, and on private or
+   public servers, as long as the server is not a Commercial
+   Server (see definition below).
+2. Using the Mod together with any other mods in your own game
+   installation.
+3. Transferring an unmodified copy of the Mod, alone or as part of
+   your own game installation, to third parties free of charge,
+   directly as a file in a private message. Transfer through
+   websites, file hosts, cloud storage links, channels, group chats
+   or any other download service is not permitted (see Prohibited,
+   items 1 and 2).
+4. Recording, streaming and publishing videos featuring the Mod,
+   including monetized content (ads, donations, sponsorships,
+   channel memberships), provided the video or stream description
+   names the Mod and links to an official source.
+
+----------------------------------------------------------------
+PROHIBITED without prior written permission from the author or
+the authorized representative:
+----------------------------------------------------------------
+1. Re-uploading, mirroring or publishing the Mod, in whole or in
+   part, anywhere other than the official sources — including
+   websites, file hosts, third-party pages on CurseForge, Modrinth
+   or any other platform, Discord servers, Telegram channels and
+   chats, and torrent networks.
+2. Publicly distributing the Mod as part of any modpack,
+   collection or archive, except modpacks that download the Mod
+   from an official source.
+3. Running the Mod on a Commercial Server.
+4. Decompiling, disassembling, reverse engineering or modifying
+   the Mod, except to the extent applicable law expressly permits
+   this regardless of this license.
+5. Creating forks, ports, addons, patches or extensions for the
+   Mod, or any other derivative works based on it.
+6. Creating resource packs or any other content that replaces or
+   alters the Mod's textures, models, sounds or other assets.
+7. Translating the Mod into other languages. Translations are made
+   only in agreement with the author — contact the authorized
+   representative.
+8. Selling the Mod or access to it, or collecting payments using
+   the Mod's name or branding (including donations for "updates" or
+   "support" of the Mod).
+9. Presenting the Mod or any part of it as your own work, or
+   impersonating the author (VKM) or the authorized representative
+   on any platform in connection with the Mod.
+10. Removing, altering or obscuring this license, copyright notices
+    or author attribution within the Mod files.
+
+----------------------------------------------------------------
+COMMERCIAL SERVER — DEFINITION
+----------------------------------------------------------------
+A "Commercial Server" is any server, including event servers and
+servers made for recording videos or streams, where players can pay
+money or anything of monetary value — directly, through donations,
+or through paid subscriptions (Boosty, Patreon, YouTube or Twitch
+memberships and similar) — to get access to the server, or to get
+in-game items, ranks, privileges, cases, currency or any other
+in-game advantage.
+
+----------------------------------------------------------------
+NO WARRANTY
+----------------------------------------------------------------
+The Mod is provided "AS IS", without warranty of any kind. To the
+maximum extent permitted by law, the author is not liable for any
+damage arising from the use of the Mod, including game crashes and
+loss of worlds or other data.
+
+----------------------------------------------------------------
+TERMINATION
+----------------------------------------------------------------
+Any violation of this license automatically terminates all
+permissions granted by it.
+
+----------------------------------------------------------------
+ENFORCEMENT
+----------------------------------------------------------------
+Violations of this license will be pursued under the copyright law
+of the country where the infringement occurs, including the Berne
+Convention and the US Digital Millennium Copyright Act (DMCA).
+
+DMCA takedown notices and other formal correspondence should be
+directed to the authorized representative listed above.
+
+================================================================
+RU — Все права защищены
+================================================================
+
+Данное программное обеспечение, включая весь исходный код,
+скомпилированные бинарные файлы, ресурсы (текстуры, звуки, модели,
+конфигурационные файлы) и сопутствующие материалы (далее — "Мод"),
+является исключительной интеллектуальной собственностью VKM.
+
+Мод предоставляется по лицензии, а не продаётся. Любое
+использование, прямо не разрешённое данной лицензией, запрещено.
+
+----------------------------------------------------------------
+ОФИЦИАЛЬНЫЕ ИСТОЧНИКИ
+----------------------------------------------------------------
+Мод официально распространяется только через:
+  - https://t.me/vkmmods_bot
+  - страницы проектов, опубликованные с официальных аккаунтов автора:
+      CurseForge: https://www.curseforge.com/members/vkm_mods/projects
+      Modrinth:   https://modrinth.com/user/VKM
+
+Любая копия, размещённая в ином месте, является
+несанкционированной.
+
+Автор / правообладатель:
+    VKM
+
+Уполномоченный представитель по вопросам разрешений, переводов,
+лицензирования и обработки жалоб (не является разработчиком):
+    Telegram: https://t.me/kdmfyz
+    E-mail:   denisgradeshow@gmail.com
+
+----------------------------------------------------------------
+РАЗРЕШЕНО без дополнительного согласования:
+----------------------------------------------------------------
+1. Игра с Модом в одиночном режиме, по локальной сети (LAN), а
+   также на частных и публичных серверах, если сервер не является
+   Коммерческим сервером (см. определение ниже).
+2. Использование Мода вместе с любыми другими модами в своей
+   собственной игровой сборке.
+3. Бесплатная передача третьим лицам неизменённой копии Мода —
+   отдельно или в составе своей игровой сборки — напрямую файлом в
+   личных сообщениях. Передача через сайты, файлообменники, ссылки
+   на облачные хранилища, каналы, групповые чаты или любые иные
+   сервисы для скачивания не допускается (см. "Запрещено",
+   пункты 1 и 2).
+4. Запись, стриминг и публикация видео с Модом, в том числе
+   монетизированного контента (реклама, донаты, спонсорские
+   интеграции, платные подписки на канал), при условии, что в
+   описании видео или трансляции указано название Мода и ссылка на
+   официальный источник.
+
+----------------------------------------------------------------
+ЗАПРЕЩЕНО без письменного разрешения автора или уполномоченного
+представителя:
+----------------------------------------------------------------
+1. Повторная публикация, зеркалирование или перезалив Мода
+   целиком или частично в любых местах, кроме официальных
+   источников, — включая сайты, файлообменники, сторонние
+   страницы на CurseForge, Modrinth и любых других площадках,
+   Discord-серверы, Telegram-каналы и чаты, торрент-сети.
+2. Публичное распространение Мода в составе любых модпаков,
+   сборок или архивов, кроме модпаков, которые скачивают Мод из
+   официального источника.
+3. Использование Мода на Коммерческом сервере.
+4. Декомпиляция, дизассемблирование, реверс-инжиниринг или
+   модификация Мода, за исключением случаев, когда применимое
+   законодательство прямо разрешает это независимо от данной
+   лицензии.
+5. Создание форков, портов, аддонов, патчей или расширений для
+   Мода, а также любых иных производных работ на его основе.
+6. Создание ресурспаков или любого иного контента, заменяющего
+   или изменяющего текстуры, модели, звуки или другие ресурсы
+   Мода.
+7. Перевод Мода на другие языки. Переводы выполняются только по
+   согласованию с автором — обращайтесь к уполномоченному
+   представителю.
+8. Продажа Мода или доступа к нему, а также сбор платежей с
+   использованием названия или айдентики Мода (в том числе сбор
+   донатов на "обновления" или "поддержку" Мода).
+9. Выдача Мода или любой его части за свою работу, а также выдача
+   себя за автора (VKM) или уполномоченного представителя на любых
+   площадках в связи с Модом.
+10. Удаление, изменение или сокрытие данной лицензии, уведомлений
+    об авторских правах или указания авторства внутри файлов Мода.
+
+----------------------------------------------------------------
+КОММЕРЧЕСКИЙ СЕРВЕР — ОПРЕДЕЛЕНИЕ
+----------------------------------------------------------------
+"Коммерческий сервер" — любой сервер, включая ивент-серверы и
+серверы для записи видео или трансляций, на котором игроки могут
+заплатить деньги или что-либо, имеющее денежную ценность, —
+напрямую, через донаты или через платные подписки (Boosty,
+Patreon, спонсорство на YouTube или Twitch и аналогичные), — за
+доступ к серверу либо за внутриигровые предметы, ранги,
+привилегии, кейсы, валюту или любое иное игровое преимущество.
+
+----------------------------------------------------------------
+ОТКАЗ ОТ ГАРАНТИЙ
+----------------------------------------------------------------
+Мод предоставляется "КАК ЕСТЬ", без каких-либо гарантий. В
+максимальной степени, допустимой законом, автор не несёт
+ответственности за любой ущерб, возникший в результате
+использования Мода, включая вылеты игры и потерю миров или иных
+данных.
+
+----------------------------------------------------------------
+ПРЕКРАЩЕНИЕ ДЕЙСТВИЯ
+----------------------------------------------------------------
+Любое нарушение данной лицензии автоматически прекращает действие
+всех предоставленных ею разрешений.
+
+----------------------------------------------------------------
+ПРИВЛЕЧЕНИЕ К ОТВЕТСТВЕННОСТИ
+----------------------------------------------------------------
+Нарушения данной лицензии преследуются в соответствии с
+законодательством об авторском праве страны, в которой произошло
+нарушение, включая Бернскую конвенцию и Закон США об авторском
+праве в цифровую эпоху (DMCA).
+
+DMCA-уведомления о нарушениях и иную официальную корреспонденцию
+направлять уполномоченному представителю, указанному выше.
+
+================================================================
+SIGNATURE / СИГНАТУРА
+================================================================
+FRI-Mod-Signature: VKM-original-2026-vkmmods_bot

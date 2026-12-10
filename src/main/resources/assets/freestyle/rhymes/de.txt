@@ -1,0 +1,44 @@
+# German rhyme groups for the freestyle battle.
+# Format: level | words separated by spaces.
+1 | tag sag mag lag schlag frag trag
+1 | nacht macht lacht wacht pracht schlacht
+1 | sein mein nein rein klein fein wein
+1 | zeit weit breit streit kleid neid
+1 | licht nicht pflicht gesicht gericht
+1 | kopf topf tropf zopf
+1 | hand land stand wand brand
+1 | haus maus laus schmaus klaus
+1 | fisch tisch wisch misch
+1 | brot tod rot
+1 | kalt wald alt
+1 | mut blut gut hut flut
+1 | traum raum schaum baum
+1 | geist meist weist reist
+1 | mann kann plan bann
+1 | frau blau schau grau genau
+1 | kind wind sind rind
+1 | herz schmerz scherz
+1 | geld feld welt hält fällt
+
+2 | verstehen gehen stehen drehen
+2 | gefunden gebunden verschwunden
+2 | verlieren verführen spüren
+2 | erzählen fehlen stehlen
+2 | gewinnen sinnen rinnen
+2 | verloren geboren erfroren
+2 | zusammen flammen rammen
+2 | übertreiben bleiben treiben schreiben
+2 | aufstehen zugehen untergehen
+2 | durchdrehen umgehen vergehen
+2 | respektlos endlos hilflos
+2 | unbesiegbar unsichtbar wunderbar
+2 | unaufhaltsam grausam
+2 | unvergleichlich peinlich
+
+3 | unzerstörbar wunderbar sonderbar
+3 | unaufhaltsam grausam
+3 | unersetzlich verletzlich
+3 | unberechenbar wunderbar
+3 | überlegen entgegen
+3 | unvergesslich peinlich
+3 | unschlagbar wunderbar

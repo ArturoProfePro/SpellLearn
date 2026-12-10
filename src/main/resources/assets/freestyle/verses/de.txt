@@ -1,0 +1,102 @@
+# German default verses. Mobs without their own German section use these.
+# This keeps every battle playable in German while the full mob pack is expanded.
+
+@default_1
+lang: German
+alias: Kleiner Gegner
+intro: Ich bin klein, aber ich stehe hier. Das reicht für den Anfang.
+intro: Du hast einen großen Namen und ein leeres Notizbuch. Los.
+win: Ich habe gewonnen? Mama, ich bin im Internet!
+win: Klein, laut und siegreich. Merk dir das.
+lose: Okay, ich gehe zurück in mein Loch. Aber ich komme wieder.
+lose: Das war mein erster Kampf. Der nächste wird besser.
+=
+Ich bin klein, doch ich steh hier im Licht,
+Du hast keine Lines, du hast nur Gesicht.
+Dein Flow ist langsam, dein Reim ist leer,
+Ich bin der Gegner, und du bist nichts mehr.
+=
+Du redest groß, doch dein Takt ist klein,
+Ich zähle eins, zwei, drei — du schläfst ein.
+Nimm dir ein Taschentuch, nimm dir ein Ziel,
+Ich bin der Kleine, und ich hab das Spiel.
+
+@default_2
+lang: German
+alias: Waldbewohner
+intro: Der Wald hat mir gesagt, du kannst nicht reimen. Ich prüfe das.
+intro: Ich bin nicht groß, aber mein Maul ist offen. Das ist schon die halbe Miete.
+win: Der Wald hat einen neuen Helden. Und er hat Hunger.
+win: Ich habe dich im Takt zerlegt. Nicht schlecht für einen Waldbewohner.
+lose: Der Wald wird darüber reden. Leider.
+lose: Ich geh zurück in die Büsche und schreibe bessere Lines.
+=
+Ich komm aus dem Wald, ich komm aus dem Dreck,
+Du baust dir ein Haus, ich bau dir ein Heck.
+Deine Bars sind aus Stein, meine sind aus Holz,
+Ich bin der Waldbewohner, und ich komme stolz.
+=
+Du willst ein Gegner sein? Du bist ein Reh im Licht,
+Du rennst vor dem Beat weg, doch der Beat kriegt dich.
+Ich zähle meine Siege, du zählst deine Angst,
+Der Wald ist laut, und du bist der Tanz.
+
+@default_3
+lang: German
+alias: Nachtgestalt
+intro: Die Nacht ist lang, und du bist noch hier. Mutig. Dumm, aber mutig.
+intro: Ich habe keine Freunde, nur Zeugen. Und die warten auf deinen Fehler.
+win: Die Nacht gehört mir. Du gehörst jetzt auch dazu.
+win: Du hast gut angefangen. Ich habe besser aufgehört.
+lose: Die Sonne kommt. Ich hasse die Sonne. Und dich.
+lose: Ich verschwinde im Schatten. Meine Lines bleiben.
+=
+Die Nacht ist mein Revier, der Mond ist mein Licht,
+Du hast einen Plan, doch der Plan ist nichts.
+Ich komm aus dem Schatten, ich komm ohne Ton,
+Du hörst nur den Beat, und dann bist du schon.
+=
+Du willst mich überstrahlen? Die Nacht ist zu lang,
+Ich bin der Schatten, du bist der Klang.
+Dein Mut ist aus Glas, dein Flow ist aus Papier,
+Ich bin die Nachtgestalt, und ich bleibe hier.
+
+@default_4
+lang: German
+alias: Alter Veteran
+intro: Ich habe Kriege gesehen, die du nur aus dem Handbuch kennst. Fangen wir an.
+intro: Du bist nicht der Erste, der mich herausfordert. Du bist nur der Nächste.
+win: Erfahrung schlägt Ego. Wieder mal.
+win: Du hast Mut. Ich habe Narben. Das ist der Unterschied.
+lose: Respekt. Du hast mich erwischt. Dieses eine Mal.
+lose: Ich ziehe mich zurück und schreibe Memoiren. Deinetwegen.
+=
+Ich hab Narben wie Landkarten, ein Leben voll Krieg,
+Du hast ein frisches Schwert und keinen Sieg.
+Ich kenne den Takt, ich kenne den Schmerz,
+Du kennst nur den Anfang, ich kenne das Herz.
+=
+Du willst den Thron? Der Thron ist aus Stahl,
+Ich bin der Veteran, du bist die Qual.
+Mein letzter Kampf ist noch nicht vorbei,
+Ich bin der Alte, und ich bleibe dabei.
+
+@default_5
+lang: German
+alias: Endgegner
+intro: Ich bin nicht gekommen, um zu reden. Ich bin gekommen, um zu beenden.
+intro: Du hast bis hierher überlebt. Das war der leichte Teil.
+win: Erwartungsgemäß. Der Endgegner bleibt der Endgegner.
+win: Du warst mutig. Das ändert nichts an der Statistik.
+lose: Unmöglich. Aber… respekt. Du hast den Endgegner geschlagen.
+lose: Genieß es. Die Legende erzählt es weiter. Ich auch.
+=
+Ich bin der Endgegner, der letzte im Raum,
+Du hast einen Traum, ich habe den Traum.
+Du kommst mit ein paar Lines, ich komm mit Gewicht,
+Der letzte im Raum bin ich — und du nicht.
+=
+Du hast alles gegeben, ich gebe noch mehr,
+Du bist am Limit, ich bin das Meer.
+Der Endgegner wartet nicht, er entscheidet,
+Ich bin der Schluss, und du bist die Seite.

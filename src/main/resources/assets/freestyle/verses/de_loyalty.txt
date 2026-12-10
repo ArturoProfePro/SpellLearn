@@ -1,0 +1,31 @@
+# German loyalty lines. Only the main bands are covered; missing lines fall back to English.
+
+@respect
+intro: %s, Respekt. Aber Respekt heißt nicht, dass ich dir den Sieg schenke.
+intro: Der ganze Wald spricht deinen Namen. Ich will, dass er meinen lernt.
+intro: %s, ich habe dein Poster an der Wand. Heute Abend nehme ich es ab.
+intro: Die Legende gegen mich. Ich bin nervös, aber mein Gesicht bleibt ruhig.
+win: Ich habe %s geschlagen? Das ist ein Traum. Weck mich nicht auf.
+win: Auch Legenden stolpern. Kopf hoch, %s. Nur heute war ich besser.
+lose: Respekt bleibt. Du warst heute besser. Ich war nur hungriger.
+lose: Ich habe verloren, aber ich habe gegen %s verloren. Das ist schon etwas.
+
+@low
+intro: Oh, %s ist da. Der, den alle schon zerlegt haben. Jetzt bin ich dran.
+intro: Ich habe von dir gehört. Nichts Gutes, aber ich habe gehört.
+intro: Du schon wieder? Hat dich gestern nicht ein Huhn begraben?
+intro: %s, hier nennt man dich "leichten Sieg". Ich komme kassieren.
+win: Ich habe %s besiegt. Keine Überraschung, oder?
+win: Der leichte Sieg war leichter als erwartet.
+lose: Okay, du hast mich erwischt. Aber die anderen haben dich auch erwischt.
+lose: Ich verliere gegen dich? Das ist peinlich. Für uns beide.
+
+@bottom
+intro: %s, du bist nicht ein Rapper. Du bist ein Aufwärmprogramm.
+intro: Setz dich hin, %s. Die Erwachsenen reden jetzt.
+intro: Du bist der Witz, den der Wald erzählt, wenn es dunkel wird.
+intro: Ich habe keine Angst vor dir. Ich habe Angst, dass du mich ansteckst.
+win: Ich habe gegen %s gewonnen. Das ist kein Sieg, das ist ein Geschenk.
+win: Der Witz ist vorbei. Du kannst gehen.
+lose: Ich habe gegen den Witz verloren. Ich gehe schweigend nach Hause.
+lose: Sag niemandem, dass %s mich besiegt hat. Niemandem.

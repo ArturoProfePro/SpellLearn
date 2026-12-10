@@ -1,0 +1,201 @@
+# German default progression. Mobs without their own German block use these.
+
+@default_1
+fear: Nein, nein, nein. Ich habe von dir gehört. Ich gehe lieber nach Hause.
+fear: Ich bin klein und ich habe keine Lust auf Schmerzen. Tschüss.
+intro2: Okay, ich bin hier. Klein, aber laut. Fangen wir an.
+intro2: Du siehst stark aus. Ich sehe nur ein Ziel.
+intro3: Der Wald sagt, du kannst nicht reimen. Ich sage: zeigen wir es ihm.
+intro3: Ich habe drei Lines und einen Traum. Das reicht für dich.
+intro4: Du bist groß geworden. Ich bin laut geworden. Mal sehen, was gewinnt.
+intro4: Jeder hat Angst vor dir. Ich habe nur Hunger.
+intro5: Du bist die Legende. Ich bin der Test, ob die Legende echt ist.
+intro5: Ich bin klein, aber ich stehe im Weg. Und du kommst nicht vorbei.
+win2: Ich habe gewonnen? Ich habe wirklich gewonnen!
+win3: Der Kleine hat den Großen gefressen. So ist das Leben.
+win4: Du hast verloren. Gegen mich. Erzähl das niemandem.
+win5: Der König ist tot. Lang lebe der kleine König.
+lose2: Okay, du warst besser. Ich gehe heulen. Aber leise.
+lose3: Ich komme wieder. Mit besseren Reimen und einem größeren Maul.
+lose4: Respekt. Du hast mich erwischt. Genieß es, solange es hält.
+lose5: Ich verliere, also bin ich. Aber die Legende bleibt.
+=2
+Ich bin klein, doch ich stehe im Licht,
+Du hast einen Plan, ich habe ein Gedicht.
+Dein Schlag ist hart, mein Reim ist weich,
+Doch am Ende des Tages bin ich nicht dein Reich.
+=3
+Du kommst mit Eisen, ich komm mit Wort,
+Du kommst von hinten, ich komm von vorn.
+Der Wald ist still, der Beat ist laut,
+Ich bin der Kleine, der dir auf die Nase haut.
+=4
+Du hast die Größe, ich habe den Mut,
+Du hast die Angst, ich habe das Blut.
+Der letzte Zug ist meiner, merk dir das,
+Ich bin der Kleine mit dem großen Spaß.
+=5
+Ich bin die Legende, die du nicht siehst,
+Ich bin der Schatten, der dich zerreißt.
+Du willst der König sein? Der Thron ist leer,
+Ich bin der Kleine, und ich komme mehr.
+
+@default_2
+fear: Ich habe gehört, du hast schon einen Drachen besiegt. Ich bin nur ein Waldtier.
+fear: Keine Schande, oder? Ich habe heute schon einmal verloren. Fast.
+intro2: Der Wald schickt mich. Er sagt, du bist laut, aber nicht gefährlich.
+intro2: Ich bin nicht der Stärkste. Ich bin nur der, der bleibt.
+intro3: Du hast ein Schwert. Ich habe Zähne. Fangen wir an.
+intro3: Die Bäume flüstern deinen Namen. Sie lachen dabei.
+intro4: Du bist ein Sturm. Ich bin der Fels. Mal sehen, wer müde wird.
+intro4: Ich habe keine Angst vor dir. Ich habe Angst vor dem, was ich mit dir mache.
+intro5: Du bist die Geschichte, die man Kindern erzählt. Ich bin das Ende.
+intro5: Der Wald hat einen Champion. Du redest mit ihm.
+win2: Der Wald hat gewonnen. Und ich stehe mittendrin.
+win3: Ich habe dich gefällt. Wortwörtlich.
+win4: Der Stärkste war nicht du. Der Lauteste auch nicht.
+win5: Die Bäume haben applaudiert. Du hast es nur nicht gehört.
+lose2: Der Wald wird es verstehen. Irgendwann.
+lose3: Ich bin gefallen. Aber nicht für immer.
+lose4: Du hast gewonnen. Der Wald vergisst nicht.
+lose5: Der Champion ist gefallen. Die Geschichte bleibt.
+=2
+Ich komm aus dem Wald, ich komm aus dem Dreck,
+Du baust dir ein Haus, ich bau dir ein Heck.
+Meine Reime sind Holz, deine sind Stein,
+Doch am Ende des Waldes bin ich allein.
+=3
+Der Wald ist mein Zeuge, der Beat ist mein Freund,
+Du hast einen Traum, ich habe einen Feind.
+Die Blätter sind leise, der Sturm ist laut,
+Ich bin der Wald, und ich habe gebaut.
+=4
+Du kommst mit Feuer, ich komm mit Moos,
+Du kommst mit Stahl, ich komm mit Schoß.
+Der Wald ist alt, der Wald ist klug,
+Ich bin der Wald, und ich habe genug.
+=5
+Der Wald ist der König, der Wald ist das Tier,
+Der Wald ist die Stimme, und du bist die Tür.
+Ich bin der Champion, der leise bleibt,
+Ich bin der Wald, und ich habe geschrieben.
+
+@default_3
+fear: Die Nacht ist nicht dein Freund. Ich auch nicht. Ich gehe.
+fear: Ich habe Schatten gesehen, die größer sind als du. Ich verstecke mich.
+intro2: Die Nacht schickt mich. Sie sagt, du bist zu hell.
+intro2: Ich bin der Schatten, der bleibt, wenn das Licht geht.
+intro3: Du hast eine Fackel. Ich habe die Dunkelheit. Rate, was gewinnt.
+intro3: Die Nacht ist lang, und meine Geduld ist länger.
+intro4: Du bist ein Feuer. Ich bin die Asche. mal sehen.
+intro4: Ich habe keine Augen, aber ich sehe dich zittern.
+intro5: Die Nacht hat einen Namen. Du hast ihn schon gehört.
+intro5: Ich bin der letzte Schatten. Du bist der letzte Gast.
+win2: Die Nacht hat gewonnen. Wie immer.
+win3: Du bist erloschen. Ich bin geblieben.
+win4: Die Dunkelheit schluckt alles. Auch deine besten Lines.
+win5: Die Nacht ist vorbei. Du bist nicht mehr.
+lose2: Die Sonne kommt. Ich hasse sie. Und dich.
+lose3: Ich verschwinde. Aber mein Schatten bleibt bei dir.
+lose4: Du hast die Nacht besiegt. Die Nacht vergisst das nicht.
+lose5: Ich bin gefallen. Die Nacht steht wieder auf.
+=2
+Die Nacht ist mein Revier, der Mond ist mein Licht,
+Du hast einen Plan, doch der Plan ist nichts.
+Ich komm aus dem Schatten, ich komm ohne Ton,
+Du hörst nur den Beat, und dann bist du schon.
+=3
+Du willst mich überstrahlen? Die Nacht ist zu lang,
+Ich bin der Schatten, du bist der Klang.
+Dein Mut ist aus Glas, dein Flow ist aus Papier,
+Ich bin die Nachtgestalt, und ich bleibe hier.
+=4
+Die Sterne sind Zeugen, der Wind ist mein Freund,
+Du hast einen Namen, ich habe einen Feind.
+Die Dunkelheit wartet, die Dunkelheit bleibt,
+Ich bin die Nacht, und ich habe geschrieben.
+=5
+Die Nacht ist der König, die Nacht ist das Tier,
+Die Nacht ist die Stimme, und du bist die Tür.
+Ich bin der Schatten, der leise bleibt,
+Ich bin die Nacht, und ich habe geschrieben.
+
+@default_4
+fear: Ich habe Narben, die du nicht siehst. Ich habe keine Lust auf neue.
+fear: Du bist nicht der Erste. Aber ich bin müde. Vielleicht ein andermal.
+intro2: Ich habe Kriege gesehen. Du hast ein Tutorial gesehen.
+intro2: Erfahrung ist keine Zahl. Erfahrung ist das, was bleibt.
+intro3: Du hast Mut. Ich habe Narben. Mal sehen, was schwerer wiegt.
+intro3: Ich habe verloren und gewonnen. Du hast nur angefangen.
+intro4: Du bist schnell. Ich bin alt. Aber ich bin noch hier.
+intro4: Mein letzter Kampf war gegen die Zeit. Ich habe knapp verloren.
+intro5: Ich bin der Veteran. Du bist der Neue. Der Neue verliert.
+intro5: Ich habe alles gesehen. Auch dein Ende.
+win2: Erfahrung schlägt Ego. Wieder mal.
+win3: Du hast Mut. Ich habe Narben. Das ist der Unterschied.
+win4: Ich habe dich nicht besiegt. Ich habe dich überlebt.
+win5: Die Legende bleibt. Der Rest geht nach Hause.
+lose2: Respekt. Du hast mich erwischt. Dieses eine Mal.
+lose3: Ich ziehe mich zurück und schreibe Memoiren. Deinetwegen.
+lose4: Du hast gewonnen. Die Narben bleiben. Der Respekt auch.
+lose5: Ich bin gefallen. Aber ich stehe wieder auf. Langsam.
+=2
+Ich hab Narben wie Landkarten, ein Leben voll Krieg,
+Du hast ein frisches Schwert und keinen Sieg.
+Ich kenne den Takt, ich kenne den Schmerz,
+Du kennst nur den Anfang, ich kenne das Herz.
+=3
+Du willst den Thron? Der Thron ist aus Stahl,
+Ich bin der Veteran, du bist die Qual.
+Mein letzter Kampf ist noch nicht vorbei,
+Ich bin der Alte, und ich bleibe dabei.
+=4
+Ich habe verloren, ich habe gelacht,
+Ich habe gesehen, was der Krieg mit dir macht.
+Du bist die Zukunft, ich bin die Zeit,
+Ich bin der Veteran, und ich bin bereit.
+=5
+Ich bin der Veteran, der letzte im Raum,
+Du hast einen Traum, ich habe den Traum.
+Du kommst mit ein paar Lines, ich komm mit Gewicht,
+Der letzte im Raum bin ich — und du nicht.
+
+@default_5
+fear: Ich bin der Endgegner. Ich habe keine Angst. Aber ich habe Respekt.
+fear: Du hast es bis hierher geschafft. Das ist mehr, als die meisten schaffen.
+intro2: Ich bin nicht gekommen, um zu reden. Ich bin gekommen, um zu beenden.
+intro2: Du hast bis hierher überlebt. Das war der leichte Teil.
+intro3: Der Endgegner wartet nicht. Der Endgegner entscheidet.
+intro3: Du hast alles gegeben. Ich gebe noch mehr.
+intro4: Ich bin der letzte Test. Du bist der letzte Versuch.
+intro4: Die Legende endet hier. Oder du.
+intro5: Ich bin der Schluss. Du bist die Seite. Blätter um.
+intro5: Willkommen im letzten Raum. Hier bleibt man.
+win2: Erwartungsgemäß. Der Endgegner bleibt der Endgegner.
+win3: Du warst mutig. Das ändert nichts an der Statistik.
+win4: Die Legende lebt. Du nicht.
+win5: Der letzte Raum gehört mir. Wie immer.
+lose2: Unmöglich. Aber… respekt. Du hast den Endgegner geschlagen.
+lose3: Genieß es. Die Legende erzählt es weiter. Ich auch.
+lose4: Du hast den letzten Raum betreten. Du hast ihn verlassen. Das schaffen wenige.
+lose5: Ich bin gefallen. Die Legende bleibt. Du auch.
+=2
+Ich bin der Endgegner, der letzte im Raum,
+Du hast einen Traum, ich habe den Traum.
+Du kommst mit ein paar Lines, ich komm mit Gewicht,
+Der letzte im Raum bin ich — und du nicht.
+=3
+Du hast alles gegeben, ich gebe noch mehr,
+Du bist am Limit, ich bin das Meer.
+Der Endgegner wartet nicht, er entscheidet,
+Ich bin der Schluss, und du bist die Seite.
+=4
+Die Legende beginnt, wo der Mut endet,
+Du hast gekämpft, ich habe gewendet.
+Der letzte Raum ist still, der Beat ist laut,
+Ich bin der Endgegner, und ich habe gebaut.
+=5
+Ich bin der Schluss, der letzte im Licht,
+Du bist die Seite, ich bin das Gedicht.
+Die Legende bleibt, der Rest vergeht,
+Ich bin der Endgegner, und ich bestehe.

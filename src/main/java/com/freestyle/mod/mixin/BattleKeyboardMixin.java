@@ -1,0 +1,24 @@
+package com.freestyle.mod.mixin;
+
+import com.freestyle.mod.client.ClientBattle;
+import net.minecraft.client.KeyboardHandler;
+import net.minecraft.client.Minecraft;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(KeyboardHandler.class)
+public class BattleKeyboardMixin {
+  @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
+  private void freestyle$escForfeit(
+      long window, int key, int scancode, int action, int mods, CallbackInfo ci) {
+    if (key == 256 && Minecraft.getInstance().screen == null && ClientBattle.locked()) {
+      if (action == 1) {
+        ClientBattle.escape();
+      }
+
+      ci.cancel();
+    }
+  }
+}

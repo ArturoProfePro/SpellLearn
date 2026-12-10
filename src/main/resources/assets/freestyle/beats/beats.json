@@ -1,0 +1,1004 @@
+{
+ "beats": [
+  {
+   "id": "01",
+   "file": "01.ogg",
+   "title": "Plucky Banjo Pluck",
+   "bpm": 80.814,
+   "firstBeat": 0.022,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "01b",
+   "file": "01b.ogg",
+   "title": "Plucky Banjo Pluck II",
+   "bpm": 80.0,
+   "firstBeat": 0.0193,
+   "bars": 23,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "02",
+   "file": "02.ogg",
+   "title": "Music Box Groove",
+   "bpm": 81.865,
+   "firstBeat": 0.0217,
+   "bars": 19,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "02b",
+   "file": "02b.ogg",
+   "title": "Music Box Groove II",
+   "bpm": 82.002,
+   "firstBeat": 0.0181,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "03",
+   "file": "03.ogg",
+   "title": "Midnight Lullaby",
+   "bpm": 80.986,
+   "firstBeat": 0.0194,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "03b",
+   "file": "03b.ogg",
+   "title": "Midnight Lullaby II",
+   "bpm": 81.695,
+   "firstBeat": 0.0184,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "04",
+   "file": "04.ogg",
+   "title": "Greasy Monday Morning",
+   "bpm": 82.998,
+   "firstBeat": 0.0208,
+   "bars": 14,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "04b",
+   "file": "04b.ogg",
+   "title": "Greasy Monday Morning II",
+   "bpm": 83.022,
+   "firstBeat": 0.018,
+   "bars": 28,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "05",
+   "file": "05.ogg",
+   "title": "Sunny Meadow Break",
+   "bpm": 84.626,
+   "firstBeat": 0.0212,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "05b",
+   "file": "05b.ogg",
+   "title": "Sunny Meadow Break II",
+   "bpm": 84.152,
+   "firstBeat": 0.0214,
+   "bars": 27,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "06",
+   "file": "06.ogg",
+   "title": "Sly Detective",
+   "bpm": 85.026,
+   "firstBeat": 0.0205,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "06b",
+   "file": "06b.ogg",
+   "title": "Sly Detective II",
+   "bpm": 83.997,
+   "firstBeat": 0.0195,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "07",
+   "file": "07.ogg",
+   "title": "Lazy Afternoon",
+   "bpm": 88.013,
+   "firstBeat": 0.0215,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "07b",
+   "file": "07b.ogg",
+   "title": "Lazy Afternoon II",
+   "bpm": 87.228,
+   "firstBeat": 0.0197,
+   "bars": 17,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "08",
+   "file": "08.ogg",
+   "title": "Proud Andean Beat",
+   "bpm": 88.027,
+   "firstBeat": 0.021,
+   "bars": 19,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "08b",
+   "file": "08b.ogg",
+   "title": "Proud Andean Beat II",
+   "bpm": 87.999,
+   "firstBeat": 0.0184,
+   "bars": 31,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "09",
+   "file": "09.ogg",
+   "title": "Kazoo Boom Bap",
+   "bpm": 89.369,
+   "firstBeat": 0.0214,
+   "bars": 23,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "09b",
+   "file": "09b.ogg",
+   "title": "Kazoo Boom Bap II",
+   "bpm": 88.635,
+   "firstBeat": 0.0185,
+   "bars": 21,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "10",
+   "file": "10.ogg",
+   "title": "Plastic Toy Piano",
+   "bpm": 91.506,
+   "firstBeat": 0.0197,
+   "bars": 24,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "10b",
+   "file": "10b.ogg",
+   "title": "Plastic Toy Piano II",
+   "bpm": 92.492,
+   "firstBeat": 0.019,
+   "bars": 31,
+   "beatsPerLine": 4,
+   "tier": 1
+  },
+  {
+   "id": "11",
+   "file": "11.ogg",
+   "title": "Detuned Confessional",
+   "bpm": 92.021,
+   "firstBeat": 0.0219,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "11b",
+   "file": "11b.ogg",
+   "title": "Detuned Confessional II",
+   "bpm": 91.999,
+   "firstBeat": 0.0218,
+   "bars": 26,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "12",
+   "file": "12.ogg",
+   "title": "Trick or Treat Beat",
+   "bpm": 93.751,
+   "firstBeat": 0.0194,
+   "bars": 25,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "12b",
+   "file": "12b.ogg",
+   "title": "Trick or Treat Beat II",
+   "bpm": 94.104,
+   "firstBeat": 0.0198,
+   "bars": 24,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "13",
+   "file": "13.ogg",
+   "title": "Ticking Shadows",
+   "bpm": 94.004,
+   "firstBeat": 0.0218,
+   "bars": 30,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "13b",
+   "file": "13b.ogg",
+   "title": "Ticking Shadows II",
+   "bpm": 93.991,
+   "firstBeat": 0.0183,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "14",
+   "file": "14.ogg",
+   "title": "Gooey Groove",
+   "bpm": 92.301,
+   "firstBeat": 0.0218,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "14b",
+   "file": "14b.ogg",
+   "title": "Gooey Groove II",
+   "bpm": 93.397,
+   "firstBeat": 0.022,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "15",
+   "file": "15.ogg",
+   "title": "Bazaar Beat",
+   "bpm": 93.878,
+   "firstBeat": 0.0215,
+   "bars": 20,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "15b",
+   "file": "15b.ogg",
+   "title": "Bazaar Beat II",
+   "bpm": 96.075,
+   "firstBeat": 0.0207,
+   "bars": 31,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "16",
+   "file": "16.ogg",
+   "title": "Hot Sand Mood",
+   "bpm": 96.999,
+   "firstBeat": 0.0204,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "16b",
+   "file": "16b.ogg",
+   "title": "Hot Sand Mood II",
+   "bpm": 97.007,
+   "firstBeat": 0.0207,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "17",
+   "file": "17.ogg",
+   "title": "Icy Bells",
+   "bpm": 98.226,
+   "firstBeat": 0.019,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "17b",
+   "file": "17b.ogg",
+   "title": "Icy Bells II",
+   "bpm": 98.78,
+   "firstBeat": 0.0183,
+   "bars": 22,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "18",
+   "file": "18.ogg",
+   "title": "Scratch & Spank",
+   "bpm": 99.885,
+   "firstBeat": 0.0207,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "18b",
+   "file": "18b.ogg",
+   "title": "Scratch & Spank II",
+   "bpm": 99.072,
+   "firstBeat": 0.0208,
+   "bars": 29,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "19",
+   "file": "19.ogg",
+   "title": "Jittery Funk Break",
+   "bpm": 100.848,
+   "firstBeat": 0.021,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "19b",
+   "file": "19b.ogg",
+   "title": "Jittery Funk Break II",
+   "bpm": 102.012,
+   "firstBeat": 0.0199,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "20",
+   "file": "20.ogg",
+   "title": "Balalaika Hustle",
+   "bpm": 104.548,
+   "firstBeat": 0.0206,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "20b",
+   "file": "20b.ogg",
+   "title": "Balalaika Hustle II",
+   "bpm": 103.751,
+   "firstBeat": 0.0182,
+   "bars": 26,
+   "beatsPerLine": 4,
+   "tier": 2
+  },
+  {
+   "id": "21",
+   "file": "21.ogg",
+   "title": "Ticking Hi-Hats",
+   "bpm": 106.631,
+   "firstBeat": 0.0186,
+   "bars": 21,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "21b",
+   "file": "21b.ogg",
+   "title": "Ticking Hi-Hats II",
+   "bpm": 106.274,
+   "firstBeat": 0.0204,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "22",
+   "file": "22.ogg",
+   "title": "Bubbling Cauldron",
+   "bpm": 108.051,
+   "firstBeat": 0.0218,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "22b",
+   "file": "22b.ogg",
+   "title": "Bubbling Cauldron II",
+   "bpm": 108.25,
+   "firstBeat": 0.0187,
+   "bars": 17,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "23",
+   "file": "23.ogg",
+   "title": "Murky Ocean Mood",
+   "bpm": 108.512,
+   "firstBeat": 0.0207,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "23b",
+   "file": "23b.ogg",
+   "title": "Murky Ocean Mood II",
+   "bpm": 108.521,
+   "firstBeat": 0.0213,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "24",
+   "file": "24.ogg",
+   "title": "Greedy Gold",
+   "bpm": 112.472,
+   "firstBeat": 0.0189,
+   "bars": 16,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "24b",
+   "file": "24b.ogg",
+   "title": "Greedy Gold II",
+   "bpm": 111.124,
+   "firstBeat": 0.0197,
+   "bars": 29,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "25",
+   "file": "25.ogg",
+   "title": "Gritty Brass Beat",
+   "bpm": 113.05,
+   "firstBeat": 0.0206,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "25b",
+   "file": "25b.ogg",
+   "title": "Gritty Brass Beat II",
+   "bpm": 113.731,
+   "firstBeat": 0.0206,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "26",
+   "file": "26.ogg",
+   "title": "Crying Clean Guitar",
+   "bpm": 113.432,
+   "firstBeat": 0.0206,
+   "bars": 17,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "26b",
+   "file": "26b.ogg",
+   "title": "Crying Clean Guitar II",
+   "bpm": 113.143,
+   "firstBeat": 0.0197,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "27",
+   "file": "27.ogg",
+   "title": "Arcade Run",
+   "bpm": 114.764,
+   "firstBeat": 0.0207,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "27b",
+   "file": "27b.ogg",
+   "title": "Arcade Run II",
+   "bpm": 114.344,
+   "firstBeat": 0.0215,
+   "bars": 28,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "28",
+   "file": "28.ogg",
+   "title": "Sweaty Party",
+   "bpm": 116.148,
+   "firstBeat": 0.0196,
+   "bars": 16,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "28b",
+   "file": "28b.ogg",
+   "title": "Sweaty Party II",
+   "bpm": 116.775,
+   "firstBeat": 0.0186,
+   "bars": 29,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "29",
+   "file": "29.ogg",
+   "title": "Cellule Noire",
+   "bpm": 117.098,
+   "firstBeat": 0.0192,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "29b",
+   "file": "29b.ogg",
+   "title": "Cellule Noire II",
+   "bpm": 118.005,
+   "firstBeat": 0.0202,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "30",
+   "file": "30.ogg",
+   "title": "Laser Zap Groove",
+   "bpm": 122.002,
+   "firstBeat": 0.021,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "30b",
+   "file": "30b.ogg",
+   "title": "Laser Zap Groove II",
+   "bpm": 119.72,
+   "firstBeat": 0.0188,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 3
+  },
+  {
+   "id": "31",
+   "file": "31.ogg",
+   "title": "Purple Glitch",
+   "bpm": 122.58,
+   "firstBeat": 0.0204,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "31b",
+   "file": "31b.ogg",
+   "title": "Purple Glitch II",
+   "bpm": 122.118,
+   "firstBeat": 0.0214,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "32",
+   "file": "32.ogg",
+   "title": "Neon Midnight Drive",
+   "bpm": 125.308,
+   "firstBeat": 0.0213,
+   "bars": 22,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "32b",
+   "file": "32b.ogg",
+   "title": "Neon Midnight Drive II",
+   "bpm": 126.057,
+   "firstBeat": 0.0195,
+   "bars": 31,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "33",
+   "file": "33.ogg",
+   "title": "Bandit's Feast",
+   "bpm": 126.072,
+   "firstBeat": 0.022,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "33b",
+   "file": "33b.ogg",
+   "title": "Bandit's Feast II",
+   "bpm": 126.072,
+   "firstBeat": 0.0188,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "34",
+   "file": "34.ogg",
+   "title": "Furious Axe-Swinging Mood",
+   "bpm": 129.892,
+   "firstBeat": 0.0208,
+   "bars": 20,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "34b",
+   "file": "34b.ogg",
+   "title": "Furious Axe-Swinging Mood II",
+   "bpm": 130.02,
+   "firstBeat": 0.0218,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "35",
+   "file": "35.ogg",
+   "title": "Burnout Drift",
+   "bpm": 131.295,
+   "firstBeat": 0.0211,
+   "bars": 28,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "35b",
+   "file": "35b.ogg",
+   "title": "Burnout Drift II",
+   "bpm": 131.392,
+   "firstBeat": 0.0199,
+   "bars": 22,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "36",
+   "file": "36.ogg",
+   "title": "Boss Mode",
+   "bpm": 132.202,
+   "firstBeat": 0.0209,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "36b",
+   "file": "36b.ogg",
+   "title": "Boss Mode II",
+   "bpm": 134.447,
+   "firstBeat": 0.0192,
+   "bars": 28,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "37",
+   "file": "37.ogg",
+   "title": "Arcane Rhythm",
+   "bpm": 133.464,
+   "firstBeat": 0.0217,
+   "bars": 29,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "37b",
+   "file": "37b.ogg",
+   "title": "Arcane Rhythm II",
+   "bpm": 134.03,
+   "firstBeat": 0.0191,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "38",
+   "file": "38.ogg",
+   "title": "Skippy Club Beat",
+   "bpm": 135.351,
+   "firstBeat": 0.0198,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "38b",
+   "file": "38b.ogg",
+   "title": "Skippy Club Beat II",
+   "bpm": 134.907,
+   "firstBeat": 0.0209,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "39",
+   "file": "39.ogg",
+   "title": "Unstoppable March",
+   "bpm": 135.694,
+   "firstBeat": 0.0218,
+   "bars": 25,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "39b",
+   "file": "39b.ogg",
+   "title": "Unstoppable March II",
+   "bpm": 138.091,
+   "firstBeat": 0.0183,
+   "bars": 30,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "40",
+   "file": "40.ogg",
+   "title": "Bouncy Menace",
+   "bpm": 138.08,
+   "firstBeat": 0.0182,
+   "bars": 20,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "40b",
+   "file": "40b.ogg",
+   "title": "Bouncy Menace II",
+   "bpm": 135.194,
+   "firstBeat": 0.0202,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 4
+  },
+  {
+   "id": "41",
+   "file": "41.ogg",
+   "title": "Deep Cave Thump",
+   "bpm": 140.009,
+   "firstBeat": 0.02,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "41b",
+   "file": "41b.ogg",
+   "title": "Deep Cave Thump II",
+   "bpm": 140.01,
+   "firstBeat": 0.0186,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "42",
+   "file": "42.ogg",
+   "title": "Cold War Grid",
+   "bpm": 142.991,
+   "firstBeat": 0.0211,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "42b",
+   "file": "42b.ogg",
+   "title": "Cold War Grid II",
+   "bpm": 141.012,
+   "firstBeat": 0.0185,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "43",
+   "file": "43.ogg",
+   "title": "Abyssal Sonar",
+   "bpm": 144.02,
+   "firstBeat": 0.0207,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "43b",
+   "file": "43b.ogg",
+   "title": "Abyssal Sonar II",
+   "bpm": 143.072,
+   "firstBeat": 0.0185,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "44",
+   "file": "44.ogg",
+   "title": "Apocalyptic Grind",
+   "bpm": 145.003,
+   "firstBeat": 0.021,
+   "bars": 27,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "44b",
+   "file": "44b.ogg",
+   "title": "Apocalyptic Grind II",
+   "bpm": 145.143,
+   "firstBeat": 0.0206,
+   "bars": 28,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "45",
+   "file": "45.ogg",
+   "title": "Final Battle",
+   "bpm": 147.628,
+   "firstBeat": 0.0209,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "45b",
+   "file": "45b.ogg",
+   "title": "Final Battle II",
+   "bpm": 147.959,
+   "firstBeat": 0.0217,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "46",
+   "file": "46.ogg",
+   "title": "Slav Party Hardbass",
+   "bpm": 150.012,
+   "firstBeat": 0.0183,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "46b",
+   "file": "46b.ogg",
+   "title": "Slav Party Hardbass II",
+   "bpm": 151.303,
+   "firstBeat": 0.0202,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "47",
+   "file": "47.ogg",
+   "title": "Overload",
+   "bpm": 151.249,
+   "firstBeat": 0.0206,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "47b",
+   "file": "47b.ogg",
+   "title": "Overload II",
+   "bpm": 150.204,
+   "firstBeat": 0.0201,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "48",
+   "file": "48.ogg",
+   "title": "Wedding Thunder",
+   "bpm": 149.979,
+   "firstBeat": 0.0216,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "48b",
+   "file": "48b.ogg",
+   "title": "Wedding Thunder II",
+   "bpm": 156.107,
+   "firstBeat": 0.0187,
+   "bars": 16,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "49",
+   "file": "49.ogg",
+   "title": "Frantic Underground",
+   "bpm": 161.659,
+   "firstBeat": 0.0195,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "49b",
+   "file": "49b.ogg",
+   "title": "Frantic Underground II",
+   "bpm": 158.51,
+   "firstBeat": 0.0209,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "50",
+   "file": "50.ogg",
+   "title": "Clown Final Boss",
+   "bpm": 162.019,
+   "firstBeat": 0.0196,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  },
+  {
+   "id": "50b",
+   "file": "50b.ogg",
+   "title": "Clown Final Boss II",
+   "bpm": 160.009,
+   "firstBeat": 0.0218,
+   "bars": 32,
+   "beatsPerLine": 4,
+   "tier": 5
+  }
+ ]
+}
