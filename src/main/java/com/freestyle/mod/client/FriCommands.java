@@ -568,6 +568,7 @@ public final class FriCommands {
                                       return 1;
                                     })));
     fri.then(Commands.literal("plan").executes(c -> words("plan")));
+    fri.then(Commands.literal("mistakes").executes(c -> words("mistakes")));
     d.register(fri);
   }
 

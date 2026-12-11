@@ -105,4 +105,37 @@ class IeltsJudgeTest {
     assertEquals(60, fail.mobScore());
     assertFalse(fail.playerWon());
   }
+
+  @Test
+  void parsesTimestampedSpeakingMistakesAndEstimatesMissingOnes() {
+    BattlePlan plan = ieltsPlan(2);
+    String jsonWithMistakes =
+        """
+        {
+          "transcript": "I am fully convinced that criminals will punished in prison for a long time.",
+          "lines": [],
+          "coherence": 70,
+          "mob_score": 60,
+          "score": 55,
+          "winner": "mob",
+          "comment": "FC 6.0 | LR 6.0 | GRA 5.0 | P 5.5 — Watch passive voice.",
+          "best_line": "Fix: criminals will be punished",
+          "comment_alt": "Следи за пассивом и согласованием.",
+          "mistakes": [
+            {
+              "timestamp_sec": 0,
+              "category": "PASSIVE_MISSING_BE",
+              "quote": "will punished",
+              "fix": "will be punished",
+              "reason_ru": "В пассиве нужен глагол be."
+            }
+          ]
+        }
+        """;
+    AiJudge.Verdict parsed = AiJudge.parse(jsonWithMistakes, 6, plan, 18.0F);
+    assertEquals(1, parsed.mistakes().size());
+    assertEquals("PASSIVE_MISSING_BE", parsed.mistakes().get(0).category());
+    assertEquals("will be punished", parsed.mistakes().get(0).fix());
+    assertTrue(parsed.mistakes().get(0).timestampSec() > 1.0F);
+  }
 }

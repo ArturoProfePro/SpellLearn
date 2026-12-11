@@ -139,6 +139,8 @@ public final class ServerJudge {
       }
     } else if (action.equals("plan")) {
       BattleManager.showDailyPlan(p);
+    } else if (action.equals("mistakes")) {
+      BattleManager.showMistakeStats(p);
     } else if (action.startsWith("ielts")) {
       WorldSetup.ielts(p, action.substring(5).strip());
     } else if (action.startsWith("words")) {

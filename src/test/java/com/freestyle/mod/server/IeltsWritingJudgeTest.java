@@ -71,4 +71,23 @@ class IeltsWritingJudgeTest {
     assertTrue(fullPrompt.contains(">=150 words"));
     assertTrue(fullPrompt.contains("Under 140 words"));
   }
+
+  @Test
+  void parseWritingExtractsMistakesOrFallsBackToOfflineDetector() {
+    String jsonNoMistakes =
+        """
+        {
+          "band_score": 50,
+          "criteria_line": "TR 6.0 | CC 6.0 | LR 5.0 | GRA 4.5 — Mechanical bugs.",
+          "fix_line": "Criminals are sent to prison.",
+          "ru_tip": "Проверь пассив и артикли.",
+          "mistakes": []
+        }
+        """;
+    AiJudge.WritingVerdict v =
+        AiJudge.parseWriting(
+            jsonNoMistakes, 65, "Some people thinks criminals sent to prison.", false);
+    assertFalse(v.mistakes().isEmpty());
+    assertTrue(v.mistakes().stream().anyMatch(m -> "SV_AGREEMENT".equals(m.category())));
+  }
 }

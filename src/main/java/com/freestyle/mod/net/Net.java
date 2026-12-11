@@ -1,6 +1,7 @@
 package com.freestyle.mod.net;
 
 import com.freestyle.mod.battle.BattlePlan;
+import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.client.BattlePlates;
 import com.freestyle.mod.client.ClientBattle;
@@ -766,7 +767,19 @@ public final class Net {
       boolean passed,
       String criteriaLine,
       String fixLine,
-      String ruTip) {
+      String ruTip,
+      List<IeltsMistake> mistakes) {
+    public IeltsWritingVerdict(
+        int examId,
+        int bandScore,
+        int targetScore,
+        boolean passed,
+        String criteriaLine,
+        String fixLine,
+        String ruTip) {
+      this(examId, bandScore, targetScore, passed, criteriaLine, fixLine, ruTip, List.of());
+    }
+
     void write(FriendlyByteBuf buf) {
       buf.writeVarInt(this.examId);
       buf.writeVarInt(this.bandScore);
@@ -775,6 +788,11 @@ public final class Net {
       buf.writeUtf(this.criteriaLine, 512);
       buf.writeUtf(this.fixLine, 512);
       buf.writeUtf(this.ruTip, 512);
+      List<IeltsMistake> ms = this.mistakes == null ? List.of() : this.mistakes;
+      if (ms.size() > 8) {
+        ms = ms.subList(0, 8);
+      }
+      buf.writeCollection(ms, (b, m) -> m.write(b));
     }
 
     static Net.IeltsWritingVerdict read(FriendlyByteBuf buf) {
@@ -785,7 +803,8 @@ public final class Net {
           buf.readBoolean(),
           buf.readUtf(512),
           buf.readUtf(512),
-          buf.readUtf(512));
+          buf.readUtf(512),
+          buf.readList(IeltsMistake::read));
     }
 
     void handle(Supplier<Context> ctx) {

@@ -106,6 +106,7 @@ public final class Session {
   private static final int AUDIO_MAX = 2560000;
   public List<AiJudge.LineVerdict> rivalHeard = List.of();
   public String rivalTranscript = "";
+  private byte[] lastSentPcm;
 
   private Session(
       Session.Mode mode,
@@ -668,17 +669,41 @@ public final class Session {
         float player = this.finalAccuracy;
         float rival = this.mobAccuracy;
         Minecraft mc = Minecraft.getInstance();
-        CompletableFuture.delayedExecutor(900L, TimeUnit.MILLISECONDS)
-            .execute(
-                () ->
-                    mc.execute(
-                        () -> {
-                          if (current == this
-                              && this.phase == Session.Phase.JUDGING
-                              && this.verdict == v) {
-                            ClientBattle.report(id, player, rival);
-                          }
-                        }));
+        if (IeltsBank.isIelts(this.plan)) {
+          byte[] reviewPcm = this.lastSentPcm == null ? new byte[0] : this.lastSentPcm;
+          String mobName = this.plan.mobName().getString();
+          String partLabel = IeltsBank.partLabel(this.plan.tier());
+          String topic = this.plan.mobAlias().isEmpty() ? partLabel : this.plan.mobAlias();
+          mc.execute(
+              () ->
+                  mc.setScreen(
+                      new IeltsSpeakingReviewScreen(
+                          id,
+                          mobName,
+                          partLabel,
+                          topic,
+                          v,
+                          reviewPcm,
+                          () -> {
+                            if (current == this
+                                && this.phase == Session.Phase.JUDGING
+                                && this.verdict == v) {
+                              ClientBattle.report(id, player, rival);
+                            }
+                          })));
+        } else {
+          CompletableFuture.delayedExecutor(900L, TimeUnit.MILLISECONDS)
+              .execute(
+                  () ->
+                      mc.execute(
+                          () -> {
+                            if (current == this
+                                && this.phase == Session.Phase.JUDGING
+                                && this.verdict == v) {
+                              ClientBattle.report(id, player, rival);
+                            }
+                          }));
+        }
       } else {
         Throwable cause = err != null && err.getCause() != null ? err.getCause() : err;
         FreestyleMod.LOGGER.warn("AI judge failed: {}", cause == null ? "?" : cause.getMessage());
@@ -810,6 +835,7 @@ public final class Session {
       pcm = Arrays.copyOf(pcm, max);
     }
     pcm = Wav.normalizePcm(pcm);
+    this.lastSentPcm = pcm;
 
     double voiced =
         this.sim >= 0.0

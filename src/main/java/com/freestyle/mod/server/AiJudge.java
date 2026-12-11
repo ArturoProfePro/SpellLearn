@@ -5,6 +5,7 @@ import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsGrader;
+import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Verses;
 import com.google.gson.JsonArray;
@@ -182,17 +183,18 @@ public final class AiJudge {
     } else {
       int lines = round.lines.size();
       boolean ielts = IeltsBank.isIelts(plan);
+      float wavSeconds = Math.max(2.0F, (wav.length - 44) / 32000.0F);
       if (JudgeConfig.groq(mode)) {
         FreestyleMod.LOGGER.info(
             "AI judge request mode={} provider={} whisper={} model={} audio={} bytes",
             new Object[] {mode, Groq.provider(), Groq.whisper(), Groq.model(), wav.length});
         return Groq.judge(
-                prompt(plan, round, starts, (wav.length - 44) / 32000.0F, alias, null),
+                prompt(plan, round, starts, wavSeconds, alias, null),
                 plan.lang(),
                 List.of(new Groq.Take("", wav, Groq.hint(round), false)),
                 schema(ielts),
                 mode)
-            .thenApply(s -> parse(s, lines, plan));
+            .thenApply(s -> parse(s, lines, plan, wavSeconds));
       } else {
         return CompletableFuture.<JsonObject>supplyAsync(
                 () -> {
@@ -204,11 +206,7 @@ public final class AiJudge {
                   JsonObject body = new JsonObject();
                   body.add(
                       "contents",
-                      contents(
-                          part(
-                              prompt(
-                                  plan, round, starts, (wav.length - 44) / 32000.0F, alias, null)),
-                          audio));
+                      contents(part(prompt(plan, round, starts, wavSeconds, alias, null)), audio));
                   JsonObject gen = new JsonObject();
                   gen.addProperty("responseMimeType", "application/json");
                   gen.add("responseJsonSchema", schema(ielts));
@@ -228,7 +226,7 @@ public final class AiJudge {
                   return body;
                 })
             .thenCompose(b -> send(b, mode))
-            .thenApply(a -> parse(text(a.json()), lines, plan));
+            .thenApply(a -> parse(text(a.json()), lines, plan, wavSeconds));
       }
     }
   }
@@ -410,10 +408,14 @@ public final class AiJudge {
   }
 
   static AiJudge.Verdict parse(String text, int lines) {
-    return parse(text, lines, null);
+    return parse(text, lines, null, 20.0F);
   }
 
   static AiJudge.Verdict parse(String text, int lines, BattlePlan plan) {
+    return parse(text, lines, plan, 20.0F);
+  }
+
+  static AiJudge.Verdict parse(String text, int lines, BattlePlan plan, float wavSeconds) {
     int a = text.indexOf(123);
     int b = text.lastIndexOf(125);
     if (a >= 0 && b > a) {
@@ -455,8 +457,15 @@ public final class AiJudge {
         }
       }
 
+      String transcript = str(o, "transcript");
+      List<IeltsMistake> mistakes =
+          ielts
+              ? IeltsMistake.sortAndSpaceTimestamps(
+                  parseMistakesArray(o, 6), transcript, wavSeconds)
+              : List.of();
+
       return new AiJudge.Verdict(
-          str(o, "transcript"),
+          transcript,
           score,
           hits,
           mob,
@@ -464,7 +473,8 @@ public final class AiJudge {
           str(o, "best_line"),
           perLine,
           num(o, "coherence", -1, 100),
-          plainComment(str(o, "comment_alt")));
+          plainComment(str(o, "comment_alt")),
+          mistakes);
     } else {
       throw new IllegalStateException("answer is not JSON");
     }
@@ -1014,6 +1024,8 @@ public final class AiJudge {
     sb.append(
             "\nThe screen showed target vocabulary words/connectors for each turn. A soft background "
                 + "pulse kept pacing, and pauses/natural breathing are fine.\n")
+        .append("Total audio duration: ")
+        .append(String.format(Locale.ROOT, "%.1f seconds.\n", wavSeconds))
         .append("Rough segment timing & target words:\n");
     markup(sb, plan, round, starts != null ? starts : new float[0], wavSeconds, false);
 
@@ -1061,6 +1073,12 @@ public final class AiJudge {
                 + "\"Fix: 'I would study' -> 'I will study' | Band 7: 'To cope with pressure, I organize my day.'\".\n")
         .append(
             "- comment_alt: 1 short Russian sentence (<= 20 words) summarizing the key error or praise.\n")
+        .append(
+            "- mistakes: chronological array of 1..5 concrete errors in speech (grammar, lexis, pronunciation/stress). "
+                + "For each item include: timestamp_sec (seconds AFTER the faulty phrase finished so playback pauses right after it), "
+                + "category (one of PASSIVE_MISSING_BE, SV_AGREEMENT, ARTICLE_A_AN, TENSE_ASPECT, GERUND_INFINITIVE, WORD_CHOICE, PRONUNCIATION, WORD_STRESS, FLUENCY_PAUSE), "
+                + "quote (exact phrase candidate said), fix (natural Band 7.0+ English correction), "
+                + "reason_ru (concise Russian explanation <= 15 words).\n")
         .append("Return valid JSON matching the schema.");
     return sb.toString();
   }
@@ -1086,7 +1104,8 @@ public final class AiJudge {
                 "winner",
                 "comment",
                 "best_line",
-                "comment_alt")
+                "comment_alt",
+                "mistakes")
             : List.of(
                 "transcript",
                 "lines",
@@ -1100,6 +1119,8 @@ public final class AiJudge {
     for (String k : keys) {
       if (k.equals("lines")) {
         props.add(k, lineSchema());
+      } else if (k.equals("mistakes")) {
+        props.add(k, mistakesSchema(true));
       } else if (k.equals("winner")) {
         props.add(k, winnerSchema());
       } else {
@@ -1248,7 +1269,31 @@ public final class AiJudge {
       String bestLine,
       List<AiJudge.LineVerdict> lines,
       int coherence,
-      String commentAlt) {
+      String commentAlt,
+      List<IeltsMistake> mistakes) {
+    public Verdict(
+        String transcript,
+        int score,
+        int wordsHit,
+        int mobScore,
+        String comment,
+        String bestLine,
+        List<AiJudge.LineVerdict> lines,
+        int coherence,
+        String commentAlt) {
+      this(
+          transcript,
+          score,
+          wordsHit,
+          mobScore,
+          comment,
+          bestLine,
+          lines,
+          coherence,
+          commentAlt,
+          List.of());
+    }
+
     public boolean playerWon() {
       return this.score >= this.mobScore;
     }
@@ -1269,6 +1314,11 @@ public final class AiJudge {
           });
       buf.writeVarInt(this.coherence + 1);
       buf.writeUtf(this.commentAlt);
+      List<IeltsMistake> ms = this.mistakes == null ? List.of() : this.mistakes;
+      if (ms.size() > 8) {
+        ms = ms.subList(0, 8);
+      }
+      buf.writeCollection(ms, (b, m) -> m.write(b));
     }
 
     public static AiJudge.Verdict read(FriendlyByteBuf buf) {
@@ -1282,7 +1332,8 @@ public final class AiJudge {
           buf.readList(
               b -> new AiJudge.LineVerdict(b.readUtf(), b.readBoolean(), b.readVarInt() - 1)),
           buf.readVarInt() - 1,
-          buf.readUtf());
+          buf.readUtf(),
+          buf.readList(IeltsMistake::read));
     }
   }
 
@@ -1292,7 +1343,18 @@ public final class AiJudge {
       boolean passed,
       String criteriaLine,
       String fixLine,
-      String ruTip) {}
+      String ruTip,
+      List<IeltsMistake> mistakes) {
+    public WritingVerdict(
+        int bandScore,
+        int targetScore,
+        boolean passed,
+        String criteriaLine,
+        String fixLine,
+        String ruTip) {
+      this(bandScore, targetScore, passed, criteriaLine, fixLine, ruTip, List.of());
+    }
+  }
 
   public static CompletableFuture<AiJudge.WritingVerdict> judgeWriting(
       String taskType,
@@ -1303,14 +1365,16 @@ public final class AiJudge {
       boolean sprintMode,
       String mode) {
     String prompt = promptWriting(taskType, promptText, essayText, tier, targetScore, sprintMode);
+    boolean isTask1 =
+        taskType != null && taskType.strip().toLowerCase(Locale.ROOT).startsWith("task1");
     if (JudgeConfig.groq(mode)) {
       long deadline90s = System.nanoTime() + 90_000_000_000L;
       String plainPrompt =
           prompt
-              + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) containing "
-              + "keys: band_score (integer 0..90), criteria_line (string), fix_line (string), ru_tip (string).";
+              + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) matching:\n"
+              + writingSchema();
       return Groq.ask(Groq.textModel(), new JsonPrimitive(plainPrompt), null, deadline90s)
-          .thenApply(s -> parseWriting(s, targetScore));
+          .thenApply(s -> parseWriting(s, targetScore, essayText, isTask1));
     }
     JsonObject schema = writingSchema();
     return CompletableFuture.<JsonObject>supplyAsync(
@@ -1330,7 +1394,7 @@ public final class AiJudge {
               return body;
             })
         .thenCompose(b -> send(b, mode))
-        .thenApply(a -> parseWriting(text(a.json()), targetScore));
+        .thenApply(a -> parseWriting(text(a.json()), targetScore, essayText, isTask1));
   }
 
   static String promptWriting(
@@ -1398,11 +1462,21 @@ public final class AiJudge {
         .append(
             "- fix_line: 1 concrete grammar/vocab rewrite from the candidate's own sentence -> Band 7.0+ version (<= 28 words).\n")
         .append(
-            "- ru_tip: 1 concise Russian coaching note (<= 20 words) naming the #1 error to fix.");
+            "- ru_tip: 1 concise Russian coaching note (<= 20 words) naming the #1 error to fix.\n")
+        .append(
+            "- mistakes: up to 6 concrete errors found in Candidate Essay. Each item has: "
+                + "category (PASSIVE_MISSING_BE, SV_AGREEMENT, ARTICLE_A_AN, SPELLING, TENSE_ASPECT, GERUND_INFINITIVE, WORD_CHOICE, LINKING_COHESION, TASK_ACHIEVEMENT), "
+                + "quote (EXACT erroneous substring copied verbatim from Candidate Essay), "
+                + "fix (corrected English replacement), reason_ru (short Russian rule <= 15 words).");
     return sb.toString();
   }
 
   static AiJudge.WritingVerdict parseWriting(String text, int targetScore) {
+    return parseWriting(text, targetScore, "", false);
+  }
+
+  static AiJudge.WritingVerdict parseWriting(
+      String text, int targetScore, String essayText, boolean isTask1) {
     int a = text.indexOf(123);
     int b = text.lastIndexOf(125);
     if (a < 0 || b <= a) {
@@ -1412,13 +1486,80 @@ public final class AiJudge {
     int rawScore = num(o, "band_score", 55, 100);
     int band = IeltsBank.roundToHalfBandScore(rawScore);
     int target = Math.max(40, Math.min(90, targetScore));
+    List<IeltsMistake> parsed = parseMistakesArray(o, 6);
+    if (parsed.isEmpty() && essayText != null && !essayText.isBlank()) {
+      parsed = IeltsMistake.detectOfflineWritingMistakes(essayText, isTask1);
+    }
     return new AiJudge.WritingVerdict(
         band,
         target,
         band >= target,
         plainComment(str(o, "criteria_line")),
         str(o, "fix_line"),
-        plainComment(str(o, "ru_tip")));
+        plainComment(str(o, "ru_tip")),
+        List.copyOf(parsed));
+  }
+
+  private static List<IeltsMistake> parseMistakesArray(JsonObject o, int cap) {
+    List<IeltsMistake> out = new ArrayList<>();
+    if (o == null || !o.has("mistakes") || !o.get("mistakes").isJsonArray()) {
+      return out;
+    }
+    for (JsonElement el : o.getAsJsonArray("mistakes")) {
+      if (!el.isJsonObject() || out.size() >= cap) {
+        continue;
+      }
+      JsonObject m = el.getAsJsonObject();
+      String cat = IeltsMistake.normalizeCategory(str(m, "category"));
+      String quote = str(m, "quote");
+      String fix = str(m, "fix");
+      String reason = strFirst(m, "reason_ru", "reasonRu");
+      float ts = flt(m, "timestamp_sec", flt(m, "timestampSec", 0.0F));
+      if (!quote.isBlank() || !fix.isBlank() || !reason.isBlank()) {
+        out.add(new IeltsMistake(cat, quote, fix, reason, Math.max(0.0F, ts)));
+      }
+    }
+    return out;
+  }
+
+  private static String strFirst(JsonObject o, String k1, String k2) {
+    String v = str(o, k1);
+    return v.isEmpty() ? str(o, k2) : v;
+  }
+
+  private static float flt(JsonObject o, String key, float def) {
+    if (o.has(key) && o.get(key).isJsonPrimitive()) {
+      try {
+        float v = o.get(key).getAsFloat();
+        return Float.isFinite(v) ? v : def;
+      } catch (Exception ignored) {
+      }
+    }
+    return def;
+  }
+
+  private static JsonObject mistakesSchema(boolean withTimestamp) {
+    JsonObject item = new JsonObject();
+    item.addProperty("type", "object");
+    JsonObject props = new JsonObject();
+    props.add("category", type("string"));
+    props.add("quote", type("string"));
+    props.add("fix", type("string"));
+    props.add("reason_ru", type("string"));
+    JsonArray req = new JsonArray();
+    if (withTimestamp) {
+      props.add("timestamp_sec", type("number"));
+      req.add("timestamp_sec");
+    }
+    req.add("category");
+    req.add("quote");
+    req.add("fix");
+    req.add("reason_ru");
+    item.add("properties", props);
+    item.add("required", req);
+    JsonObject arr = type("array");
+    arr.add("items", item);
+    return arr;
   }
 
   private static JsonObject writingSchema() {
@@ -1427,6 +1568,7 @@ public final class AiJudge {
     props.add("criteria_line", type("string"));
     props.add("fix_line", type("string"));
     props.add("ru_tip", type("string"));
+    props.add("mistakes", mistakesSchema(false));
     JsonObject s = new JsonObject();
     s.addProperty("type", "object");
     s.add("properties", props);
@@ -1435,6 +1577,7 @@ public final class AiJudge {
     req.add("criteria_line");
     req.add("fix_line");
     req.add("ru_tip");
+    req.add("mistakes");
     s.add("required", req);
     return s;
   }

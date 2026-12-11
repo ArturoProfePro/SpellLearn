@@ -7,6 +7,8 @@ import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsDailyPlan;
 import com.freestyle.mod.battle.IeltsGrader;
+import com.freestyle.mod.battle.IeltsMistake;
+import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsSkill;
 import com.freestyle.mod.battle.Lang;
 import com.freestyle.mod.battle.Layer;
@@ -134,6 +136,7 @@ public final class BattleManager {
   private static final Map<UUID, Map<IeltsSkill, Integer>> PLAYER_BANDS = new HashMap<>();
   private static final Map<UUID, Map<String, List<IeltsSkill>>> RECENT_MOB_SKILLS = new HashMap<>();
   private static final Map<UUID, IeltsSkill> LAST_PLAYER_SKILL = new HashMap<>();
+  private static final Map<Integer, Long> REVIEW_DEADLINES = new HashMap<>();
   private static int nextId = 1;
   private static String lastBeat = "";
 
@@ -367,6 +370,7 @@ public final class BattleManager {
     EXAM_MOBS.clear();
     RECENT_MOB_SKILLS.clear();
     LAST_PLAYER_SKILL.clear();
+    REVIEW_DEADLINES.clear();
     MOB_READY.clear();
     PLAYER_READY.clear();
     WINNER_CREEPERS.clear();
@@ -762,7 +766,7 @@ public final class BattleManager {
     } else if (!mob.isRemoved() && mob.isAlive()) {
       if (p.level() != mob.level() || p.distanceToSqr(mob) > 256.0) {
         reason = "distance";
-      } else if (tick > b.deadline) {
+      } else if (tick > Math.max(b.deadline, REVIEW_DEADLINES.getOrDefault(b.plan.id(), 0L))) {
         reason = "timeout";
       }
     } else {
@@ -1250,6 +1254,14 @@ public final class BattleManager {
                       } else {
                         if (v != null) {
                           VERDICTS.put(id, v);
+                          if (IeltsBank.isIelts(b.plan)) {
+                            REVIEW_DEADLINES.put(id, server.getTickCount() + 20L * 600L);
+                            IeltsMistakeTracker.recordSession(
+                                "speaking",
+                                IeltsBank.partLabel(b.plan.tier()),
+                                v.score(),
+                                v.mistakes());
+                          }
                         }
 
                         Throwable cause =
@@ -1393,6 +1405,7 @@ public final class BattleManager {
 
   private static void release(BattleManager.Battle b) {
     VERDICTS.remove(b.plan.id());
+    REVIEW_DEADLINES.remove(b.plan.id());
     BY_PLAYER.remove(b.player.getUUID());
     BY_MOB.remove(b.mob.getUUID());
     ANCHOR.remove(b.player.getUUID());
@@ -2101,12 +2114,12 @@ public final class BattleManager {
   public static void onIeltsWritingSubmit(ServerPlayer player, Net.IeltsWritingSubmit sub) {
     saveEssay(player, sub);
     String mode = WorldSetup.effectiveJudge(player.server);
+    boolean isTask1 =
+        sub.taskType() != null
+            && sub.taskType().strip().toLowerCase(Locale.ROOT).startsWith("task1");
     if (!WorldSetup.ai(mode)) {
       int words = IeltsGrader.countWords(sub.essayText());
       List<String> warns = IeltsGrader.detectBig6Warnings(sub.essayText());
-      boolean isTask1 =
-          sub.taskType() != null
-              && sub.taskType().strip().toLowerCase(Locale.ROOT).startsWith("task1");
       int goal = isTask1 ? (sub.sprintMode() ? 75 : 150) : (sub.sprintMode() ? 100 : 250);
       int est = words >= goal ? 65 : (words >= Math.max(40, goal / 2) ? 55 : 45);
       if (warns.size() >= 3) {
@@ -2114,6 +2127,9 @@ public final class BattleManager {
       }
       int band = IeltsBank.roundToHalfBandScore(est);
       boolean passed = band >= sub.targetScore();
+      List<IeltsMistake> mistakes =
+          IeltsMistake.detectOfflineWritingMistakes(sub.essayText(), isTask1);
+      IeltsMistakeTracker.recordSession("writing", sub.taskType(), band, mistakes);
       String criteria =
           "Offline Estimate (no AI key) · " + words + " words · " + warns.size() + " Big-6 flags";
       String fix = warns.isEmpty() ? "Clean Big-6 check!" : warns.get(0);
@@ -2121,15 +2137,7 @@ public final class BattleManager {
       Net.toPlayer(
           player,
           new Net.IeltsWritingVerdict(
-              sub.examId(), band, sub.targetScore(), passed, criteria, fix, ru));
-      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
-      if (ex != null && ex.mob != null) {
-        EXAM_MOBS.remove(ex.mob.getUUID());
-        ex.mob.setNoAi(ex.hadNoAi);
-        ex.mob.getPersistentData().remove(HAD_NO_AI);
-      }
-      recordSkillBand(player, IeltsSkill.WRITING, band);
-      applyExamOutcome(player, ex, IeltsSkill.WRITING, band, sub.targetScore(), passed, criteria);
+              sub.examId(), band, sub.targetScore(), passed, criteria, fix, ru, mistakes));
       return;
     }
 
@@ -2163,15 +2171,12 @@ public final class BattleManager {
                                 false,
                                 "AI timeout (" + msg + "). Essay saved!",
                                 "",
-                                "ИИ не ответил вовремя — эссе сохранено, жми Retry AI или Grade Offline."));
+                                "ИИ не ответил вовремя — эссе сохранено, жми Retry AI или Grade Offline.",
+                                List.of()));
                         return;
                       }
-                      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
-                      if (ex != null && ex.mob != null) {
-                        EXAM_MOBS.remove(ex.mob.getUUID());
-                        ex.mob.setNoAi(ex.hadNoAi);
-                        ex.mob.getPersistentData().remove(HAD_NO_AI);
-                      }
+                      IeltsMistakeTracker.recordSession(
+                          "writing", sub.taskType(), v.bandScore(), v.mistakes());
                       Net.toPlayer(
                           player,
                           new Net.IeltsWritingVerdict(
@@ -2181,17 +2186,47 @@ public final class BattleManager {
                               v.passed(),
                               v.criteriaLine(),
                               v.fixLine(),
-                              v.ruTip()));
-                      recordSkillBand(player, IeltsSkill.WRITING, v.bandScore());
-                      applyExamOutcome(
-                          player,
-                          ex,
-                          IeltsSkill.WRITING,
-                          v.bandScore(),
-                          v.targetScore(),
-                          v.passed(),
-                          v.criteriaLine());
+                              v.ruTip(),
+                              v.mistakes()));
                     }));
+  }
+
+  public static void showMistakeStats(ServerPlayer player) {
+    IeltsMistakeTracker.Snapshot snap = IeltsMistakeTracker.reloadAndSnapshot();
+    player.sendSystemMessage(
+        Component.literal(
+                "[IELTS Mistake Analytics] Sessions: "
+                    + snap.totalSessions()
+                    + " · Total Errors: "
+                    + snap.totalMistakes())
+            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+    if (snap.topCategories().isEmpty()) {
+      player.sendSystemMessage(
+          Component.literal("   Пока чисто! Сдай хотя бы 1 Writing или Speaking с AI-судьёй.")
+              .withStyle(ChatFormatting.GRAY));
+      return;
+    }
+    int shown = Math.min(5, snap.topCategories().size());
+    for (int i = 0; i < shown; i++) {
+      IeltsMistakeTracker.CategoryStat cs = snap.topCategories().get(i);
+      player.sendSystemMessage(
+          Component.literal(
+                  String.format(
+                      Locale.ROOT,
+                      "   #%d %s: %d (W:%d / S:%d · streak:%d)",
+                      i + 1,
+                      IeltsMistake.labelRu(cs.category()),
+                      cs.totalCount(),
+                      cs.writingCount(),
+                      cs.speakingCount(),
+                      cs.cleanStreak()))
+              .withStyle(cs.cleanStreak() >= 3 ? ChatFormatting.GREEN : ChatFormatting.RED));
+    }
+    if (!snap.recommendedDrills().isEmpty()) {
+      player.sendSystemMessage(
+          Component.literal("   Focus Drill: " + snap.recommendedDrills().get(0))
+              .withStyle(ChatFormatting.AQUA));
+    }
   }
 
   private static void saveEssay(ServerPlayer player, Net.IeltsWritingSubmit sub) {

@@ -1,0 +1,295 @@
+package com.freestyle.mod.audio;
+
+import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.battle.IeltsMistake;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
+import javax.sound.sampled.SourceDataLine;
+
+public final class IeltsTtsPlayer {
+  private static final int PIPER_RATE = 22050;
+  private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
+  private volatile boolean stopped;
+  private volatile Process activeProc;
+  private volatile SourceDataLine activeLine;
+  private volatile Thread activeThread;
+
+  public IeltsTtsPlayer() {}
+
+  public static String buildMistakeRuSpeech(IeltsMistake m) {
+    if (m == null) {
+      return "";
+    }
+    StringBuilder sb = new StringBuilder();
+    sb.append("Ошибка: ").append(IeltsMistake.labelRu(m.category())).append(". ");
+    if (!m.reasonRu().isBlank()) {
+      sb.append(m.reasonRu()).append(". ");
+    }
+    if (!m.fix().isBlank()) {
+      sb.append("Правильно сказать:");
+    }
+    return sb.toString().strip();
+  }
+
+  public static Path resolvePiperBin() {
+    String home = System.getProperty("user.home", "");
+    Path local = home.isBlank() ? null : Path.of(home, ".local", "bin", "piper");
+    if (local != null && Files.isExecutable(local)) {
+      return local;
+    }
+    Path usrLocal = Path.of("/usr/local/bin/piper");
+    if (Files.isExecutable(usrLocal)) {
+      return usrLocal;
+    }
+    Path usrBin = Path.of("/usr/bin/piper");
+    if (Files.isExecutable(usrBin)) {
+      return usrBin;
+    }
+    return null;
+  }
+
+  public static Path resolveVoiceModel(String fileName) {
+    String home = System.getProperty("user.home", "");
+    if (!home.isBlank()) {
+      Path p = Path.of(home, ".local", "share", "piper-voices", fileName);
+      if (Files.isRegularFile(p)) {
+        return p;
+      }
+    }
+    return null;
+  }
+
+  public boolean hasLocalTts() {
+    return resolvePiperBin() != null || Files.isExecutable(Path.of("/usr/bin/flite"));
+  }
+
+  public synchronized void speakCorrectionAsync(IeltsMistake mistake, Runnable onDone) {
+    this.stop();
+    if (mistake == null) {
+      if (onDone != null) {
+        onDone.run();
+      }
+      return;
+    }
+    this.stopped = false;
+    Thread t =
+        new Thread(
+            () -> {
+              try {
+                String ruText = buildMistakeRuSpeech(mistake);
+                if (!ruText.isBlank() && !this.stopped) {
+                  this.speakText(ruText, "ru_RU-irina-medium.onnx", false);
+                }
+                if (!this.stopped && !mistake.fix().isBlank()) {
+                  try {
+                    Thread.sleep(180L);
+                  } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                  }
+                  if (!this.stopped) {
+                    this.speakText(mistake.fix(), "en_GB-alan-medium.onnx", true);
+                  }
+                }
+              } finally {
+                if (!this.stopped && onDone != null) {
+                  onDone.run();
+                }
+              }
+            },
+            "IELTS-TTS");
+    t.setDaemon(true);
+    this.activeThread = t;
+    t.start();
+  }
+
+  public synchronized void stop() {
+    this.stopped = true;
+    Process p = this.activeProc;
+    this.activeProc = null;
+    if (p != null) {
+      p.destroyForcibly();
+    }
+    SourceDataLine line = this.activeLine;
+    this.activeLine = null;
+    if (line != null) {
+      try {
+        line.stop();
+        line.close();
+      } catch (Exception ignored) {
+      }
+    }
+    Thread t = this.activeThread;
+    this.activeThread = null;
+    if (t != null && t != Thread.currentThread()) {
+      t.interrupt();
+    }
+  }
+
+  private void speakText(String text, String voiceFile, boolean allowFliteFallback) {
+    if (text == null || text.isBlank() || this.stopped) {
+      return;
+    }
+    Path piper = resolvePiperBin();
+    Path model = resolveVoiceModel(voiceFile);
+    if (piper != null && model != null) {
+      byte[] pcm = this.synthesizePiperRaw(piper, model, text);
+      if (pcm.length > 0 && !this.stopped) {
+        this.playRawPcm(pcm, PIPER_RATE);
+        return;
+      }
+    }
+    if (allowFliteFallback && Files.isExecutable(Path.of("/usr/bin/flite")) && !this.stopped) {
+      this.speakFlite(text);
+    }
+  }
+
+  private byte[] synthesizePiperRaw(Path piperBin, Path modelPath, String text) {
+    String key = modelPath.getFileName() + ":" + text;
+    byte[] cached = this.cache.get(key);
+    if (cached != null) {
+      return cached;
+    }
+    Process proc = null;
+    try {
+      ProcessBuilder pb =
+          new ProcessBuilder(piperBin.toString(), "-m", modelPath.toString(), "--output_raw");
+      proc = pb.start();
+      this.activeProc = proc;
+      try (OutputStream os = proc.getOutputStream()) {
+        os.write((text + "\n").getBytes(StandardCharsets.UTF_8));
+        os.flush();
+      }
+      byte[] raw = proc.getInputStream().readAllBytes();
+      proc.waitFor(8L, TimeUnit.SECONDS);
+      if (raw.length > 0) {
+        this.cache.put(key, raw);
+      }
+      return raw;
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Piper TTS failed ({}): {}", voiceShort(modelPath), e.toString());
+      return new byte[0];
+    } finally {
+      if (this.activeProc == proc) {
+        this.activeProc = null;
+      }
+      if (proc != null) {
+        proc.destroyForcibly();
+      }
+    }
+  }
+
+  private static String voiceShort(Path p) {
+    return p == null || p.getFileName() == null ? "?" : p.getFileName().toString();
+  }
+
+  private void speakFlite(String text) {
+    Path tmp = null;
+    Process proc = null;
+    try {
+      tmp = Files.createTempFile("ielts-tts-", ".wav");
+      ProcessBuilder pb = new ProcessBuilder("/usr/bin/flite", "-t", text, "-o", tmp.toString());
+      proc = pb.start();
+      this.activeProc = proc;
+      proc.waitFor(8L, TimeUnit.SECONDS);
+      if (!this.stopped && Files.isRegularFile(tmp)) {
+        byte[] wav = Files.readAllBytes(tmp);
+        this.playWavBytes(wav);
+      }
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Flite TTS failed: {}", e.toString());
+    } finally {
+      if (this.activeProc == proc) {
+        this.activeProc = null;
+      }
+      if (proc != null) {
+        proc.destroyForcibly();
+      }
+      if (tmp != null) {
+        try {
+          Files.deleteIfExists(tmp);
+        } catch (IOException ignored) {
+        }
+      }
+    }
+  }
+
+  private void playRawPcm(byte[] pcm, int sampleRate) {
+    AudioFormat fmt = new AudioFormat(sampleRate, 16, 1, true, false);
+    this.streamFormatted(pcm, fmt);
+  }
+
+  private void playWavBytes(byte[] wav) {
+    try (AudioInputStream ais = AudioSystem.getAudioInputStream(new ByteArrayInputStream(wav))) {
+      AudioFormat base = ais.getFormat();
+      AudioFormat decoded =
+          new AudioFormat(
+              AudioFormat.Encoding.PCM_SIGNED,
+              base.getSampleRate(),
+              16,
+              base.getChannels(),
+              base.getChannels() * 2,
+              base.getSampleRate(),
+              false);
+      try (AudioInputStream din = AudioSystem.getAudioInputStream(decoded, ais)) {
+        byte[] pcm = din.readAllBytes();
+        this.streamFormatted(pcm, decoded);
+      }
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("TTS WAV playback failed: {}", e.toString());
+    }
+  }
+
+  private void streamFormatted(byte[] pcm, AudioFormat fmt) {
+    if (pcm.length == 0 || this.stopped) {
+      return;
+    }
+    SourceDataLine line = null;
+    try {
+      DataLine.Info info = new DataLine.Info(SourceDataLine.class, fmt);
+      line = (SourceDataLine) AudioSystem.getLine(info);
+      line.open(fmt, 16384);
+      line.start();
+      this.activeLine = line;
+      int offset = 0;
+      int chunk = 2048;
+      while (!this.stopped && offset < pcm.length) {
+        int len = Math.min(chunk, pcm.length - offset);
+        // keep frame boundary even
+        if (len > 2 && (len % fmt.getFrameSize()) != 0) {
+          len -= len % fmt.getFrameSize();
+        }
+        line.write(pcm, offset, len);
+        offset += len;
+      }
+      if (!this.stopped) {
+        line.drain();
+      }
+    } catch (Exception e) {
+      if (!this.stopped) {
+        FreestyleMod.LOGGER.warn("TTS audio playback failed: {}", e.toString());
+      }
+    } finally {
+      if (this.activeLine == line) {
+        this.activeLine = null;
+      }
+      if (line != null) {
+        try {
+          line.stop();
+          line.close();
+        } catch (Exception ignored) {
+        }
+      }
+    }
+  }
+}
