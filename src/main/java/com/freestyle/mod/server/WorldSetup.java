@@ -40,6 +40,11 @@ public final class WorldSetup {
     return Boolean.TRUE.equals(Config.IELTS_MODE.get());
   }
 
+  public static String ieltsSkill(MinecraftServer server) {
+    String s = data(server).ieltsSkill;
+    return s == null || s.isBlank() ? "all" : s;
+  }
+
   static void ielts(ServerPlayer p, String arg) {
     WorldSetup.WorldData d = data(p.server);
     String clean = arg.toLowerCase(java.util.Locale.ROOT);
@@ -52,26 +57,39 @@ public final class WorldSetup {
         return;
       }
 
-      if (clean.equals("on") || clean.equals("ielts") || clean.equals("true")) {
+      if (clean.equals("on")
+          || clean.equals("ielts")
+          || clean.equals("true")
+          || clean.equals("all")) {
         d.ieltsMode = 1;
+        d.ieltsSkill = "all";
+        d.setDirty();
+      } else if (clean.equals("speaking")
+          || clean.equals("reading")
+          || clean.equals("listening")
+          || clean.equals("writing")) {
+        d.ieltsMode = 1;
+        d.ieltsSkill = clean;
         d.setDirty();
       } else if (clean.equals("off") || clean.equals("rap") || clean.equals("false")) {
         d.ieltsMode = 2;
         d.setDirty();
       }
       FreestyleMod.LOGGER.info(
-          "IELTS mode ieltsMode={} active={} by={}",
+          "IELTS mode ieltsMode={} skill={} active={} by={}",
           d.ieltsMode,
+          d.ieltsSkill,
           ielts(p.server),
           p.getName().getString());
     }
 
     boolean on = ielts(p.server);
+    String skillLabel = ieltsSkill(p.server).toUpperCase(java.util.Locale.ROOT);
     p.sendSystemMessage(
         Component.literal(
                 on
-                    ? "IELTS Examiner Mode: ON (Part 1-3, Band 5.5-7.5)"
-                    : "IELTS Examiner Mode: OFF (Classic Rap Battle)")
+                    ? "IELTS Mode: ON (Skill=" + skillLabel + ", Target Band 5.5-7.5)"
+                    : "IELTS Mode: OFF (Classic Rap Battle)")
             .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
   }
 
@@ -383,12 +401,15 @@ public final class WorldSetup {
     String judge = "";
     boolean easy;
     int ieltsMode;
+    String ieltsSkill = "all";
 
     static WorldSetup.WorldData load(CompoundTag tag) {
       WorldSetup.WorldData d = new WorldSetup.WorldData();
       d.judge = tag.getString("judge");
       d.easy = tag.getBoolean("easy");
       d.ieltsMode = tag.getInt("ieltsMode");
+      String sk = tag.getString("ieltsSkill");
+      d.ieltsSkill = sk.isEmpty() ? "all" : sk;
       return d;
     }
 
@@ -396,6 +417,7 @@ public final class WorldSetup {
       tag.putString("judge", this.judge);
       tag.putBoolean("easy", this.easy);
       tag.putInt("ieltsMode", this.ieltsMode);
+      tag.putString("ieltsSkill", this.ieltsSkill == null ? "all" : this.ieltsSkill);
       return tag;
     }
   }

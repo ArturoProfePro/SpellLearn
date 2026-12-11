@@ -261,8 +261,12 @@ final class ShowHud {
       renderCard(g, font, s, sw, sh, top);
       g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
       fade = 1.0F;
-    } else if (beat < bpl && s.phase == Session.Phase.PLAY) {
+    } else if (beat < bpl
+        && s.phase == Session.Phase.PLAY
+        && (s.plan == null || !IeltsBank.isIelts(s.plan))) {
       renderVersus(g, font, s, beat, sw, sh);
+    } else if (s.plan != null && IeltsBank.isIelts(s.plan) && s.phase != Session.Phase.JUDGING) {
+      renderIeltsSpeakingHud(g, font, s, beat, sw, sh, top);
     } else {
       renderHeader(g, font, s, sw, top + 3);
       boolean verdict = s.verdictAt != 0L && !s.judging;
@@ -846,6 +850,127 @@ final class ShowHud {
       }
 
       g.pose().popPose();
+    }
+  }
+
+  private static void renderIeltsSpeakingHud(
+      GuiGraphics g, Font font, Session s, double beat, int sw, int sh, int top) {
+    int bpl = s.beat.beatsPerLine();
+    int totalRounds = Math.max(1, s.plan.rounds());
+    int r = 0;
+    for (int i = 0; i < totalRounds; i++) {
+      if (beat >= s.plan.roundStart(i, bpl)) {
+        r = i;
+      }
+    }
+
+    double rStart = s.plan.roundStart(r, bpl);
+    double speakStart = s.plan.playerStart(r, bpl);
+    double rEnd = s.plan.roundStart(r + 1, bpl);
+    boolean prep = beat < speakStart;
+    double phaseTotalSec =
+        Math.max(1.0, ((prep ? speakStart - rStart : rEnd - speakStart)) * s.beat.beatLength());
+    double phaseLeftSec =
+        Math.max(0.0, ((prep ? speakStart - beat : rEnd - beat)) * s.beat.beatLength());
+    double progress = Math.max(0.0, Math.min(1.0, 1.0 - phaseLeftSec / phaseTotalSec));
+
+    int w = Math.min(430, sw - 28);
+    int x0 = (sw - w) / 2;
+    int pad = 10;
+
+    List<String> qLines =
+        r < s.plan.verses().size() ? s.plan.verses().get(r) : List.of("Speak clearly.");
+    int per = Math.max(1, s.plan.playerLines());
+    int wordOffset = r * per;
+
+    int headerH = 22;
+    int questionH = qLines.size() * 11 + 8;
+    int guideH = 18;
+    int chipsH = 22;
+    int h = headerH + questionH + guideH + chipsH + 16;
+    int bottom = sh - Math.max(top, 8) - 10;
+    int y0 = Math.max(top + 6, bottom - h);
+
+    // Translucent exam panel
+    g.fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, -10662);
+    g.fill(x0, y0, x0 + w, y0 + h, -434890984);
+
+    String part = IeltsBank.partLabel(s.plan.tier());
+    String targetBand = IeltsBank.formatBand(IeltsBank.targetScore(s.plan.tier()));
+    String timerStr =
+        String.format(
+            Locale.ROOT,
+            "%d:%02d",
+            (int) Math.ceil(phaseLeftSec) / 60,
+            (int) Math.ceil(phaseLeftSec) % 60);
+    String phaseTag = prep ? "PREPARE" : "SPEAK";
+    int phaseColor = prep ? 0xFFCC44 : 0x55FF55;
+
+    int y = y0 + 6;
+    g.drawString(
+        font,
+        "IELTS " + part + " · Target Band " + targetBand + " · Turn " + (r + 1) + "/" + totalRounds,
+        x0 + pad,
+        y,
+        16766554,
+        false);
+    String rightLabel = phaseTag + " " + timerStr;
+    g.drawString(font, rightLabel, x0 + w - pad - font.width(rightLabel), y, phaseColor, false);
+
+    // Smooth progress bar (no jitter)
+    int barY = y + 11;
+    int barW = w - 2 * pad;
+    g.fill(x0 + pad, barY, x0 + pad + barW, barY + 4, 0xFF22222A);
+    g.fill(
+        x0 + pad,
+        barY,
+        x0 + pad + Math.max(2, (int) Math.round(barW * progress)),
+        barY + 4,
+        0xFF000000 | phaseColor);
+
+    // Examiner question (always visible)
+    int qy = barY + 9;
+    g.fill(x0 + pad - 2, qy - 2, x0 + w - pad + 2, qy + qLines.size() * 11 + 2, 0xCC12141E);
+    for (int i = 0; i < qLines.size(); i++) {
+      g.drawString(font, qLines.get(i), x0 + pad + 2, qy + i * 11 + 1, 16777215, false);
+    }
+
+    // Soft structure phase indicator
+    int gy = qy + qLines.size() * 11 + 6;
+    String[] steps = {"1.Answer", "2.Reason", "3.Example", "4.Wrap-up"};
+    int activeStep = prep ? -1 : Math.min(3, (int) Math.floor(progress * 4.0));
+    int gx = x0 + pad;
+    for (int i = 0; i < steps.length; i++) {
+      int col = i == activeStep ? 0x55FFFF : 0x888C9E;
+      String lbl = i == activeStep ? "[" + steps[i] + "]" : steps[i];
+      g.drawString(font, lbl, gx, gy, col, false);
+      gx += font.width(lbl) + 10;
+    }
+
+    // Free-order target word checklist pills
+    int cy = gy + 15;
+    int cx = x0 + pad;
+    for (int i = 0; i < per && (wordOffset + i) < s.round.lines.size(); i++) {
+      Round.Line ln = s.round.lines.get(wordOffset + i);
+      boolean used = ln.grade != Round.Grade.NONE;
+      String chip = (used ? "✓ " : "• ") + ln.word;
+      int cw = font.width(chip) + 8;
+      if (cx + cw > x0 + w - pad) {
+        break;
+      }
+      int bg = used ? 0xFF194D28 : 0xFF262A3A;
+      int fg = used ? 0xFF66FF88 : 0xFFE6EAFF;
+      g.fill(cx, cy - 2, cx + cw, cy + 11, bg);
+      g.drawString(font, chip, cx + 4, cy, fg, false);
+      cx += cw + 5;
+    }
+
+    if (s.micActive() && s.phase == Session.Phase.PLAY) {
+      int lh = Math.round(s.level * 18.0F);
+      int mx = x0 + w - pad - 4;
+      int mb = cy + 10;
+      g.fill(mx - 1, mb - 19, mx + 4, mb + 1, -16777216);
+      g.fill(mx, mb - lh, mx + 3, mb, -11141291);
     }
   }
 

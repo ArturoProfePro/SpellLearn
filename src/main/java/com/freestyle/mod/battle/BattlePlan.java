@@ -145,11 +145,14 @@ public record BattlePlan(
   }
 
   public int rivalLines() {
+    if (IeltsBank.isIelts(this)) {
+      return 1;
+    }
     return this.isPvp() && !this.verses.isEmpty() ? this.verses.get(0).size() : 4;
   }
 
   public int countIn(int bpl) {
-    return 2 * bpl;
+    return IeltsBank.isIelts(this) ? 1 : 2 * bpl;
   }
 
   public int roundStart(int round, int bpl) {

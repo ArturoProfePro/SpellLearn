@@ -477,11 +477,62 @@ public final class FriCommands {
                         .then(
                             ((LiteralArgumentBuilder)
                                     ((LiteralArgumentBuilder)
-                                            Commands.literal("ielts").executes(c -> words("ielts")))
+                                            ((LiteralArgumentBuilder)
+                                                    ((LiteralArgumentBuilder)
+                                                            ((LiteralArgumentBuilder)
+                                                                    ((LiteralArgumentBuilder)
+                                                                            ((LiteralArgumentBuilder)
+                                                                                    Commands
+                                                                                        .literal(
+                                                                                            "ielts")
+                                                                                        .executes(
+                                                                                            c ->
+                                                                                                words(
+                                                                                                    "ielts")))
+                                                                                .then(
+                                                                                    Commands
+                                                                                        .literal(
+                                                                                            "on")
+                                                                                        .executes(
+                                                                                            c ->
+                                                                                                words(
+                                                                                                    "ielts on"))))
+                                                                        .then(
+                                                                            Commands.literal("all")
+                                                                                .executes(
+                                                                                    c ->
+                                                                                        words(
+                                                                                            "ielts all"))))
+                                                                .then(
+                                                                    Commands.literal("speaking")
+                                                                        .executes(
+                                                                            c ->
+                                                                                words(
+                                                                                    "ielts speaking"))))
+                                                        .then(
+                                                            Commands.literal("reading")
+                                                                .executes(
+                                                                    c -> words("ielts reading"))))
+                                                .then(
+                                                    Commands.literal("listening")
+                                                        .executes(c -> words("ielts listening"))))
                                         .then(
-                                            Commands.literal("on")
-                                                .executes(c -> words("ielts on"))))
+                                            Commands.literal("writing")
+                                                .executes(c -> words("ielts writing"))))
                                 .then(Commands.literal("off").executes(c -> words("ielts off"))))
+                        .then(
+                            ((LiteralArgumentBuilder)
+                                    ((LiteralArgumentBuilder)
+                                            Commands.literal("exam")
+                                                .then(
+                                                    Commands.literal("reading")
+                                                        .executes(c -> words("exam reading"))))
+                                        .then(
+                                            Commands.literal("listening")
+                                                .executes(c -> words("exam listening"))))
+                                .then(
+                                    Commands.literal("writing")
+                                        .executes(c -> words("exam writing"))))
                         .then(
                             ((LiteralArgumentBuilder)
                                     Commands.literal("ai").executes(c -> aiStatus()))

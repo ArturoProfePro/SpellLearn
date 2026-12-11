@@ -5,6 +5,8 @@ import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsGrader;
+import com.freestyle.mod.battle.IeltsSkill;
 import com.freestyle.mod.battle.Lang;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.Progress;
@@ -16,6 +18,7 @@ import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -118,6 +121,9 @@ public final class BattleManager {
   private static final int NOTICE_GRAY = 13159642;
   private static final int NOTICE_GOLD = 16766554;
   private static final Map<UUID, List<String>> RECENT_IELTS = new HashMap<>();
+  private static final Map<UUID, BattleManager.ActiveExam> ACTIVE_EXAMS = new HashMap<>();
+  private static final Map<UUID, BattleManager.ActiveExam> EXAM_MOBS = new HashMap<>();
+  private static final Map<UUID, Map<IeltsSkill, Integer>> PLAYER_BANDS = new HashMap<>();
   private static int nextId = 1;
   private static String lastBeat = "";
 
@@ -159,7 +165,9 @@ public final class BattleManager {
     if (!target.level().isClientSide) {
       DamageSource src = e.getSource();
       if (!BattleDamage.isOurs(src) && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-        if (BY_MOB.containsKey(target.getUUID()) || busy(target.getUUID())) {
+        if (BY_MOB.containsKey(target.getUUID())
+            || EXAM_MOBS.containsKey(target.getUUID())
+            || busy(target.getUUID())) {
           e.setCanceled(true);
         } else if (target instanceof Player
             && (Boolean) Config.PEACEFUL_COMBAT.get()
@@ -300,6 +308,12 @@ public final class BattleManager {
     if (b != null) {
       abort(b, "partner_logout");
     }
+
+    BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(e.getEntity().getUUID());
+    if (ex != null && ex.mob != null) {
+      EXAM_MOBS.remove(ex.mob.getUUID());
+      ex.mob.setNoAi(ex.hadNoAi);
+    }
   }
 
   private static BattleManager.Battle battleOf(ServerPlayer p) {
@@ -332,6 +346,13 @@ public final class BattleManager {
     }
 
     FEARED.clear();
+    for (BattleManager.ActiveExam ex : new ArrayList<>(ACTIVE_EXAMS.values())) {
+      if (ex.mob != null) {
+        ex.mob.setNoAi(ex.hadNoAi);
+      }
+    }
+    ACTIVE_EXAMS.clear();
+    EXAM_MOBS.clear();
     MOB_READY.clear();
     PLAYER_READY.clear();
     WINNER_CREEPERS.clear();
@@ -444,8 +465,17 @@ public final class BattleManager {
             stage >= 2 && tier.level < 5 && BeatInfo.hasTier(tier.level + 1)
                 ? tier.level + 1
                 : tier.level;
-        BeatInfo beat = beat(beatTier);
         boolean ieltsMode = WorldSetup.ielts(player.server);
+        if (ieltsMode) {
+          IeltsSkill skill =
+              IeltsSkill.forMob(type.toString(), WorldSetup.ieltsSkill(player.server));
+          if (skill != IeltsSkill.SPEAKING) {
+            startScreenExam(player, mob, type, tier, skill);
+            return;
+          }
+        }
+        BeatInfo beat =
+            ieltsMode ? (tier.level >= 3 ? BeatInfo.IELTS_P2 : BeatInfo.IELTS_P1) : beat(beatTier);
         String lang = ieltsMode ? "en" : lang(player);
         int meetingNo = wins + 1;
         int lines = tier.lines + 2 * (Math.min(meetingNo, 5) - 1);
@@ -1299,7 +1329,10 @@ public final class BattleManager {
   }
 
   public static boolean busy(UUID player) {
-    return BY_PLAYER.containsKey(player) || PARTNERS.containsKey(player) || PvpManager.busy(player);
+    return BY_PLAYER.containsKey(player)
+        || PARTNERS.containsKey(player)
+        || ACTIVE_EXAMS.containsKey(player)
+        || PvpManager.busy(player);
   }
 
   static int newId() {
@@ -1446,6 +1479,12 @@ public final class BattleManager {
         }
 
         countWin(q, type, b.plan.mobName(), b.tier.level);
+        if (IeltsBank.isIelts(b.plan)) {
+          recordSkillBand(
+              q,
+              IeltsSkill.SPEAKING,
+              IeltsBank.roundToHalfBandScore(Math.round(accuracy * 100.0F)));
+        }
       }
 
       float chill = Round.chill(accuracy);
@@ -1485,6 +1524,12 @@ public final class BattleManager {
         if (!(q instanceof FakePlayer)) {
           q.hurt(BattleDamage.roast(mob, them, playerTitle(q)), damage);
           FreestyleMod.LOGGER.info("Battle lose damage={} health={}", damage, q.getHealth());
+        }
+        if (IeltsBank.isIelts(b.plan)) {
+          recordSkillBand(
+              q,
+              IeltsSkill.SPEAKING,
+              IeltsBank.roundToHalfBandScore(Math.round(accuracy * 100.0F)));
         }
       }
 
@@ -1967,6 +2012,227 @@ public final class BattleManager {
     int i = RANDOM.nextInt(main.size());
     return new Layer.Two(main.get(i), alt.isEmpty() ? "" : alt.get(i % alt.size()));
   }
+
+  private static void startScreenExam(
+      ServerPlayer player, Mob mob, ResourceLocation type, Tier tier, IeltsSkill skill) {
+    int examId = nextId++;
+    int targetScore = IeltsBank.targetScore(tier.level);
+    boolean hadNoAi = mob.isNoAi();
+    ground(mob);
+    mob.getPersistentData().putBoolean(HAD_NO_AI, hadNoAi);
+    mob.setNoAi(true);
+    mob.getNavigation().stop();
+    mob.setDeltaMovement(Vec3.ZERO);
+    face(mob, player);
+    forget(player);
+
+    BattleManager.ActiveExam exam =
+        new BattleManager.ActiveExam(examId, mob, type, tier.level, skill, targetScore, hadNoAi);
+    ACTIVE_EXAMS.put(player.getUUID(), exam);
+    EXAM_MOBS.put(mob.getUUID(), exam);
+    Net.toPlayer(
+        player,
+        new Net.IeltsOpenExam(
+            examId, skill.code, mob.getId(), mob.getName().getString(), tier.level, targetScore));
+    player.sendSystemMessage(
+        Component.literal(
+                "[IELTS "
+                    + skill.label
+                    + "] Opponent: "
+                    + mob.getName().getString()
+                    + " · Target Band "
+                    + IeltsBank.formatBand(targetScore))
+            .withStyle(ChatFormatting.GOLD));
+  }
+
+  public static void openPracticeExam(ServerPlayer player, IeltsSkill skill) {
+    if (busy(player.getUUID())) {
+      player.sendSystemMessage(
+          Component.literal("Finish your current battle/exam first!")
+              .withStyle(ChatFormatting.RED));
+      return;
+    }
+    int examId = nextId++;
+    int targetScore = 60;
+    BattleManager.ActiveExam exam =
+        new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false);
+    ACTIVE_EXAMS.put(player.getUUID(), exam);
+    Net.toPlayer(
+        player, new Net.IeltsOpenExam(examId, skill.code, -1, "Practice Mode", 2, targetScore));
+  }
+
+  public static void onIeltsExamResult(ServerPlayer player, Net.IeltsExamResult res) {
+    BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
+    if (ex != null && ex.mob != null) {
+      EXAM_MOBS.remove(ex.mob.getUUID());
+      ex.mob.setNoAi(ex.hadNoAi);
+      ex.mob.getPersistentData().remove(HAD_NO_AI);
+    }
+    if (res.aborted()) {
+      releasePlayer(player);
+      player.sendSystemMessage(
+          Component.literal("[IELTS] Exam cancelled.").withStyle(ChatFormatting.GRAY));
+      return;
+    }
+
+    IeltsSkill skill = IeltsSkill.byCode(res.skillCode());
+    int band = IeltsBank.roundToHalfBandScore(res.bandScore());
+    int target = Math.max(40, Math.min(90, res.targetScore()));
+    boolean passed = band >= target;
+    recordSkillBand(player, skill, band);
+    applyExamOutcome(player, ex, skill, band, target, passed, res.summary());
+  }
+
+  public static void onIeltsWritingSubmit(ServerPlayer player, Net.IeltsWritingSubmit sub) {
+    String mode = WorldSetup.effectiveJudge(player.server);
+    if (!WorldSetup.ai(mode)) {
+      int words = IeltsGrader.countWords(sub.essayText());
+      List<String> warns = IeltsGrader.detectBig6Warnings(sub.essayText());
+      int est = words >= (sub.sprintMode() ? 90 : 250) ? 60 : (words >= 60 ? 55 : 45);
+      if (warns.size() >= 3) {
+        est = Math.max(40, est - 5);
+      }
+      int band = IeltsBank.roundToHalfBandScore(est);
+      boolean passed = band >= sub.targetScore();
+      String criteria =
+          "Offline Estimate (no AI key) · " + words + " words · " + warns.size() + " Big-6 flags";
+      String fix = warns.isEmpty() ? "Clean Big-6 check!" : warns.get(0);
+      String ru = "ИИ-судья выключен; оценка посчитана по объёму и Big-6.";
+      Net.toPlayer(
+          player,
+          new Net.IeltsWritingVerdict(
+              sub.examId(), band, sub.targetScore(), passed, criteria, fix, ru));
+      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
+      if (ex != null && ex.mob != null) {
+        EXAM_MOBS.remove(ex.mob.getUUID());
+        ex.mob.setNoAi(ex.hadNoAi);
+        ex.mob.getPersistentData().remove(HAD_NO_AI);
+      }
+      recordSkillBand(player, IeltsSkill.WRITING, band);
+      applyExamOutcome(player, ex, IeltsSkill.WRITING, band, sub.targetScore(), passed, criteria);
+      return;
+    }
+
+    MinecraftServer srv = player.server;
+    AiJudge.judgeWriting(
+            sub.taskType(),
+            sub.promptText(),
+            sub.essayText(),
+            sub.tier(),
+            sub.targetScore(),
+            sub.sprintMode(),
+            mode)
+        .whenComplete(
+            (v, err) ->
+                srv.execute(
+                    () -> {
+                      if (!player.isAlive() || player.hasDisconnected()) {
+                        return;
+                      }
+                      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
+                      if (ex != null && ex.mob != null) {
+                        EXAM_MOBS.remove(ex.mob.getUUID());
+                        ex.mob.setNoAi(ex.hadNoAi);
+                        ex.mob.getPersistentData().remove(HAD_NO_AI);
+                      }
+                      if (v == null) {
+                        String msg =
+                            err != null && err.getCause() != null
+                                ? err.getCause().getMessage()
+                                : (err != null ? err.getMessage() : "Judge error");
+                        Net.toPlayer(
+                            player,
+                            new Net.IeltsWritingVerdict(
+                                sub.examId(),
+                                55,
+                                sub.targetScore(),
+                                false,
+                                "Writing Judge error: " + msg,
+                                "",
+                                "Ошибка AI-проверки; моб отпущен."));
+                        releasePlayer(player);
+                        return;
+                      }
+                      Net.toPlayer(
+                          player,
+                          new Net.IeltsWritingVerdict(
+                              sub.examId(),
+                              v.bandScore(),
+                              v.targetScore(),
+                              v.passed(),
+                              v.criteriaLine(),
+                              v.fixLine(),
+                              v.ruTip()));
+                      recordSkillBand(player, IeltsSkill.WRITING, v.bandScore());
+                      applyExamOutcome(
+                          player,
+                          ex,
+                          IeltsSkill.WRITING,
+                          v.bandScore(),
+                          v.targetScore(),
+                          v.passed(),
+                          v.criteriaLine());
+                    }));
+  }
+
+  private static void applyExamOutcome(
+      ServerPlayer player,
+      BattleManager.ActiveExam ex,
+      IeltsSkill skill,
+      int band,
+      int target,
+      boolean passed,
+      String summary) {
+    releasePlayer(player);
+    if (ex != null && ex.mob != null && ex.mob.isAlive()) {
+      if (passed) {
+        ex.mob.hurt(BattleDamage.shame(player, playerTitle(player)), 1000000.0F);
+        if (ex.mobType != null) {
+          countWin(player, ex.mobType, ex.mob.getName(), ex.tier);
+        }
+      } else {
+        float dmg = Math.max(2.0F, 3.0F * Math.max(1, ex.tier));
+        if (!(player instanceof FakePlayer)) {
+          player.hurt(BattleDamage.roast(ex.mob, ex.mob.getName(), playerTitle(player)), dmg);
+        }
+      }
+    }
+
+    int overall = IeltsGrader.overallBandScore(PLAYER_BANDS.get(player.getUUID()));
+    String overallStr = overall > 0 ? " · Overall: Band " + IeltsBank.formatBand(overall) : "";
+    player.sendSystemMessage(
+        Component.literal(
+                "[IELTS "
+                    + skill.label
+                    + "] Band "
+                    + IeltsBank.formatBand(band)
+                    + " / Target "
+                    + IeltsBank.formatBand(target)
+                    + (passed ? " — PASS!" : " — FAIL")
+                    + overallStr)
+            .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD));
+    if (summary != null && !summary.isBlank()) {
+      player.sendSystemMessage(Component.literal("   " + summary).withStyle(ChatFormatting.GRAY));
+    }
+  }
+
+  private static void recordSkillBand(ServerPlayer player, IeltsSkill skill, int band) {
+    if (player == null || skill == null || band <= 0) {
+      return;
+    }
+    PLAYER_BANDS
+        .computeIfAbsent(player.getUUID(), k -> new EnumMap<>(IeltsSkill.class))
+        .put(skill, band);
+  }
+
+  private record ActiveExam(
+      int examId,
+      Mob mob,
+      ResourceLocation mobType,
+      int tier,
+      IeltsSkill skill,
+      int targetScore,
+      boolean hadNoAi) {}
 
   private record Battle(
       BattlePlan plan,

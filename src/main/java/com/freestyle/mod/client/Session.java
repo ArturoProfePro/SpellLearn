@@ -163,6 +163,8 @@ public final class Session {
       throws Exception {
     int bpl = beat.beatsPerLine();
     Round round = new Round(beat, plan.window());
+    boolean ielts = IeltsBank.isIelts(plan);
+    round.freeOrder = ielts;
     Session s = new Session(Session.Mode.BATTLE, beat, round, plan.countIn(bpl), plan, sim, joinAt);
 
     for (int r = 0; r < plan.rounds(); r++) {
@@ -174,10 +176,11 @@ public final class Session {
                 "freestyle",
                 "verse." + plan.verseKey() + "." + plan.verseNumbers().get(r) + "." + (i + 1));
         String alt = Layer.at(plan.alt().verses(), r, i, verse.get(i));
+        double mobAt = ielts ? plan.mobStart(r, bpl) : plan.mobStart(r, bpl) + (double) i * bpl;
         s.mobLines.add(
             new Session.MobLine(
                 verse.get(i),
-                plan.mobStart(r, bpl) + (double) i * bpl,
+                mobAt,
                 voice,
                 plan.isPvp() ? null : MobRap.of(verse.get(i), bpl),
                 alt,
@@ -340,7 +343,7 @@ public final class Session {
       g = Math.min(g, Math.max(0.0, 1.0 - (System.nanoTime() - frozen) / 4.0E8));
     }
     if (this.plan != null && IeltsBank.isIelts(this.plan)) {
-      g *= 0.12;
+      return 0.0;
     }
 
     return g;

@@ -36,6 +36,28 @@ public record BeatInfo(
           0,
           0,
           0.0 / 0.0);
+  public static final BeatInfo IELTS_P1 =
+      new BeatInfo(
+          "ielts_p1",
+          "IELTS Calm 30",
+          "/assets/freestyle/beats/metronome_90.ogg",
+          30.0,
+          0.0,
+          4,
+          0,
+          0,
+          Double.NaN);
+  public static final BeatInfo IELTS_P2 =
+      new BeatInfo(
+          "ielts_p2",
+          "IELTS Calm 24",
+          "/assets/freestyle/beats/metronome_90.ogg",
+          24.0,
+          0.0,
+          4,
+          0,
+          0,
+          Double.NaN);
   public static final int TRIM_BARS = 2;
   public static final int SECTION_BARS = 4;
   private static List<BeatInfo> all;
@@ -115,7 +137,7 @@ public record BeatInfo(
   }
 
   private static List<BeatInfo> load() {
-    List<BeatInfo> out = new ArrayList<>(List.of(M90, M140));
+    List<BeatInfo> out = new ArrayList<>(List.of(M90, M140, IELTS_P1, IELTS_P2));
 
     try (InputStream in =
         BeatInfo.class.getResourceAsStream("/assets/freestyle/beats/beats.json")) {

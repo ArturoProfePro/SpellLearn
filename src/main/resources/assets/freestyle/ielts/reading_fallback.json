@@ -1,0 +1,520 @@
+[
+  {
+    "id": "cambridge-ielts-21-academic-reading-test-1-s1",
+    "title": "Cambridge IELTS 21 Academic Reading Test 1",
+    "part": 1,
+    "passageTitle": "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+      "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+      "The Davies Sisters",
+      "Between 1908 and 1924, Gwendoline and Margaret Davies amassed one of the largest collections of late-nineteenth and early-twentieth-century French paintings in Britain",
+      "Gwendoline (1882-1951) and Margaret (1884-1963) Davies were the granddaughters of David Davies, a Welshman who amassed a fortune in the shipping and mining industries. In 1907, when Gwendoline came into her inheritance (Margaret would follow in 1909), the sisters were said to be the wealthiest unmarried women in Britain. Their religious upbringing in rural Wales gave them a deep sense of social responsibility and they chose to use their inheritance for cultural and philanthropic* purposes.",
+      "While there was no real family history of art collecting, the sisters' education was rigorously geared toward such pursuits. Their London school focused on cultural rather than academic study, and they travelled extensively with their governess, Jane Blaker, visiting art galleries and making extensive notes on the collections there.",
+      "The sisters began to make regular art purchases from 1908, which roughly coincided with the dates of their inheritance. They took advice from various people, including the art dealer Hugh Blaker (the brother of Jane Blaker) and David Croal Thompson, who was also an art dealer. While it was long assumed that these men were largely responsible for the nature of the sisters' collection, it has recently been accepted that Gwendoline and Margaret retained a far more active role in the process.",
+      "The sisters' journals reveal their preference for Old Master** paintings. Yet they initially made very few attempts to secure any such works. While the sisters were wealthy in relative terms, their income was nothing compared to the fortunes of American art collectors of this period, such as J. Pierpont Morgan. Quite simply, high quality Old Master works were, if not beyond their means, then beyond what they were willing to pay for them. Instead, their early purchases were of the fashionable, safe variety, and included, for example, paintings by the French artist Jean-Baptiste-Camille Corot.",
+      "However, it was only a few years before their collecting took a new direction and they turned to the work of the French Impressionists***. We know that Hugh Blaker, as a champion of contemporary French art, had a hand in the decision, and we know also that they would have seen examples on their various trips to Paris. Whatever the precise reason for this change, their first purchases of Impressionist art, made in October 1912, were scenes of Venice by the French artist Claude Monet. Over the next 12 years, the sisters amassed the bulk of their Impressionist collection, including six further works by Monet, two more by Manet, and three by Renoir, including his well-known painting La Parisienne.",
+      "The First World War (1914-1918) played a part in the development of the sisters' collection. Their initial response to the war effort was to finance the safe passage of artists from occupied Belgium to Wales, as a humanitarian act, but also with the hope of establishing a vibrant artists' community in the area. Later in the conflict, both sisters decided to volunteer at a canteen for troops at Troyes, in northern France; Gwendoline in 1916, followed by Margaret in 1917.",
+      "It was tedious and distressing work, which would have a permanent effect on Gwendoline's health. Yet on one of numerous trips to nearby Paris, she visited the Bernheim-Jeune Gallery. Here she acquired two works by Cézanne - Provençal Landscape and The François Zola Dam. The paintings were shipped directly to Bath, England, where they became the first works by Cézanne to go on display in a public gallery in Britain.",
+      "Commentators have often described the sisters as unlikely pioneer collectors. Much is made of their isolation in rural Wales and the fact that they didn't make friends with artists or gallery owners. Yet they didn't feel obliged to follow fashionable tastes and were free to pursue their own preferences. Although they relied on a trusted circle of advisers, they made frequent trips to London and Paris, and also regularly had paintings sent to their home for consideration.",
+      "By the early 1920s, Gwendoline felt increasingly uncomfortable buying art works when faced with the poverty and social upheaval created by the First World War. Her philanthropic pursuits then became focused almost exclusively on social causes and the development of the sisters' home at Gregynog Hall into a conference center and venue for the Gregynog Festival of Music and Poetry. Gwendoline made her final art purchase in March 1926. Margaret also stopped collecting around this time, but started again in the 1930s acquiring, on a relatively small scale, work by contemporary British artists.",
+      "The sisters collected French Impressionist paintings at a time when such art was routinely ignored by individuals and institutions alike. The Gwendoline and Margaret Davies collection, donated in 1951 and 1963 respectively to the National Museum Wales, contains major examples of work by leading French Impressionists. In collecting paintings that they loved, the sisters created a lasting and meaningful cultural legacy for the people of Wales and beyond.",
+      "* philanthropic: seeking to promote the welfare of others, often by charitable funding",
+      "** Old Master: a highly respected artist of great skill who worked in Europe before about 1800",
+      "*** Impressionist: an artist with a style of painting that developed in France in the late 1800s"
+    ],
+    "instructions": "Complete the notes below. Choose ONE WORD ONLY from the passage for each answer. Gwendoline and Margaret Davies Family and early life their grandfather's wealth came from 1 and transportation businesses their upbringing gave them a sense of social responsibility their 2 was designed to give them an interest in activiti",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "text",
+        "prompt": "their grandfather's wealth came from [____] and transportation businesses",
+        "options": [],
+        "answer": "mining",
+        "evidence": "Gwendoline (1882-1951) and Margaret (1884-1963) Davies were the granddaughters of David Davies, a Welshman who amassed a fortune in the shipping and mining industries",
+        "explanation": "Excerpt/Passage Explanation: The passage states that the man who made the family wealthy, David Davies, earned his money from shipping goods and working in the mining business. Answer Explanation: The answer \"mining\" refers to the industry of digging minerals, like coal or metal,"
+      },
+      {
+        "number": 2,
+        "kind": "text",
+        "prompt": "their [____] was designed to give them an interest in activities such as collecting art",
+        "options": [],
+        "answer": "education",
+        "evidence": "While there was no real family history of art collecting, the sisters' education was rigorously geared toward such pursuits",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that although their family did not collect art before them, the sisters' school and training were carefully planned to prepare them for activities like collecting art. Answer Explanation: The answer refers to the learning and trai"
+      },
+      {
+        "number": 3,
+        "kind": "text",
+        "prompt": "they took lengthy [____] about the things they saw in art galleries",
+        "options": [],
+        "answer": "notes",
+        "evidence": "Their London school focused on cultural rather than academic study, and they travelled extensively with their governess, Jane Blaker, visiting art galleries and making extensive notes on the collections there",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that during their travels with their teacher (governess), the sisters visited art museums and wrote down many details about the paintings they saw. Answer Explanation: The answer is 'notes', which refers to the written records the"
+      },
+      {
+        "number": 4,
+        "kind": "text",
+        "prompt": "their [____] showed they liked Old Master paintings, but they were expensive to buy",
+        "options": [],
+        "answer": "journals",
+        "evidence": "The sisters' journals reveal their preference for Old Master** paintings Quite simply, high quality Old Master works were, if not beyond their means, then beyond what they were willing to pay for them",
+        "explanation": "Excerpt/Passage Explanation: The passage states that the sisters' private notebooks show which type of art they liked most. It also explains that these specific types of paintings cost a lot of money, which is why they were difficult to buy. Answer Explanation: The answer journal"
+      },
+      {
+        "number": 5,
+        "kind": "text",
+        "prompt": "the first Impressionist paintings they bought showed places in [____]",
+        "options": [],
+        "answer": "Venice",
+        "evidence": "Whatever the precise reason for this change, their first purchases of Impressionist art, made in October 1912, were scenes of Venice by the French artist Claude Monet",
+        "explanation": "Excerpt/Passage Explanation: The passage says that when the sisters first began buying Impressionist art in October 1912, the paintings they bought were pictures of Venice. Answer Explanation: The answer is the city of Venice. Reason For Correctness: The correct answer is Venice "
+      },
+      {
+        "number": 6,
+        "kind": "text",
+        "prompt": "they worked in a [____] for soldiers in France",
+        "options": [],
+        "answer": "canteen",
+        "evidence": "Later in the conflict, both sisters decided to volunteer at a canteen for troops at Troyes, in northern France; Gwendoline in 1916, followed by Margaret in 1917",
+        "explanation": "Excerpt/Passage Explanation: The passage says that during the war, both Gwendoline and Margaret went to a town in France to help in a room where soldiers could get food and drink. Answer Explanation: The answer \"canteen\" refers to the specific type of place where the sisters offe"
+      }
+    ]
+  },
+  {
+    "id": "cambridge-ielts-21-academic-reading-test-2-s1",
+    "title": "Cambridge IELTS 21 Academic Reading Test 2",
+    "part": 1,
+    "passageTitle": "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+      "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+      "Do animals dream?",
+      "Studies using electrodes attached to the heads of sleepers have shown that when we sleep, we do so in two ways that alternate throughout the night. The first is rapid eye movement (REM) or active sleep. During this stage our eyes move, even though our eyelids are closed. Our muscles also twitch slightly, though they are largely paralysed so we don't hurt ourselves. In contrast, we also engage in non-REM sleep, during which we barely move at all. Most dream states, and certainly those with the most vivid dreams, happen during REM sleep.",
+      "There's some evidence that other mammals may also dream. For example, researchers compared the brain patterns of rats running through a maze when awake with their brain patterns during REM sleep. They found the patterns were very similar and concluded that the sleeping rats were dreaming about going through the maze.",
+      "But finding evidence of dreaming in non-mammals has proved more difficult. Their brains are very different from those of humans, and it can often be difficult to record their activity while they are sleeping. Recently, however, researchers succeeded in recording brain activity in sleeping pigeons. As in mammals, the recordings revealed both REM and non-REM sleep. Intriguingly, REM sleep activity was high in brain regions involved in processing visual information, especially images related to physical activities such as flying, which suggests that this may possibly be what the pigeons were dreaming about.",
+      "That said, dreaming and REM sleep are unlikely to be universal in the animal kingdom. For example, sponges don't have brains, so they lack the machinery for dreaming. There are also some animals with unusual sleep patterns. These include whales and dolphins, which do not shut down their entire brain when they sleep, but only half of it, keeping the rest awake. They also show no sign of REM sleep, suggesting that they may only experience non-REM dreams, which are less vivid. This is surprising because we tend to think of whales and dolphins as having complex inner lives. It's thought that they don't experience REM sleep because during REM sleep animals are more vulnerable to extremes of temperature.",
+      "Nevertheless, in many cases REM sleep does seem to have benefits. Growing evidence from birds and mammals suggests that REM sleep and dreaming are important for forming memories and learning. It is believed that when events are replayed in dreams, this helps to integrate memories into longer-term storage. As soon as animals evolved moderately complex lifestyles, they would have needed to dream in order to manage these lifestyles.",
+      "However, we still don't understand how this outward behaviour relates to internal experience. It seems impossible to know what it is like to be a rat or a pigeon, let alone imagine their dreamscapes. We are quick to interpret the twitching limbs and quiet barks of sleeping dogs, but the truth is that we don't know if there is an internal experience of chasing rabbits that comes along with that.",
+      "Another non-human dreamer offers insight here. In 2019, while making a documentary, David Scheel of Alaska Pacific University in the USA housed an octopus named Heidi in a tank in his living room. At one point, in the middle of the night, Heidi seemed to dream: her limbs and head moved, and her skin rapidly changed colour, as though she was pursuing a crab.",
+      "Similarly, a report recently emerged of a sleeping octopus apparently having a nightmare. Costello, as the octopus was called, thrashed around, extended his mantle as if trying to make himself look bigger, and squirted ink as though he were being attacked by a predator. The nightmare study is intriguing, says Scheel, but is only based on one animal. He argues that as well as outward behaviour, brain imaging is needed to show that the octopuses are replaying sequences of activities from their waking lives in dreams.",
+      "The trouble is that we will never be able to experience any animal's dreams. That goes for other humans' dreams too. But we can try to imagine what these dreamscapes are like by meeting animals on their own terms. For example, vision is the dominant sense for many humans, and so our dreams are heavily visual too. Dogs primarily navigate the world using smell while spiders rely much more on vibrations.",
+      "It is likely that dreaming has served multiple purposes since the first complex animals evolved. And if this is the case, it is possible that better understanding of these purposes might shed light on the true purpose of our own dreams."
+    ],
+    "instructions": "Complete the table below. Choose ONE WORD ONLY from the passage for each answer. Research into sleep and dreaming Research findings Comment Humans humans experience REM sleep and non-REM sleep in REM sleep, the eyes and muscles move 1 similar brain patterns were observed when active and sleeping indicative of dreaming ",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "text",
+        "prompt": "[____] similar brain patterns were observed when active and sleeping",
+        "options": [],
+        "answer": "rats",
+        "evidence": "For example, researchers compared the brain patterns of rats running through a maze when awake with their brain patterns during REM sleep. They found the patterns were very similar and concluded that the sleeping rats were dreaming about going through the maze",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that when these animals sleep, their brains show the same activity as when they are running through a maze while awake, which suggests they are dreaming. Answer Explanation: The answer 'rats' refers to the specific small animals t"
+      },
+      {
+        "number": 2,
+        "kind": "text",
+        "prompt": "when sleeping, pigeons displayed activity in parts of the brain that deal with [____] input",
+        "options": [],
+        "answer": "visual",
+        "evidence": "Intriguingly, REM sleep activity was high in brain regions involved in processing visual information, especially images related to physical activities such as flying, which suggests that this may possibly be what the pigeons were dreaming about",
+        "explanation": "Excerpt/Passage Explanation: The passage states that when pigeons sleep, the parts of their brain that handle what they see (visual information) are very active, especially parts related to seeing themselves fly. Answer Explanation: The answer refers to the sense of sight, or thi"
+      },
+      {
+        "number": 3,
+        "kind": "text",
+        "prompt": "still have [____] their brain awake when they sleep",
+        "options": [],
+        "answer": "half",
+        "evidence": "These include whales and dolphins, which do not shut down their entire brain when they sleep, but only half of it, keeping the rest awake",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that when whales and dolphins sleep, they do not turn off their whole brain; instead, they keep half of it awake. Answer Explanation: The answer 'half' means that 50% or one of two equal parts of the brain stays awake. Reason For "
+      },
+      {
+        "number": 4,
+        "kind": "text",
+        "prompt": "don't experience REM sleep, as this could affect their sensitivity to [____]",
+        "options": [],
+        "answer": "temperature",
+        "evidence": "It's thought that they don't experience REM sleep because during REM sleep animals are more vulnerable to extremes of temperature",
+        "explanation": "Excerpt/Passage Explanation: The passage states that scientists think whales and dolphins do not have REM sleep because it makes them more likely to be harmed by very hot or very cold conditions. Answer Explanation: The answer 'temperature' refers to how hot or cold it is in a ce"
+      },
+      {
+        "number": 5,
+        "kind": "text",
+        "prompt": "swer_3178407_4\" spellcheck=\"false\" type=\"text\"/> their dreams are probably not very [____]",
+        "options": [],
+        "answer": "vivid",
+        "evidence": "They also show no sign of REM sleep, suggesting that they may only experience non-REM dreams, which are less vivid",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that since these sea creatures do not have a specific active type of sleep, their dreams are probably not as clear or strong. Answer Explanation: The answer 'vivid' describes a dream that is very clear, bright, and detailed, simil"
+      },
+      {
+        "number": 6,
+        "kind": "radio",
+        "prompt": "Dreaming about past experiences helps us to create lasting memories of them.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "TRUE",
+        "evidence": "It is believed that when events are replayed in dreams, this helps to integrate memories into longer-term storage",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that when events from our lives are shown again in our dreams (replayed), it helps the brain save those memories so they last for a long time (longer-term storage). Answer Explanation: The answer means that when we dream about thi"
+      }
+    ]
+  },
+  {
+    "id": "cambridge-ielts-21-academic-reading-test-3-s1",
+    "title": "Cambridge IELTS 21 Academic Reading Test 3",
+    "part": 1,
+    "passageTitle": "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+      "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+      "Saving the saiga",
+      "The saiga, a species of antelope native to Central Asia, once roamed the vast grasslands of this region in enormous herds, many millions strong. Regrettably, such spectacular sights are a thing of the past. Today, the saiga is largely confined to a single country: Kazakhstan. This country is estimated to be home to well over 90% of the global saiga population, with Russia, Mongolia and Uzbekistan accounting for the rest.",
+      "The saiga is perfectly adapted to the tough conditions of the remote wilderness of the steppes of Central Asia. One such adaptation is its bizarre bulbous nose, which enables the animal to survive the extreme seasonal temperature swings of the region. The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter. Other seasonal adaptations include a heavy winter coat that the saiga sheds when the weather warms up.",
+      "Despite these superb adaptations to harsh conditions, the saiga has no defence against the threats posed by humans. It was almost driven to extinction by hunters in the 19th century. Legal protection ensured its survival for a while, and numbers steadily recovered throughout most of the 20th century. But the respite was only temporary. In the ten years following the break-up of the former Soviet Union in 1991, over 95% of the global population was lost - one of the fastest examples of species loss ever recorded for a mammal.",
+      "The dramatic decline during this decade was due to illegal poaching on an industrial scale. Male saiga are a particular target, because their horns are highly prized by traditional medicine practitioners. Poaching reached epidemic levels after misguided conservationists tried to relieve the pressure on threatened African rhinos by actively encouraging the use of saiga horns in traditional medicine as an alternative to those of rhinos. Male saiga were almost wiped out, leading to a population crash from which the species has been struggling to recover ever since.",
+      "Another threat to the survival of the saiga is loss of habitat, as a result of agricultural expansion and human settlement. Physical barriers such as railways, pipelines and fences can block the seasonal migration routes of this transboundary species. In the worst cases, herds may starve to death after being trapped.",
+      "Then there is the risk of disease. In 2015, an outbreak of haemorrhagic septicaemia, caused by the normally harmless bacterium Pasteurella multocida , killed over 75% of the global adult saiga population in just three weeks. In 2017, 60% of the Mongolian saiga population - a subspecies found nowhere else in the world - was killed by a virus that spilled over from livestock. These so-called mass mortality events represent an unpredictable and serious threat to the species.",
+      "Climate change poses a further threat. Although well adapted to cold winters and hot summers, saiga struggle to cope with temperature extremes and unpredictable fluctuations in climate. Experts believe that unusually warm weather may have triggered the 2015 mass mortality event. The steppe region has also become increasingly arid in recent years, and many of the smaller streams that the species normally depended on have dried up and vanished.",
+      "Recent efforts to save the saiga have been spearheaded by the Altyn Dala Conservation Initiative, a project led by the Association for the Conservation of Biodiversity of Kazakhstan, working in partnership with the Kazakh government's Committee for Forestry and Wildlife, Frankfurt Zoological Society and Fauna and Flora, an international conservation charity. Its purpose is to protect and restore Kazakhstan's steppe, semi-desert and desert ecosystems and the many species they support, including the critically endangered saiga. In 2022 the United Nations recognised the initiative as a World Restoration Flagship project, an accolade reserved for the ten best examples of large-scale ecosystem restoration around the globe.",
+      "So, how many saiga are there now? By 2000, the global saiga population had hit an all-time low of just 21,000 individuals. There was some recovery in the first decade of the new millennium but this was then crushed by devastating mass mortality events that saw the loss of hundreds of thousands of the species. But thanks to the intervention of the Altyn Dala Conservation Initiative, the most recent episodes in the ongoing story of the saiga have been relatively uplifting. Three years ago, the Ustyurt Plateau population in Kazakhstan experienced its largest mass birth of saiga calves in many years. An aerial census two years ago recorded an estimated 842,000 saiga across Kazakhstan as a whole, and according to an aerial survey earlier this year, the saiga population in Kazakhstan now exceeds 1.9 million. The world's strangest-looking antelope remains critically endangered, but the direction of travel is positive."
+    ],
+    "instructions": "Complete the notes below. Choose ONE WORD ONLY from the passage for each answer. The saiga Adaptations has a large bulbous nose with swollen nostrils that - keep 1 out - lower the temperature of its 2 in summer - warm the air entering its lungs in winter grows a thick 3 in winter, which it loses in spring Reasons for p",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "text",
+        "prompt": "- keep [____] out",
+        "options": [],
+        "answer": "dust",
+        "evidence": "The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that the saiga has a special nose that does many helpful things. It keeps dirt out of the animal, helps keep its blood cool when it is hot outside, and makes the air warm before the animal breathes it in during the winter. Answer "
+      },
+      {
+        "number": 2,
+        "kind": "text",
+        "prompt": "- lower the temperature of its [____] in summer",
+        "options": [],
+        "answer": "blood",
+        "evidence": "The swollen nostrils of the nose serve several purposes: they filter out dust and cool the blood during hot, dry summers, and they warm the cold air before it enters the saiga's lungs in winter",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that the saiga's large nose helps the animal in three ways: it stops dust from entering, it makes its blood cooler in the summer, and it makes the air warmer before the animal breathes it in during the winter. Answer Explanation: "
+      },
+      {
+        "number": 3,
+        "kind": "text",
+        "prompt": "grows a thick [____] in winter, which it loses in spring",
+        "options": [],
+        "answer": "coat",
+        "evidence": "Other seasonal adaptations include a heavy winter coat that the saiga sheds when the weather warms up",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that besides its special nose, the saiga also grows thick fur for the cold winter, which falls off once the season changes and it gets warmer. Answer Explanation: The answer \"coat\" refers to the thick layer of fur or hair that gro"
+      },
+      {
+        "number": 4,
+        "kind": "text",
+        "prompt": "poaching, especially for the [____] of male saiga",
+        "options": [],
+        "answer": "horns",
+        "evidence": "Male saiga are a particular target, because their horns are highly prized by traditional medicine practitioners",
+        "explanation": "Excerpt/Passage Explanation: The passage says that male saiga are hunted most often because their horns are worth a lot of money to people who make traditional medicine. Answer Explanation: The answer refers to the hard, pointed parts that grow from the heads of certain animals. "
+      },
+      {
+        "number": 5,
+        "kind": "text",
+        "prompt": "- reduction in the size of the saiga's [____] .",
+        "options": [],
+        "answer": "habitat",
+        "evidence": "Another threat to the survival of the saiga is loss of habitat, as a result of agricultural expansion and human settlement",
+        "explanation": "Excerpt/Passage Explanation: The passage says that the saiga losing its home (habitat) is a big problem. This happens because people are creating more farms and building more places to live. Answer Explanation: The answer \"habitat\" means the natural environment or the home where "
+      },
+      {
+        "number": 6,
+        "kind": "text",
+        "prompt": "- loss of access to the [____] which they use for migration",
+        "options": [],
+        "answer": "routes",
+        "evidence": "Physical barriers such as railways, pipelines and fences can block the seasonal migration routes of this transboundary species",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that things built by humans, such as train tracks or fences, can stop the animals from using the natural paths they travel on during different seasons. Answer Explanation: The answer \"routes\" refers to the specific paths or ways t"
+      }
+    ]
+  },
+  {
+    "id": "cambridge-ielts-21-academic-reading-test-4-s1",
+    "title": "Cambridge IELTS 21 Academic Reading Test 4",
+    "part": 1,
+    "passageTitle": "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+      "You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.",
+      "The problems and benefits created by the spread of the water hyacinth in Kenya",
+      "Water hyacinth (Eichhornia crassipes), an aquatic plant native to South America, first appeared in countries in Africa in the early 1900s. Scientists there called it the 'world's worst aquatic weed', after it spread from the southernmost tip of Africa in the early 1900s and started obstructing major dams and rivers.",
+      "In east Africa the plant arrived with Belgian colonists in Rwanda, who liked the look of its glossy leaves and delicate purple flowers floating in their ponds. But by the 1980s, it had 'escaped' out of the country via the Kagera river and made its way downstream to Lake Victoria. There, with no natural predators and perfect temperature conditions, the plant began spreading in the open water, blocking fishing routes and providing a new habitat for disease-carrying mosquitoes.",
+      "For the women who smoke fish from the lake to sell it has meant declining income, as the boats that once brought the fish to shore by the hundreds struggle to navigate through the mass of plants. But water hyacinth isn't their only headache. In order to smoke the fish that they buy, they must gather huge quantities of firewood, sometimes walking as far as 10km each way to collect enough to complete their work. And each day as they cook, they breathe in the thick, grey smoke. About three out of four families in Kenya depend on wood or charcoal to cook their daily meals, and the rate is even higher in rural areas, Kenya's latest demographic and health survey shows. Using solid fuels like these for cooking increases indoor pollution. The World Health Organization estimates that about 14,300 Kenyans die annually as a result of indoor air pollution - most of which is caused by cooking and heating sources.",
+      "Some years ago, on the shores of Lake Victoria, huge piles of water hyacinth that villagers had taken out of the water in an attempt to clear it were a common sight. But buried in those decaying waxy leaves was a renewable energy gold mine. It turns out the floating plant isn't just good at spreading - its foliage also contains a high ratio of carbon to nitrogen. It's a magic combination that has captivated researchers' imaginations since as early as the 1980s when, across the world, they began to explore its potential as a biofuel. Just about 4kg of the dried plant would be enough to cater for a large family's daily energy needs, early research predicted.",
+      "In 2014, Nigerian academics announced they had got better yields of biofuel gas when they mixed the plant with chicken manure. A few years later, Kenyan scientists confirmed what their Nigerian peers and others had already found: manure worked to improve the process of converting the weed into gas.",
+      "In 2018, the technology came to a village on the shore of Lake Victoria, called Dunga. The project promised a two-for-one solution to the dual menaces of the water hyacinth and dependence on firewood. The community received a pair of donated biogas digesters - machines that would transform a mix of water hyacinth and cow dung into biogas for cooking.",
+      "The digesters work a bit like a stomach. The mixture goes in one end - think of it as a mouth - and over the next 20 to 30 days, it goes through a fermentation process and breaks down, giving off gas that comes out the other end. From there, the clean-burning gas is passed through pipes to the point of use, just like traditional domestic gas. In Dunga, the machines produce enough gas to serve about 60% of the village's population. It is used in domestic stoves and for other household tasks such as purifying water and incubating chicks.",
+      "The project is testing whether biogas can provide an effective alternative to firewood and charcoal in rural Kenyan communities. Results indicate that the programme seems to be working. The women who smoke the lake fish are already getting sick less often. Besides, they don't have to devote a lot of time every day to gathering firewood, which is a great relief. As a result, they're able to make more money for their families from other enterprises.",
+      "Kanyiva Muindi is an epidemiologist and air pollution research fellow at the African Population and Health Research Centre in Nairobi. She says families who switch to the smokeless cooking method could expect fewer respiratory diseases. Women, young girls and children are particularly vulnerable because they are the ones who cook in the kitchen or outside over fires.",
+      "How much better the biogas stoves will be for the community's health still needs more research, says Dominic Kahumbu Wanjihia, Biogas International's chief executive. But unless the price of the machines drops, it's pretty clear that most communities will never be able to afford any, since they sell for about $750.",
+      "Kanyiva says affordability is a challenge worth addressing, given the huge health and environmental dangers posed by 'dirty' fuels such as wood, charcoal and kerosene. If biogas could become affordable on a large scale, she says it 'would be life-changing for millions on the African continent and beyond'."
+    ],
+    "instructions": "Do the following statements agree with the information given in Reading Passage 1?",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "radio",
+        "prompt": "Water hyacinth was introduced as a decorative plant in east Africa.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "TRUE",
+        "evidence": "In east Africa the plant arrived with Belgian colonists in Rwanda, who liked the look of its glossy leaves and delicate purple flowers floating in their ponds",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that the plant came to East Africa because Belgian people living there enjoyed the way the plant's shiny leaves and pretty flowers looked in their water ponds. Answer Explanation: The answer confirms that people in East Africa fir"
+      },
+      {
+        "number": 2,
+        "kind": "radio",
+        "prompt": "Fishermen took some water hyacinth plants to Lake Victoria.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "FALSE",
+        "evidence": "it had 'escaped' out of the country via the Kagera river and made its way downstream to Lake Victoria",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that the plant moved out of Rwanda by traveling along the Kagera river until it reached Lake Victoria. Answer Explanation: The answer means that the statement is not true because the text provides a different explanation for how t"
+      },
+      {
+        "number": 3,
+        "kind": "radio",
+        "prompt": "It is now difficult to force boats through the thick water hyacinth on Lake Victoria.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "TRUE",
+        "evidence": "as the boats that once brought the fish to shore by the hundreds struggle to navigate through the mass of plants",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that boats carrying fish have a hard time traveling because there are too many plants in their way. Answer Explanation: The answer says that it is true that boats have a hard time moving through the thick plants in Lake Victoria. "
+      },
+      {
+        "number": 4,
+        "kind": "radio",
+        "prompt": "Chemicals produced by the water hyacinth plants are affecting the numbers of fish in Lake Victoria.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "NOT GIVEN",
+        "evidence": "There, with no natural predators and perfect temperature conditions, the plant began spreading in the open water, blocking fishing routes and providing a new habitat for disease-carrying mosquitoes",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that the plant grows quickly and stops fishing boats from moving through the water. It also mentions that the plant provides a home for mosquitoes, but it says nothing about chemicals or the amount of fish in the lake. Answer Expl"
+      },
+      {
+        "number": 5,
+        "kind": "radio",
+        "prompt": "Cooking with charcoal has been proved to be even worse for people's health than cooking with wood.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "NOT GIVEN",
+        "evidence": "About three out of four families in Kenya depend on wood or charcoal to cook their daily meals, and the rate is even higher in rural areas, Kenya’s latest demographic and health survey shows. Using solid fuels like these for cooking increases indoor pollution",
+        "explanation": "Excerpt/Passage Explanation: The passage says that many people in Kenya use wood or charcoal for cooking and that these 'solid fuels' cause indoor air pollution. However, it does not say if one of them is worse for health than the other. Answer Explanation: The answer is NOT GIVE"
+      },
+      {
+        "number": 6,
+        "kind": "radio",
+        "prompt": "People found it impossible to remove much water hyacinth from Lake Victoria.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "FALSE",
+        "evidence": "Some years ago, on the shores of Lake Victoria, huge piles of water hyacinth that villagers had taken out of the water in an attempt to clear it were a common sight",
+        "explanation": "Excerpt/Passage Explanation: The passage says that some time ago, you could often see very big piles of this plant on the land because the local people had pulled them out of the lake. Answer Explanation: The answer means the statement is wrong. People were actually able to take "
+      }
+    ]
+  },
+  {
+    "id": "cambridge-ielts-20-academic-reading-test-1-s1",
+    "title": "Cambridge IELTS 20 Academic Reading Test 1",
+    "part": 1,
+    "passageTitle": "The kéképé",
+    "paragraphs": [
+      "The kéképé",
+      "The kakapo is a nocturnal, flightless parrot that is critically endangered and one of New Zealand’s unique treasures.",
+      "The kakapo, also known as the owl parrot, is a large, forest-dwelling bird, with a pale owl-like face. Up to 64 cm in length, it has predominantly yellow-green feathers, forward-facing eyes, a large grey beak, large blue feet, and relatively short wings and tail. It is the world’s only flightless parrot, and is also possibly one of the world’s longest-living birds, with a reported lifespan of up to 100 years.",
+      "Kakapo are solitary birds and tend to occupy the same home range for many years. They forage on the ground and climb high into trees. They often leap from trees and flap their wings, but at best manage a controlled descent to the ground. They are entirely vegetarian, with their diet including the leaves, roots and bark of trees as well as bulbs, and fern fronds.",
+      "Kakapo breed in summer and autumn, but only in years when food is plentiful. Males play no part in incubation or chick-rearing - females alone incubate eggs and feed the chicks. The 1-4 eggs are laid in soil, which is repeatedly turned over before and during incubation. The female kakapo has to spend long periods away from the nest searching for food, which leaves the unattended eggs and chicks particularly vulnerable to predators.",
+      "Before humans arrived, kakapo were common throughout New Zealand’s forests. However, this all changed with the arrival of the first Polynesian settlers about 700 years ago. For the early settlers, the flightless kakapo was easy prey. They ate its meat and used its feathers to make soft cloaks. With them came the Polynesian dog and rat, which also preyed on kakapo. By the time European colonisers arrived in the early 1800s, kakapo had become confined to the central North Island and forested parts of the South Island. The fall in kakapo numbers was accelerated by European colonisation. A great deal of habitat was lost through forest clearance, and introduced species such as deer depleted the remaining forests of food. Other predators such as cats, stoats and two more species of rat were also introduced. The kakapo were in serious trouble.",
+      "In 1894, the New Zealand government launched its first attempt to save the kakapo. Conservationist Richard Henry led an effort to relocate several hundred of the birds to predator-free Resolution Island in Fiordland. Unfortunately, the island didn’t remain predator free – stoats arrived within six years, eventually destroying the kakapo population. By the mid-1900s, the kakapo was practically a lost species. Only a few clung to life in the most isolated parts of New Zealand.",
+      "From 1949 to 1973, the newly formed New Zealand Wildlife Service made over 60 expeditions to find kakapo, focusing mainly on Fiordland. Six were caught, but there were no females amongst them and all but one died within a few months of captivity.",
+      "In 1974, a new initiative was launched, and by 1977, 18 more kakapo were found in Fiordland. However, there were still no females. In 1977, a large population of males was spotted in Rakiura – a large island free from stoats, ferrets and weasels. There were about 200 individuals, and in 1980 it was confirmed females were also present. These birds have been the foundation of all subsequent work in managing the species.",
+      "Unfortunately, predation by feral cats on Rakiura Island led to a rapid decline in kakapo numbers. As a result, during 1980-97, the surviving population was evacuated to three island sanctuaries: Codfish Island, Maud Island and Little Barrier Island. However, breeding success was hard to achieve. Rats were found to be a major predator of kakapo chicks, and an insufficient number of chicks survived to offset adult mortality. By 1995, although at least 12 chicks had been produced on the islands, only three had survived.",
+      "The kakapo population had dropped to 51 birds.",
+      "The critical situation prompted an urgent review of kakapo management in New Zealand. In 1996, a new Recovery Plan was launched, together with a specialist advisory group called the Kakapo Scientific and Technical Advisory Committee and a higher amount of funding. Renewed steps were taken to control predators on the three islands. Cats were eradicated from Little Barrier Island in 1980, and possums were eradicated from Codfish Island by 1986. However, the population did not start to increase until rats were removed from all three islands, and the birds were more intensively managed. This involved moving the birds between islands, supplementary feeding of adults, and rescuing and hand-raising any failing chicks.",
+      "After the first five years of the Recovery Plan, the population was on target. By 2000, five new females had been produced, and the total population had grown to 62 birds. For the first time, there was cautious optimism for the future of kakapo, and by June 2020, a total of 210 birds was recorded.",
+      "Today, kakapo management continues to be guided by the kakapo Recovery Plan. Its key goals are: minimise the loss of genetic diversity in the kakapo population, restore or maintain sufficient habitat to accommodate the expected increase in the kakapo population, and ensure stakeholders continue to be fully engaged in the preservation of the species."
+    ],
+    "instructions": "Do the following statements agree with the information given in Reading Passage? Write TRUE if the statement agrees with the information FALSE if the statement contradicts the information NOT GIVEN if there is no information on this",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "radio",
+        "prompt": "There are other parrots that share the kakapo’s inability to fly.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "FALSE",
+        "evidence": "It is the world's only flightless parrot",
+        "explanation": "Excerpt/Passage Explanation: The passage says that the kakapo is the only parrot that cannot fly in the whole world, meaning there are no other parrots like it that are also unable to fly. Answer Explanation: The answer is FALSE. This means it is not true that there are other par"
+      },
+      {
+        "number": 2,
+        "kind": "radio",
+        "prompt": "Adult kakapo produce chicks every year.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "FALSE",
+        "evidence": "Kakapo breed in summer and autumn, but only in years when food is plentiful",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that kakapo have babies in the summer and autumn, but they can only do this if there is enough food. This means they do not have chicks every year. Answer Explanation: The answer means that adult kakapo do not have chicks every ye"
+      },
+      {
+        "number": 3,
+        "kind": "radio",
+        "prompt": "Adult male kakapo bring food back to nesting females.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "FALSE",
+        "evidence": "Males play no part in incubation or chick-rearing - females alone incubate eggs and feed the chicks",
+        "explanation": "Excerpt/Passage Explanation: The passage says that male kakapo do not help with taking care of the eggs or chicks. Only the female kakapo incubates (sits on) the eggs and feeds the young birds. Answer Explanation: The answer is FALSE. This means that adult male kakapo do not brin"
+      },
+      {
+        "number": 4,
+        "kind": "radio",
+        "prompt": "The Polynesian rat was a greater threat to the kakapo than Polynesian settlers.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "NOT GIVEN",
+        "evidence": "For the early settlers, the flightless kakapo was easy prey. They ate its meat and used its feathers to make soft cloaks. With them came the Polynesian dog and rat, which also preyed on kakapo",
+        "explanation": "Excerpt/Passage Explanation: The passage says that settlers found the kakapo easy to catch and kill, and they also brought rats that hunted the kakapo. However, it does not explain which was more dangerous. Answer Explanation: The answer means that the passage does not say for su"
+      },
+      {
+        "number": 5,
+        "kind": "radio",
+        "prompt": "Kakapo were transferred from Rakiura Island to other locations because they were at risk from feral cats.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "TRUE",
+        "evidence": "Unfortunately, predation by feral cats on Rakiura Island led to a rapid decline in kakapo numbers. As a result, during 1980-97, the surviving population was evacuated to three island sanctuaries: Codfish Island, Maud Island and Little Barrier Island",
+        "explanation": "Excerpt/Passage Explanation: The passage tells us that feral cats were hurting kakapo on Rakiura Island, making their numbers go down quickly. So, the remaining kakapo were moved to three different islands to keep them safe. Answer Explanation: The answer is TRUE. This means that"
+      },
+      {
+        "number": 6,
+        "kind": "radio",
+        "prompt": "One Recovery Plan initiative that helped increase the kakapo population size was caring for struggling young birds.",
+        "options": [
+          "TRUE",
+          "FALSE",
+          "NOT GIVEN"
+        ],
+        "answer": "TRUE",
+        "evidence": "This involved moving the birds between islands, supplementary feeding of adults, and rescuing and hand-raising any failing chicks",
+        "explanation": "Excerpt/Passage Explanation: The passage says that during the Recovery Plan, people moved kakapo birds to different islands, fed the adult birds extra food, and helped young kakapo that were not strong. This shows that they cared for young birds to help the population grow. Answe"
+      }
+    ]
+  },
+  {
+    "id": "cambridge-ielts-20-academic-reading-test-2-s1",
+    "title": "Cambridge IELTS 20 Academic Reading Test 2",
+    "part": 1,
+    "passageTitle": "Manatees",
+    "paragraphs": [
+      "Manatees",
+      "Manatees, also known as sea cows, are aquatic mammals that belong to a group of animals called Sirenia. This group also contains dugongs. Dugongs and manatees look quite alike - they are similar in size, colour and shape, and both have flexible flippers for forelimbs. However, the manatee has a broad, rounded tail, whereas the dugong’s is fluked, like that of a whale. There are three species of manatees: the West Indian manatee (Trichechus manatus), the African manatee (Trichechus senegalensis) and the Amazonian manatee (Trichechus inunguis).",
+      "Unlike most mammals, manatees have only six bones in their neck – most others, including humans and giraffes, have seven. This short neck allows a manatee to move its head up and down, but not side to side. To see something on its left or its right, a manatee must turn its entire body, steering with its flippers. Manatees have pectoral flippers but no back limbs, only a tail for propulsion. They do have pelvic bones, however – a leftover from their evolution from a four-legged to a fully aquatic animal. Manatees share some visual similarities to elephants. Like elephants, manatees have thick, wrinkled skin. They also have some hairs covering their bodies which help them sense vibrations in the water around them.",
+      "Seagrasses and other marine plants make up most of a manatee’s diet. Manatees spend about eight hours each day grazing and uprooting plants. They eat up to 15% of their weight in food each day. African manatees are omnivorous – studies have shown that molluscs and fish make up a small part of their diets. West Indian and Amazonian manatees are both herbivores.",
+      "Manatees’ teeth are all molars - flat, rounded teeth for grinding food. Due to manatees’ abrasive aquatic plant diet, these teeth get worn down and they eventually fall out, so they continually grow new teeth that get pushed forward to replace the ones they lose. Instead of having incisors to grasp their food, manatees have lips which function like a pair of hands to help tear food away from the seafloor.",
+      "Manatees are fully aquatic, but as mammals, they need to come up to the surface to breathe. When awake, they typically surface every two to four minutes, but they can hold their breath for much longer. Adult manatees sleep underwater for 10-12 hours a day, but they come up for air every 15-20 minutes. Active manatees need to breathe more frequently. It’s thought that manatees use their muscular diaphragm and breathing to adjust their buoyancy. They may use diaphragm contractions to compress and store gas in folds in their large intestine to help them float.",
+      "The West Indian manatee reaches about 3.5 metres long and weighs on average around 500 kilogrammes. It moves between fresh water and salt water, taking advantage of coastal mangroves and coral reefs, rivers, lakes and inland lagoons. There are two subspecies of West Indian manatee: the Antillean manatee is found in waters from the Bahamas to Brazil, whereas the Florida manatee is found in US waters, although some individuals have been recorded in the Bahamas. In winter, the Florida manatee is typically restricted to Florida. When the ambient water temperature drops below 20°C, it takes refuge in naturally and artificially warmed water, such as at the warm-water outfalls from powerplants.",
+      "The African manatee is also about 3.5 metres long and found in the sea along the west coast of Africa, from Mauritania down to Angola. The species also makes use of rivers, with the mammals seen in landlocked countries such as Mali and Niger. The Amazonian manatee is the smallest species, though it is still a big animal. It grows to about 2.5 metres long and 350 kilogrammes. Amazonian manatees favour calm, shallow waters that are above 23°C. This species is found in fresh water in the Amazon Basin in Brazil, as well as in Colombia, Ecuador and Peru.",
+      "All three manatee species are endangered or at a heightened risk of extinction. The African manatee and Amazonian manatee are both listed as Vulnerable by the International Union for Conservation of Nature (IUCN). It is estimated that 140,000 Amazonian manatees were killed between 1935 and 1954 for their meat, fat and skin, with the latter used to make leather. In more recent years, African manatee decline has been tied to incidental capture in fishing nets and hunting. Manatee hunting is now illegal in every country the African species is found in.",
+      "The two subspecies of West Indian manatee are listed as Endangered by the IUCN. Both are also expected to undergo a decline of 20% over the next 40 years. A review of almost 1,800 cases of entanglement in fishing nets and of plastic consumption among marine mammals in US waters from 2009 to 2020 found that at least 700 cases involved manatees. The chief cause of death in Florida manatees is boat strikes. However, laws in certain parts of Florida now limit boat speeds during winter, allowing slow-moving manatees more time to respond."
+    ],
+    "instructions": "Complete the notes below. Choose ONE WORD AND/OR A NUMBER from the passage for each answer. Appearance - look similar to dugongs, but with a differently shaped 1 Movement - have fewer neck bones than most mammals - need to use their 2 to help to turn their bodies around in order to look sideways - sense vibrations in t",
+    "questions": [
+      {
+        "number": 1,
+        "kind": "text",
+        "prompt": "- look similar to dugongs, but with a differently shaped [____]",
+        "options": [],
+        "answer": "Tail",
+        "evidence": "However, the manatee has a broad, rounded tail, whereas the dugong’s is fluked, like that of a whale",
+        "explanation": "Excerpt/Passage Explanation: The passage says that the manatee's tail is broad and round. This describes how the tail of a manatee looks and how it is not the same as the dugong's tail, which is shaped differently. Answer Explanation: The answer is 'Tail.' This means the back par"
+      },
+      {
+        "number": 2,
+        "kind": "text",
+        "prompt": "- need to use their [____] to help to turn their bodies around in order to look sideways",
+        "options": [],
+        "answer": "Flippers",
+        "evidence": "a manatee must turn its entire body, steering with its flippers",
+        "explanation": "Excerpt/Passage Explanation: The passage says that when a manatee wants to see something to its left or right, it has to turn its whole body. It uses its flippers to help steer while it swims. Answer Explanation: The answer is 'Flippers'. Flippers are the body parts that manatees"
+      },
+      {
+        "number": 3,
+        "kind": "text",
+        "prompt": "- sense vibrations in the water by means of [____] on their skin",
+        "options": [],
+        "answer": "Hairs",
+        "evidence": "They also have some hairs covering their bodies which help them sense vibrations in the water around them",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that manatees have some hairs on their bodies. These hairs are important because they help manatees feel vibrations in the water. Answer Explanation: The answer 'Hairs' means the little soft parts on the skin of manatees that help"
+      },
+      {
+        "number": 4,
+        "kind": "text",
+        "prompt": "- eat mainly aquatic vegetation, such as [____]",
+        "options": [],
+        "answer": "Seagrasses",
+        "evidence": "Seagrasses and other marine plants make up most of a manatee's diet",
+        "explanation": "Excerpt/Passage Explanation: The passage explains that manatees eat a lot of seagrasses and other plants found in the water, which are an important part of their food. Answer Explanation: The answer is 'Seagrasses'. This means that seagrasses are a type of plant that manatees eat"
+      },
+      {
+        "number": 5,
+        "kind": "text",
+        "prompt": "- grasp and pull up plants with their [____]",
+        "options": [],
+        "answer": "Lips",
+        "evidence": "Instead of having incisors to grasp their food, manatees have lips which function like a pair of hands to help tear food away from the seafloor",
+        "explanation": "Excerpt/Passage Explanation: The passage says that manatees do not have certain teeth for grabbing food. Instead, they have lips that work like hands to help them take food from the ground in the water. Answer Explanation: The answer 'lips' means that manatees use their lips to g"
+      },
+      {
+        "number": 6,
+        "kind": "text",
+        "prompt": "- may regulate the [____] of their bodies by using muscles of diaphragm to store air internally",
+        "options": [],
+        "answer": "Buoyancy",
+        "evidence": "It's thought that manatees use their muscular diaphragm and breathing to adjust their buoyancy",
+        "explanation": "Excerpt/Passage Explanation: The passage says that manatees use muscles in their body to help change how they float in the water. Answer Explanation: The answer 'buoyancy' means how something floats in water. In this case, it is about how manatees manage to float in the water. Re"
+      }
+    ]
+  }
+]

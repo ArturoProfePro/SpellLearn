@@ -4,6 +4,7 @@ import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.client.BattlePlates;
 import com.freestyle.mod.client.ClientBattle;
+import com.freestyle.mod.client.ClientIelts;
 import com.freestyle.mod.client.MobBubbles;
 import com.freestyle.mod.client.Notices;
 import com.freestyle.mod.client.Spectator;
@@ -166,6 +167,30 @@ public final class Net {
         .encoder(Net.Spectate::write)
         .decoder(Net.Spectate::read)
         .consumerMainThread(Net.Spectate::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Net.IeltsOpenExam.class, 50, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(Net.IeltsOpenExam::write)
+        .decoder(Net.IeltsOpenExam::read)
+        .consumerMainThread(Net.IeltsOpenExam::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Net.IeltsExamResult.class, 51, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Net.IeltsExamResult::write)
+        .decoder(Net.IeltsExamResult::read)
+        .consumerMainThread(Net.IeltsExamResult::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Net.IeltsWritingSubmit.class, 52, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Net.IeltsWritingSubmit::write)
+        .decoder(Net.IeltsWritingSubmit::read)
+        .consumerMainThread(Net.IeltsWritingSubmit::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Net.IeltsWritingVerdict.class, 53, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(Net.IeltsWritingVerdict::write)
+        .decoder(Net.IeltsWritingVerdict::read)
+        .consumerMainThread(Net.IeltsWritingVerdict::handle)
         .add();
   }
 
@@ -628,6 +653,143 @@ public final class Net {
 
     void handle(Supplier<Context> ctx) {
       DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientBattle.start(this.plan));
+    }
+  }
+
+  public record IeltsOpenExam(
+      int examId, int skillCode, int mobEntityId, String mobName, int tier, int targetScore) {
+    void write(FriendlyByteBuf buf) {
+      buf.writeVarInt(this.examId);
+      buf.writeVarInt(this.skillCode);
+      buf.writeVarInt(this.mobEntityId);
+      buf.writeUtf(this.mobName, 128);
+      buf.writeVarInt(this.tier);
+      buf.writeVarInt(this.targetScore);
+    }
+
+    static Net.IeltsOpenExam read(FriendlyByteBuf buf) {
+      return new Net.IeltsOpenExam(
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readUtf(128),
+          buf.readVarInt(),
+          buf.readVarInt());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientIelts.openExam(this));
+    }
+  }
+
+  public record IeltsExamResult(
+      int examId,
+      int mobEntityId,
+      int skillCode,
+      int bandScore,
+      int targetScore,
+      boolean aborted,
+      String summary) {
+    void write(FriendlyByteBuf buf) {
+      buf.writeVarInt(this.examId);
+      buf.writeVarInt(this.mobEntityId);
+      buf.writeVarInt(this.skillCode);
+      buf.writeVarInt(this.bandScore);
+      buf.writeVarInt(this.targetScore);
+      buf.writeBoolean(this.aborted);
+      buf.writeUtf(this.summary, 256);
+    }
+
+    static Net.IeltsExamResult read(FriendlyByteBuf buf) {
+      return new Net.IeltsExamResult(
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readBoolean(),
+          buf.readUtf(256));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer p = ctx.get().getSender();
+      if (p != null) {
+        BattleManager.onIeltsExamResult(p, this);
+      }
+    }
+  }
+
+  public record IeltsWritingSubmit(
+      int examId,
+      int mobEntityId,
+      int tier,
+      int targetScore,
+      String taskType,
+      String promptText,
+      String essayText,
+      boolean sprintMode) {
+    void write(FriendlyByteBuf buf) {
+      buf.writeVarInt(this.examId);
+      buf.writeVarInt(this.mobEntityId);
+      buf.writeVarInt(this.tier);
+      buf.writeVarInt(this.targetScore);
+      buf.writeUtf(this.taskType, 32);
+      buf.writeUtf(this.promptText, 4096);
+      buf.writeUtf(this.essayText, 12000);
+      buf.writeBoolean(this.sprintMode);
+    }
+
+    static Net.IeltsWritingSubmit read(FriendlyByteBuf buf) {
+      return new Net.IeltsWritingSubmit(
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readUtf(32),
+          buf.readUtf(4096),
+          buf.readUtf(12000),
+          buf.readBoolean());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer p = ctx.get().getSender();
+      if (p != null) {
+        BattleManager.onIeltsWritingSubmit(p, this);
+      }
+    }
+  }
+
+  public record IeltsWritingVerdict(
+      int examId,
+      int bandScore,
+      int targetScore,
+      boolean passed,
+      String criteriaLine,
+      String fixLine,
+      String ruTip) {
+    void write(FriendlyByteBuf buf) {
+      buf.writeVarInt(this.examId);
+      buf.writeVarInt(this.bandScore);
+      buf.writeVarInt(this.targetScore);
+      buf.writeBoolean(this.passed);
+      buf.writeUtf(this.criteriaLine, 512);
+      buf.writeUtf(this.fixLine, 512);
+      buf.writeUtf(this.ruTip, 512);
+    }
+
+    static Net.IeltsWritingVerdict read(FriendlyByteBuf buf) {
+      return new Net.IeltsWritingVerdict(
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readBoolean(),
+          buf.readUtf(512),
+          buf.readUtf(512),
+          buf.readUtf(512));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientIelts.onWritingVerdict(this));
     }
   }
 }

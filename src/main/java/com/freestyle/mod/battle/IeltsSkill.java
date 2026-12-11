@@ -1,0 +1,91 @@
+package com.freestyle.mod.battle;
+
+import java.util.Locale;
+import java.util.Set;
+
+public enum IeltsSkill {
+  SPEAKING(0, "Speaking"),
+  READING(1, "Reading"),
+  LISTENING(2, "Listening"),
+  WRITING(3, "Writing");
+
+  private static final Set<String> READING_MOBS =
+      Set.of(
+          "minecraft:villager",
+          "minecraft:wandering_trader",
+          "minecraft:witch",
+          "minecraft:slime",
+          "minecraft:zombie_villager");
+
+  private static final Set<String> LISTENING_MOBS =
+      Set.of(
+          "minecraft:skeleton",
+          "minecraft:stray",
+          "minecraft:phantom",
+          "minecraft:blaze",
+          "minecraft:ghast",
+          "minecraft:allay",
+          "minecraft:bat");
+
+  private static final Set<String> WRITING_MOBS =
+      Set.of(
+          "minecraft:creeper",
+          "minecraft:pillager",
+          "minecraft:vindicator",
+          "minecraft:evoker",
+          "minecraft:piglin",
+          "minecraft:piglin_brute",
+          "minecraft:iron_golem");
+
+  public final int code;
+  public final String label;
+
+  IeltsSkill(int code, String label) {
+    this.code = code;
+    this.label = label;
+  }
+
+  public static IeltsSkill byCode(int code) {
+    for (IeltsSkill s : values()) {
+      if (s.code == code) {
+        return s;
+      }
+    }
+    return SPEAKING;
+  }
+
+  public static IeltsSkill parse(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    String clean = raw.strip().toLowerCase(Locale.ROOT);
+    return switch (clean) {
+      case "speaking", "speak", "s" -> SPEAKING;
+      case "reading", "read", "r" -> READING;
+      case "listening", "listen", "l" -> LISTENING;
+      case "writing", "write", "w" -> WRITING;
+      default -> null;
+    };
+  }
+
+  public static IeltsSkill forMob(String mobType, String modeLock) {
+    IeltsSkill locked = parse(modeLock);
+    if (locked != null) {
+      return locked;
+    }
+    String key = mobType == null ? "" : mobType.strip().toLowerCase(Locale.ROOT);
+    if (!key.isEmpty() && !key.contains(":")) {
+      key = "minecraft:" + key;
+    }
+    if (READING_MOBS.contains(key)) {
+      return READING;
+    }
+    if (LISTENING_MOBS.contains(key)) {
+      return LISTENING;
+    }
+    if (WRITING_MOBS.contains(key)) {
+      return WRITING;
+    }
+    return SPEAKING;
+  }
+}

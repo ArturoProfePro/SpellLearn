@@ -3,6 +3,7 @@ package com.freestyle.mod.server;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
+import com.freestyle.mod.battle.IeltsSkill;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.voice.Wav;
@@ -127,7 +128,16 @@ public final class ServerJudge {
   }
 
   public static void onCommand(ServerPlayer p, String action) {
-    if (action.startsWith("ielts")) {
+    if (action.startsWith("exam ")) {
+      IeltsSkill sk = IeltsSkill.parse(action.substring(5).strip());
+      if (sk != null && sk != IeltsSkill.SPEAKING) {
+        BattleManager.openPracticeExam(p, sk);
+      } else {
+        p.sendSystemMessage(
+            Component.literal("Usage: /fri exam reading|listening|writing")
+                .withStyle(ChatFormatting.YELLOW));
+      }
+    } else if (action.startsWith("ielts")) {
       WorldSetup.ielts(p, action.substring(5).strip());
     } else if (action.startsWith("words")) {
       WorldSetup.words(p, action.substring(5).strip());

@@ -4,12 +4,14 @@ import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Verses;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.Authenticator;
@@ -1282,5 +1284,134 @@ public final class AiJudge {
           buf.readVarInt() - 1,
           buf.readUtf());
     }
+  }
+
+  public record WritingVerdict(
+      int bandScore,
+      int targetScore,
+      boolean passed,
+      String criteriaLine,
+      String fixLine,
+      String ruTip) {}
+
+  public static CompletableFuture<AiJudge.WritingVerdict> judgeWriting(
+      String taskType,
+      String promptText,
+      String essayText,
+      int tier,
+      int targetScore,
+      boolean sprintMode,
+      String mode) {
+    String prompt = promptWriting(taskType, promptText, essayText, tier, targetScore, sprintMode);
+    JsonObject schema = writingSchema();
+    if (JudgeConfig.groq(mode)) {
+      return Groq.ask(new JsonPrimitive(prompt), schema, Groq.deadline(mode))
+          .thenApply(s -> parseWriting(s, targetScore));
+    }
+    return CompletableFuture.<JsonObject>supplyAsync(
+            () -> {
+              JsonObject body = new JsonObject();
+              body.add("contents", contents(part(prompt), null));
+              JsonObject gen = new JsonObject();
+              gen.addProperty("responseMimeType", "application/json");
+              gen.add("responseJsonSchema", schema);
+              if ("fast".equals(mode)) {
+                JsonObject thinking = new JsonObject();
+                thinking.addProperty("thinkingBudget", 1024);
+                gen.add("thinkingConfig", thinking);
+              }
+              body.add("generationConfig", gen);
+              body.add("safetySettings", safety());
+              return body;
+            })
+        .thenCompose(b -> send(b, mode))
+        .thenApply(a -> parseWriting(text(a.json()), targetScore));
+  }
+
+  static String promptWriting(
+      String taskType,
+      String promptText,
+      String essayText,
+      int tier,
+      int targetScore,
+      boolean sprintMode) {
+    int words = IeltsGrader.countWords(essayText);
+    String targetBand = IeltsBank.formatBand(targetScore);
+    StringBuilder sb = new StringBuilder();
+    sb.append("You are a strict official IELTS Writing Examiner.\n")
+        .append("Task Type: ")
+        .append(taskType)
+        .append(" | Practice Mode: ")
+        .append(sprintMode ? "Timed Body/Intro Sprint (>=90 words ok)" : "Full Essay (>=250 words)")
+        .append(" | Target Band: ")
+        .append(targetBand)
+        .append(" (tier ")
+        .append(tier)
+        .append("/5).\n")
+        .append("Candidate Word Count: ")
+        .append(words)
+        .append("\n\nPrompt:\n")
+        .append(promptText)
+        .append("\n\nCandidate Essay:\n")
+        .append(essayText)
+        .append("\n\nGrade strictly on IELTS Writing criteria (0.0 to 9.0):\n")
+        .append(
+            "1. TR/TA (Task Response/Achievement): covers both views + clear opinion (or Overview in Task 1). "
+                + (sprintMode
+                    ? "Do NOT penalize short word count if >=90 words.\n"
+                    : "Under 230 words must penalize TR.\n"))
+        .append("2. CC (Coherence & Cohesion): paragraphing, topic sentences, clear linking.\n")
+        .append(
+            "3. LR (Lexical Resource): topic vocabulary, collocations, spelling ('society', 'business', 'In addition').\n")
+        .append(
+            "4. GRA (Grammatical Range & Accuracy): explicitly detect missing 'be' in passives ('will done', 'criminals sent'), "
+                + "missing '-s' agreement, 'a/an' errors, modal + 'to' ('should to'), 'Its' vs 'It is', lowercase 'i', and repetitive 'I would'.\n\n")
+        .append("Return JSON matching schema:\n")
+        .append(
+            "- band_score: integer 0..90 equal to round(overall_band * 10) in steps of 5 (e.g. 55, 60, 65, 70).\n")
+        .append(
+            "- criteria_line: <= 22 words: \"TR X.X | CC X.X | LR X.X | GRA X.X — <sharp 1-line summary>\".\n")
+        .append(
+            "- fix_line: 1 concrete grammar/vocab rewrite from the candidate's own sentence -> Band 7.0+ version (<= 28 words).\n")
+        .append(
+            "- ru_tip: 1 concise Russian coaching note (<= 20 words) naming the #1 error to fix.");
+    return sb.toString();
+  }
+
+  static AiJudge.WritingVerdict parseWriting(String text, int targetScore) {
+    int a = text.indexOf(123);
+    int b = text.lastIndexOf(125);
+    if (a < 0 || b <= a) {
+      throw new IllegalStateException("writing verdict is not JSON");
+    }
+    JsonObject o = JsonParser.parseString(text.substring(a, b + 1)).getAsJsonObject();
+    int rawScore = num(o, "band_score", 55, 100);
+    int band = IeltsBank.roundToHalfBandScore(rawScore);
+    int target = Math.max(40, Math.min(90, targetScore));
+    return new AiJudge.WritingVerdict(
+        band,
+        target,
+        band >= target,
+        plainComment(str(o, "criteria_line")),
+        str(o, "fix_line"),
+        plainComment(str(o, "ru_tip")));
+  }
+
+  private static JsonObject writingSchema() {
+    JsonObject props = new JsonObject();
+    props.add("band_score", type("integer"));
+    props.add("criteria_line", type("string"));
+    props.add("fix_line", type("string"));
+    props.add("ru_tip", type("string"));
+    JsonObject s = new JsonObject();
+    s.addProperty("type", "object");
+    s.add("properties", props);
+    JsonArray req = new JsonArray();
+    req.add("band_score");
+    req.add("criteria_line");
+    req.add("fix_line");
+    req.add("ru_tip");
+    s.add("required", req);
+    return s;
   }
 }

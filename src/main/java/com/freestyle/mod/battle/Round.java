@@ -9,6 +9,7 @@ public final class Round {
   public final BeatInfo beat;
   public final double window;
   public final List<Round.Line> lines = new ArrayList<>();
+  public boolean freeOrder;
   public static final int CHILL_FROM = -35;
 
   public Round(BeatInfo beat, double window) {
@@ -60,6 +61,11 @@ public final class Round {
     for (Round.Line l : this.lines) {
       if (!l.partner && l.grade == Round.Grade.NONE && l.key.equals(w)) {
         double err = beatPos - l.targetBeat;
+        if (this.freeOrder) {
+          best = l;
+          bestErr = 0.0;
+          break;
+        }
         if (!(err < -this.window) && !(err > this.window) && Math.abs(err) < Math.abs(bestErr)) {
           best = l;
           bestErr = err;
@@ -77,6 +83,12 @@ public final class Round {
 
     if (best == null) {
       return null;
+    }
+
+    if (this.freeOrder) {
+      best.errorMs = 0.0;
+      best.grade = Round.Grade.PERFECT;
+      return best;
     }
 
     best.errorMs = bestErr * this.beat.beatLength() * 1000.0;
@@ -117,6 +129,9 @@ public final class Round {
   }
 
   public void expire(double time) {
+    if (this.freeOrder) {
+      return;
+    }
     double beatPos = this.beat.beatAt(time - 1.2);
 
     for (Round.Line l : this.lines) {
