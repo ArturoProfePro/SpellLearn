@@ -26,6 +26,7 @@ import java.util.concurrent.CompletionStage;
 
 final class Groq {
   private static final String GROQ = String.join("", "https://api.groq.com/open", "ai/v1");
+  static final String OPENCODE_TEXT_MODEL = "deepseek-v4.1-flash";
   private static final double NO_SPEECH = 0.8;
 
   private Groq() {}
@@ -55,6 +56,10 @@ final class Groq {
     return JudgeConfig.hasOpenCode()
         ? JudgeConfig.opencodeModel
         : (JudgeConfig.hasCustom() ? JudgeConfig.customModel : JudgeConfig.groqModel);
+  }
+
+  static String textModel() {
+    return opencode() ? OPENCODE_TEXT_MODEL : model();
   }
 
   static String whisper() {
@@ -264,7 +269,12 @@ final class Groq {
   }
 
   static CompletableFuture<String> ask(JsonElement content, JsonObject schema, long deadline) {
-    CompletableFuture<String> first = chat(content, schema, deadline);
+    return ask(model(), content, schema, deadline);
+  }
+
+  static CompletableFuture<String> ask(
+      String model, JsonElement content, JsonObject schema, long deadline) {
+    CompletableFuture<String> first = chat(model, content, schema, deadline);
     return own() && schema != null
         ? first
             .<CompletableFuture<? super String>>handle(
@@ -290,7 +300,7 @@ final class Groq {
                       plain = new JsonPrimitive(content.getAsString() + tail);
                     }
 
-                    return chat(plain, null, deadline);
+                    return chat(model, plain, null, deadline);
                   } else {
                     return CompletableFuture.failedFuture(c);
                   }
@@ -300,8 +310,7 @@ final class Groq {
   }
 
   private static CompletableFuture<String> chat(
-      JsonElement content, JsonObject schema, long deadline) {
-    String model = model();
+      String model, JsonElement content, JsonObject schema, long deadline) {
     JsonObject msg = new JsonObject();
     msg.addProperty("role", "user");
     msg.add("content", content);

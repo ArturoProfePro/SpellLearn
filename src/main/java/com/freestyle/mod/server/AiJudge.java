@@ -1309,7 +1309,7 @@ public final class AiJudge {
           prompt
               + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) containing "
               + "keys: band_score (integer 0..90), criteria_line (string), fix_line (string), ru_tip (string).";
-      return Groq.ask(new JsonPrimitive(plainPrompt), null, deadline90s)
+      return Groq.ask(Groq.textModel(), new JsonPrimitive(plainPrompt), null, deadline90s)
           .thenApply(s -> parseWriting(s, targetScore));
     }
     JsonObject schema = writingSchema();

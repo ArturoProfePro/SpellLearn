@@ -50,6 +50,7 @@ class GroqTest {
 
     assertEquals("opencode", Groq.provider());
     assertEquals("mimo-v2.6-pro", Groq.model());
+    assertEquals("deepseek-v4.1-flash", Groq.textModel());
     assertEquals("-", Groq.whisper());
   }
 }
