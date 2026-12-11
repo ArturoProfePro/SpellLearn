@@ -24,7 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class ServerJudge {
-  static final float SILENCE_SECONDS = 1.5F;
+  static final float SILENCE_SECONDS = 0.5F;
   private static final int AUDIO_MAX = 2560000;
   private static final Map<UUID, ServerJudge.Upload> UPLOADS = new HashMap<>();
 
@@ -213,7 +213,7 @@ public final class ServerJudge {
     }
 
     boolean silent() {
-      return this.voiced < 1.5F;
+      return this.voiced < SILENCE_SECONDS;
     }
   }
 

@@ -15,6 +15,11 @@ import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Tier;
 import com.freestyle.mod.battle.Verses;
 import com.freestyle.mod.net.Net;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -84,6 +89,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
@@ -1156,7 +1162,7 @@ public final class BattleManager {
     float voiced = ta.voiced() + tb.voiced();
     FreestyleMod.LOGGER.info("AI judge thinking id={} duo", b.plan.id());
     CompletableFuture<AiJudge.Verdict> ask;
-    if (voiced < 1.5F) {
+    if (voiced < ServerJudge.SILENCE_SECONDS) {
       FreestyleMod.LOGGER.info(
           "AI judge skipped: silence voiced={}s duo", String.format(Locale.ROOT, "%.1f", voiced));
       ask =
@@ -2084,6 +2090,7 @@ public final class BattleManager {
   }
 
   public static void onIeltsWritingSubmit(ServerPlayer player, Net.IeltsWritingSubmit sub) {
+    saveEssay(player, sub);
     String mode = WorldSetup.effectiveJudge(player.server);
     if (!WorldSetup.ai(mode)) {
       int words = IeltsGrader.countWords(sub.essayText());
@@ -2129,12 +2136,6 @@ public final class BattleManager {
                       if (!player.isAlive() || player.hasDisconnected()) {
                         return;
                       }
-                      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
-                      if (ex != null && ex.mob != null) {
-                        EXAM_MOBS.remove(ex.mob.getUUID());
-                        ex.mob.setNoAi(ex.hadNoAi);
-                        ex.mob.getPersistentData().remove(HAD_NO_AI);
-                      }
                       if (v == null) {
                         String msg =
                             err != null && err.getCause() != null
@@ -2144,14 +2145,19 @@ public final class BattleManager {
                             player,
                             new Net.IeltsWritingVerdict(
                                 sub.examId(),
-                                55,
+                                -1,
                                 sub.targetScore(),
                                 false,
-                                "Writing Judge error: " + msg,
+                                "AI timeout (" + msg + "). Essay saved!",
                                 "",
-                                "Ошибка AI-проверки; моб отпущен."));
-                        releasePlayer(player);
+                                "ИИ не ответил вовремя — эссе сохранено, жми Retry AI или Grade Offline."));
                         return;
+                      }
+                      BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
+                      if (ex != null && ex.mob != null) {
+                        EXAM_MOBS.remove(ex.mob.getUUID());
+                        ex.mob.setNoAi(ex.hadNoAi);
+                        ex.mob.getPersistentData().remove(HAD_NO_AI);
                       }
                       Net.toPlayer(
                           player,
@@ -2173,6 +2179,36 @@ public final class BattleManager {
                           v.passed(),
                           v.criteriaLine());
                     }));
+  }
+
+  private static void saveEssay(ServerPlayer player, Net.IeltsWritingSubmit sub) {
+    try {
+      Path dir = FMLPaths.CONFIGDIR.get().resolve("ielts-essays");
+      Files.createDirectories(dir);
+      String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+      String name = "essay_" + stamp + "_" + sub.examId() + ".md";
+      int words = IeltsGrader.countWords(sub.essayText());
+      List<String> warns = IeltsGrader.detectBig6Warnings(sub.essayText());
+      String content =
+          "# IELTS Writing Submission\n\n"
+              + "- **Task:** "
+              + sub.taskType()
+              + "\n- **Words:** "
+              + words
+              + "\n- **Big-6 Flags:** "
+              + (warns.isEmpty() ? "None" : String.join(" | ", warns))
+              + "\n\n## Prompt\n\n"
+              + sub.promptText()
+              + "\n\n## Essay\n\n"
+              + sub.essayText()
+              + "\n";
+      Files.writeString(dir.resolve(name), content, StandardCharsets.UTF_8);
+      player.sendSystemMessage(
+          Component.literal("Saved essay copy: config/ielts-essays/" + name)
+              .withStyle(ChatFormatting.DARK_GRAY));
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Failed saving essay: {}", e.toString());
+    }
   }
 
   private static void applyExamOutcome(

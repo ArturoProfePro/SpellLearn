@@ -34,4 +34,24 @@ class WavTest {
     assertEquals(pcm.length, b.getInt(40));
     assertArrayEquals(pcm, java.util.Arrays.copyOfRange(bytes, 44, bytes.length));
   }
+
+  @Test
+  void normalizePcmBoostsQuietSpeechAndIgnoresNearSilence() {
+    byte[] quiet = new byte[4];
+    ByteBuffer.wrap(quiet)
+        .order(ByteOrder.LITTLE_ENDIAN)
+        .putShort((short) 2000)
+        .putShort((short) -1000);
+    byte[] boosted = Wav.normalizePcm(quiet);
+    ByteBuffer bb = ByteBuffer.wrap(boosted).order(ByteOrder.LITTLE_ENDIAN);
+    assertEquals(16000, bb.getShort(0));
+    assertEquals(-8000, bb.getShort(2));
+
+    byte[] silence = new byte[4];
+    ByteBuffer.wrap(silence)
+        .order(ByteOrder.LITTLE_ENDIAN)
+        .putShort((short) 50)
+        .putShort((short) -40);
+    assertArrayEquals(silence, Wav.normalizePcm(silence));
+  }
 }

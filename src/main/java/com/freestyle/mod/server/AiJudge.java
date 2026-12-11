@@ -1303,11 +1303,16 @@ public final class AiJudge {
       boolean sprintMode,
       String mode) {
     String prompt = promptWriting(taskType, promptText, essayText, tier, targetScore, sprintMode);
-    JsonObject schema = writingSchema();
     if (JudgeConfig.groq(mode)) {
-      return Groq.ask(new JsonPrimitive(prompt), schema, Groq.deadline(mode))
+      long deadline90s = System.nanoTime() + 90_000_000_000L;
+      String plainPrompt =
+          prompt
+              + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) containing "
+              + "keys: band_score (integer 0..90), criteria_line (string), fix_line (string), ru_tip (string).";
+      return Groq.ask(new JsonPrimitive(plainPrompt), null, deadline90s)
           .thenApply(s -> parseWriting(s, targetScore));
     }
+    JsonObject schema = writingSchema();
     return CompletableFuture.<JsonObject>supplyAsync(
             () -> {
               JsonObject body = new JsonObject();

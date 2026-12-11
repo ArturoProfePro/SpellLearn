@@ -27,6 +27,7 @@ public final class IeltsWritingScreen extends Screen {
   private Net.IeltsWritingVerdict verdict;
   private MultiLineEditBox editor;
   private Button submitBtn;
+  private Button offlineBtn;
   private Button modeBtn;
   private Button nextBtn;
   private String savedDraft = "";
@@ -117,7 +118,7 @@ public final class IeltsWritingScreen extends Screen {
 
     this.submitBtn =
         Button.builder(
-                Component.literal(this.done ? "Close" : "Submit Essay"),
+                Component.literal(this.done ? "Close & Return" : "Submit Essay"),
                 b -> {
                   if (this.done) {
                     this.onClose();
@@ -129,9 +130,22 @@ public final class IeltsWritingScreen extends Screen {
             .build();
     this.addRenderableWidget(this.submitBtn);
 
+    this.offlineBtn =
+        Button.builder(
+                Component.literal("Grade Offline"),
+                b -> {
+                  if (!this.done && !this.awaitingVerdict) {
+                    this.submitOffline();
+                  }
+                })
+            .bounds(this.width - margin - 208, btnY, 88, 20)
+            .build();
+    this.offlineBtn.visible = this.verdict != null && this.verdict.bandScore() < 0;
+    this.addRenderableWidget(this.offlineBtn);
+
     this.addRenderableWidget(
         Button.builder(Component.literal("Cancel"), b -> this.onClose())
-            .bounds(this.width - margin - 185, btnY, 64, 20)
+            .bounds(this.width - margin - 274, btnY, 60, 20)
             .build());
   }
 
@@ -160,13 +174,64 @@ public final class IeltsWritingScreen extends Screen {
             this.sprintMode));
   }
 
-  public void applyVerdict(Net.IeltsWritingVerdict v) {
-    this.awaitingVerdict = false;
+  private void submitOffline() {
+    String essay = this.editor.getValue().strip();
+    int words = IeltsGrader.countWords(essay);
+    List<String> warns = IeltsGrader.detectBig6Warnings(essay);
+    int goal = this.sprintMode ? 90 : 250;
+    int est = words >= goal ? 65 : (words >= Math.max(45, goal / 2) ? 60 : 50);
+    if (warns.size() >= 3) {
+      est = Math.max(40, est - 5);
+    }
+    int band = IeltsBank.roundToHalfBandScore(est);
+    boolean passed = band >= this.targetScore;
+    String criteria = "Offline Estimate · " + words + " words · " + warns.size() + " Big-6 flags";
+    String fix = warns.isEmpty() ? "Clean Big-6 check!" : warns.get(0);
+    String ru = "Засчитано локально (оффлайн-проверка).";
+    this.verdict =
+        new Net.IeltsWritingVerdict(this.examId, band, this.targetScore, passed, criteria, fix, ru);
     this.done = true;
-    this.verdict = v;
+    this.awaitingVerdict = false;
     if (this.submitBtn != null) {
       this.submitBtn.active = true;
       this.submitBtn.setMessage(Component.literal("Close & Return"));
+    }
+    if (this.offlineBtn != null) {
+      this.offlineBtn.visible = false;
+    }
+    if (this.modeBtn != null) {
+      this.modeBtn.active = false;
+    }
+    if (this.nextBtn != null) {
+      this.nextBtn.active = false;
+    }
+    Net.toServer(
+        new Net.IeltsExamResult(
+            this.examId, this.mobEntityId, 3, band, this.targetScore, false, criteria));
+  }
+
+  public void applyVerdict(Net.IeltsWritingVerdict v) {
+    this.awaitingVerdict = false;
+    this.verdict = v;
+    if (v.bandScore() < 0) {
+      this.done = false;
+      if (this.submitBtn != null) {
+        this.submitBtn.active = true;
+        this.submitBtn.setMessage(Component.literal("Retry AI"));
+      }
+      if (this.offlineBtn != null) {
+        this.offlineBtn.visible = true;
+        this.offlineBtn.active = true;
+      }
+      return;
+    }
+    this.done = true;
+    if (this.submitBtn != null) {
+      this.submitBtn.active = true;
+      this.submitBtn.setMessage(Component.literal("Close & Return"));
+    }
+    if (this.offlineBtn != null) {
+      this.offlineBtn.visible = false;
     }
     if (this.modeBtn != null) {
       this.modeBtn.active = false;
@@ -254,11 +319,14 @@ public final class IeltsWritingScreen extends Screen {
     int infoY = top + leftH - 36;
 
     if (this.verdict != null) {
-      int vCol = this.verdict.passed() ? 0xFF55FF55 : 0xFFFF5555;
+      boolean recoverable = this.verdict.bandScore() < 0;
+      int vCol = recoverable ? 0xFFFFCC44 : (this.verdict.passed() ? 0xFF55FF55 : 0xFFFF5555);
       String resStr =
-          "BAND "
-              + IeltsBank.formatBand(this.verdict.bandScore())
-              + (this.verdict.passed() ? " · PASS!" : " · FAIL");
+          recoverable
+              ? "AI TIMEOUT — SAVED"
+              : "BAND "
+                  + IeltsBank.formatBand(this.verdict.bandScore())
+                  + (this.verdict.passed() ? " · PASS!" : " · FAIL");
       g.drawString(this.font, resStr, margin + 8, y + 4, vCol, true);
       int vy = y + 16;
       List<String> feedbackLines = new ArrayList<>();

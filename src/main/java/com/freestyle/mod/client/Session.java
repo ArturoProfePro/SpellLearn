@@ -50,7 +50,7 @@ public final class Session {
   private static final long MIN_SUSPENSE_MS = 3000L;
   private static final long JUDGING_NANOS = 8000000000L;
   private static final long VERDICT_FLIGHT_MS = 900L;
-  private static final double SILENCE_SECONDS = 1.5;
+  private static final double SILENCE_SECONDS = 0.5;
   private static final double RAP_AHEAD = 0.2;
   private static Session current;
   public final Session.Mode mode;
@@ -412,8 +412,8 @@ public final class Session {
 
         double rms = Math.sqrt(sum / (n / 2.0));
         noise = rms < noise ? rms : noise * 1.003 + 0.5;
-        boolean voiced = rms > Math.max(noise * 3.5, 400.0);
-        this.level = (float) Math.min(1.0, rms / 6000.0);
+        boolean voiced = rms > Math.max(noise * 2.5, 120.0);
+        this.level = (float) Math.min(1.0, rms / 2500.0);
         this.events.add(new Session.VoiceEvent(chunkStart, voiced));
         if ((this.ai || ClientConfig.saveAudio) && this.inPlayerTurn(mt) && this.records(mt)) {
           synchronized (this.recording) {
@@ -775,7 +775,7 @@ public final class Session {
             .resolve("freestyle-recordings")
             .resolve(stamp + "_" + mode + "_" + id + "_" + safe + ".wav");
     try {
-      Wav.write(file, pcm);
+      Wav.write(file, Wav.normalizePcm(pcm));
       FreestyleMod.LOGGER.info(
           "Recording saved file={} bytes={} mode={} id={}",
           new Object[] {file, pcm.length, mode, id});
@@ -809,6 +809,7 @@ public final class Session {
     if (pcm.length > max) {
       pcm = Arrays.copyOf(pcm, max);
     }
+    pcm = Wav.normalizePcm(pcm);
 
     double voiced =
         this.sim >= 0.0
