@@ -15,6 +15,7 @@ public final class ClientIelts {
   private static final Random RNG = new Random();
   private static final List<String> RECENT_READING = new ArrayList<>();
   private static final List<String> RECENT_LISTENING = new ArrayList<>();
+  private static final List<String> RECENT_WRITING = new ArrayList<>();
   private static int writingCursor = 0;
   private static boolean writingCursorManuallyMoved = false;
 
@@ -47,16 +48,37 @@ public final class ClientIelts {
                 exam));
       }
       case WRITING -> {
-        IeltsOfflineBank.WritingExam exam;
+        boolean practice = pkt.mobEntityId() < 0;
+        String taskFilter = practice ? "" : IeltsOfflineBank.writingTaskForTier(pkt.tier());
+        IeltsOfflineBank.WritingExam exam = null;
         int cursor = writingCursor;
-        if (!writingCursorManuallyMoved) {
-          int planIdx = IeltsOfflineBank.indexOfWritingId(IeltsDailyPlan.today().writingPromptId());
-          if (planIdx >= 0) {
+        String planId = IeltsDailyPlan.today().writingPromptId();
+        int planIdx = IeltsOfflineBank.indexOfWritingId(planId);
+
+        if (practice) {
+          if (!writingCursorManuallyMoved && planIdx >= 0) {
             cursor = planIdx;
             writingCursor = planIdx;
           }
+          exam = IeltsOfflineBank.pickWriting(cursor);
+        } else {
+          if (!writingCursorManuallyMoved && planIdx >= 0) {
+            IeltsOfflineBank.WritingExam planExam = IeltsOfflineBank.pickWriting(planIdx);
+            if (taskFilter.equalsIgnoreCase(planExam.task())
+                && !RECENT_WRITING.contains(planExam.id())) {
+              exam = planExam;
+              RECENT_WRITING.add(planExam.id());
+              cursor = planIdx;
+            }
+          }
+          if (exam == null) {
+            exam = IeltsOfflineBank.pickWritingForTask(taskFilter, RNG, RECENT_WRITING);
+            cursor = IeltsOfflineBank.indexOfWritingId(exam.id());
+            if (cursor < 0) {
+              cursor = 0;
+            }
+          }
         }
-        exam = IeltsOfflineBank.pickWriting(cursor);
         mc.setScreen(
             new IeltsWritingScreen(
                 pkt.examId(),
@@ -65,7 +87,8 @@ public final class ClientIelts {
                 pkt.tier(),
                 pkt.targetScore(),
                 exam,
-                cursor));
+                cursor,
+                taskFilter));
       }
       default -> {
         if (mc.player != null) {
@@ -77,8 +100,15 @@ public final class ClientIelts {
   }
 
   public static IeltsOfflineBank.WritingExam nextWritingPrompt() {
+    return nextWritingPrompt("");
+  }
+
+  public static IeltsOfflineBank.WritingExam nextWritingPrompt(String taskFilter) {
     writingCursorManuallyMoved = true;
     writingCursor++;
+    if (taskFilter != null && !taskFilter.isBlank()) {
+      return IeltsOfflineBank.pickWritingByTaskOffset(taskFilter, writingCursor);
+    }
     return IeltsOfflineBank.pickWriting(writingCursor);
   }
 

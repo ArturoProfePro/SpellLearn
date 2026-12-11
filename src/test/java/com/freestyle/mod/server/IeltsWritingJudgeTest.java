@@ -45,4 +45,30 @@ class IeltsWritingJudgeTest {
     assertEquals(65, fail.bandScore());
     assertFalse(fail.passed());
   }
+
+  @Test
+  void task1PromptUsesTask1LengthAndDataRubric() {
+    String sprintPrompt =
+        AiJudge.promptWriting(
+            "task1 Bar Chart",
+            "UK phone calls.\n\nDATA (Billion minutes): Local 72->90->72.",
+            "The bar chart illustrates telephone call volumes in three categories.",
+            3,
+            65,
+            true);
+    assertTrue(sprintPrompt.contains("Task 1"));
+    assertTrue(sprintPrompt.contains(">=75 words"));
+    assertTrue(sprintPrompt.contains("Overview"));
+
+    String fullPrompt =
+        AiJudge.promptWriting(
+            "task1 Map",
+            "Library floor plan.\n\nDATA: Entrance S.",
+            "Overall, the library became modernized.",
+            2,
+            60,
+            false);
+    assertTrue(fullPrompt.contains(">=150 words"));
+    assertTrue(fullPrompt.contains("Under 140 words"));
+  }
 }

@@ -1,6 +1,9 @@
 package com.freestyle.mod.battle;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.Set;
 
 public enum IeltsSkill {
@@ -87,5 +90,66 @@ public enum IeltsSkill {
       return WRITING;
     }
     return SPEAKING;
+  }
+
+  public static IeltsSkill pickVaried(
+      String modeLock,
+      List<IeltsSkill> allowedPool,
+      IeltsSkill lastGlobalSkill,
+      List<IeltsSkill> recentForMobType,
+      Random rng) {
+    IeltsSkill locked = parse(modeLock);
+    if (locked != null) {
+      return locked;
+    }
+
+    List<IeltsSkill> pool = new ArrayList<>();
+    if (allowedPool != null) {
+      for (IeltsSkill s : allowedPool) {
+        if (s != null && !pool.contains(s)) {
+          pool.add(s);
+        }
+      }
+    }
+    if (pool.isEmpty()) {
+      for (IeltsSkill s : values()) {
+        pool.add(s);
+      }
+    }
+
+    List<IeltsSkill> fresh = new ArrayList<>();
+    for (IeltsSkill s : pool) {
+      if (recentForMobType == null || !recentForMobType.contains(s)) {
+        fresh.add(s);
+      }
+    }
+    if (fresh.isEmpty()) {
+      if (recentForMobType != null) {
+        recentForMobType.clear();
+      }
+      fresh.addAll(pool);
+    }
+
+    List<IeltsSkill> nonRepeat = new ArrayList<>();
+    if (fresh.size() > 1 && lastGlobalSkill != null) {
+      for (IeltsSkill s : fresh) {
+        if (s != lastGlobalSkill) {
+          nonRepeat.add(s);
+        }
+      }
+    }
+    List<IeltsSkill> candidates = nonRepeat.isEmpty() ? fresh : nonRepeat;
+    int idx = rng == null ? 0 : rng.nextInt(candidates.size());
+    IeltsSkill chosen = candidates.get(idx);
+
+    if (recentForMobType != null) {
+      recentForMobType.remove(chosen);
+      recentForMobType.add(chosen);
+      if (recentForMobType.size() >= pool.size()) {
+        recentForMobType.clear();
+        recentForMobType.add(chosen);
+      }
+    }
+    return chosen;
   }
 }

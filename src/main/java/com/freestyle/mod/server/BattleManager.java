@@ -132,6 +132,8 @@ public final class BattleManager {
   private static final Map<UUID, BattleManager.ActiveExam> ACTIVE_EXAMS = new HashMap<>();
   private static final Map<UUID, BattleManager.ActiveExam> EXAM_MOBS = new HashMap<>();
   private static final Map<UUID, Map<IeltsSkill, Integer>> PLAYER_BANDS = new HashMap<>();
+  private static final Map<UUID, Map<String, List<IeltsSkill>>> RECENT_MOB_SKILLS = new HashMap<>();
+  private static final Map<UUID, IeltsSkill> LAST_PLAYER_SKILL = new HashMap<>();
   private static int nextId = 1;
   private static String lastBeat = "";
 
@@ -322,6 +324,8 @@ public final class BattleManager {
       EXAM_MOBS.remove(ex.mob.getUUID());
       ex.mob.setNoAi(ex.hadNoAi);
     }
+    RECENT_MOB_SKILLS.remove(e.getEntity().getUUID());
+    LAST_PLAYER_SKILL.remove(e.getEntity().getUUID());
   }
 
   private static BattleManager.Battle battleOf(ServerPlayer p) {
@@ -361,6 +365,8 @@ public final class BattleManager {
     }
     ACTIVE_EXAMS.clear();
     EXAM_MOBS.clear();
+    RECENT_MOB_SKILLS.clear();
+    LAST_PLAYER_SKILL.clear();
     MOB_READY.clear();
     PLAYER_READY.clear();
     WINNER_CREEPERS.clear();
@@ -2098,7 +2104,11 @@ public final class BattleManager {
     if (!WorldSetup.ai(mode)) {
       int words = IeltsGrader.countWords(sub.essayText());
       List<String> warns = IeltsGrader.detectBig6Warnings(sub.essayText());
-      int est = words >= (sub.sprintMode() ? 90 : 250) ? 60 : (words >= 60 ? 55 : 45);
+      boolean isTask1 =
+          sub.taskType() != null
+              && sub.taskType().strip().toLowerCase(Locale.ROOT).startsWith("task1");
+      int goal = isTask1 ? (sub.sprintMode() ? 75 : 150) : (sub.sprintMode() ? 100 : 250);
+      int est = words >= goal ? 65 : (words >= Math.max(40, goal / 2) ? 55 : 45);
       if (warns.size() >= 3) {
         est = Math.max(40, est - 5);
       }
@@ -2267,17 +2277,30 @@ public final class BattleManager {
 
   private static IeltsSkill pickIeltsSkill(ServerPlayer player, String mobType) {
     String mode = WorldSetup.ieltsSkill(player.server);
-    if (!"plan".equalsIgnoreCase(mode)) {
-      return IeltsSkill.forMob(mobType, mode);
+    IeltsSkill locked = IeltsSkill.parse(mode);
+    if (locked != null) {
+      return locked;
     }
-    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.today();
-    Map<IeltsSkill, Integer> counts = dailyCounts(player);
-    IeltsSkill natural = IeltsSkill.forMob(mobType, "all");
-    if (counts.getOrDefault(natural, 0) < IeltsDailyPlan.goalFor(plan, natural)) {
-      return natural;
+    List<IeltsSkill> allowedPool = new ArrayList<>();
+    if ("plan".equalsIgnoreCase(mode)) {
+      IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.today();
+      Map<IeltsSkill, Integer> counts = dailyCounts(player);
+      for (IeltsSkill s : IeltsSkill.values()) {
+        if (counts.getOrDefault(s, 0) < IeltsDailyPlan.goalFor(plan, s)) {
+          allowedPool.add(s);
+        }
+      }
     }
-    IeltsSkill needed = IeltsDailyPlan.nextNeededSkill(plan, counts, RANDOM);
-    return needed != null ? needed : natural;
+    String normalizedMob = mobType == null ? "" : mobType.strip().toLowerCase(Locale.ROOT);
+    List<IeltsSkill> recentForMob =
+        RECENT_MOB_SKILLS
+            .computeIfAbsent(player.getUUID(), k -> new HashMap<>())
+            .computeIfAbsent(normalizedMob, k -> new ArrayList<>());
+    IeltsSkill chosen =
+        IeltsSkill.pickVaried(
+            mode, allowedPool, LAST_PLAYER_SKILL.get(player.getUUID()), recentForMob, RANDOM);
+    LAST_PLAYER_SKILL.put(player.getUUID(), chosen);
+    return chosen;
   }
 
   private static CompoundTag dailyTag(ServerPlayer player) {

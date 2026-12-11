@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -210,6 +211,51 @@ public final class IeltsOfflineBank {
     IeltsOfflineBank.ListeningExam chosen = cands.get(rng.nextInt(cands.size()));
     remember(recent, chosen.id());
     return chosen;
+  }
+
+  public static String writingTaskForTier(int tier) {
+    return tier >= 4 ? "task2" : "task1";
+  }
+
+  public static List<IeltsOfflineBank.WritingExam> writingExamsByTask(String task) {
+    List<IeltsOfflineBank.WritingExam> pool = writingExams();
+    if (task == null || task.isBlank()) {
+      return pool;
+    }
+    String clean = task.strip().toLowerCase(Locale.ROOT);
+    List<IeltsOfflineBank.WritingExam> filtered = new ArrayList<>();
+    for (IeltsOfflineBank.WritingExam w : pool) {
+      if (clean.equals(w.task().strip().toLowerCase(Locale.ROOT))) {
+        filtered.add(w);
+      }
+    }
+    return filtered.isEmpty() ? pool : List.copyOf(filtered);
+  }
+
+  public static IeltsOfflineBank.WritingExam pickWritingForTask(
+      String task, Random rng, List<String> recent) {
+    List<IeltsOfflineBank.WritingExam> pool = writingExamsByTask(task);
+    if (pool.isEmpty()) {
+      throw new IllegalStateException("No offline Writing prompts loaded");
+    }
+    List<IeltsOfflineBank.WritingExam> fresh = new ArrayList<>();
+    for (IeltsOfflineBank.WritingExam w : pool) {
+      if (recent == null || !recent.contains(w.id())) {
+        fresh.add(w);
+      }
+    }
+    List<IeltsOfflineBank.WritingExam> cands = fresh.isEmpty() ? pool : fresh;
+    IeltsOfflineBank.WritingExam chosen = cands.get(rng == null ? 0 : rng.nextInt(cands.size()));
+    remember(recent, chosen.id());
+    return chosen;
+  }
+
+  public static IeltsOfflineBank.WritingExam pickWritingByTaskOffset(String task, int offset) {
+    List<IeltsOfflineBank.WritingExam> pool = writingExamsByTask(task);
+    if (pool.isEmpty()) {
+      throw new IllegalStateException("No offline Writing prompts loaded");
+    }
+    return pool.get(Math.floorMod(offset, pool.size()));
   }
 
   public static int indexOfWritingId(String id) {

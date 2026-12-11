@@ -1342,12 +1342,34 @@ public final class AiJudge {
       boolean sprintMode) {
     int words = IeltsGrader.countWords(essayText);
     String targetBand = IeltsBank.formatBand(targetScore);
+    boolean isTask1 =
+        taskType != null && taskType.strip().toLowerCase(Locale.ROOT).startsWith("task1");
+    String practiceLabel =
+        isTask1
+            ? (sprintMode
+                ? "Task 1 Overview + Key Trend Sprint (>=75 words ok)"
+                : "Full Academic Task 1 Report (>=150 words)")
+            : (sprintMode
+                ? "Timed Intro + 1 Body Sprint (>=100 words ok)"
+                : "Full Task 2 Essay (>=250 words)");
+    String lengthRule =
+        isTask1
+            ? (sprintMode
+                ? "Do NOT penalize short word count if >=75 words.\n"
+                : "Under 140 words must penalize TA.\n")
+            : (sprintMode
+                ? "Do NOT penalize short word count if >=100 words.\n"
+                : "Under 230 words must penalize TR.\n");
+    String taCriterion =
+        isTask1
+            ? "1. TA (Task Achievement): clear Overview + accurate numbers/steps from DATA + comparisons ('while/whereas/surpassing'); flag 'firstly/secondly/moreover' in Task 1. "
+            : "1. TR (Task Response): covers both views + clear opinion. ";
     StringBuilder sb = new StringBuilder();
     sb.append("You are a strict official IELTS Writing Examiner.\n")
         .append("Task Type: ")
         .append(taskType)
         .append(" | Practice Mode: ")
-        .append(sprintMode ? "Timed Body/Intro Sprint (>=90 words ok)" : "Full Essay (>=250 words)")
+        .append(practiceLabel)
         .append(" | Target Band: ")
         .append(targetBand)
         .append(" (tier ")
@@ -1360,11 +1382,8 @@ public final class AiJudge {
         .append("\n\nCandidate Essay:\n")
         .append(essayText)
         .append("\n\nGrade strictly on IELTS Writing criteria (0.0 to 9.0):\n")
-        .append(
-            "1. TR/TA (Task Response/Achievement): covers both views + clear opinion (or Overview in Task 1). "
-                + (sprintMode
-                    ? "Do NOT penalize short word count if >=90 words.\n"
-                    : "Under 230 words must penalize TR.\n"))
+        .append(taCriterion)
+        .append(lengthRule)
         .append("2. CC (Coherence & Cohesion): paragraphing, topic sentences, clear linking.\n")
         .append(
             "3. LR (Lexical Resource): topic vocabulary, collocations, spelling ('society', 'business', 'In addition').\n")
