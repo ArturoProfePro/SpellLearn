@@ -5,6 +5,7 @@ import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsDailyPlan;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsSkill;
 import com.freestyle.mod.battle.Lang;
@@ -18,6 +19,7 @@ import com.freestyle.mod.net.Net;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -473,8 +475,7 @@ public final class BattleManager {
                 : tier.level;
         boolean ieltsMode = WorldSetup.ielts(player.server);
         if (ieltsMode) {
-          IeltsSkill skill =
-              IeltsSkill.forMob(type.toString(), WorldSetup.ieltsSkill(player.server));
+          IeltsSkill skill = pickIeltsSkill(player, type.toString());
           if (skill != IeltsSkill.SPEAKING) {
             startScreenExam(player, mob, type, tier, skill);
             return;
@@ -504,7 +505,9 @@ public final class BattleManager {
         if (ieltsMode) {
           List<String> recentIelts =
               RECENT_IELTS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
-          ieltsPrompt = IeltsBank.pick(tier.level, RANDOM, recentIelts);
+          ieltsPrompt =
+              IeltsBank.pickForPlan(
+                  tier.level, IeltsDailyPlan.today().speakingIds(), RANDOM, recentIelts);
           verseKey = IeltsBank.verseKey(tier.level);
           for (int r = 0; r < ieltsPrompt.rounds().size(); r++) {
             IeltsBank.RoundPrompt rp = ieltsPrompt.rounds().get(r);
@@ -2259,6 +2262,117 @@ public final class BattleManager {
     PLAYER_BANDS
         .computeIfAbsent(player.getUUID(), k -> new EnumMap<>(IeltsSkill.class))
         .put(skill, band);
+    incrementDailyQuest(player, skill);
+  }
+
+  private static IeltsSkill pickIeltsSkill(ServerPlayer player, String mobType) {
+    String mode = WorldSetup.ieltsSkill(player.server);
+    if (!"plan".equalsIgnoreCase(mode)) {
+      return IeltsSkill.forMob(mobType, mode);
+    }
+    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.today();
+    Map<IeltsSkill, Integer> counts = dailyCounts(player);
+    IeltsSkill natural = IeltsSkill.forMob(mobType, "all");
+    if (counts.getOrDefault(natural, 0) < IeltsDailyPlan.goalFor(plan, natural)) {
+      return natural;
+    }
+    IeltsSkill needed = IeltsDailyPlan.nextNeededSkill(plan, counts, RANDOM);
+    return needed != null ? needed : natural;
+  }
+
+  private static CompoundTag dailyTag(ServerPlayer player) {
+    CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
+    CompoundTag daily = persisted.getCompound("freestyle_ielts_daily");
+    String today = LocalDate.now().toString();
+    if (!today.equals(daily.getString("date"))) {
+      daily.putString("date", today);
+      daily.putInt("s", 0);
+      daily.putInt("r", 0);
+      daily.putInt("l", 0);
+      daily.putInt("w", 0);
+      daily.putBoolean("celebrated", false);
+    }
+    persisted.put("freestyle_ielts_daily", daily);
+    player.getPersistentData().put("PlayerPersisted", persisted);
+    return daily;
+  }
+
+  private static String dailyKey(IeltsSkill skill) {
+    return switch (skill) {
+      case SPEAKING -> "s";
+      case READING -> "r";
+      case LISTENING -> "l";
+      case WRITING -> "w";
+    };
+  }
+
+  private static Map<IeltsSkill, Integer> dailyCounts(ServerPlayer player) {
+    CompoundTag daily = dailyTag(player);
+    Map<IeltsSkill, Integer> out = new EnumMap<>(IeltsSkill.class);
+    out.put(IeltsSkill.SPEAKING, daily.getInt("s"));
+    out.put(IeltsSkill.READING, daily.getInt("r"));
+    out.put(IeltsSkill.LISTENING, daily.getInt("l"));
+    out.put(IeltsSkill.WRITING, daily.getInt("w"));
+    return out;
+  }
+
+  private static void incrementDailyQuest(ServerPlayer player, IeltsSkill skill) {
+    if (player instanceof FakePlayer) {
+      return;
+    }
+    CompoundTag daily = dailyTag(player);
+    String key = dailyKey(skill);
+    daily.putInt(key, daily.getInt(key) + 1);
+    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.today();
+    Map<IeltsSkill, Integer> counts = dailyCounts(player);
+    player.sendSystemMessage(
+        Component.literal(
+                "[Quest Day " + plan.day() + "] " + IeltsDailyPlan.formatProgress(plan, counts))
+            .withStyle(ChatFormatting.AQUA));
+    if (!daily.getBoolean("celebrated") && IeltsDailyPlan.isComplete(plan, counts)) {
+      daily.putBoolean("celebrated", true);
+      player.giveExperiencePoints(50);
+      player.sendSystemMessage(
+          Component.literal("★ DAILY IELTS QUEST COMPLETE! (+50 XP)")
+              .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+      if (!plan.siteNote().isBlank()) {
+        player.sendSystemMessage(
+            Component.literal("   " + plan.siteNote()).withStyle(ChatFormatting.GRAY));
+      }
+    }
+  }
+
+  public static void showDailyPlan(ServerPlayer player) {
+    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.today();
+    Map<IeltsSkill, Integer> counts = dailyCounts(player);
+    boolean done = IeltsDailyPlan.isComplete(plan, counts);
+    long left = IeltsDailyPlan.daysUntilExam(LocalDate.now());
+    String mode = WorldSetup.ieltsSkill(player.server).toUpperCase(Locale.ROOT);
+    player.sendSystemMessage(
+        Component.literal(
+                "[IELTS Day "
+                    + plan.day()
+                    + " · "
+                    + plan.isoDate()
+                    + " · "
+                    + (left > 0 ? left + "d to Dec 29" : (left == 0 ? "EXAM DAY!" : "Done"))
+                    + "] "
+                    + plan.title())
+            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+    if (!plan.focus().isBlank()) {
+      player.sendSystemMessage(
+          Component.literal("   Focus: " + plan.focus()).withStyle(ChatFormatting.AQUA));
+    }
+    player.sendSystemMessage(
+        Component.literal(
+                "   MC Quest: "
+                    + IeltsDailyPlan.formatProgress(plan, counts)
+                    + (done ? " ✓ DONE" : " (Mode: " + mode + " · /fri ielts plan)"))
+            .withStyle(done ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+    if (!plan.siteNote().isBlank()) {
+      player.sendSystemMessage(
+          Component.literal("   " + plan.siteNote()).withStyle(ChatFormatting.GRAY));
+    }
   }
 
   private record ActiveExam(

@@ -71,6 +71,11 @@ public final class IeltsBank {
   }
 
   public static IeltsBank.Prompt pick(int tier, Random rng, List<String> recentIds) {
+    return pickForPlan(tier, List.of(), rng, recentIds);
+  }
+
+  public static IeltsBank.Prompt pickForPlan(
+      int tier, List<String> preferredIds, Random rng, List<String> recentIds) {
     List<IeltsBank.Prompt> pool = forTier(tier);
     if (pool.isEmpty()) {
       throw new IllegalStateException("No IELTS prompts for tier " + tier);
@@ -83,7 +88,16 @@ public final class IeltsBank {
       }
     }
 
-    List<IeltsBank.Prompt> candidates = fresh.isEmpty() ? pool : fresh;
+    List<IeltsBank.Prompt> baseCandidates = fresh.isEmpty() ? pool : fresh;
+    List<IeltsBank.Prompt> preferred = new ArrayList<>();
+    if (preferredIds != null && !preferredIds.isEmpty()) {
+      for (IeltsBank.Prompt p : baseCandidates) {
+        if (preferredIds.contains(p.id())) {
+          preferred.add(p);
+        }
+      }
+    }
+    List<IeltsBank.Prompt> candidates = preferred.isEmpty() ? baseCandidates : preferred;
     IeltsBank.Prompt chosen = candidates.get(rng.nextInt(candidates.size()));
     if (recentIds != null) {
       recentIds.remove(chosen.id());

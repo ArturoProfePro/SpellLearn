@@ -1,5 +1,6 @@
 package com.freestyle.mod.client;
 
+import com.freestyle.mod.battle.IeltsDailyPlan;
 import com.freestyle.mod.battle.IeltsOfflineBank;
 import com.freestyle.mod.battle.IeltsSkill;
 import com.freestyle.mod.net.Net;
@@ -15,6 +16,7 @@ public final class ClientIelts {
   private static final List<String> RECENT_READING = new ArrayList<>();
   private static final List<String> RECENT_LISTENING = new ArrayList<>();
   private static int writingCursor = 0;
+  private static boolean writingCursorManuallyMoved = false;
 
   private ClientIelts() {}
 
@@ -45,7 +47,16 @@ public final class ClientIelts {
                 exam));
       }
       case WRITING -> {
-        IeltsOfflineBank.WritingExam exam = IeltsOfflineBank.pickWriting(writingCursor);
+        IeltsOfflineBank.WritingExam exam;
+        int cursor = writingCursor;
+        if (!writingCursorManuallyMoved) {
+          int planIdx = IeltsOfflineBank.indexOfWritingId(IeltsDailyPlan.today().writingPromptId());
+          if (planIdx >= 0) {
+            cursor = planIdx;
+            writingCursor = planIdx;
+          }
+        }
+        exam = IeltsOfflineBank.pickWriting(cursor);
         mc.setScreen(
             new IeltsWritingScreen(
                 pkt.examId(),
@@ -54,7 +65,7 @@ public final class ClientIelts {
                 pkt.tier(),
                 pkt.targetScore(),
                 exam,
-                writingCursor));
+                cursor));
       }
       default -> {
         if (mc.player != null) {
@@ -66,6 +77,7 @@ public final class ClientIelts {
   }
 
   public static IeltsOfflineBank.WritingExam nextWritingPrompt() {
+    writingCursorManuallyMoved = true;
     writingCursor++;
     return IeltsOfflineBank.pickWriting(writingCursor);
   }

@@ -212,6 +212,26 @@ public final class IeltsOfflineBank {
     return chosen;
   }
 
+  public static int indexOfWritingId(String id) {
+    if (id == null || id.isBlank()) {
+      return -1;
+    }
+    String clean = id.strip();
+    List<IeltsOfflineBank.WritingExam> pool = writingExams();
+    for (int i = 0; i < pool.size(); i++) {
+      if (clean.equalsIgnoreCase(pool.get(i).id())) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  public static IeltsOfflineBank.WritingExam pickWritingByIdOrIndex(
+      String preferredId, int fallbackIndex) {
+    int idx = indexOfWritingId(preferredId);
+    return pickWriting(idx >= 0 ? idx : fallbackIndex);
+  }
+
   public static IeltsOfflineBank.WritingExam pickWriting(int index) {
     List<IeltsOfflineBank.WritingExam> pool = writingExams();
     if (pool.isEmpty()) {

@@ -137,6 +137,8 @@ public final class ServerJudge {
             Component.literal("Usage: /fri exam reading|listening|writing")
                 .withStyle(ChatFormatting.YELLOW));
       }
+    } else if (action.equals("plan")) {
+      BattleManager.showDailyPlan(p);
     } else if (action.startsWith("ielts")) {
       WorldSetup.ielts(p, action.substring(5).strip());
     } else if (action.startsWith("words")) {

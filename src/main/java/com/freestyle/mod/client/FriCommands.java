@@ -41,7 +41,7 @@ public final class FriCommands {
                       mc.tell(() -> mc.setScreen(new MicScreen(null)));
                       return 1;
                     }));
-    d.register(
+    LiteralArgumentBuilder<CommandSourceStack> fri =
         (LiteralArgumentBuilder)
             ((LiteralArgumentBuilder)
                     ((LiteralArgumentBuilder)
@@ -519,6 +519,7 @@ public final class FriCommands {
                                         .then(
                                             Commands.literal("writing")
                                                 .executes(c -> words("ielts writing"))))
+                                .then(Commands.literal("plan").executes(c -> words("ielts plan")))
                                 .then(Commands.literal("off").executes(c -> words("ielts off"))))
                         .then(
                             ((LiteralArgumentBuilder)
@@ -565,7 +566,9 @@ public final class FriCommands {
                                                   new Object[] {Math.round(v * 100.0)})
                                               .withStyle(ChatFormatting.GRAY));
                                       return 1;
-                                    }))));
+                                    })));
+    fri.then(Commands.literal("plan").executes(c -> words("plan")));
+    d.register(fri);
   }
 
   private static boolean voiceReady() {

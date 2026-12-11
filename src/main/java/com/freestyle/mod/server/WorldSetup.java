@@ -67,7 +67,8 @@ public final class WorldSetup {
       } else if (clean.equals("speaking")
           || clean.equals("reading")
           || clean.equals("listening")
-          || clean.equals("writing")) {
+          || clean.equals("writing")
+          || clean.equals("plan")) {
         d.ieltsMode = 1;
         d.ieltsSkill = clean;
         d.setDirty();
@@ -202,6 +203,9 @@ public final class WorldSetup {
     if (e.getEntity() instanceof ServerPlayer p) {
       migrate(p);
       send(p);
+      if (ielts(p.server)) {
+        BattleManager.showDailyPlan(p);
+      }
     }
   }
 
