@@ -5,6 +5,7 @@ import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsOfflineBank;
+import com.freestyle.mod.battle.IeltsTask1Chart;
 import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,11 @@ public final class IeltsWritingScreen extends Screen {
   private Button nextBtn;
   private Button diffToggleBtn;
   private String savedDraft = "";
+  private boolean chartZoomed;
+  private int chartHitX;
+  private int chartHitY;
+  private int chartHitW;
+  private int chartHitH;
   private final long openedAtNs = System.nanoTime();
 
   public IeltsWritingScreen(
@@ -145,6 +151,8 @@ public final class IeltsWritingScreen extends Screen {
                     this.prompt = ClientIelts.nextWritingPrompt(this.taskFilter);
                     this.promptIndex++;
                     this.promptScroll = 0;
+                    this.chartZoomed = false;
+                    this.chartHitW = 0;
                     if (this.modeBtn != null) {
                       this.modeBtn.setMessage(Component.literal(this.modeLabel()));
                     }
@@ -292,6 +300,8 @@ public final class IeltsWritingScreen extends Screen {
       return;
     }
     this.done = true;
+    this.chartZoomed = false;
+    this.chartHitW = 0;
     this.showAnnotatedDiff = true;
     this.promptScroll = 0;
     this.rightScroll = 0;
@@ -348,6 +358,9 @@ public final class IeltsWritingScreen extends Screen {
 
   @Override
   public boolean mouseScrolled(double mx, double my, double delta) {
+    if (this.chartZoomed) {
+      return true;
+    }
     int margin = 14;
     int totalW = this.width - margin * 2;
     int leftW = Math.max(210, (int) (totalW * 0.44));
@@ -361,6 +374,34 @@ public final class IeltsWritingScreen extends Screen {
       return true;
     }
     return super.mouseScrolled(mx, my, delta);
+  }
+
+  @Override
+  public boolean mouseClicked(double mx, double my, int button) {
+    if (this.chartZoomed) {
+      this.chartZoomed = false;
+      return true;
+    }
+    if (!this.done
+        && button == 0
+        && this.chartHitW > 0
+        && mx >= this.chartHitX
+        && mx <= this.chartHitX + this.chartHitW
+        && my >= this.chartHitY
+        && my <= this.chartHitY + this.chartHitH) {
+      this.chartZoomed = true;
+      return true;
+    }
+    return super.mouseClicked(mx, my, button);
+  }
+
+  @Override
+  public boolean keyPressed(int key, int scan, int mods) {
+    if (this.chartZoomed && key == 256) {
+      this.chartZoomed = false;
+      return true;
+    }
+    return super.keyPressed(key, scan, mods);
   }
 
   @Override
@@ -398,9 +439,19 @@ public final class IeltsWritingScreen extends Screen {
     int textW = leftW - 16;
 
     if (this.done && this.verdict != null && this.verdict.bandScore() >= 0) {
+      this.chartHitW = 0;
       y = this.renderReviewLeftPanel(g, margin + 8, y, top, scrollBot, textW);
     } else {
-      y = this.renderPromptLeftPanel(g, margin + 8, y, top, scrollBot, textW);
+      y =
+          this.renderPromptLeftPanel(
+              g,
+              margin + 8,
+              y,
+              top,
+              scrollBot,
+              textW,
+              this.chartZoomed ? -1 : mouseX,
+              this.chartZoomed ? -1 : mouseY);
     }
 
     int totalPromptH = y + this.promptScroll - top;
@@ -418,7 +469,7 @@ public final class IeltsWritingScreen extends Screen {
       int errCount = this.verdict.mistakes() == null ? 0 : this.verdict.mistakes().size();
       g.drawString(
           this.font,
-          "Errors flagged: " + errCount + " · Click Finish Review to resolve battle",
+          "Errors flagged: " + errCount + " · Click Finish Review to resolve exam",
           margin + 8,
           scrollBot + 5,
           0xFF66E3FF,
@@ -431,10 +482,18 @@ public final class IeltsWritingScreen extends Screen {
           g.drawString(this.font, line, margin + 8, scrollBot + 5, 0xFFFF8866, false);
           break;
         }
+      } else if (this.chartHitW > 0) {
+        g.drawString(
+            this.font,
+            "Hover chart for values · Click chart to zoom",
+            margin + 8,
+            scrollBot + 5,
+            0xFF7D8BA8,
+            false);
       } else if (this.promptMaxScroll > 0) {
         g.drawString(
             this.font,
-            "Scroll left panel for full data/verdict",
+            "Scroll left panel for full prompt/verdict",
             margin + 8,
             scrollBot + 5,
             0xFF7D8BA8,
@@ -449,11 +508,29 @@ public final class IeltsWritingScreen extends Screen {
       this.renderAnnotatedEssayPanel(g, rightX, top, rightW, leftH);
     }
 
-    super.render(g, mouseX, mouseY, partialTick);
+    super.render(g, this.chartZoomed ? -1 : mouseX, this.chartZoomed ? -1 : mouseY, partialTick);
+
+    if (this.chartZoomed && !this.done && this.prompt != null) {
+      IeltsTask1Chart.Spec zoomSpec = IeltsTask1Chart.forPrompt(this.prompt.id());
+      if (zoomSpec != null) {
+        g.pose().pushPose();
+        g.pose().translate(0.0F, 0.0F, 260.0F);
+        g.fill(0, 0, this.width, this.height, 0xCC060912);
+        int zw = Math.min(this.width - 28, 680);
+        int zh =
+            Math.min(
+                this.height - 28,
+                Math.max(220, IeltsChartRenderer.measureHeight(zoomSpec, zw, true)));
+        int zx = (this.width - zw) / 2;
+        int zy = (this.height - zh) / 2;
+        IeltsChartRenderer.render(g, this.font, zoomSpec, zx, zy, zw, zh, mouseX, mouseY, true);
+        g.pose().popPose();
+      }
+    }
   }
 
   private int renderPromptLeftPanel(
-      GuiGraphics g, int x, int y, int top, int scrollBot, int textW) {
+      GuiGraphics g, int x, int y, int top, int scrollBot, int textW, int mouseX, int mouseY) {
     String topicHdr =
         this.prompt.task().toUpperCase(Locale.ROOT)
             + " · "
@@ -468,22 +545,50 @@ public final class IeltsWritingScreen extends Screen {
     }
     y += 4;
 
-    String[] rawLines = this.prompt.prompt().split("\\r?\\n");
-    boolean inData = false;
-    for (String rawLine : rawLines) {
-      if (rawLine.isBlank()) {
-        y += 5;
-        continue;
-      }
-      if (rawLine.startsWith("DATA")) {
-        inData = true;
-      }
-      int col = inData ? 0xFFAAE8FF : 0xFFFFFFFF;
-      for (FormattedCharSequence line : this.font.split(Component.literal(rawLine), textW)) {
+    IeltsTask1Chart.Spec chartSpec = IeltsTask1Chart.forPrompt(this.prompt.id());
+    if (chartSpec != null) {
+      String questionOnly = IeltsTask1Chart.stripDataBlock(this.prompt.prompt());
+      for (FormattedCharSequence line : this.font.split(Component.literal(questionOnly), textW)) {
         if (y >= top - 12 && y <= scrollBot + 4) {
-          g.drawString(this.font, line, x, y, col, false);
+          g.drawString(this.font, line, x, y, 0xFFFFFFFF, false);
         }
         y += 10;
+      }
+      y += 6;
+      int ch = IeltsChartRenderer.measureHeight(chartSpec, textW, false);
+      int visTop = Math.max(top, y);
+      int visBot = Math.min(scrollBot, y + ch);
+      if (visBot > visTop) {
+        this.chartHitX = x;
+        this.chartHitY = visTop;
+        this.chartHitW = textW;
+        this.chartHitH = visBot - visTop;
+      } else {
+        this.chartHitW = 0;
+      }
+      if (y + ch >= top && y <= scrollBot) {
+        IeltsChartRenderer.render(g, this.font, chartSpec, x, y, textW, ch, mouseX, mouseY, false);
+      }
+      y += ch + 6;
+    } else {
+      this.chartHitW = 0;
+      String[] rawLines = this.prompt.prompt().split("\\r?\\n");
+      boolean inData = false;
+      for (String rawLine : rawLines) {
+        if (rawLine.isBlank()) {
+          y += 5;
+          continue;
+        }
+        if (rawLine.startsWith("DATA")) {
+          inData = true;
+        }
+        int col = inData ? 0xFFAAE8FF : 0xFFFFFFFF;
+        for (FormattedCharSequence line : this.font.split(Component.literal(rawLine), textW)) {
+          if (y >= top - 12 && y <= scrollBot + 4) {
+            g.drawString(this.font, line, x, y, col, false);
+          }
+          y += 10;
+        }
       }
     }
     y += 6;
