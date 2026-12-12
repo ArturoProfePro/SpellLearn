@@ -107,6 +107,7 @@ public final class Session {
   public List<AiJudge.LineVerdict> rivalHeard = List.of();
   public String rivalTranscript = "";
   private byte[] lastSentPcm;
+  private boolean awaitingReview;
 
   private Session(
       Session.Mode mode,
@@ -522,7 +523,8 @@ public final class Session {
 
   private void tickBattle(double time, double beatPos) {
     long now = System.nanoTime();
-    long judgingLimit = this.judging ? 100000000000L : 8000000000L;
+    long judgingLimit =
+        this.awaitingReview ? 600_000_000_000L : (this.judging ? 100000000000L : 8000000000L);
     if (this.plan.isPvp()) {
       judgingLimit = !this.ai ? 20000000000L : 140000000000L;
     } else if (this.plan.isDuo() && !this.ai) {
@@ -670,6 +672,7 @@ public final class Session {
         float rival = this.mobAccuracy;
         Minecraft mc = Minecraft.getInstance();
         if (IeltsBank.isIelts(this.plan)) {
+          this.awaitingReview = true;
           byte[] reviewPcm = this.lastSentPcm == null ? new byte[0] : this.lastSentPcm;
           String mobName = this.plan.mobName().getString();
           String partLabel = IeltsBank.partLabel(this.plan.tier());
@@ -685,11 +688,11 @@ public final class Session {
                           v,
                           reviewPcm,
                           () -> {
-                            if (current == this
-                                && this.phase == Session.Phase.JUDGING
-                                && this.verdict == v) {
-                              ClientBattle.report(id, player, rival);
-                            }
+                            this.awaitingReview = false;
+                            this.phaseSince = System.nanoTime();
+                            FreestyleMod.LOGGER.info(
+                                "IELTS review closed, sending report id={}", id);
+                            ClientBattle.report(id, player, rival);
                           })));
         } else {
           CompletableFuture.delayedExecutor(900L, TimeUnit.MILLISECONDS)
