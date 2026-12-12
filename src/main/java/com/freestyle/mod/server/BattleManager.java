@@ -5,6 +5,7 @@ import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsBossExam;
 import com.freestyle.mod.battle.IeltsDailyPlan;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
@@ -133,6 +134,8 @@ public final class BattleManager {
   private static final Map<UUID, List<String>> RECENT_IELTS = new HashMap<>();
   private static final Map<UUID, BattleManager.ActiveExam> ACTIVE_EXAMS = new HashMap<>();
   private static final Map<UUID, BattleManager.ActiveExam> EXAM_MOBS = new HashMap<>();
+  private static final Map<UUID, BattleManager.BossGauntlet> BOSS_GAUNTLETS = new HashMap<>();
+  private static final Map<UUID, BattleManager.BossGauntlet> GAUNTLET_MOBS = new HashMap<>();
   private static final Map<UUID, Map<IeltsSkill, Integer>> PLAYER_BANDS = new HashMap<>();
   private static final Map<UUID, Map<String, List<IeltsSkill>>> RECENT_MOB_SKILLS = new HashMap<>();
   private static final Map<UUID, IeltsSkill> LAST_PLAYER_SKILL = new HashMap<>();
@@ -154,6 +157,8 @@ public final class BattleManager {
       if (e.getEntity() instanceof ServerPlayer player && mob.isAlive()) {
         if (!busy(player.getUUID())
             && !BY_MOB.containsKey(mob.getUUID())
+            && !EXAM_MOBS.containsKey(mob.getUUID())
+            && !GAUNTLET_MOBS.containsKey(mob.getUUID())
             && !FEARED.containsKey(mob)) {
           long wait =
               PLAYER_READY.getOrDefault(player.getUUID(), 0L) - player.server.getTickCount();
@@ -180,6 +185,7 @@ public final class BattleManager {
       if (!BattleDamage.isOurs(src) && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
         if (BY_MOB.containsKey(target.getUUID())
             || EXAM_MOBS.containsKey(target.getUUID())
+            || GAUNTLET_MOBS.containsKey(target.getUUID())
             || busy(target.getUUID())) {
           e.setCanceled(true);
         } else if (target instanceof Player
@@ -327,6 +333,12 @@ public final class BattleManager {
       EXAM_MOBS.remove(ex.mob.getUUID());
       ex.mob.setNoAi(ex.hadNoAi);
     }
+    BattleManager.BossGauntlet g = BOSS_GAUNTLETS.remove(e.getEntity().getUUID());
+    if (g != null && g.mob != null) {
+      GAUNTLET_MOBS.remove(g.mob.getUUID());
+      g.mob.setNoAi(g.hadNoAi);
+      g.mob.getPersistentData().remove(HAD_NO_AI);
+    }
     RECENT_MOB_SKILLS.remove(e.getEntity().getUUID());
     LAST_PLAYER_SKILL.remove(e.getEntity().getUUID());
   }
@@ -368,6 +380,14 @@ public final class BattleManager {
     }
     ACTIVE_EXAMS.clear();
     EXAM_MOBS.clear();
+    for (BattleManager.BossGauntlet g : new ArrayList<>(BOSS_GAUNTLETS.values())) {
+      if (g.mob != null) {
+        g.mob.setNoAi(g.hadNoAi);
+        g.mob.getPersistentData().remove(HAD_NO_AI);
+      }
+    }
+    BOSS_GAUNTLETS.clear();
+    GAUNTLET_MOBS.clear();
     RECENT_MOB_SKILLS.clear();
     LAST_PLAYER_SKILL.clear();
     REVIEW_DEADLINES.clear();
@@ -448,6 +468,8 @@ public final class BattleManager {
           if (m.getTarget() == p
               && m.isAlive()
               && !BY_MOB.containsKey(m.getUUID())
+              && !EXAM_MOBS.containsKey(m.getUUID())
+              && !GAUNTLET_MOBS.containsKey(m.getUUID())
               && !FEARED.containsKey(m)
               && MOB_READY.getOrDefault(m.getUUID(), 0L) <= tick) {
             double d = m.distanceToSqr(p);
@@ -478,239 +500,256 @@ public final class BattleManager {
       if (wins >= max) {
         scare(player, mob, type);
       } else {
-        int stage = Progress.stage(wins, max);
-        int beatTier =
-            stage >= 2 && tier.level < 5 && BeatInfo.hasTier(tier.level + 1)
-                ? tier.level + 1
-                : tier.level;
         boolean ieltsMode = WorldSetup.ielts(player.server);
         if (ieltsMode) {
+          IeltsSkill locked = IeltsSkill.parse(WorldSetup.ieltsSkill(player.server));
+          if (locked == null
+              && IeltsBossExam.isBossExam(type.toString(), tier.level)
+              && !BOSS_GAUNTLETS.containsKey(player.getUUID())) {
+            startBossGauntlet(player, mob, type, tier);
+            return;
+          }
           IeltsSkill skill = pickIeltsSkill(player, type.toString());
           if (skill != IeltsSkill.SPEAKING) {
             startScreenExam(player, mob, type, tier, skill);
             return;
           }
         }
-        BeatInfo beat =
-            ieltsMode ? (tier.level >= 3 ? BeatInfo.IELTS_P2 : BeatInfo.IELTS_P1) : beat(beatTier);
-        String lang = ieltsMode ? "en" : lang(player);
-        int meetingNo = wins + 1;
-        int lines = tier.lines + 2 * (Math.min(meetingNo, 5) - 1);
-        String verseKey;
-        List<Integer> numbers = new ArrayList<>();
-        List<List<String>> verses = new ArrayList<>();
-        List<List<String>> altVerses = new ArrayList<>();
-        List<List<String>> words = new ArrayList<>();
-        List<List<String>> altWords = new ArrayList<>();
-        Verses.Section sec;
-        Verses.Section altSec;
-        String altLang = Layer.other(lang);
-        Layer.Two alias;
-        String mobLang;
-        String altMobLang;
-        Layer.Two intro;
-        float threshold;
-        IeltsBank.Prompt ieltsPrompt = null;
-
-        if (ieltsMode) {
-          List<String> recentIelts =
-              RECENT_IELTS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
-          ieltsPrompt =
-              IeltsBank.pickForPlan(
-                  tier.level, IeltsDailyPlan.today().speakingIds(), RANDOM, recentIelts);
-          verseKey = IeltsBank.verseKey(tier.level);
-          for (int r = 0; r < ieltsPrompt.rounds().size(); r++) {
-            IeltsBank.RoundPrompt rp = ieltsPrompt.rounds().get(r);
-            numbers.add(r + 1);
-            verses.add(rp.lines());
-            altVerses.add(rp.lines());
-            words.add(rp.targets());
-            altWords.add(rp.targets());
-          }
-          lines = words.isEmpty() ? tier.lines : words.get(0).size();
-          sec =
-              new Verses.Section(
-                  verseKey,
-                  List.of("en"),
-                  List.of(ieltsPrompt.examiner()),
-                  List.of(ieltsPrompt.intro()),
-                  List.of(ieltsPrompt.failLine()),
-                  List.of(ieltsPrompt.passLine()),
-                  verses);
-          altSec = sec;
-          alias = new Layer.Two(ieltsPrompt.examiner(), ieltsPrompt.examiner());
-          mobLang = "en";
-          altMobLang = "en";
-          intro = new Layer.Two(ieltsPrompt.intro(), ieltsPrompt.intro());
-          threshold = IeltsBank.targetScore(tier.level) / 100.0F;
-        } else {
-          BattleManager.Content main = content(type, tier.level, lang, meetingNo);
-          BattleManager.Content other = content(type, tier.level, altLang, meetingNo);
-          List<List<String>> pool = main.pool();
-          verseKey = main.verseKey();
-          List<Integer> order = new ArrayList<>();
-
-          for (int i = 0; i < pool.size(); i++) {
-            order.add(i);
-          }
-
-          if (!main.ordered()) {
-            Collections.shuffle(order, RANDOM);
-          }
-
-          for (int r = 0; r < tier.rounds; r++) {
-            int idx = order.get(r % order.size());
-            numbers.add(idx + 1);
-            verses.add(pool.get(idx));
-            altVerses.add(other.pool().get(idx % other.pool().size()));
-          }
-
-          sec = main.sec();
-          altSec = other.sec();
-          List<String> recent = recentRhymes(player);
-          words =
-              RhymeBank.forRounds(
-                  lang,
-                  tier.level,
-                  stage,
-                  tier.rounds,
-                  lines,
-                  (Boolean) Config.MAT.get(),
-                  WorldSetup.easy(player.server),
-                  RANDOM,
-                  recent);
-          altWords =
-              RhymeBank.forRounds(
-                  altLang,
-                  tier.level,
-                  stage,
-                  tier.rounds,
-                  lines,
-                  (Boolean) Config.MAT.get(),
-                  WorldSetup.easy(player.server),
-                  RANDOM,
-                  new ArrayList<>(recent));
-          saveRecentRhymes(player, recent);
-          alias =
-              sec.aliases().isEmpty()
-                  ? new Layer.Two("", "")
-                  : pick(sec.aliases(), altSec.aliases());
-          mobLang = sec.lang().isEmpty() ? "" : sec.lang().get(0);
-          altMobLang = altSec.lang().isEmpty() ? "" : altSec.lang().get(0);
-          intro =
-              Loyalty.line(
-                  player,
-                  "intro",
-                  pick(sec.intro(), altSec.intro()),
-                  playerTitle(player).getString(),
-                  RANDOM);
-          threshold = (float) Math.min(0.95, tier.threshold + 0.1 * stage);
-        }
-        int loyalty = Loyalty.get(player);
-        float window = (float) (tier.window * (stage == 0 ? 1.0 : (stage == 1 ? 0.85 : 0.7)));
-        String judge = WorldSetup.effectiveJudge(player.server);
-        if (WorldSetup.ai(WorldSetup.judge(player.server)) && !WorldSetup.ai(judge)) {
-          Net.toPlayer(
-              player,
-              new Net.Notice(
-                  Component.translatableWithFallback(
-                      "freestyle.ai.lost_key",
-                      "Судья-нейросеть выбран, но ключа ai_key нет — баттл судит только ритм."),
-                  16766554));
-        }
-
-        BattlePlan plan =
-            new BattlePlan(
-                nextId++,
-                mob.getId(),
-                type.toString(),
-                mob.getName(),
-                alias.main(),
-                mobLang,
-                intro.main(),
-                tier.level,
-                wins + 1,
-                max,
-                stage,
-                beat.id(),
-                window,
-                threshold,
-                verseKey,
-                numbers,
-                verses,
-                words,
-                loyalty,
-                lang,
-                0,
-                BattlePlan.judgeCode(judge),
-                new BattlePlan.Alt(altLang, alias.alt(), altMobLang, altVerses, altWords),
-                BattlePlan.Duo.NONE);
-        long tick = player.server.getTickCount();
-        long length = Math.round(beat.beatTime(plan.endBeat(beat.beatsPerLine())) * 20.0);
-        BattleManager.Battle b =
-            new BattleManager.Battle(
-                plan,
-                player,
-                mob,
-                tier,
-                sec,
-                altSec,
-                mob.isNoAi(),
-                tick + length + 3600L,
-                tick,
-                beat,
-                new BattleManager.Team());
-        BY_PLAYER.put(player.getUUID(), b);
-        BY_MOB.put(mob.getUUID(), b);
-        if (standing(player)) {
-          anchor(player, "start");
-        } else {
-          FreestyleMod.LOGGER.info(
-              "Battle anchor wait player={} y={} airborne",
-              player.getName().getString(),
-              fmt(player.getY()));
-        }
-
-        ground(mob);
-        mob.getPersistentData().putBoolean("freestyle_had_no_ai", mob.isNoAi());
-        mob.setNoAi(true);
-        mob.getNavigation().stop();
-        mob.setDeltaMovement(Vec3.ZERO);
-        face(mob, player);
-        forget(player);
-        Net.toPlayer(player, new Net.Start(plan));
-        say(player, plan, intro);
-        if (ieltsPrompt != null) {
-          sendIeltsPromptCard(player, tier.level, ieltsPrompt);
-        }
-        FreestyleMod.LOGGER.info(
-            "Battle start mob={} tier={} beat={} by={} id={} stage={} challenge={}/{} verse={}#{} line1=\"{}\" words={} loyalty={} lang={} lines={} judge={}",
-            new Object[] {
-              type,
-              tier.level,
-              beat.id(),
-              by,
-              plan.id(),
-              stage,
-              wins + 1,
-              max,
-              verseKey,
-              numbers.stream().map(String::valueOf).collect(Collectors.joining("+")),
-              verses.get(0).get(0),
-              words,
-              loyalty,
-              lang,
-              lines,
-              judge
-            });
-        FreestyleMod.LOGGER.info(
-            "Battle alt id={} lang={} alias=\"{}\" from=\"{}\" line1=\"{}\" words={}",
-            new Object[] {
-              plan.id(), altLang, alias.alt(), altMobLang, altVerses.get(0).get(0), altWords
-            });
-        plate(b, tick);
+        startBattleBody(player, mob, type, tier, wins, by, ieltsMode);
       }
     }
+  }
+
+  private static void startBattleBody(
+      ServerPlayer player,
+      Mob mob,
+      ResourceLocation type,
+      Tier tier,
+      int wins,
+      String by,
+      boolean ieltsMode) {
+    int max = maxWins(tier.level);
+    int stage = Progress.stage(wins, max);
+    int beatTier =
+        stage >= 2 && tier.level < 5 && BeatInfo.hasTier(tier.level + 1)
+            ? tier.level + 1
+            : tier.level;
+    BeatInfo beat =
+        ieltsMode ? (tier.level >= 3 ? BeatInfo.IELTS_P2 : BeatInfo.IELTS_P1) : beat(beatTier);
+    String lang = ieltsMode ? "en" : lang(player);
+    int meetingNo = wins + 1;
+    int lines = tier.lines + 2 * (Math.min(meetingNo, 5) - 1);
+    String verseKey;
+    List<Integer> numbers = new ArrayList<>();
+    List<List<String>> verses = new ArrayList<>();
+    List<List<String>> altVerses = new ArrayList<>();
+    List<List<String>> words = new ArrayList<>();
+    List<List<String>> altWords = new ArrayList<>();
+    Verses.Section sec;
+    Verses.Section altSec;
+    String altLang = Layer.other(lang);
+    Layer.Two alias;
+    String mobLang;
+    String altMobLang;
+    Layer.Two intro;
+    float threshold;
+    IeltsBank.Prompt ieltsPrompt = null;
+
+    if (ieltsMode) {
+      List<String> recentIelts =
+          RECENT_IELTS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
+      ieltsPrompt =
+          IeltsBank.pickForPlan(
+              tier.level, IeltsDailyPlan.today().speakingIds(), RANDOM, recentIelts);
+      verseKey = IeltsBank.verseKey(tier.level);
+      for (int r = 0; r < ieltsPrompt.rounds().size(); r++) {
+        IeltsBank.RoundPrompt rp = ieltsPrompt.rounds().get(r);
+        numbers.add(r + 1);
+        verses.add(rp.lines());
+        altVerses.add(rp.lines());
+        words.add(rp.targets());
+        altWords.add(rp.targets());
+      }
+      lines = words.isEmpty() ? tier.lines : words.get(0).size();
+      sec =
+          new Verses.Section(
+              verseKey,
+              List.of("en"),
+              List.of(ieltsPrompt.examiner()),
+              List.of(ieltsPrompt.intro()),
+              List.of(ieltsPrompt.failLine()),
+              List.of(ieltsPrompt.passLine()),
+              verses);
+      altSec = sec;
+      alias = new Layer.Two(ieltsPrompt.examiner(), ieltsPrompt.examiner());
+      mobLang = "en";
+      altMobLang = "en";
+      intro = new Layer.Two(ieltsPrompt.intro(), ieltsPrompt.intro());
+      threshold = IeltsBank.targetScore(tier.level) / 100.0F;
+    } else {
+      BattleManager.Content main = content(type, tier.level, lang, meetingNo);
+      BattleManager.Content other = content(type, tier.level, altLang, meetingNo);
+      List<List<String>> pool = main.pool();
+      verseKey = main.verseKey();
+      List<Integer> order = new ArrayList<>();
+
+      for (int i = 0; i < pool.size(); i++) {
+        order.add(i);
+      }
+
+      if (!main.ordered()) {
+        Collections.shuffle(order, RANDOM);
+      }
+
+      for (int r = 0; r < tier.rounds; r++) {
+        int idx = order.get(r % order.size());
+        numbers.add(idx + 1);
+        verses.add(pool.get(idx));
+        altVerses.add(other.pool().get(idx % other.pool().size()));
+      }
+
+      sec = main.sec();
+      altSec = other.sec();
+      List<String> recent = recentRhymes(player);
+      words =
+          RhymeBank.forRounds(
+              lang,
+              tier.level,
+              stage,
+              tier.rounds,
+              lines,
+              (Boolean) Config.MAT.get(),
+              WorldSetup.easy(player.server),
+              RANDOM,
+              recent);
+      altWords =
+          RhymeBank.forRounds(
+              altLang,
+              tier.level,
+              stage,
+              tier.rounds,
+              lines,
+              (Boolean) Config.MAT.get(),
+              WorldSetup.easy(player.server),
+              RANDOM,
+              new ArrayList<>(recent));
+      saveRecentRhymes(player, recent);
+      alias =
+          sec.aliases().isEmpty() ? new Layer.Two("", "") : pick(sec.aliases(), altSec.aliases());
+      mobLang = sec.lang().isEmpty() ? "" : sec.lang().get(0);
+      altMobLang = altSec.lang().isEmpty() ? "" : altSec.lang().get(0);
+      intro =
+          Loyalty.line(
+              player,
+              "intro",
+              pick(sec.intro(), altSec.intro()),
+              playerTitle(player).getString(),
+              RANDOM);
+      threshold = (float) Math.min(0.95, tier.threshold + 0.1 * stage);
+    }
+    int loyalty = Loyalty.get(player);
+    float window = (float) (tier.window * (stage == 0 ? 1.0 : (stage == 1 ? 0.85 : 0.7)));
+    String judge = WorldSetup.effectiveJudge(player.server);
+    if (WorldSetup.ai(WorldSetup.judge(player.server)) && !WorldSetup.ai(judge)) {
+      Net.toPlayer(
+          player,
+          new Net.Notice(
+              Component.translatableWithFallback(
+                  "freestyle.ai.lost_key",
+                  "Судья-нейросеть выбран, но ключа ai_key нет — баттл судит только ритм."),
+              16766554));
+    }
+
+    BattlePlan plan =
+        new BattlePlan(
+            nextId++,
+            mob.getId(),
+            type.toString(),
+            mob.getName(),
+            alias.main(),
+            mobLang,
+            intro.main(),
+            tier.level,
+            wins + 1,
+            max,
+            stage,
+            beat.id(),
+            window,
+            threshold,
+            verseKey,
+            numbers,
+            verses,
+            words,
+            loyalty,
+            lang,
+            0,
+            BattlePlan.judgeCode(judge),
+            new BattlePlan.Alt(altLang, alias.alt(), altMobLang, altVerses, altWords),
+            BattlePlan.Duo.NONE);
+    long tick = player.server.getTickCount();
+    long length = Math.round(beat.beatTime(plan.endBeat(beat.beatsPerLine())) * 20.0);
+    BattleManager.Battle b =
+        new BattleManager.Battle(
+            plan,
+            player,
+            mob,
+            tier,
+            sec,
+            altSec,
+            mob.isNoAi(),
+            tick + length + 3600L,
+            tick,
+            beat,
+            new BattleManager.Team());
+    BY_PLAYER.put(player.getUUID(), b);
+    BY_MOB.put(mob.getUUID(), b);
+    if (standing(player)) {
+      anchor(player, "start");
+    } else {
+      FreestyleMod.LOGGER.info(
+          "Battle anchor wait player={} y={} airborne",
+          player.getName().getString(),
+          fmt(player.getY()));
+    }
+
+    ground(mob);
+    mob.getPersistentData().putBoolean("freestyle_had_no_ai", mob.isNoAi());
+    mob.setNoAi(true);
+    mob.getNavigation().stop();
+    mob.setDeltaMovement(Vec3.ZERO);
+    face(mob, player);
+    forget(player);
+    Net.toPlayer(player, new Net.Start(plan));
+    say(player, plan, intro);
+    if (ieltsPrompt != null) {
+      sendIeltsPromptCard(player, tier.level, ieltsPrompt);
+    }
+    FreestyleMod.LOGGER.info(
+        "Battle start mob={} tier={} beat={} by={} id={} stage={} challenge={}/{} verse={}#{} line1=\"{}\" words={} loyalty={} lang={} lines={} judge={}",
+        new Object[] {
+          type,
+          tier.level,
+          beat.id(),
+          by,
+          plan.id(),
+          stage,
+          wins + 1,
+          max,
+          verseKey,
+          numbers.stream().map(String::valueOf).collect(Collectors.joining("+")),
+          verses.get(0).get(0),
+          words,
+          loyalty,
+          lang,
+          lines,
+          judge
+        });
+    FreestyleMod.LOGGER.info(
+        "Battle alt id={} lang={} alias=\"{}\" from=\"{}\" line1=\"{}\" words={}",
+        new Object[] {
+          plan.id(), altLang, alias.alt(), altMobLang, altVerses.get(0).get(0), altWords
+        });
+    plate(b, tick);
   }
 
   private static void sendIeltsPromptCard(ServerPlayer player, int tier, IeltsBank.Prompt p) {
@@ -1359,6 +1398,7 @@ public final class BattleManager {
     return BY_PLAYER.containsKey(player)
         || PARTNERS.containsKey(player)
         || ACTIVE_EXAMS.containsKey(player)
+        || BOSS_GAUNTLETS.containsKey(player)
         || PvpManager.busy(player);
   }
 
@@ -1439,6 +1479,15 @@ public final class BattleManager {
           String.format(Locale.ROOT, "%.2f", rival)
         });
     int margin = Loyalty.forMargin(Round.degrees(accuracy) - Round.degrees(rival), b.tier.level);
+    BossGauntlet gauntlet = BOSS_GAUNTLETS.get(p.getUUID());
+    if (gauntlet != null && gauntlet.mob == mob && IeltsBank.isIelts(b.plan)) {
+      int band = IeltsBank.roundToHalfBandScore(Math.round(accuracy * 100.0F));
+      Net.toPlayer(
+          p, new Net.End(b.plan.id(), band >= gauntlet.targetOverall ? 1 : 2, accuracy, rival, ""));
+      recordSkillBand(p, IeltsSkill.SPEAKING, band);
+      onGauntletStageComplete(p, gauntlet, IeltsSkill.SPEAKING, band);
+      return;
+    }
     Layer.Two line =
         win
             ? pick(b.lines.lose(), b.altLines.lose())
@@ -1589,6 +1638,10 @@ public final class BattleManager {
   private static void abort(BattleManager.Battle b, String reason) {
     release(b);
     FreestyleMod.LOGGER.info("Battle aborted reason={}", reason);
+    BossGauntlet g = BOSS_GAUNTLETS.get(b.player.getUUID());
+    if (g != null && g.mob == b.mob) {
+      abortBossGauntlet(b.player, g, "Exam aborted (" + reason + ")");
+    }
     if (!reason.equals("server_stop")) {
       plateOver(b, Plates.aborted(), 0, 0.0F, 0.0F);
     }
@@ -1632,6 +1685,10 @@ public final class BattleManager {
     release(b);
     FreestyleMod.LOGGER.info(
         "Battle no contest id={} mob={} reason=judge", b.plan.id(), b.plan.mobType());
+    BossGauntlet g = BOSS_GAUNTLETS.get(b.player.getUUID());
+    if (g != null && g.mob == b.mob) {
+      abortBossGauntlet(b.player, g, "Speaking judge timed out — exam paused.");
+    }
     plateOver(b, Plates.noContest(), 3, 0.0F, 0.0F);
 
     for (ServerPlayer q : members(b)) {
@@ -2043,11 +2100,24 @@ public final class BattleManager {
 
   private static void startScreenExam(
       ServerPlayer player, Mob mob, ResourceLocation type, Tier tier, IeltsSkill skill) {
+    startScreenExam(player, mob, type, tier, skill, IeltsBank.targetScore(tier.level), "");
+  }
+
+  private static void startScreenExam(
+      ServerPlayer player,
+      Mob mob,
+      ResourceLocation type,
+      Tier tier,
+      IeltsSkill skill,
+      int targetOverride,
+      String stagePrefix) {
     int examId = nextId++;
-    int targetScore = IeltsBank.targetScore(tier.level);
+    int targetScore = targetOverride > 0 ? targetOverride : IeltsBank.targetScore(tier.level);
     boolean hadNoAi = mob.isNoAi();
     ground(mob);
-    mob.getPersistentData().putBoolean(HAD_NO_AI, hadNoAi);
+    if (!GAUNTLET_MOBS.containsKey(mob.getUUID())) {
+      mob.getPersistentData().putBoolean(HAD_NO_AI, hadNoAi);
+    }
     mob.setNoAi(true);
     mob.getNavigation().stop();
     mob.setDeltaMovement(Vec3.ZERO);
@@ -2058,13 +2128,18 @@ public final class BattleManager {
         new BattleManager.ActiveExam(examId, mob, type, tier.level, skill, targetScore, hadNoAi);
     ACTIVE_EXAMS.put(player.getUUID(), exam);
     EXAM_MOBS.put(mob.getUUID(), exam);
+    String hdrMob =
+        stagePrefix != null && !stagePrefix.isBlank()
+            ? mob.getName().getString() + " [" + stagePrefix + "]"
+            : mob.getName().getString();
     Net.toPlayer(
         player,
-        new Net.IeltsOpenExam(
-            examId, skill.code, mob.getId(), mob.getName().getString(), tier.level, targetScore));
+        new Net.IeltsOpenExam(examId, skill.code, mob.getId(), hdrMob, tier.level, targetScore));
     player.sendSystemMessage(
         Component.literal(
-                "[IELTS "
+                (stagePrefix != null && !stagePrefix.isBlank()
+                        ? "[" + stagePrefix + " · "
+                        : "[IELTS ")
                     + skill.label
                     + "] Opponent: "
                     + mob.getName().getString()
@@ -2096,17 +2171,26 @@ public final class BattleManager {
       ex.mob.setNoAi(ex.hadNoAi);
       ex.mob.getPersistentData().remove(HAD_NO_AI);
     }
+    IeltsSkill skill = IeltsSkill.byCode(res.skillCode());
+    int band = IeltsBank.roundToHalfBandScore(res.bandScore());
+    int target = Math.max(40, Math.min(90, res.targetScore()));
+    boolean passed = band >= target;
+    BossGauntlet gauntlet = BOSS_GAUNTLETS.get(player.getUUID());
+    if (gauntlet != null && ex != null && ex.mob == gauntlet.mob) {
+      if (res.aborted()) {
+        abortBossGauntlet(player, gauntlet, "Exam cancelled");
+        return;
+      }
+      recordSkillBand(player, skill, band);
+      onGauntletStageComplete(player, gauntlet, skill, band);
+      return;
+    }
     if (res.aborted()) {
       releasePlayer(player);
       player.sendSystemMessage(
           Component.literal("[IELTS] Exam cancelled.").withStyle(ChatFormatting.GRAY));
       return;
     }
-
-    IeltsSkill skill = IeltsSkill.byCode(res.skillCode());
-    int band = IeltsBank.roundToHalfBandScore(res.bandScore());
-    int target = Math.max(40, Math.min(90, res.targetScore()));
-    boolean passed = band >= target;
     recordSkillBand(player, skill, band);
     applyExamOutcome(player, ex, skill, band, target, passed, res.summary());
   }
@@ -2430,6 +2514,189 @@ public final class BattleManager {
     if (!plan.siteNote().isBlank()) {
       player.sendSystemMessage(
           Component.literal("   " + plan.siteNote()).withStyle(ChatFormatting.GRAY));
+    }
+  }
+
+  private static void startBossGauntlet(
+      ServerPlayer player, Mob mob, ResourceLocation type, Tier tier) {
+    boolean fullExam = IeltsBossExam.isFullExamBoss(type.toString());
+    List<IeltsSkill> stages = IeltsBossExam.stagesFor(type.toString(), tier.level, RANDOM);
+    int targetOverall = IeltsBossExam.targetOverallScore(type.toString(), tier.level);
+    String label = IeltsBossExam.examLabel(type.toString());
+    boolean hadNoAi = mob.isNoAi();
+    ground(mob);
+    mob.getPersistentData().putBoolean(HAD_NO_AI, hadNoAi);
+    mob.setNoAi(true);
+    mob.getNavigation().stop();
+    mob.setDeltaMovement(Vec3.ZERO);
+    face(mob, player);
+    forget(player);
+
+    BossGauntlet g =
+        new BossGauntlet(mob, type, tier, hadNoAi, fullExam, label, stages, targetOverall);
+    BOSS_GAUNTLETS.put(player.getUUID(), g);
+    GAUNTLET_MOBS.put(mob.getUUID(), g);
+
+    StringBuilder stNames = new StringBuilder();
+    for (int i = 0; i < stages.size(); i++) {
+      if (i > 0) {
+        stNames.append(" -> ");
+      }
+      stNames.append(stages.get(i).label);
+    }
+    player.sendSystemMessage(
+        Component.literal(
+                "★ ["
+                    + label
+                    + "] "
+                    + mob.getName().getString()
+                    + " · Target Band "
+                    + IeltsBank.formatBand(targetOverall))
+            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+    player.sendSystemMessage(
+        Component.literal("   Stages: " + stNames).withStyle(ChatFormatting.AQUA));
+    launchGauntletStage(player, g);
+  }
+
+  private static void launchGauntletStage(ServerPlayer player, BossGauntlet g) {
+    if (player.hasDisconnected() || !player.isAlive() || g.mob == null || !g.mob.isAlive()) {
+      abortBossGauntlet(player, g, "Opponent or player unavailable");
+      return;
+    }
+    PLAYER_READY.remove(player.getUUID());
+    MOB_READY.remove(g.mob.getUUID());
+    g.mob.setNoAi(true);
+    g.mob.getNavigation().stop();
+    g.mob.setDeltaMovement(Vec3.ZERO);
+    face(g.mob, player);
+    forget(player);
+
+    IeltsSkill skill = g.stages.get(g.stageIndex);
+    String stageTag = "Stage " + (g.stageIndex + 1) + "/" + g.stages.size();
+    if (skill == IeltsSkill.SPEAKING) {
+      player.sendSystemMessage(
+          Component.literal(
+                  "["
+                      + stageTag
+                      + " · Speaking] Answer the Boss! ("
+                      + IeltsBank.partLabel(g.tier.level)
+                      + ")")
+              .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+      startBattleBody(player, g.mob, g.mobType, g.tier, wins(player, g.mobType), "boss_exam", true);
+    } else {
+      startScreenExam(player, g.mob, g.mobType, g.tier, skill, g.targetOverall, stageTag);
+    }
+  }
+
+  private static void onGauntletStageComplete(
+      ServerPlayer player, BossGauntlet g, IeltsSkill skill, int band) {
+    g.stageBands.put(skill, band);
+    String stageTag = "Stage " + (g.stageIndex + 1) + "/" + g.stages.size();
+    player.sendSystemMessage(
+        Component.literal(
+                "[" + stageTag + " · " + skill.label + "] Band " + IeltsBank.formatBand(band))
+            .withStyle(band >= g.targetOverall ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+    g.stageIndex++;
+    if (g.stageIndex < g.stages.size()) {
+      PLAYER_READY.remove(player.getUUID());
+      MOB_READY.remove(g.mob.getUUID());
+      g.mob.setNoAi(true);
+      player.server.execute(() -> launchGauntletStage(player, g));
+    } else {
+      finishBossGauntlet(player, g);
+    }
+  }
+
+  private static void finishBossGauntlet(ServerPlayer player, BossGauntlet g) {
+    BOSS_GAUNTLETS.remove(player.getUUID());
+    if (g.mob != null) {
+      GAUNTLET_MOBS.remove(g.mob.getUUID());
+      g.mob.setNoAi(g.hadNoAi);
+      g.mob.getPersistentData().remove(HAD_NO_AI);
+    }
+    releasePlayer(player);
+
+    int overall = IeltsBossExam.overallBand(g.stageBands);
+    boolean passed = overall >= g.targetOverall;
+    String breakdown = IeltsBossExam.formatBreakdown(g.stages, g.stageBands);
+    player.sendSystemMessage(
+        Component.literal(
+                "★ ["
+                    + g.label
+                    + "] OVERALL BAND "
+                    + IeltsBank.formatBand(overall)
+                    + " / Target "
+                    + IeltsBank.formatBand(g.targetOverall)
+                    + (passed ? " — PASSED!" : " — FAILED"))
+            .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD));
+    if (!breakdown.isBlank()) {
+      player.sendSystemMessage(Component.literal("   " + breakdown).withStyle(ChatFormatting.AQUA));
+    }
+
+    if (g.mob != null && g.mob.isAlive()) {
+      if (passed) {
+        BattleDamage shame = BattleDamage.shame(player, playerTitle(player));
+        if (g.mob instanceof EnderDragon dragon) {
+          dragon.hurt(dragon.head, shame, 1000000.0F);
+        } else {
+          g.mob.hurt(shame, 1000000.0F);
+        }
+        countWin(player, g.mobType, g.mob.getName(), g.tier.level);
+        int xp = IeltsBossExam.xpReward(g.fullExam);
+        player.giveExperiencePoints(xp);
+        player.sendSystemMessage(
+            Component.literal("   +" + xp + " XP · Boss defeated!").withStyle(ChatFormatting.GOLD));
+      } else if (!(player instanceof FakePlayer)) {
+        float dmg = g.fullExam ? 14.0F : 10.0F;
+        player.hurt(BattleDamage.roast(g.mob, g.mob.getName(), playerTitle(player)), dmg);
+      }
+    }
+  }
+
+  private static void abortBossGauntlet(ServerPlayer player, BossGauntlet g, String reason) {
+    BOSS_GAUNTLETS.remove(player.getUUID());
+    if (g != null && g.mob != null) {
+      GAUNTLET_MOBS.remove(g.mob.getUUID());
+      g.mob.setNoAi(g.hadNoAi);
+      g.mob.getPersistentData().remove(HAD_NO_AI);
+    }
+    releasePlayer(player);
+    if (!player.hasDisconnected()) {
+      player.sendSystemMessage(
+          Component.literal("[" + (g != null ? g.label : "Boss Exam") + "] " + reason)
+              .withStyle(ChatFormatting.GRAY));
+    }
+  }
+
+  private static final class BossGauntlet {
+    final Mob mob;
+    final ResourceLocation mobType;
+    final Tier tier;
+    final boolean hadNoAi;
+    final boolean fullExam;
+    final String label;
+    final List<IeltsSkill> stages;
+    final int targetOverall;
+    int stageIndex;
+    final Map<IeltsSkill, Integer> stageBands = new EnumMap<>(IeltsSkill.class);
+
+    BossGauntlet(
+        Mob mob,
+        ResourceLocation mobType,
+        Tier tier,
+        boolean hadNoAi,
+        boolean fullExam,
+        String label,
+        List<IeltsSkill> stages,
+        int targetOverall) {
+      this.mob = mob;
+      this.mobType = mobType;
+      this.tier = tier;
+      this.hadNoAi = hadNoAi;
+      this.fullExam = fullExam;
+      this.label = label;
+      this.stages = stages;
+      this.targetOverall = targetOverall;
     }
   }
 
