@@ -1,6 +1,7 @@
 package com.freestyle.mod.client;
 
 import com.freestyle.mod.battle.BattlePlan;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.Round;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -23,7 +24,8 @@ public final class BattleHud implements IGuiOverlay {
     if (s != null) {
       Font font = Minecraft.getInstance().font;
       double beat = s.beatPos();
-      if (s.mode == Session.Mode.BATTLE && ClientConfig.fancyHud) {
+      if (s.mode == Session.Mode.BATTLE
+          && (ClientConfig.fancyHud || (s.plan != null && IeltsBank.isIelts(s.plan)))) {
         ShowHud.render(g, font, s, sw, sh);
       } else if (s.mode == Session.Mode.BATTLE) {
         if (s.phase == Session.Phase.RESULT) {

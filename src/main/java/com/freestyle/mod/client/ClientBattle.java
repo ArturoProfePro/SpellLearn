@@ -3,6 +3,7 @@ package com.freestyle.mod.client;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
+import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.Lang;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.server.AiJudge;
@@ -195,6 +196,8 @@ public final class ClientBattle {
     if (s != null && s.plan != null && s.plan.id() == id) {
       if (outcome == 0) {
         Session.stopCurrent(false);
+      } else if (IeltsBank.isIelts(s.plan)) {
+        s.finishIelts(outcome, accuracy, mobAccuracy, mobLine);
       } else if (outcome == 3) {
         s.showNoContest(mobLine);
       } else {

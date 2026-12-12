@@ -167,7 +167,10 @@ final class ShowHud {
 
   static void renderBackdrop(GuiGraphics g, int sw, int sh) {
     Session s = Session.current();
-    if (s != null && s.mode == Session.Mode.BATTLE && ClientConfig.fancyHud) {
+    if (s != null
+        && s.mode == Session.Mode.BATTLE
+        && ClientConfig.fancyHud
+        && (s.plan == null || !IeltsBank.isIelts(s.plan))) {
       double beat = s.beatPos();
       int bpl = s.beat.beatsPerLine();
       float dark = 0.35F;
@@ -245,6 +248,15 @@ final class ShowHud {
   private static void draw(GuiGraphics g, Font font, Session s, int sw, int sh) {
     sync(s);
     double beat = s.beatPos();
+    if (s.plan != null && IeltsBank.isIelts(s.plan)) {
+      if (s.phase == Session.Phase.PLAY) {
+        renderIeltsSpeakingHud(g, font, s, beat, sw, sh, 6);
+      } else if (s.phase == Session.Phase.JUDGING) {
+        renderIeltsJudgingHud(g, font, s, sw);
+      }
+      return;
+    }
+
     int bpl = s.beat.beatsPerLine();
     int top = barHeight(s, sh, beat);
     if (resultAge(s) >= 0.0F) {
@@ -851,6 +863,29 @@ final class ShowHud {
 
       g.pose().popPose();
     }
+  }
+
+  private static void renderIeltsJudgingHud(GuiGraphics g, Font font, Session s, int sw) {
+    if (s.awaitingReview) {
+      return;
+    }
+    long elapsedMs =
+        s.judgeSince == 0L ? 0L : Math.max(0L, (System.nanoTime() - s.judgeSince) / 1000000L);
+    int secs = (int) (elapsedMs / 1000L);
+    String dots = ".".repeat((int) ((elapsedMs / 400L) % 3L) + 1);
+    int w = Math.min(340, sw - 28);
+    int h = 42;
+    int x0 = (sw - w) / 2;
+    int y0 = 12;
+    g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, 0xFF3A5A8C);
+    g.fill(x0, y0, x0 + w, y0 + h, 0xCC0D1422);
+    g.drawCenteredString(font, "IELTS EXAMINER GRADING" + dots, sw / 2, y0 + 8, 0xFFD86B);
+    g.drawCenteredString(
+        font,
+        "Elapsed: " + secs + "s · Audio & TTS review will open automatically",
+        sw / 2,
+        y0 + 24,
+        0xB8C6DB);
   }
 
   private static void renderIeltsSpeakingHud(

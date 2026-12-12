@@ -41,6 +41,79 @@ public final class FriCommands {
                       mc.tell(() -> mc.setScreen(new MicScreen(null)));
                       return 1;
                     }));
+    d.register(buildRoot("fri"));
+    d.register(buildIeltsRoot());
+  }
+
+  private static LiteralArgumentBuilder<CommandSourceStack> buildIeltsRoot() {
+    LiteralArgumentBuilder<CommandSourceStack> root =
+        Commands.literal("ielts").executes(c -> words("ielts"));
+    root.then(Commands.literal("on").executes(c -> words("ielts on")));
+    root.then(Commands.literal("off").executes(c -> words("ielts off")));
+    root.then(Commands.literal("all").executes(c -> words("ielts all")));
+    root.then(Commands.literal("speaking").executes(c -> words("ielts speaking")));
+    root.then(Commands.literal("reading").executes(c -> words("ielts reading")));
+    root.then(Commands.literal("listening").executes(c -> words("ielts listening")));
+    root.then(Commands.literal("writing").executes(c -> words("ielts writing")));
+    root.then(Commands.literal("plan").executes(c -> words("plan")));
+    root.then(Commands.literal("mistakes").executes(c -> words("mistakes")));
+    root.then(Commands.literal("api").executes(c -> api()));
+    root.then(
+        Commands.literal("stop")
+            .executes(
+                c -> {
+                  Session.stopCurrent(true);
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("tablet")
+            .executes(
+                c -> {
+                  Minecraft mc = Minecraft.getInstance();
+                  mc.tell(TabletScreen::open);
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("mode")
+            .executes(c -> words("ielts"))
+            .then(Commands.literal("on").executes(c -> words("ielts on")))
+            .then(Commands.literal("all").executes(c -> words("ielts all")))
+            .then(Commands.literal("plan").executes(c -> words("ielts plan")))
+            .then(Commands.literal("speaking").executes(c -> words("ielts speaking")))
+            .then(Commands.literal("reading").executes(c -> words("ielts reading")))
+            .then(Commands.literal("listening").executes(c -> words("ielts listening")))
+            .then(Commands.literal("writing").executes(c -> words("ielts writing")))
+            .then(Commands.literal("off").executes(c -> words("ielts off"))));
+    root.then(
+        Commands.literal("exam")
+            .then(Commands.literal("reading").executes(c -> words("exam reading")))
+            .then(Commands.literal("listening").executes(c -> words("exam listening")))
+            .then(Commands.literal("writing").executes(c -> words("exam writing"))));
+    root.then(
+        Commands.literal("mic")
+            .executes(c -> listMics())
+            .then(
+                Commands.argument("index", IntegerArgumentType.integer(0))
+                    .executes(FriCommands::pickMic)));
+    root.then(
+        Commands.literal("setup")
+            .executes(c -> openSetup())
+            .then(
+                Commands.literal("reset")
+                    .executes(c -> setupReset(""))
+                    .then(
+                        Commands.argument("player", StringArgumentType.word())
+                            .executes(
+                                c -> setupReset(StringArgumentType.getString(c, "player"))))));
+    root.then(
+        Commands.literal("ai")
+            .executes(c -> aiStatus())
+            .then(Commands.literal("test").executes(c -> aiTest())));
+    return root;
+  }
+
+  @SuppressWarnings({"unchecked", "rawtypes"})
+  private static LiteralArgumentBuilder<CommandSourceStack> buildRoot(String rootName) {
     LiteralArgumentBuilder<CommandSourceStack> fri =
         (LiteralArgumentBuilder)
             ((LiteralArgumentBuilder)
@@ -58,7 +131,7 @@ public final class FriCommands {
                                                                                                             ((LiteralArgumentBuilder)
                                                                                                                     Commands
                                                                                                                         .literal(
-                                                                                                                            "fri")
+                                                                                                                            rootName)
                                                                                                                         .then(
                                                                                                                             ((LiteralArgumentBuilder)
                                                                                                                                     Commands
@@ -569,7 +642,7 @@ public final class FriCommands {
                                     })));
     fri.then(Commands.literal("plan").executes(c -> words("plan")));
     fri.then(Commands.literal("mistakes").executes(c -> words("mistakes")));
-    d.register(fri);
+    return fri;
   }
 
   private static boolean voiceReady() {
@@ -647,7 +720,7 @@ public final class FriCommands {
                       "Точный судья работает только с ключом Gemini (ai_key). С ключом Groq — быстрый судья.")
                   : Component.translatableWithFallback(
                       "freestyle.setup.no_key",
-                      "Для нейросети нужен ключ Gemini или Groq: кнопка «Настройки» или /fri api."))
+                      "Для ИИ-экзаменатора нужен ключ Gemini, Groq или OpenCode: «Настройки IELTS Mod» или /ielts api."))
               .withStyle(ChatFormatting.YELLOW));
       return 0;
     } else {
@@ -688,7 +761,7 @@ public final class FriCommands {
 
     Session.say(
         Component.translatableWithFallback(
-                "freestyle.busy", "Сейчас идёт баттл. Прервать его: /fri stop")
+                "freestyle.busy", "Сейчас идёт экзамен. Прервать его: /ielts stop")
             .withStyle(ChatFormatting.YELLOW));
     return true;
   }
@@ -787,7 +860,7 @@ public final class FriCommands {
     }
 
     Session.say(
-        Component.translatableWithFallback("freestyle.mic.pick", "Выбрать: /fri mic <номер>")
+        Component.translatableWithFallback("freestyle.mic.pick", "Выбрать: /ielts mic <номер>")
             .withStyle(ChatFormatting.GRAY));
     return 1;
   }

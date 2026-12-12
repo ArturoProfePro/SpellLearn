@@ -49,7 +49,7 @@ public final class TabletScreen extends Screen {
   private String rowsLang = "";
 
   private TabletScreen() {
-    super(Component.translatableWithFallback("key.freestyle.tablet", "Разбор баттлов"));
+    super(Component.translatableWithFallback("key.freestyle.tablet", "История экзаменов IELTS"));
   }
 
   public static void open() {
@@ -57,7 +57,8 @@ public final class TabletScreen extends Screen {
     if (mc.player != null) {
       if (Session.inBattle() && Session.current().phase != Session.Phase.RESULT) {
         Notices.add(
-            Component.translatableWithFallback("freestyle.tablet.busy", "Планшет — после баттла"),
+            Component.translatableWithFallback(
+                "freestyle.tablet.busy", "Журнал откроется после экзамена"),
             16766554);
       } else {
         mc.setScreen(new TabletScreen());
@@ -200,7 +201,7 @@ public final class TabletScreen extends Screen {
     int top = this.glassTop();
     g.drawString(
         this.font,
-        Component.translatableWithFallback("freestyle.tablet.title", "РАЗБОР БАТТЛОВ"),
+        Component.translatableWithFallback("freestyle.tablet.title", "ИСТОРИЯ ЭКЗАМЕНОВ IELTS"),
         gx + 5,
         top + 5,
         16766554,
@@ -211,19 +212,23 @@ public final class TabletScreen extends Screen {
             .append(Component.literal(" · ").withStyle(ChatFormatting.GRAY))
             .append(
                 Component.translatableWithFallback(
-                        "freestyle.tablet.count", "баттлов: %s", new Object[] {this.entries.size()})
+                        "freestyle.tablet.count",
+                        "экзаменов: %s",
+                        new Object[] {this.entries.size()})
                     .withStyle(s -> s.withColor(10133684)));
     int wx = gx + gw - 5 - this.font.width(who);
     g.drawString(this.font, who, wx, top + 5, 16777215, false);
-    String loy = "LOYALTY " + ShowHud.signed(ClientBattle.loyaltyNow);
-    int lw = this.font.width(loy) + 8;
-    g.fill(
-        wx - 6 - lw,
-        top + 3,
-        wx - 6,
-        top + 14,
-        0xFF000000 | ShowHud.loyaltyColor(ClientBattle.loyaltyNow));
-    g.drawString(this.font, loy, wx - 6 - lw + 4, top + 5, 1381660, false);
+    if (ClientBattle.loyaltyNow != 0) {
+      String loy = "LOYALTY " + ShowHud.signed(ClientBattle.loyaltyNow);
+      int lw = this.font.width(loy) + 8;
+      g.fill(
+          wx - 6 - lw,
+          top + 3,
+          wx - 6,
+          top + 14,
+          0xFF000000 | ShowHud.loyaltyColor(ClientBattle.loyaltyNow));
+      g.drawString(this.font, loy, wx - 6 - lw + 4, top + 5, 1381660, false);
+    }
     g.fill(gx + 3, top + 16, gx + gw - 3, top + 16 + 1, 1090519039);
     this.renderList(g, mx, my);
     this.renderCard(g);
@@ -324,7 +329,7 @@ public final class TabletScreen extends Screen {
     g.fill(hbX, hbY, hbX + btnW, hbY + 4, -15460579);
     outline(g, hbX, hbY, hbX + btnW, hbY + 4, -13025205);
     Component brand =
-        Component.translatableWithFallback("key.categories.freestyle", "Freestyle Battle");
+        Component.translatableWithFallback("key.categories.freestyle", "IELTS Exam Mod");
     g.pose().pushPose();
     g.pose().translate(bx + 12, hbY - 1, 0.0F);
     g.pose().scale(0.75F, 0.75F, 1.0F);
@@ -380,7 +385,7 @@ public final class TabletScreen extends Screen {
       this.text(
           Component.translatableWithFallback(
               "freestyle.tablet.empty",
-              "В этом мире ещё не было баттлов. Ударь моба — он выйдет на баттл, а разбор появится здесь."),
+              "В этом мире ещё не было экзаменов. Ударь моба — начнётся IELTS тест, а разбор появится здесь."),
           15264498,
           1.2F,
           w,
@@ -395,10 +400,10 @@ public final class TabletScreen extends Screen {
     boolean draw = e.ai && !e.judge.equals("ok");
     Component result =
         draw
-            ? Component.translatableWithFallback("freestyle.tablet.draw", "НИЧЬЯ")
+            ? Component.translatableWithFallback("freestyle.tablet.draw", "ОТМЕНА")
             : (e.won
-                ? Component.translatableWithFallback("freestyle.tablet.win", "ПОБЕДА")
-                : Component.translatableWithFallback("freestyle.tablet.lose", "ПОРАЖЕНИЕ"));
+                ? Component.translatableWithFallback("freestyle.tablet.win", "СДАНО")
+                : Component.translatableWithFallback("freestyle.tablet.lose", "НЕ СДАНО"));
     this.rows.add(
         new TabletScreen.Row(
             22,

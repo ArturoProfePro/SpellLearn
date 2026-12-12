@@ -2,6 +2,7 @@ package com.freestyle.mod.client;
 
 import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.battle.IeltsBank;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Locale;
@@ -53,7 +54,12 @@ public final class BattleFx {
 
   private static Session active() {
     Session s = Session.current();
-    return s != null && s.mode == Session.Mode.BATTLE && ClientConfig.fancyHud ? s : null;
+    return s != null
+            && s.mode == Session.Mode.BATTLE
+            && ClientConfig.fancyHud
+            && (s.plan == null || !IeltsBank.isIelts(s.plan))
+        ? s
+        : null;
   }
 
   static void tick() {
@@ -346,6 +352,9 @@ public final class BattleFx {
   }
 
   static void result(Session s) {
+    if (s == null || (s.plan != null && IeltsBank.isIelts(s.plan))) {
+      return;
+    }
     if (ClientConfig.fancyHud) {
       if (ShowHud.resultAge(s) < 0.0F) {
         pendingResult = s;

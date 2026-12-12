@@ -9,6 +9,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.Input;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat;
 import net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered;
@@ -29,6 +30,7 @@ import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.event.TickEvent.Phase;
 import net.minecraftforge.event.TickEvent.RenderTickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class ClientEvents {
@@ -71,6 +73,11 @@ public final class ClientEvents {
   private ClientEvents() {}
 
   public static void init(IEventBus modBus) {
+    ModLoadingContext.get()
+        .registerExtensionPoint(
+            ConfigScreenHandler.ConfigScreenFactory.class,
+            () ->
+                new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new ApiScreen(parent)));
     modBus.addListener(ClientEvents::setup);
     modBus.addListener(ClientEvents::overlays);
     modBus.addListener(ClientEvents::keys);

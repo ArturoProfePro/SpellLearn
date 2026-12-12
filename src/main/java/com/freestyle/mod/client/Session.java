@@ -107,7 +107,7 @@ public final class Session {
   public List<AiJudge.LineVerdict> rivalHeard = List.of();
   public String rivalTranscript = "";
   private byte[] lastSentPcm;
-  private boolean awaitingReview;
+  boolean awaitingReview;
 
   private Session(
       Session.Mode mode,
@@ -606,7 +606,9 @@ public final class Session {
     Session.Take t = this.take();
     this.judging = true;
     this.judgeSince = System.nanoTime();
-    JudgeFx.start(this);
+    if (!IeltsBank.isIelts(this.plan)) {
+      JudgeFx.start(this);
+    }
     int id = this.plan.id();
     FreestyleMod.LOGGER.info("AI judge thinking id={}", id);
     List<Float> starts = new ArrayList<>();
@@ -648,7 +650,9 @@ public final class Session {
       this.judging = false;
       this.verdictAt = System.nanoTime();
       this.phaseSince = this.verdictAt;
-      JudgeFx.verdict();
+      if (!IeltsBank.isIelts(this.plan)) {
+        JudgeFx.verdict();
+      }
       if (v != null) {
         this.verdict = v;
         this.finalAccuracy = v.score() / 100.0F;
@@ -766,6 +770,21 @@ public final class Session {
     this.phaseSince = System.nanoTime();
     BattleFx.result(this);
     BattleLog.record(this);
+  }
+
+  void finishIelts(int outcome, float accuracy, float mobAccuracy, String mobLine) {
+    this.saveRecording();
+    this.mobLine = mobLine == null ? "" : mobLine;
+    this.won = outcome == 1;
+    this.finalAccuracy = accuracy;
+    this.mobAccuracy = mobAccuracy;
+    this.judgeFailed = outcome == 3;
+    BattleLog.record(this);
+    if (outcome == 3) {
+      Notices.add(
+          Component.literal("[IELTS] Examiner did not respond — exam cancelled."), 16766554);
+    }
+    stopCurrent(false);
   }
 
   private void saveRecording() {
@@ -943,7 +962,9 @@ public final class Session {
     if (this.judging) {
       this.judging = false;
       this.verdictAt = System.nanoTime();
-      JudgeFx.verdict();
+      if (this.plan == null || !IeltsBank.isIelts(this.plan)) {
+        JudgeFx.verdict();
+      }
     }
 
     this.mobLine = "";
@@ -1029,7 +1050,8 @@ public final class Session {
     if (s != null
         && s.mode == Session.Mode.BATTLE
         && s.phase == Session.Phase.PLAY
-        && !s.plan.isPvp()) {
+        && !s.plan.isPvp()
+        && !IeltsBank.isIelts(s.plan)) {
       s.rap(s.beatPos());
     }
   }

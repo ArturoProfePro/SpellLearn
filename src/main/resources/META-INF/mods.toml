@@ -5,12 +5,12 @@ license = "All Rights Reserved — © 2026 VKM. See LICENSE.txt."
 [[mods]]
 modId = "freestyle"
 version = "1.0.0"
-displayName = "Freestyle Battle"
+displayName = "IELTS Exam Mod"
 authors = "VKM"
 displayURL = "https://t.me/vkmmods_bot"
 description = '''
-Mobs don't fight anymore. They battle.
-Out-rap them on the beat or get roasted.
+Minecraft turns every mob encounter into an IELTS Academic exam.
+Train Listening, Reading, Writing (Task 1 & Task 2), and Speaking with AI examiner feedback, error debugging, and neural TTS.
 '''
 
 [[dependencies.freestyle]]

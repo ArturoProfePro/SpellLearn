@@ -31,7 +31,7 @@ public final class SetupScreen extends Screen {
   private final boolean host = ClientBattle.host();
 
   SetupScreen(String suggested) {
-    super(Component.translatableWithFallback("freestyle.setup.title", "FREESTYLE BATTLE"));
+    super(Component.translatableWithFallback("freestyle.setup.title", "IELTS EXAM MOD"));
     this.suggested = suggested;
   }
 
@@ -55,7 +55,7 @@ public final class SetupScreen extends Screen {
             this.top + 80,
             224,
             20,
-            Component.translatableWithFallback("freestyle.setup.alias", "Псевдоним"));
+            Component.translatableWithFallback("freestyle.setup.alias", "Имя кандидата"));
     this.box.setMaxLength(24);
     this.box.setValue(typed);
     this.box.setTextColor(7268095);
@@ -77,7 +77,7 @@ public final class SetupScreen extends Screen {
             this.top + 212,
             64,
             16,
-            Component.translatableWithFallback("freestyle.api.title", "Настройки"),
+            Component.translatableWithFallback("freestyle.api.title", "Настройки IELTS Mod"),
             b -> {
               this.noKey = false;
               this.minecraft.setScreen(new ApiScreen(this));
@@ -92,7 +92,7 @@ public final class SetupScreen extends Screen {
               this.top + 128,
               pw,
               30,
-              Component.translatableWithFallback("freestyle.setup.fast", "Быстрый судья"),
+              Component.translatableWithFallback("freestyle.setup.fast", "Быстрый экзаменатор"),
               b -> this.pick("fast"),
               () -> this.judge.equals("fast")));
       this.addRenderableWidget(
@@ -101,7 +101,7 @@ public final class SetupScreen extends Screen {
               this.top + 128,
               pw,
               30,
-              Component.translatableWithFallback("freestyle.setup.accurate", "Точный судья"),
+              Component.translatableWithFallback("freestyle.setup.accurate", "Точный экзаменатор"),
               b -> this.pick("accurate"),
               () -> this.judge.equals("accurate")));
       this.addRenderableWidget(
@@ -110,7 +110,7 @@ public final class SetupScreen extends Screen {
               this.top + 128,
               320 - 2 * (pw + 4),
               30,
-              Component.translatableWithFallback("freestyle.setup.rhythm", "Только ритм"),
+              Component.translatableWithFallback("freestyle.setup.rhythm", "Оффлайн (без ИИ)"),
               b -> this.pick("rhythm"),
               () -> this.judge.equals("rhythm")));
     }
@@ -181,7 +181,7 @@ public final class SetupScreen extends Screen {
     this.text(g, this.title, cx, this.top, 3.0F, 16766554);
     this.text(
         g,
-        Component.translatableWithFallback("freestyle.setup.subtitle", "Перед стартом"),
+        Component.translatableWithFallback("freestyle.setup.subtitle", "Первичная настройка"),
         cx,
         this.top + 30,
         1.5F,
@@ -197,7 +197,7 @@ public final class SetupScreen extends Screen {
         false);
     g.drawString(
         this.font,
-        Component.translatableWithFallback("freestyle.setup.judge", "Судья баттлов"),
+        Component.translatableWithFallback("freestyle.setup.judge", "ИИ-экзаменатор IELTS"),
         left,
         this.top + 112,
         13159642,
@@ -230,7 +230,7 @@ public final class SetupScreen extends Screen {
                     "Точный судья работает только с ключом Gemini (ai_key). С ключом Groq — быстрый судья.")
                 : Component.translatableWithFallback(
                     "freestyle.setup.no_key",
-                    "Для нейросети нужен ключ Gemini или Groq: кнопка «Настройки» или /fri api.");
+                    "Для ИИ-экзаменатора нужен ключ Gemini, Groq или OpenCode: «Настройки IELTS Mod» или /ielts api.");
         y = this.top + 177;
 
         for (FormattedCharSequence line : this.wrap(warn)) {

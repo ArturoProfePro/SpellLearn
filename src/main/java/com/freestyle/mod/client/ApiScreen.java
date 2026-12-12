@@ -50,7 +50,7 @@ public final class ApiScreen extends Screen {
   private boolean checking;
 
   ApiScreen(Screen parent) {
-    super(Component.translatableWithFallback("freestyle.api.title", "Настройки"));
+    super(Component.translatableWithFallback("freestyle.api.title", "Настройки IELTS Mod"));
     this.parent = parent;
   }
 
@@ -245,7 +245,7 @@ public final class ApiScreen extends Screen {
           this.say(
               0,
               Component.translatableWithFallback(
-                  "freestyle.api.no_keys", "Ключей нет — судить будет только ритм."),
+                  "freestyle.api.no_keys", "Ключи ИИ не заданы — укажи Gemini / Groq / OpenCode."),
               16738906);
           this.checking = false;
         } else {
@@ -331,8 +331,8 @@ public final class ApiScreen extends Screen {
 
   private static Component name(String mode) {
     return "accurate".equals(mode)
-        ? Component.translatableWithFallback("freestyle.setup.accurate", "Точный судья")
-        : Component.translatableWithFallback("freestyle.setup.fast", "Быстрый судья");
+        ? Component.translatableWithFallback("freestyle.setup.accurate", "Точный экзаменатор")
+        : Component.translatableWithFallback("freestyle.setup.fast", "Быстрый экзаменатор");
   }
 
   private void say(int row, Component text, int color) {

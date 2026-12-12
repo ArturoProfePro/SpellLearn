@@ -844,6 +844,9 @@ public final class BattleManager {
   }
 
   private static void plate(BattleManager.Battle b, long tick) {
+    if (IeltsBank.isIelts(b.plan)) {
+      return;
+    }
     double seconds = (tick - b.startTick) / 20.0;
     Component them = mobTitle(b.plan);
     ServerPlayer q = b.team.partner;
@@ -865,6 +868,9 @@ public final class BattleManager {
 
   private static void plateOver(
       BattleManager.Battle b, Component status, int outcome, float mine, float rival) {
+    if (IeltsBank.isIelts(b.plan)) {
+      return;
+    }
     Plates.over(
         b.plan.id(),
         b.player.serverLevel(),
@@ -1488,15 +1494,18 @@ public final class BattleManager {
       onGauntletStageComplete(p, gauntlet, IeltsSkill.SPEAKING, band);
       return;
     }
+    boolean ielts = IeltsBank.isIelts(b.plan);
     Layer.Two line =
-        win
-            ? pick(b.lines.lose(), b.altLines.lose())
-            : Loyalty.line(
-                p,
-                "win",
-                pick(b.lines.win(), b.altLines.win()),
-                playerTitle(p).getString(),
-                RANDOM);
+        ielts
+            ? new Layer.Two("", "")
+            : (win
+                ? pick(b.lines.lose(), b.altLines.lose())
+                : Loyalty.line(
+                    p,
+                    "win",
+                    pick(b.lines.win(), b.altLines.win()),
+                    playerTitle(p).getString(),
+                    RANDOM));
     List<ServerPlayer> team = members(b);
 
     for (ServerPlayer q : team) {
@@ -1520,7 +1529,9 @@ public final class BattleManager {
     }
 
     if (win) {
-      say(p, b.plan, line);
+      if (!ielts) {
+        say(p, b.plan, line);
+      }
       Vec3 spot = mob.position();
       BattleDamage shame = BattleDamage.shame(p, me);
       if (mob instanceof TamableAnimal pet) {
@@ -1556,7 +1567,7 @@ public final class BattleManager {
         }
 
         countWin(q, type, b.plan.mobName(), b.tier.level);
-        if (IeltsBank.isIelts(b.plan)) {
+        if (ielts) {
           recordSkillBand(
               q,
               IeltsSkill.SPEAKING,
@@ -1564,45 +1575,51 @@ public final class BattleManager {
         }
       }
 
-      float chill = Round.chill(accuracy);
-      if (chill >= 0.0F && (Boolean) Config.COLD_SNOW.get()) {
-        boolean zero = accuracy >= 0.9799000190734863;
-        ColdSnow.Result snow =
-            ColdSnow.cover(
-                (ServerLevel) mob.level(), BlockPos.containing(spot), RANDOM, chill, zero);
-        FreestyleMod.LOGGER.info(
-            "Cold finale snow={} spikes={} zero={} deg={} power={} at=mob",
-            new Object[] {
-              snow.snow(),
-              snow.spikes(),
-              zero,
-              Round.degrees(accuracy),
-              String.format(Locale.ROOT, "%.2f", chill)
-            });
-      }
+      if (!ielts) {
+        float chill = Round.chill(accuracy);
+        if (chill >= 0.0F && (Boolean) Config.COLD_SNOW.get()) {
+          boolean zero = accuracy >= 0.9799000190734863;
+          ColdSnow.Result snow =
+              ColdSnow.cover(
+                  (ServerLevel) mob.level(), BlockPos.containing(spot), RANDOM, chill, zero);
+          FreestyleMod.LOGGER.info(
+              "Cold finale snow={} spikes={} zero={} deg={} power={} at=mob",
+              new Object[] {
+                snow.snow(),
+                snow.spikes(),
+                zero,
+                Round.degrees(accuracy),
+                String.format(Locale.ROOT, "%.2f", chill)
+              });
+        }
 
-      for (ServerPlayer q : team) {
-        int before = Loyalty.get(q);
-        Loyalty.add(q, margin, "win");
-        sendLoyalty(q, b.plan.id(), before);
+        for (ServerPlayer q : team) {
+          int before = Loyalty.get(q);
+          Loyalty.add(q, margin, "win");
+          sendLoyalty(q, b.plan.id(), before);
+        }
       }
     } else {
-      say(p, b.plan, line);
+      if (!ielts) {
+        say(p, b.plan, line);
+      }
 
       for (ServerPlayer q : team) {
         int before = Loyalty.get(q);
-        float factor = Config.LOYALTY_ENABLED.get() ? Loyalty.damageFactor(before) : 1.0F;
+        float factor = !ielts && Config.LOYALTY_ENABLED.get() ? Loyalty.damageFactor(before) : 1.0F;
         float damage = b.tier.level >= 5 ? 1000000.0F : 3.0F * b.tier.level * factor;
         FreestyleMod.LOGGER.info(
             "Battle lose base={} loyalty={} factor={}",
             new Object[] {3.0F * b.tier.level, before, String.format(Locale.ROOT, "%.2f", factor)});
-        Loyalty.add(q, -margin, "lose");
-        sendLoyalty(q, b.plan.id(), before);
+        if (!ielts) {
+          Loyalty.add(q, -margin, "lose");
+          sendLoyalty(q, b.plan.id(), before);
+        }
         if (!(q instanceof FakePlayer)) {
           q.hurt(BattleDamage.roast(mob, them, playerTitle(q)), damage);
           FreestyleMod.LOGGER.info("Battle lose damage={} health={}", damage, q.getHealth());
         }
-        if (IeltsBank.isIelts(b.plan)) {
+        if (ielts) {
           recordSkillBand(
               q,
               IeltsSkill.SPEAKING,
@@ -1611,7 +1628,7 @@ public final class BattleManager {
       }
 
       float chill = judged ? Round.chill(rival) : -1.0F;
-      if (chill >= 0.0F && (Boolean) Config.COLD_SNOW.get()) {
+      if (!ielts && chill >= 0.0F && (Boolean) Config.COLD_SNOW.get()) {
         for (ServerPlayer q : team) {
           if (!(q instanceof FakePlayer)) {
             ColdSnow.Result snow =
@@ -1753,33 +1770,46 @@ public final class BattleManager {
     int max = maxWins(tier);
     FreestyleMod.LOGGER.info("Progress {} wins={}/{}", new Object[] {type, n, max});
     if (n == max) {
+      boolean ieltsMode = WorldSetup.ielts(p.server);
       Net.toPlayer(
           p,
           new Net.Notice(
-              Component.translatableWithFallback(
-                  "freestyle.progress.feared",
-                  "Тебя боятся все мобы вида «%s»: на баттл они больше не выйдут",
-                  new Object[] {name}),
+              ieltsMode
+                  ? Component.literal("All IELTS exams mastered for «" + name.getString() + "»!")
+                  : Component.translatableWithFallback(
+                      "freestyle.progress.feared",
+                      "Все IELTS экзамены для вида «%s» пройдены!",
+                      new Object[] {name}),
               16766554));
     }
   }
 
   private static void scare(ServerPlayer player, Mob mob, ResourceLocation type) {
     int level = Tier.forMob(type, mob instanceof Enemy).level;
-    String lang = lang(player);
-    Progress.Block prog = progress(type, level, lang);
-    Progress.Block altProg = progress(type, level, Layer.other(lang));
-    Layer.Two line =
-        prog != null && !prog.fear().isEmpty()
-            ? pick(prog.fear(), altProg == null ? List.of() : altProg.fear())
-            : null;
-    Component who = alias(mob, type, level, lang);
-    Component text =
-        (Component)
-            (line != null
-                ? Layer.dual(lang, line.main(), line.alt())
-                : Component.translatableWithFallback(
-                    "freestyle.fear.default", "Не-не-не, только не ты! Я пас!"));
+    boolean ieltsMode = WorldSetup.ielts(player.server);
+    Component who;
+    Component text;
+    if (ieltsMode) {
+      who = mob.getName();
+      text =
+          Component.literal(
+              "Band 7.0+ mastered! You already passed all IELTS exams with my species.");
+    } else {
+      String lang = lang(player);
+      Progress.Block prog = progress(type, level, lang);
+      Progress.Block altProg = progress(type, level, Layer.other(lang));
+      Layer.Two line =
+          prog != null && !prog.fear().isEmpty()
+              ? pick(prog.fear(), altProg == null ? List.of() : altProg.fear())
+              : null;
+      who = alias(mob, type, level, lang);
+      text =
+          (Component)
+              (line != null
+                  ? Layer.dual(lang, line.main(), line.alt())
+                  : Component.translatableWithFallback(
+                      "freestyle.fear.default", "Не-не-не, только не ты! Я пас!"));
+    }
     MobSpeech.say(mob, who, text);
     FEARED.put(
         mob,
@@ -1852,7 +1882,7 @@ public final class BattleManager {
           }
 
           boolean dead = mob.hurt(fear, 1000000.0F);
-          if (dead) {
+          if (dead && !WorldSetup.ielts(f.player.server)) {
             Loyalty.add(f.player, 1, "fear");
           }
 
@@ -1980,6 +2010,9 @@ public final class BattleManager {
   }
 
   private static void taunts(MinecraftServer server, long tick) {
+    if (WorldSetup.ielts(server)) {
+      return;
+    }
     if ((Boolean) Config.LOYALTY_ENABLED.get()) {
       TAUNT_READY.values().removeIf(t -> t < tick);
 
@@ -2509,7 +2542,7 @@ public final class BattleManager {
         Component.literal(
                 "   MC Quest: "
                     + IeltsDailyPlan.formatProgress(plan, counts)
-                    + (done ? " ✓ DONE" : " (Mode: " + mode + " · /fri ielts plan)"))
+                    + (done ? " ✓ DONE" : " (Mode: " + mode + " · /ielts plan)"))
             .withStyle(done ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
     if (!plan.siteNote().isBlank()) {
       player.sendSystemMessage(

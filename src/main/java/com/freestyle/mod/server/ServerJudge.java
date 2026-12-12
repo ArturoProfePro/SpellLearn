@@ -134,7 +134,7 @@ public final class ServerJudge {
         BattleManager.openPracticeExam(p, sk);
       } else {
         p.sendSystemMessage(
-            Component.literal("Usage: /fri exam reading|listening|writing")
+            Component.literal("Usage: /ielts exam reading|listening|writing")
                 .withStyle(ChatFormatting.YELLOW));
       }
     } else if (action.equals("plan")) {
