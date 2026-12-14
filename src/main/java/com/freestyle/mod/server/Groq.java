@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.TimeUnit;
 
 final class Groq {
   private static final String GROQ = String.join("", "https://api.groq.com/open", "ai/v1");
@@ -75,7 +76,11 @@ final class Groq {
   }
 
   static long deadline(String mode) {
-    return System.nanoTime() + JudgeConfig.timeoutS(mode) * 1000000000L;
+    int sec = JudgeConfig.timeoutS(mode);
+    if (opencode()) {
+      sec = Math.max(sec, 55);
+    }
+    return System.nanoTime() + sec * 1000000000L;
   }
 
   private static Duration left(long deadline) {
@@ -361,7 +366,7 @@ final class Groq {
 
   static CompletableFuture<String> ask(
       String model, JsonElement content, JsonObject schema, long deadline) {
-    CompletableFuture<String> first = chat(model, content, schema, deadline);
+    CompletableFuture<String> first = chatWithTransientRetry(model, content, schema, deadline);
     return own() && schema != null
         ? first
             .<CompletableFuture<? super String>>handle(
@@ -387,13 +392,40 @@ final class Groq {
                       plain = new JsonPrimitive(content.getAsString() + tail);
                     }
 
-                    return chat(model, plain, null, deadline);
+                    return chatWithTransientRetry(model, plain, null, deadline);
                   } else {
                     return CompletableFuture.failedFuture(c);
                   }
                 })
             .thenCompose(f -> (CompletionStage<String>) f)
         : first;
+  }
+
+  private static CompletableFuture<String> chatWithTransientRetry(
+      String model, JsonElement content, JsonObject schema, long deadline) {
+    return chat(model, content, schema, deadline)
+        .<CompletableFuture<? super String>>handle(
+            (res, err) -> {
+              if (err == null) {
+                return CompletableFuture.completedFuture(res);
+              }
+              Throwable c = err.getCause() != null ? err.getCause() : err;
+              boolean transientFail =
+                  c instanceof HttpTimeoutException
+                      || (c instanceof Groq.Fail f
+                          && (f.status <= 0 || f.status == 429 || f.status >= 500));
+              if (!transientFail) {
+                return CompletableFuture.failedFuture(err);
+              }
+              long retryDeadline = Math.max(deadline, System.nanoTime() + 25_000_000_000L);
+              FreestyleMod.LOGGER.warn(
+                  "AI judge transient error on {} ({}), retrying once...", model, c.getMessage());
+              return CompletableFuture.supplyAsync(
+                      () -> Boolean.TRUE,
+                      CompletableFuture.delayedExecutor(600L, TimeUnit.MILLISECONDS))
+                  .thenCompose(ignored -> chat(model, content, schema, retryDeadline));
+            })
+        .thenCompose(f -> (CompletionStage<String>) f);
   }
 
   private static CompletableFuture<String> chat(

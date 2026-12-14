@@ -37,8 +37,8 @@ public final class JudgeConfig {
   public static final String PREMIUM_URL = "https://app.vkmmods.com:8443/judge";
   static String premiumKey = "";
   static String premiumUrl = "https://app.vkmmods.com:8443/judge";
-  static int timeoutFastS = 20;
-  static int timeoutS = 60;
+  static int timeoutFastS = 55;
+  static int timeoutS = 75;
   static String serverJudge = "rhythm";
   static boolean saveAudio = false;
 
@@ -177,7 +177,7 @@ public final class JudgeConfig {
   }
 
   static int timeoutS(String mode) {
-    return "accurate".equals(mode) ? timeoutS : timeoutFastS;
+    return "accurate".equals(mode) ? Math.max(60, timeoutS) : Math.max(45, timeoutFastS);
   }
 
   static void load() {
@@ -200,8 +200,8 @@ public final class JudgeConfig {
     aiKey = p.getProperty("ai_key", "").trim();
     modelFast = or(p.getProperty("ai_model_fast"), "gemini-3.8-flash");
     modelAccurate = or(p.getProperty("ai_model_accurate"), "gemini-4-argon");
-    timeoutFastS = seconds(p.getProperty("ai_timeout_fast_s"), 20);
-    timeoutS = seconds(p.getProperty("ai_timeout_s"), 60);
+    timeoutFastS = seconds(p.getProperty("ai_timeout_fast_s"), 55);
+    timeoutS = seconds(p.getProperty("ai_timeout_s"), 75);
     saveAudio = bool(p.getProperty("save_audio"), saveAudio);
     serverJudge = WorldSetup.mode(p.getProperty("judge", "rhythm").trim());
     groqKey = p.getProperty("groq_key", "").trim();

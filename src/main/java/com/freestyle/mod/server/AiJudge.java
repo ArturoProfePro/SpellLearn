@@ -6,6 +6,7 @@ import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
+import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.IeltsWritingPacing;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Verses;
@@ -185,51 +186,99 @@ public final class AiJudge {
       int lines = round.lines.size();
       boolean ielts = IeltsBank.isIelts(plan);
       float wavSeconds = Math.max(2.0F, (wav.length - 44) / 32000.0F);
+      CompletableFuture<AiJudge.Verdict> fut;
       if (JudgeConfig.groq(mode)) {
         FreestyleMod.LOGGER.info(
             "AI judge request mode={} provider={} whisper={} model={} audio={} bytes",
             new Object[] {mode, Groq.provider(), Groq.whisper(), Groq.model(), wav.length});
-        return Groq.judge(
-                prompt(plan, round, starts, wavSeconds, alias, null),
-                plan.lang(),
-                List.of(new Groq.Take("", wav, Groq.hint(round), false)),
-                schema(ielts),
-                mode)
-            .thenApply(s -> parse(s, lines, plan, wavSeconds));
+        fut =
+            Groq.judge(
+                    prompt(plan, round, starts, wavSeconds, alias, null),
+                    plan.lang(),
+                    List.of(new Groq.Take("", wav, Groq.hint(round), false)),
+                    schema(ielts),
+                    mode)
+                .thenApply(s -> parse(s, lines, plan, wavSeconds));
       } else {
-        return CompletableFuture.<JsonObject>supplyAsync(
-                () -> {
-                  JsonObject audio = new JsonObject();
-                  JsonObject inline = new JsonObject();
-                  inline.addProperty("mimeType", "audio/wav");
-                  inline.addProperty("data", Base64.getEncoder().encodeToString(wav));
-                  audio.add("inlineData", inline);
-                  JsonObject body = new JsonObject();
-                  body.add(
-                      "contents",
-                      contents(part(prompt(plan, round, starts, wavSeconds, alias, null)), audio));
-                  JsonObject gen = new JsonObject();
-                  gen.addProperty("responseMimeType", "application/json");
-                  gen.add("responseJsonSchema", schema(ielts));
-                  if ("fast".equals(mode)) {
-                    JsonObject thinking = new JsonObject();
-                    thinking.addProperty("thinkingBudget", 1024);
-                    gen.add("thinkingConfig", thinking);
-                  }
+        fut =
+            CompletableFuture.<JsonObject>supplyAsync(
+                    () -> {
+                      JsonObject audio = new JsonObject();
+                      JsonObject inline = new JsonObject();
+                      inline.addProperty("mimeType", "audio/wav");
+                      inline.addProperty("data", Base64.getEncoder().encodeToString(wav));
+                      audio.add("inlineData", inline);
+                      JsonObject body = new JsonObject();
+                      body.add(
+                          "contents",
+                          contents(
+                              part(prompt(plan, round, starts, wavSeconds, alias, null)), audio));
+                      JsonObject gen = new JsonObject();
+                      gen.addProperty("responseMimeType", "application/json");
+                      gen.add("responseJsonSchema", schema(ielts));
+                      if ("fast".equals(mode)) {
+                        JsonObject thinking = new JsonObject();
+                        thinking.addProperty("thinkingBudget", 1024);
+                        gen.add("thinkingConfig", thinking);
+                      }
 
-                  body.add("generationConfig", gen);
-                  body.add("safetySettings", safety());
-                  FreestyleMod.LOGGER.info(
-                      "AI judge request mode={} model={} audio={} bytes, key set, {} chars",
-                      new Object[] {
-                        mode, JudgeConfig.model(mode), wav.length, JudgeConfig.aiKey.length()
-                      });
-                  return body;
-                })
-            .thenCompose(b -> send(b, mode))
-            .thenApply(a -> parse(text(a.json()), lines, plan, wavSeconds));
+                      body.add("generationConfig", gen);
+                      body.add("safetySettings", safety());
+                      FreestyleMod.LOGGER.info(
+                          "AI judge request mode={} model={} audio={} bytes, key set, {} chars",
+                          new Object[] {
+                            mode, JudgeConfig.model(mode), wav.length, JudgeConfig.aiKey.length()
+                          });
+                      return body;
+                    })
+                .thenCompose(b -> send(b, mode))
+                .thenApply(a -> parse(text(a.json()), lines, plan, wavSeconds));
       }
+      if (ielts) {
+        return fut.exceptionally(err -> offlineIeltsSpeakingFallback(plan, wavSeconds, err));
+      }
+      return fut;
     }
+  }
+
+  private static AiJudge.Verdict offlineIeltsSpeakingFallback(
+      BattlePlan plan, float wavSeconds, Throwable err) {
+    Throwable cause = err != null && err.getCause() != null ? err.getCause() : err;
+    String errMsg = cause == null ? "timeout" : String.valueOf(cause.getMessage());
+    FreestyleMod.LOGGER.warn(
+        "IELTS Speaking AI failed after retries ({}), using resilient offline pacing fallback",
+        errMsg);
+    int target = IeltsBank.targetScore(plan.tier());
+    IeltsSpeakingPacing.Target paceTarget = IeltsSpeakingPacing.forTier(plan.tier());
+    IeltsSpeakingPacing.Zone zone = IeltsSpeakingPacing.zoneOf(paceTarget, wavSeconds);
+    int score =
+        wavSeconds < 3.0F
+            ? 35
+            : (zone == IeltsSpeakingPacing.Zone.SWEET_SPOT
+                ? target
+                : (zone == IeltsSpeakingPacing.Zone.TOO_LONG ? target : Math.max(45, target - 5)));
+    score = IeltsBank.roundToHalfBandScore(score);
+    String comment =
+        String.format(
+            Locale.ROOT,
+            "[Offline Fallback] AI examiner timed out (%s). Preserved your %.1fs answer using pacing rubric — replay your voice in Review!",
+            errMsg,
+            wavSeconds);
+    String commentRu =
+        "ИИ-экзаменатор не ответил вовремя ("
+            + errMsg
+            + "), поэтому сработал отказоустойчивый оффлайн-зачёт по длительности речи. Прослушай свою запись в ревью!";
+    return new AiJudge.Verdict(
+        "(Offline fallback — AI unavailable, listen to your saved audio above)",
+        score,
+        0,
+        target,
+        comment,
+        "",
+        List.of(),
+        score,
+        commentRu,
+        List.of());
   }
 
   static CompletableFuture<AiJudge.Verdict> judgeDuo(
