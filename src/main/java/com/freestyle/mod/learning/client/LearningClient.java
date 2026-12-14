@@ -175,7 +175,8 @@ public final class LearningClient {
 
     String lang = pack.language();
     if (!Voice.ready(lang)) {
-      if (!Voice.loading(lang) && Voice.error(lang) == null) {
+      // Retry a failed load on the next request instead of staying broken until restart.
+      if (!Voice.loading(lang)) {
         Voice.loadAsync(mc.gameDirectory.toPath(), lang);
       }
       Notices.add(
@@ -325,6 +326,30 @@ public final class LearningClient {
 
   public static void requestStats() {
     LearningNet.toServer(new LearningNet.Stats());
+  }
+
+  public static void showHelp() {
+    Notices.add(
+        Component.literal(
+            "[Learning] R cast · V voice · K codex · screens: Type recall / Theory / Mobs / Program"),
+        GOLD,
+        8);
+    Notices.add(
+        Component.literal(
+            "[Learning] /learn en|de|program|type|voice|theory|stats|sync|mobs|reset"),
+        GREY,
+        8);
+  }
+
+  public static void showProgram() {
+    List<LearningNet.TrackView> views = views();
+    String program =
+        views.size() >= 2 ? "both" : (views.size() == 1 ? views.get(0).track() : "both");
+    Notices.add(
+        Component.literal(
+            "[Learning] Program: " + program + " — use /learn program en|de|both or Codex button"),
+        GOLD,
+        5);
   }
 
   public static void resetProgress() {

@@ -137,6 +137,8 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn` — открыть кодекс;
 - `/learn en` / `/learn de` — переключить трек;
 - `/learn program en|de|both` — назначить программу игроку (какие треки ему доступны и синкаются);
+  `/learn program` без аргумента показывает текущую программу;
+- `/learn help` — краткая подсказка по клавишам и командам;
 - `/learn type` — typed recall;
 - `/learn theory` — немецкий theory/quest book: 10 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),

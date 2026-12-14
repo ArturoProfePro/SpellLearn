@@ -123,7 +123,19 @@ public final class LearningCommands {
                   return 1;
                 }));
     root.then(
+        Commands.literal("help")
+            .executes(
+                c -> {
+                  LearningClient.showHelp();
+                  return 1;
+                }));
+    root.then(
         Commands.literal("program")
+            .executes(
+                c -> {
+                  LearningClient.showProgram();
+                  return 1;
+                })
             .then(
                 Commands.literal("en")
                     .executes(

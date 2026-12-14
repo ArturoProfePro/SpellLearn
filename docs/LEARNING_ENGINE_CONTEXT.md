@@ -122,9 +122,10 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn program en|de|both`, `/learn type`, `/learn theory`, `/learn sync`,
-  `/learn mobs`, `/learn stats`, `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии
-  импортируются автоматически при входе и раз в минуту;
+- `/learn en|de`, `/learn program en|de|both` (без аргумента — показать текущую), `/learn help`,
+  `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`, `/learn stats`, `/learn reset`,
+  `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически при входе и раз
+  в минуту;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
@@ -157,6 +158,8 @@ net     -> api/core records + Forge networking
   `отдельный` = `Word Dash`, HUD 5 charges / DEBUG;
 - voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
+  после ошибки загрузки модели следующий `/learn voice` повторяет `loadAsync` (без restart);
+  live `/learn help` и `/learn program` показывают подсказку и `Program: both`;
 - voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
   (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;
 
