@@ -105,7 +105,7 @@ net     -> api/core records + Forge networking
 
 - `/learn` — кодекс;
 - `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`,
-  `/learn voice`, `/learn cast`;
+  `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются и автоматически при входе;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
