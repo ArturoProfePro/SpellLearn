@@ -20,7 +20,7 @@ class TheoryCatalogTest {
   void germanTheoryLoadsWithContent() {
     TheoryCatalog catalog = TheoryCatalog.loadDefault();
     List<TheoryNode> nodes = catalog.forTrack("de");
-    assertTrue(nodes.size() >= 8);
+    assertTrue(nodes.size() >= 10);
     for (TheoryNode node : nodes) {
       assertFalse(node.id().isBlank());
       assertFalse(node.title().isBlank());
@@ -59,6 +59,11 @@ class TheoryCatalogTest {
     assertTrue(byId.get("de-wortstellung").prerequisites().contains("de-artikel"));
     assertTrue(byId.get("de-praepositionen").prerequisites().contains("de-faelle"));
     assertTrue(byId.get("de-verben").prerequisites().contains("de-wortstellung"));
+    assertTrue(byId.get("de-adjektiv").prerequisites().contains("de-faelle"));
+    assertTrue(byId.get("de-adjektiv").prerequisites().contains("de-artikel"));
+    assertTrue(byId.get("de-praefixe").prerequisites().contains("de-verben"));
+    assertEquals("de-12", byId.get("de-adjektiv").practiceWordId());
+    assertEquals("de-17", byId.get("de-praefixe").practiceWordId());
     assertNull(catalog.find("de", "missing-node"));
 
     var dePack = com.freestyle.mod.learning.content.LearningCatalog.loadDefault().pack("de");

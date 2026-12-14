@@ -131,10 +131,12 @@ net     -> api/core records + Forge networking
   `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
   (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
   продолжает); closed/locked тема показывает, что закончить первым, Practice не блокируется теорией;
-  длинный title и guided line переносятся по ширине панели; при открытии книги авто-выбирается
-  первая доступная незавершённая тема (`TheoryProgress.recommendedIndex`), если все завершены —
-  первая; live-проверено: завершил Artikel → title `Падежи: ...` переносится на 2 строки без
-  обрезания, guided practice `друг (der)` отображается;
+  длинный title и guided line переносятся по ширине панели; в заголовке `THEORY BOOK · DE · X/10`;
+  при открытии книги авто-выбирается первая доступная незавершённая тема
+  (`TheoryProgress.recommendedIndex`), если все завершены — первая; live-проверено: заголовок
+  `0/10`, 10 кнопок без наложений, новая тема Adjektiv показывает перенос title, `STATUS: LOCKED`,
+  `Finish first: de-artikel, de-faelle`, guided practice `быстрый`; ранее проверены title-wrap
+  `Падежи` и guided practice `друг (der)`;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
@@ -163,11 +165,12 @@ net     -> api/core records + Forge networking
 - новые английские слова закрывают грамматические ошибки: `society`, `although`, `however`,
   `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`.
 
-Дополнительно `theory.json` содержит 8 немецких theory-нод с ветками:
+Дополнительно `theory.json` содержит 10 немецких theory-нод с ветками:
 артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
-плюс союзы после порядка слов. У нод есть `prerequisites` и `practiceWordId` (связанное слово
-из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это quest-book/ACQUIRE-слой;
-английский theory не навязывает, а теория не гейтит practice/спеллы.
+плюс союзы после порядка слов, Adjektivdeklination (после артиклей/падежей) и отделяемые/
+неотделяемые приставки (после глаголов). У нод есть `prerequisites` и `practiceWordId`
+(связанное слово из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это
+quest-book/ACQUIRE-слой; английский theory не навязывает, а теория не гейтит practice/спеллы.
 
 ---
 
@@ -199,7 +202,8 @@ net     -> api/core records + Forge networking
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
 - `LearningNet.TrackView`/`Feedback`/`TheoryProgress` проходят round-trip через `FriendlyByteBuf`;
-- German theory загружается (8 нод), prerequisites существуют, граф ацикличен, ветки есть;
+- German theory загружается (10 нод), prerequisites существуют, граф ацикличен, ветки есть;
+  Adjektiv/Präfixe имеют корректные prerequisites и guided-practice words;
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
@@ -266,7 +270,7 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    в debug-мире); edge-case saturated recentExamples (12 одинаковых) закрыт через lifetime
    `CategoryStat.totalCount` и покрыт тестами. Осталось: прогон на реальных Writing/Speaking
    сессиях с голосом/судьёй.
-2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress, guided
+2. **German theory/quest book**: 10 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: `/learn program en|de|both` работает (persisted `programTracks`,

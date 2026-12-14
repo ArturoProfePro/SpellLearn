@@ -144,8 +144,12 @@ public final class TheoryScreen extends Screen {
   @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
-    g.drawCenteredString(
-        this.font, "THEORY BOOK · " + this.track.toUpperCase(), this.width / 2, 14, GOLD);
+    String title = "THEORY BOOK · " + this.track.toUpperCase();
+    if (!this.nodes.isEmpty()) {
+      int completed = TheoryProgress.completedCount(this.nodes, this.doneSet());
+      title += " · " + completed + "/" + this.nodes.size();
+    }
+    g.drawCenteredString(this.font, title, this.width / 2, 14, GOLD);
     if (this.nodes.isEmpty()) {
       g.drawCenteredString(this.font, "No theory for this track yet.", this.width / 2, 80, GREY);
       super.render(g, mouseX, mouseY, partialTick);

@@ -156,6 +156,47 @@
             "Wir bleiben zu Hause, weil es regnet."
           ],
           "practiceWordId": "de-16"
+        },
+        {
+          "id": "de-adjektiv",
+          "title": "Прилагательные: окончания после der / ein",
+          "summary": "Окончание прилагательного зависит от артикля, рода, числа и падежа.",
+          "prerequisites": [
+            "de-artikel",
+            "de-faelle"
+          ],
+          "practiceWordId": "de-12",
+          "paragraphs": [
+            "После определённого артикля (der/die/das) прилагательное получает -e в Nominativ ед. ч.: der schnelle Zug, die schöne Stadt, das kleine Haus.",
+            "После неопределённого артикля (ein/eine) мужской и средний род получают -er/-es: ein schneller Zug, ein kleines Haus; женский и мн. число — -e: eine schöne Stadt, schöne Häuser.",
+            "В Akkusativ мужской род меняет -er на -en: Ich sehe den schnellen Zug / einen schnellen Zug.",
+            "В Dativ почти всегда -en: mit dem schnellen Zug, in der schönen Stadt."
+          ],
+          "examples": [
+            "Der schnelle Zug kommt pünktlich.",
+            "Ein kleines Haus ist gemütlich.",
+            "Ich sehe den schnellen Zug."
+          ]
+        },
+        {
+          "id": "de-praefixe",
+          "title": "Приставки: отделяемые и неотделяемые",
+          "summary": "Отделяемая приставка уходит в конец, неотделяемая остаётся с глаголом.",
+          "prerequisites": [
+            "de-verben"
+          ],
+          "practiceWordId": "de-17",
+          "paragraphs": [
+            "Отделяемые приставки (auf-, aus-, ein-, mit-, zu-, an-) в главном предложении уходят в конец: Ich stehe um sieben Uhr auf. Wir kaufen im Supermarkt ein.",
+            "Неотделяемые приставки (be-, emp-, ent-, er-, ge-, ver-, zer-) не отделяются: Ich verstehe die Frage. Wir entdecken eine Höhle.",
+            "В Perfekt отделяемые приставки дают -ge- между приставкой и основой: aufgestanden, eingekauft; у неотделяемых ge- нет: verstanden, entdeckt.",
+            "В придаточном предложении с weil глагол с приставкой возвращается в конец целиком: ..., weil ich um sieben Uhr aufstehe."
+          ],
+          "examples": [
+            "Ich stehe um sieben Uhr auf.",
+            "Wir entdecken eine neue Höhle.",
+            "Hast du heute eingekauft?"
+          ]
         }
       ]
     }
