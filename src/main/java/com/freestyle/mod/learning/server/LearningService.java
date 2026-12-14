@@ -1,6 +1,9 @@
 package com.freestyle.mod.learning.server;
 
 import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.battle.IeltsMistake;
+import com.freestyle.mod.battle.IeltsMistakeTracker;
+import com.freestyle.mod.learning.adapter.ielts.IeltsWordBridge;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
@@ -135,6 +138,47 @@ public final class LearningService {
     this.sync(player);
     player.displayClientMessage(
         Component.literal("[Learning] Debug arena ready: /learn theory | type | voice"), false);
+  }
+
+  public void onSyncIelts(ServerPlayer player) {
+    LearningPack pack = this.catalog.pack("en");
+    if (pack == null) {
+      player.displayClientMessage(Component.literal("[Learning] English pack is missing."), false);
+      return;
+    }
+
+    IeltsMistakeTracker.Snapshot snapshot =
+        IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
+    List<IeltsMistake> mistakes = new ArrayList<>();
+    for (IeltsMistakeTracker.CategoryStat category : snapshot.topCategories()) {
+      for (IeltsMistakeTracker.Example example : category.recentExamples()) {
+        mistakes.add(
+            new IeltsMistake(
+                category.category(), example.quote(), example.fix(), example.reasonRu(), 0.0F));
+      }
+    }
+    List<String> ids = IeltsWordBridge.fromMistakes(mistakes, pack);
+    if (ids.isEmpty()) {
+      player.displayClientMessage(
+          Component.literal("[Learning] No IELTS mistakes mapped to English words yet."), false);
+      return;
+    }
+
+    long day = LocalDate.now().toEpochDay();
+    LearningProfile profile = this.profile(player);
+    TrackState state = profile.track("en");
+    for (String id : ids) {
+      WordStat stat = state.stat(id);
+      stat.wrong++;
+      stat.streak = 0;
+      stat.nextDay = day;
+    }
+    state.wordId = "";
+    this.save(player, profile);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] IELTS mistakes imported: " + ids.size() + " word(s)."),
+        false);
   }
 
   public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {

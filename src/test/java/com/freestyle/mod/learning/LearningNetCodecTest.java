@@ -69,6 +69,11 @@ class LearningNetCodecTest {
     FriendlyByteBuf arenaBuf = new FriendlyByteBuf(Unpooled.buffer());
     arena.write(arenaBuf);
     assertEquals(true, LearningNet.Arena.read(arenaBuf) != null);
+
+    LearningNet.SyncIelts syncIelts = new LearningNet.SyncIelts();
+    FriendlyByteBuf syncIeltsBuf = new FriendlyByteBuf(Unpooled.buffer());
+    syncIelts.write(syncIeltsBuf);
+    assertEquals(true, LearningNet.SyncIelts.read(syncIeltsBuf) != null);
   }
 
   @Test

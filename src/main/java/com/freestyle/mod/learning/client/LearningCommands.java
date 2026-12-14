@@ -94,6 +94,13 @@ public final class LearningCommands {
                   LearningClient.sendArena();
                   return 1;
                 }));
+    root.then(
+        Commands.literal("sync")
+            .executes(
+                c -> {
+                  LearningClient.syncIeltsMistakes();
+                  return 1;
+                }));
     dispatcher.register(root);
   }
 }

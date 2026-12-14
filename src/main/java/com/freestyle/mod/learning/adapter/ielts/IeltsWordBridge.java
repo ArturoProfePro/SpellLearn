@@ -1,0 +1,100 @@
+package com.freestyle.mod.learning.adapter.ielts;
+
+import com.freestyle.mod.battle.IeltsMistake;
+import com.freestyle.mod.learning.api.LearningPack;
+import com.freestyle.mod.learning.api.WordEntry;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Adapter between the existing IELTS mistake tracker and the modular vocabulary engine.
+ *
+ * <p>It lives outside the pure core: the learning engine remains Minecraft/IELTS-agnostic.
+ */
+public final class IeltsWordBridge {
+  private IeltsWordBridge() {}
+
+  public static List<String> fromMistakes(List<IeltsMistake> mistakes, LearningPack pack) {
+    if (mistakes == null || pack == null) {
+      return List.of();
+    }
+    StringBuilder text = new StringBuilder();
+    for (IeltsMistake mistake : mistakes) {
+      if (mistake == null) {
+        continue;
+      }
+      text.append(' ').append(mistake.quote());
+      text.append(' ').append(mistake.fix());
+      text.append(' ').append(mistake.reasonRu());
+    }
+    return fromText(text.toString(), pack);
+  }
+
+  public static List<String> fromText(String text, LearningPack pack) {
+    if (text == null || text.isBlank() || pack == null) {
+      return List.of();
+    }
+    List<String> tokens = new ArrayList<>();
+    for (String raw : text.split("[^\\p{L}'-]+")) {
+      String token = normalize(raw);
+      if (!token.isBlank()) {
+        tokens.add(token);
+      }
+    }
+
+    Set<String> out = new LinkedHashSet<>();
+    for (WordEntry word : pack.words()) {
+      String expected = normalize(word.word());
+      for (String token : tokens) {
+        if (token.equals(expected)
+            || (expected.length() >= 6 && distance(token, expected) <= 2)
+            || (expected.length() >= 4
+                && expected.length() <= 5
+                && distance(token, expected) <= 1)) {
+          out.add(word.id());
+          break;
+        }
+      }
+    }
+    return List.copyOf(out);
+  }
+
+  static int distance(String a, String b) {
+    if (a == null) {
+      a = "";
+    }
+    if (b == null) {
+      b = "";
+    }
+    int[] previous = new int[b.length() + 1];
+    int[] current = new int[b.length() + 1];
+    for (int j = 0; j <= b.length(); j++) {
+      previous[j] = j;
+    }
+    for (int i = 1; i <= a.length(); i++) {
+      current[0] = i;
+      char ca = a.charAt(i - 1);
+      for (int j = 1; j <= b.length(); j++) {
+        int cost = ca == b.charAt(j - 1) ? 0 : 1;
+        current[j] =
+            Math.min(Math.min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
+      }
+      int[] swap = previous;
+      previous = current;
+      current = swap;
+    }
+    return previous[b.length()];
+  }
+
+  private static String normalize(String value) {
+    return value == null
+        ? ""
+        : java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFC)
+            .strip()
+            .toLowerCase(Locale.ROOT)
+            .replaceAll("[^\\p{L}'-]", "");
+  }
+}

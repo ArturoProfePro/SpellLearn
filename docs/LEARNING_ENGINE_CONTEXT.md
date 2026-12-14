@@ -39,6 +39,8 @@ com.freestyle.mod.learning
              LearningPack/WordEntry; ноль Minecraft imports
   core/      профиль, правила, планировщик слов, нормализация, LearningStore
   content/   загрузка JSON-паков; зависит только от api
+  adapter/   мосты к legacy: ielts/IeltsWordBridge (единственное место, где learning
+             видит старый IELTS-код)
   net/       отдельный Forge SimpleChannel
   server/    Minecraft-адаптер: ServerPlayer, NBT, эффекты
   client/    экраны, HUD, Vosk/voice, key handling
@@ -101,7 +103,7 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn type`, `/learn theory`, `/learn voice`, `/learn cast`;
+- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn voice`, `/learn cast`;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
@@ -146,7 +148,9 @@ net     -> api/core records + Forge networking
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
 - `LearningNet.TrackView`/`Feedback` проходят round-trip через `FriendlyByteBuf`;
-- German theory загружается, не пустая; English theory пустая (не навязываем).
+- German theory загружается, не пустая; English theory пустая (не навязываем);
+- `IeltsWordBridge` находит `enviroment` → `environment` и импортирует IELTS-ошибки в word priority;
+- `/learn sync` использует только adapter, не тянет `BattleManager` в core.
 
 ---
 
@@ -159,7 +163,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **155/155 passed, 0 failed** (39 suites), проверено с `--rerun-tasks`.
+Тесты: **158/158 passed, 0 failed** (40 suites), проверено с `--rerun-tasks`.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -173,8 +177,9 @@ Dedicated server smoke test: `timeout 75s ./gradlew runServer` дошёл до
 
 ## 6. Что НЕ сделано / следующие шаги
 
-1. **IELTS Refine adapter**: ошибки из Writing/Speaking → `ErrorPattern`/слова. Сейчас IELTS legacy и
-   learning loop работают параллельно.
+1. **IELTS Refine adapter**: базовый `/learn sync` уже импортирует ошибки в English words;
+   осталось автоматически вызывать его после Writing/Speaking и учитывать грамматические паттерны,
+   а не только слова.
 2. **German theory/quest book**: базовые theory-ноды уже есть; нужны ветки, prerequisites и guided practice.
 3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
 4. **MobGrade integration**: `DefaultMobGrades` есть в API, но UI/каталог/сложность ещё не используют.

@@ -70,6 +70,12 @@ public final class LearningNet {
         .decoder(Arena::read)
         .consumerMainThread(Arena::handle)
         .add();
+    CHANNEL
+        .messageBuilder(SyncIelts.class, 7, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(SyncIelts::write)
+        .decoder(SyncIelts::read)
+        .consumerMainThread(SyncIelts::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -249,6 +255,21 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onArena(sender);
+      }
+    }
+  }
+
+  public record SyncIelts() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static SyncIelts read(FriendlyByteBuf buf) {
+      return new SyncIelts();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onSyncIelts(sender);
       }
     }
   }

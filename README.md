@@ -106,7 +106,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (155 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (158 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -138,6 +138,7 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn en` / `/learn de` — переключить трек;
 - `/learn type` — typed recall;
 - `/learn theory` — немецкий theory/quest book;
+- `/learn sync` — импортировать ошибки IELTS в English word priority;
 - `/learn voice` — голосовое вспоминание (Vosk; не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова.

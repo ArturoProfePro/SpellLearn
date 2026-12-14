@@ -236,6 +236,10 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.Arena());
   }
 
+  public static void syncIeltsMistakes() {
+    LearningNet.toServer(new LearningNet.SyncIelts());
+  }
+
   public static LearningNet.TrackView activeView() {
     return TRACKS.get(activeTrack);
   }
