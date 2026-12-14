@@ -26,9 +26,12 @@ minecraft {
 
     runs {
         client {
-            workingDirectory project.file('run')
+            workingDirectory project.file(project.hasProperty('debugWorld') ? 'run-debug' : 'run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            if (project.hasProperty('debugWorld')) {
+                args '--quickPlaySingleplayer', 'LearningDebug'
+            }
             mods {
                 freestyle {
                     source sourceSets.main

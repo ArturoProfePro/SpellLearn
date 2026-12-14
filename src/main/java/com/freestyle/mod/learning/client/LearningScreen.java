@@ -41,7 +41,7 @@ public final class LearningScreen extends Screen {
       y += 24;
     }
 
-    int btnY = this.height - 34;
+    int btnY = this.height - 58;
     this.addRenderableWidget(
         Button.builder(Component.literal("Type recall"), b -> LearningClient.openCastScreen())
             .bounds(20, btnY, 104, 20)
@@ -60,7 +60,7 @@ public final class LearningScreen extends Screen {
             .build());
     this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
-            .bounds(this.width - 96, btnY, 76, 20)
+            .bounds(this.width - 96, this.height - 30, 76, 20)
             .build());
   }
 

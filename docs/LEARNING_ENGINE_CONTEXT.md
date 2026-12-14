@@ -42,6 +42,7 @@ com.freestyle.mod.learning
   net/       отдельный Forge SimpleChannel
   server/    Minecraft-адаптер: ServerPlayer, NBT, эффекты
   client/    экраны, HUD, Vosk/voice, key handling
+  debug      run-debug world + /learn arena + /learn debug on
 ```
 
 Правило зависимостей:
@@ -101,6 +102,9 @@ net     -> api/core records + Forge networking
 
 - `/learn` — кодекс;
 - `/learn en|de`, `/learn type`, `/learn theory`, `/learn voice`, `/learn cast`;
+- `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
+  singleplayer-владельцу мира;
+- `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
 - `R` = quick cast; `V` = voice recall;
 - `LearningScreen`, `SpellCastScreen`;
 - `LearningClient` HUD/voice;
@@ -197,7 +201,33 @@ Dedicated server smoke test: `timeout 75s ./gradlew runServer` дошёл до
 
 ---
 
-## 8. Команды
+## 8. Отдельный debug-клиент и мир
+
+```bash
+./tools/setup_debug_world.sh   # копирует run-server/world в run-debug/saves/LearningDebug
+./gradlew runClient -PdebugWorld       # рабочая папка run-debug, quickPlaySingleplayer LearningDebug
+```
+
+Команды для визуальной проверки:
+
+```text
+/learn arena       # площадка: пол, свет, лектерн; требует OP
+/learn debug on    # бесплатный каст action-спеллов (без зарядов/кулдауна)
+/learn debug off
+/learn theory      # кодекс теории
+/learn type        # typed recall
+/learn voice       # Vosk recall
+```
+
+`run-debug/` добавлен в `.gitignore`; сам мир не коммитится.
+`-PdebugWorld` переключает workingDirectory на `run-debug` и quickPlay в `LearningDebug`;
+обычный `./gradlew runClient` остаётся на `run/`.
+
+Визуальная проверка в этой сессии: клиент запускался в `:1`, HUD показывал
+`LEARN · English — Active Recall · 3 charges / Say: окружающая среда`; `/learn arena`
+в singleplayer после фикса доступа тоже доступен.
+
+## 9. Команды
 
 ```bash
 JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew compileJava

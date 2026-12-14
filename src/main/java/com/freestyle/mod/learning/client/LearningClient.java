@@ -31,6 +31,7 @@ public final class LearningClient {
 
   private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
   private static String activeTrack = "en";
+  private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
   private static volatile boolean listening;
 
@@ -44,6 +45,7 @@ public final class LearningClient {
       }
     }
     activeTrack = sync.activeTrack();
+    debug = sync.debug();
   }
 
   public static void onFeedback(LearningNet.Feedback feedback) {
@@ -59,6 +61,7 @@ public final class LearningClient {
   public static void logout() {
     TRACKS.clear();
     activeTrack = "en";
+    debug = false;
     lastFeedback = null;
     listening = false;
   }
@@ -225,6 +228,14 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.SetTrack(track));
   }
 
+  public static void sendSetDebug(boolean enabled) {
+    LearningNet.toServer(new LearningNet.SetDebug(enabled));
+  }
+
+  public static void sendArena() {
+    LearningNet.toServer(new LearningNet.Arena());
+  }
+
   public static LearningNet.TrackView activeView() {
     return TRACKS.get(activeTrack);
   }
@@ -239,6 +250,10 @@ public final class LearningClient {
 
   public static String activeTrack() {
     return activeTrack;
+  }
+
+  public static boolean isDebug() {
+    return debug;
   }
 
   public static boolean listening() {
@@ -268,7 +283,14 @@ public final class LearningClient {
     int h = 50;
     g.fill(x, y, x + w, y + h, 0xC8101624);
     g.renderOutline(x, y, w, h, 0xFF345078);
-    String head = "LEARN · " + view.title() + " · " + view.charges() + " charges";
+    String head =
+        "LEARN"
+            + (debug ? " [DEBUG]" : "")
+            + " · "
+            + view.title()
+            + " · "
+            + view.charges()
+            + " charges";
     g.drawString(mc.font, head, x + 5, y + 5, GOLD, false);
     String prompt = "Say: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);

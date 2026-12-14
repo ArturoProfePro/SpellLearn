@@ -33,13 +33,14 @@ class LearningNetCodecTest {
             "en", "English", "en", "en-01", "окружающая среда", "prospect", 4);
     LearningNet.TrackView de =
         new LearningNet.TrackView("de", "Deutsch", "de", "de-01", "яблоко", "haste", 2);
-    LearningNet.Sync sync = new LearningNet.Sync(java.util.List.of(en, de), "de");
+    LearningNet.Sync sync = new LearningNet.Sync(java.util.List.of(en, de), "de", true);
     FriendlyByteBuf syncBuf = new FriendlyByteBuf(Unpooled.buffer());
     sync.write(syncBuf);
     LearningNet.Sync decodedSync = LearningNet.Sync.read(syncBuf);
     assertEquals("de", decodedSync.activeTrack());
     assertEquals(2, decodedSync.tracks().size());
     assertEquals("en-01", decodedSync.tracks().get(0).wordId());
+    assertEquals(true, decodedSync.debug());
 
     LearningNet.Attempt attempt = new LearningNet.Attempt("en", "en-01", "environment", 1);
     FriendlyByteBuf attemptBuf = new FriendlyByteBuf(Unpooled.buffer());
@@ -58,6 +59,16 @@ class LearningNetCodecTest {
     FriendlyByteBuf setTrackBuf = new FriendlyByteBuf(Unpooled.buffer());
     setTrack.write(setTrackBuf);
     assertEquals("en", LearningNet.SetTrack.read(setTrackBuf).track());
+
+    LearningNet.SetDebug setDebug = new LearningNet.SetDebug(true);
+    FriendlyByteBuf debugBuf = new FriendlyByteBuf(Unpooled.buffer());
+    setDebug.write(debugBuf);
+    assertEquals(true, LearningNet.SetDebug.read(debugBuf).enabled());
+
+    LearningNet.Arena arena = new LearningNet.Arena();
+    FriendlyByteBuf arenaBuf = new FriendlyByteBuf(Unpooled.buffer());
+    arena.write(arenaBuf);
+    assertEquals(true, LearningNet.Arena.read(arenaBuf) != null);
   }
 
   @Test

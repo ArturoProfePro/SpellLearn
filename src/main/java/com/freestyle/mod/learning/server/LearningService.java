@@ -19,8 +19,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -80,6 +84,57 @@ public final class LearningService {
     profile.activeTrack = packet.track();
     this.save(player, profile);
     this.sync(player);
+  }
+
+  public void onSetDebug(ServerPlayer player, LearningNet.SetDebug packet) {
+    LearningProfile profile = this.profile(player);
+    profile.debug = packet.enabled();
+    this.save(player, profile);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] Debug mode " + (profile.debug ? "ON" : "OFF")), false);
+  }
+
+  public void onArena(ServerPlayer player) {
+    boolean allowed = player.hasPermissions(2) || !player.server.isDedicatedServer();
+    if (!allowed) {
+      player.displayClientMessage(
+          Component.literal("[Learning] Arena setup requires operator permissions."), false);
+      return;
+    }
+    LearningProfile profile = this.profile(player);
+    profile.debug = true;
+    this.save(player, profile);
+
+    ServerLevel level = player.serverLevel();
+    BlockPos center = player.blockPosition();
+    int floorY = center.getY() - 1;
+    for (int dx = -6; dx <= 6; dx++) {
+      for (int dz = -6; dz <= 6; dz++) {
+        level.setBlockAndUpdate(
+            new BlockPos(center.getX() + dx, floorY, center.getZ() + dz),
+            Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        for (int dy = 0; dy <= 4; dy++) {
+          level.setBlockAndUpdate(
+              new BlockPos(center.getX() + dx, floorY + 1 + dy, center.getZ() + dz),
+              Blocks.AIR.defaultBlockState());
+        }
+      }
+    }
+    for (int dx : new int[] {-5, 5}) {
+      for (int dz : new int[] {-5, 5}) {
+        level.setBlockAndUpdate(
+            new BlockPos(center.getX() + dx, floorY + 1, center.getZ() + dz),
+            Blocks.SEA_LANTERN.defaultBlockState());
+      }
+    }
+    BlockPos lectern = new BlockPos(center.getX(), floorY + 1, center.getZ() + 3);
+    level.setBlockAndUpdate(lectern, Blocks.LECTERN.defaultBlockState());
+    level.setBlockAndUpdate(lectern.north(), Blocks.BOOKSHELF.defaultBlockState());
+    player.teleportTo(center.getX() + 0.5, floorY + 1, center.getZ() + 0.5);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] Debug arena ready: /learn theory | type | voice"), false);
   }
 
   public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {
@@ -177,6 +232,21 @@ public final class LearningService {
               packet.track(), false, "", "", "No words loaded for this track.", 0, false, ""));
       return;
     }
+    if (profile.debug) {
+      SpellEffects.cast(player, current.spell());
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              true,
+              "",
+              "",
+              "Debug cast: " + this.spells.displayName(current.spell()),
+              state.charges,
+              true,
+              current.spell()));
+      return;
+    }
     if (state.charges <= 0) {
       this.feedback(
           player,
@@ -267,7 +337,8 @@ public final class LearningService {
       profile.activeTrack = views.get(0).track();
     }
     this.save(player, profile);
-    LearningNet.sendSync(player, new LearningNet.Sync(List.copyOf(views), profile.activeTrack));
+    LearningNet.sendSync(
+        player, new LearningNet.Sync(List.copyOf(views), profile.activeTrack, profile.debug));
   }
 
   private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {

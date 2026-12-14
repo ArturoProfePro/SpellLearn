@@ -58,6 +58,18 @@ public final class LearningNet {
         .decoder(SetTrack::read)
         .consumerMainThread(SetTrack::handle)
         .add();
+    CHANNEL
+        .messageBuilder(SetDebug.class, 5, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(SetDebug::write)
+        .decoder(SetDebug::read)
+        .consumerMainThread(SetDebug::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Arena.class, 6, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Arena::write)
+        .decoder(Arena::read)
+        .consumerMainThread(Arena::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -102,14 +114,15 @@ public final class LearningNet {
     }
   }
 
-  public record Sync(List<TrackView> tracks, String activeTrack) {
+  public record Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
     public void write(FriendlyByteBuf buf) {
       buf.writeCollection(this.tracks, (b, t) -> t.write(b));
       buf.writeUtf(this.activeTrack, 8);
+      buf.writeBoolean(this.debug);
     }
 
     public static Sync read(FriendlyByteBuf buf) {
-      return new Sync(buf.readList(TrackView::read), buf.readUtf(8));
+      return new Sync(buf.readList(TrackView::read), buf.readUtf(8), buf.readBoolean());
     }
 
     void handle(Supplier<Context> ctx) {
@@ -204,6 +217,38 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onSetTrack(sender, this);
+      }
+    }
+  }
+
+  public record SetDebug(boolean enabled) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeBoolean(this.enabled);
+    }
+
+    public static SetDebug read(FriendlyByteBuf buf) {
+      return new SetDebug(buf.readBoolean());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onSetDebug(sender, this);
+      }
+    }
+  }
+
+  public record Arena() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static Arena read(FriendlyByteBuf buf) {
+      return new Arena();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onArena(sender);
       }
     }
   }

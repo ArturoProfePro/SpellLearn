@@ -66,6 +66,34 @@ public final class LearningCommands {
                   LearningClient.sendSetTrack("de");
                   return 1;
                 }));
+    root.then(
+        Commands.literal("debug")
+            .executes(
+                c -> {
+                  LearningClient.sendSetDebug(!LearningClient.isDebug());
+                  return 1;
+                })
+            .then(
+                Commands.literal("on")
+                    .executes(
+                        c -> {
+                          LearningClient.sendSetDebug(true);
+                          return 1;
+                        }))
+            .then(
+                Commands.literal("off")
+                    .executes(
+                        c -> {
+                          LearningClient.sendSetDebug(false);
+                          return 1;
+                        })));
+    root.then(
+        Commands.literal("arena")
+            .executes(
+                c -> {
+                  LearningClient.sendArena();
+                  return 1;
+                }));
     dispatcher.register(root);
   }
 }

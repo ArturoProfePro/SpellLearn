@@ -106,7 +106,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (150 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (155 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -146,6 +146,22 @@ reference/                 — исходный refmap и служебные ф�
 Заряды: 0..5, quick cast тратит 1, успешный recall даёт +2. Action-спеллы: `Word Dash`,
 `Haste Rune`, `Prospector's Chant`. Подробная архитектура и текущий статус —
 `docs/LEARNING_ENGINE_CONTEXT.md`.
+
+Для отладки есть отдельный dev-клиент и копия мира:
+
+```bash
+./tools/setup_debug_world.sh   # run-server/world -> run-debug/saves/LearningDebug
+./gradlew runClient -PdebugWorld
+```
+
+В игре:
+
+```text
+/learn arena       # построить тестовую площадку (нужен оператор)
+/learn debug on    # бесплатные касты для проверки эффектов
+/learn debug off
+/learn theory      # немецкий theory book
+```
 
 ## Записи голоса
 

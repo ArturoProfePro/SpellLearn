@@ -6,6 +6,7 @@ build/
 # Minecraft / Forge run dirs
 run/
 run-server/
+run-debug/
 run-data/
 logs/
 crash-reports/
