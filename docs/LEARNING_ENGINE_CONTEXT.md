@@ -300,7 +300,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    role/threat/power, кнопка Close) и Codex Program button (`both/en/de`). Для повторного прогона voice:
    `pactl load-module module-null-sink sink_name=learn_sink`,
    `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
-   `paplay --device=learn_sink`.
+   `paplay --device=learn_sink`. Live-проверена NBT-персистентность после полного Save & Quit →
+   повторного входа: сохранились `Program: de`, `charges 2`, `theory 1/10`; `/learn en` отклонён,
+   Codex показывает только Deutsch с `Program: de`.
 8. **Program UI**: в Learning Codex есть кнопка-цикл `Program: both|en|de`; live-проверено
    `Program: both → en → de → both`, список треков и active track обновляются после sync.
 9. **Notes/loot/cases/website/SQLite** — отложено.
