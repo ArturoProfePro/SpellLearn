@@ -278,5 +278,6 @@
   "freestyle.premium.copy": "Copy the handle",
   "freestyle.premium.copied": "Handle copied.",
   "key.freestyle.spell_cast": "Quick Cast",
-  "key.freestyle.spell_voice": "Voice Recall"
+  "key.freestyle.spell_voice": "Voice Recall",
+  "key.freestyle.learn": "Learning Codex"
 }

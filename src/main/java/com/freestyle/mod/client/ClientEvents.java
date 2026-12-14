@@ -79,6 +79,13 @@ public final class ClientEvents {
           Type.KEYSYM,
           86,
           "key.categories.freestyle");
+  public static final KeyMapping LEARN_CODEX =
+      new KeyMapping(
+          "key.freestyle.learn",
+          KeyConflictContext.IN_GAME,
+          Type.KEYSYM,
+          75,
+          "key.categories.freestyle");
   private static final Set<ResourceLocation> HIDDEN =
       Set.of(
           VanillaGuiOverlay.HOTBAR.id(),
@@ -177,6 +184,7 @@ public final class ClientEvents {
     e.register(SPEAK_DONE);
     e.register(SPELL_CAST);
     e.register(SPELL_VOICE);
+    e.register(LEARN_CODEX);
   }
 
   private static void setup(FMLClientSetupEvent e) {
@@ -222,6 +230,10 @@ public final class ClientEvents {
 
       while (SPELL_VOICE.consumeClick()) {
         LearningClient.startVoice();
+      }
+
+      while (LEARN_CODEX.consumeClick()) {
+        LearningClient.openScreen();
       }
 
       ClientBattle.duoKeys();

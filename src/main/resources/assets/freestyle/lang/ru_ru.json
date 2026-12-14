@@ -280,5 +280,6 @@
   "freestyle.premium.copy": "Скопировать ник",
   "freestyle.premium.copied": "Ник скопирован.",
   "key.freestyle.spell_cast": "Быстрый каст",
-  "key.freestyle.spell_voice": "Голосовое заклинание"
+  "key.freestyle.spell_voice": "Голосовое заклинание",
+  "key.freestyle.learn": "Кодекс обучения"
 }

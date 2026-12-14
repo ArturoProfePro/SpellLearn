@@ -170,5 +170,6 @@
   "freestyle.api.bad_premium": "der Premium-Key ist ungültig — öffne Premium und prüfe ihn",
   "freestyle.api.premium_down": "der VKM-Judge antwortet gerade nicht — versuch es später",
   "key.freestyle.spell_cast": "Schnellzauber",
-  "key.freestyle.spell_voice": "Sprachzauber"
+  "key.freestyle.spell_voice": "Sprachzauber",
+  "key.freestyle.learn": "Lernkodex"
 }
