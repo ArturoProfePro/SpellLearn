@@ -4,6 +4,7 @@ import com.freestyle.mod.audio.IeltsAudioPlayer;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsOfflineBank;
+import com.freestyle.mod.battle.IeltsStuckState;
 import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ public final class IeltsListeningScreen extends Screen {
   private int scroll;
   private int maxScroll;
   private boolean submitted;
+  private boolean resultSent;
   private int resultBand;
   private int correctCount;
   private Button playBtn;
@@ -142,8 +144,10 @@ public final class IeltsListeningScreen extends Screen {
     this.addRenderableWidget(this.submitBtn);
 
     this.addRenderableWidget(
-        Button.builder(Component.literal("Cancel"), b -> this.onClose())
-            .bounds(this.width - margin - 190, btnY, 64, 20)
+        Button.builder(
+                Component.literal(this.mobEntityId >= 0 ? "Forfeit (-HP)" : "Cancel"),
+                b -> this.onClose())
+            .bounds(this.width - margin - 208, btnY, 82, 20)
             .build());
 
     if (!this.submitted && this.player.hasAudio() && !this.player.isPlaying()) {
@@ -188,26 +192,38 @@ public final class IeltsListeningScreen extends Screen {
     }
 
     String summary = this.exam.title() + " · " + ok + "/" + qs.size() + " correct";
-    Net.toServer(
-        new Net.IeltsExamResult(
-            this.examId, this.mobEntityId, 2, this.resultBand, this.targetScore, false, summary));
+    this.resultSent = true;
+    if (this.minecraft != null && this.minecraft.getConnection() != null) {
+      Net.toServer(
+          new Net.IeltsExamResult(
+              this.examId, this.mobEntityId, 2, this.resultBand, this.targetScore, false, summary));
+    }
   }
 
   @Override
   public void removed() {
+    this.sendAbortOnce();
     this.player.close();
     super.removed();
   }
 
   @Override
   public void onClose() {
+    this.sendAbortOnce();
     this.player.close();
-    if (!this.submitted) {
+    super.onClose();
+  }
+
+  private void sendAbortOnce() {
+    if (!IeltsStuckState.needsAbort(this.resultSent)) {
+      return;
+    }
+    this.resultSent = true;
+    if (this.minecraft != null && this.minecraft.getConnection() != null) {
       Net.toServer(
           new Net.IeltsExamResult(
               this.examId, this.mobEntityId, 2, 0, this.targetScore, true, "cancelled"));
     }
-    super.onClose();
   }
 
   @Override

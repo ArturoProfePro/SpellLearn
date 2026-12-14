@@ -38,7 +38,7 @@ public final class JudgeConfig {
   static String premiumKey = "";
   static String premiumUrl = "https://app.vkmmods.com:8443/judge";
   static int timeoutFastS = 20;
-  static int timeoutS = 45;
+  static int timeoutS = 60;
   static String serverJudge = "rhythm";
   static boolean saveAudio = false;
 
@@ -201,7 +201,7 @@ public final class JudgeConfig {
     modelFast = or(p.getProperty("ai_model_fast"), "gemini-3.8-flash");
     modelAccurate = or(p.getProperty("ai_model_accurate"), "gemini-4-argon");
     timeoutFastS = seconds(p.getProperty("ai_timeout_fast_s"), 20);
-    timeoutS = seconds(p.getProperty("ai_timeout_s"), 45);
+    timeoutS = seconds(p.getProperty("ai_timeout_s"), 60);
     saveAudio = bool(p.getProperty("save_audio"), saveAudio);
     serverJudge = WorldSetup.mode(p.getProperty("judge", "rhythm").trim());
     groqKey = p.getProperty("groq_key", "").trim();
@@ -302,7 +302,7 @@ public final class JudgeConfig {
     try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
       p.store(
           w,
-          "Freestyle Battle server\njudge - judge of this server: fast | accurate | rhythm (players only choose their rap name)\nai_key - Gemini API key (aistudio.google.com/apikey); without any key the AI judge works as rhythm\ngroq_key - free Groq API key (console.groq.com/keys): when set, the FAST judge goes through Groq\n  (groq_whisper transcribes, groq_model judges the text); the accurate judge is Gemini only\nopencode_key - OpenCode Go API key (oc_sk_...): when set, the FAST judge goes to OpenCode Go\n  with opencode_model (default mimo-v2.6-flash), audio is sent inside the chat message\ncustom_url / custom_key / custom_model - your own chat-completions API (OpenRouter: https://openrouter.ai/api/v1):\n  when url and model are set, the FAST judge goes there instead of Groq and Gemini\n  OpenCode Go: set opencode_key (oc_sk_...) instead; opencode_model defaults to mimo-v2.6-flash\n  custom_audio=chat - the recording is sent inside the chat message (the model must accept audio);\n  custom_audio=whisper - it is transcribed first at custom_url/audio/transcriptions (model custom_whisper)\nproxy - HTTP proxy for all judge requests: host:port or login:password@host:port (SOCKS is not supported)\npremium_key - premium key from the mod author (VKM-...): both judges then go through the VKM server,\n  no other keys, custom API or VPN are needed\nsave_audio - save every player's received turn to config/freestyle-recordings/server (WAV)\nai_model_fast / ai_model_accurate - Gemini models; ai_timeout_fast_s / ai_timeout_s - their timeouts\nRestart the server after editing");
+          "Freestyle Battle server\njudge - judge of this server: fast | accurate | rhythm (players only choose their rap name)\nai_key - Gemini API key (aistudio.google.com/apikey); without any key the AI judge works as rhythm\ngroq_key - free Groq API key (console.groq.com/keys): when set, the FAST judge goes through Groq\n  (groq_whisper transcribes, groq_model judges the text); the accurate judge is Gemini only\nopencode_key - OpenCode Go API key (oc_sk_...): when set, audio is transcribed with opencode_model\n  (default mimo-v2.6-flash) and judged as text with deepseek-v4.1-flash\ncustom_url / custom_key / custom_model - your own chat-completions API (OpenRouter: https://openrouter.ai/api/v1):\n  when url and model are set, the FAST judge goes there instead of Groq and Gemini\n  OpenCode Go: set opencode_key (oc_sk_...) instead; opencode_model defaults to mimo-v2.6-flash\n  custom_audio=chat - the recording is sent inside the chat message (the model must accept audio);\n  custom_audio=whisper - it is transcribed first at custom_url/audio/transcriptions (model custom_whisper)\nproxy - HTTP proxy for all judge requests: host:port or login:password@host:port (SOCKS is not supported)\npremium_key - premium key from the mod author (VKM-...): both judges then go through the VKM server,\n  no other keys, custom API or VPN are needed\nsave_audio - save every player's received turn to config/freestyle-recordings/server (WAV)\nai_model_fast / ai_model_accurate - Gemini models; ai_timeout_fast_s / ai_timeout_s - their timeouts (accurate default 60 s)\nRestart the server after editing");
     } catch (Exception var7) {
     }
   }

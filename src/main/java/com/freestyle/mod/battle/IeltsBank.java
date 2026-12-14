@@ -18,7 +18,7 @@ import java.util.Random;
 public final class IeltsBank {
   public static final String VERSE_KEY_PREFIX = "ielts.";
   private static final String RESOURCE = "/assets/freestyle/ielts/prompts_en.json";
-  private static final int RECENT_KEEP = 12;
+  private static final int RECENT_KEEP = 8;
   private static Map<Integer, List<IeltsBank.Prompt>> byTier;
 
   private IeltsBank() {}
@@ -70,6 +70,23 @@ public final class IeltsBank {
     return list == null ? List.of() : list;
   }
 
+  public static synchronized boolean hasPromptId(String id) {
+    if (id == null || id.isBlank()) {
+      return false;
+    }
+    if (byTier == null) {
+      byTier = load();
+    }
+    for (List<IeltsBank.Prompt> prompts : byTier.values()) {
+      for (IeltsBank.Prompt prompt : prompts) {
+        if (prompt.id().equals(id)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   public static IeltsBank.Prompt pick(int tier, Random rng, List<String> recentIds) {
     return pickForPlan(tier, List.of(), rng, recentIds);
   }
@@ -97,7 +114,18 @@ public final class IeltsBank {
         }
       }
     }
-    List<IeltsBank.Prompt> candidates = preferred.isEmpty() ? baseCandidates : preferred;
+    List<IeltsBank.Prompt> candidates;
+    if (preferred.isEmpty()) {
+      candidates = baseCandidates;
+    } else {
+      List<IeltsBank.Prompt> nonPreferred = new ArrayList<>(baseCandidates);
+      nonPreferred.removeAll(preferred);
+      // Keep the daily plan as a soft preference, not a hard replay of the same 4 questions.
+      candidates =
+          preferred.size() <= 1 || nonPreferred.isEmpty() || rng.nextFloat() < 0.5F
+              ? preferred
+              : nonPreferred;
+    }
     IeltsBank.Prompt chosen = candidates.get(rng.nextInt(candidates.size()));
     if (recentIds != null) {
       recentIds.remove(chosen.id());

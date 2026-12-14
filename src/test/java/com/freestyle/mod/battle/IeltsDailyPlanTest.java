@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -24,7 +25,17 @@ final class IeltsDailyPlanTest {
     assertEquals("2026-12-29", all.get(all.size() - 1).isoDate());
     for (IeltsDailyPlan.DayPlan day : all) {
       assertFalse(day.title().isBlank(), "Blank title for " + day.isoDate());
+      assertFalse(day.focus().isBlank(), "Blank focus for " + day.isoDate());
       assertFalse(day.writingPromptId().isBlank(), "Blank promptId for " + day.isoDate());
+      assertFalse(day.speakingIds().isEmpty(), "No speaking prompts for " + day.isoDate());
+      assertEquals(
+          day.speakingIds().size(),
+          new HashSet<>(day.speakingIds()).size(),
+          "Duplicate speaking prompt on " + day.isoDate());
+      assertTrue(day.speakingGoal() >= 0, "Negative speaking goal on " + day.isoDate());
+      assertTrue(day.readingGoal() >= 0, "Negative reading goal on " + day.isoDate());
+      assertTrue(day.listeningGoal() >= 0, "Negative listening goal on " + day.isoDate());
+      assertTrue(day.writingGoal() >= 0, "Negative writing goal on " + day.isoDate());
       assertTrue(
           IeltsOfflineBank.indexOfWritingId(day.writingPromptId()) >= 0,
           "Missing writingPromptId: " + day.writingPromptId());
@@ -64,6 +75,41 @@ final class IeltsDailyPlanTest {
 
     assertTrue(IeltsDailyPlan.isComplete(plan, done));
     assertNull(IeltsDailyPlan.nextNeededSkill(plan, done, rng));
+  }
+
+  @Test
+  void goalForAndFormatProgressCoverEmptyPartialAndOverQuota() {
+    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.forDate(LocalDate.of(2026, 12, 12));
+    Map<IeltsSkill, Integer> done = new EnumMap<>(IeltsSkill.class);
+
+    assertEquals(2, IeltsDailyPlan.goalFor(plan, IeltsSkill.SPEAKING));
+    assertEquals(1, IeltsDailyPlan.goalFor(plan, IeltsSkill.READING));
+    assertEquals(1, IeltsDailyPlan.goalFor(plan, IeltsSkill.LISTENING));
+    assertEquals(1, IeltsDailyPlan.goalFor(plan, IeltsSkill.WRITING));
+    assertEquals(0, IeltsDailyPlan.goalFor(null, IeltsSkill.SPEAKING));
+    assertEquals(0, IeltsDailyPlan.goalFor(plan, null));
+
+    assertEquals("S 0/2 | R 0/1 | L 0/1 | W 0/1", IeltsDailyPlan.formatProgress(plan, done));
+    done.put(IeltsSkill.SPEAKING, 1);
+    done.put(IeltsSkill.LISTENING, 3);
+    assertEquals("S 1/2 | R 0/1 | L 3/1 | W 0/1", IeltsDailyPlan.formatProgress(plan, done));
+    assertEquals("S 0/2 | R 0/1 | L 0/1 | W 0/1", IeltsDailyPlan.formatProgress(plan, null));
+  }
+
+  @Test
+  void isCompleteHandlesNullMissingAndOverQuota() {
+    IeltsDailyPlan.DayPlan plan = IeltsDailyPlan.forDate(LocalDate.of(2026, 12, 12));
+    assertFalse(IeltsDailyPlan.isComplete(plan, null));
+    assertFalse(IeltsDailyPlan.isComplete(null, new EnumMap<>(IeltsSkill.class)));
+
+    Map<IeltsSkill, Integer> done = new EnumMap<>(IeltsSkill.class);
+    done.put(IeltsSkill.SPEAKING, 2);
+    done.put(IeltsSkill.READING, 1);
+    done.put(IeltsSkill.LISTENING, 5);
+    assertFalse(IeltsDailyPlan.isComplete(plan, done));
+
+    done.put(IeltsSkill.WRITING, 1);
+    assertTrue(IeltsDailyPlan.isComplete(plan, done));
   }
 
   @Test

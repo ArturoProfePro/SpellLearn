@@ -36,6 +36,26 @@ class WavTest {
   }
 
   @Test
+  void trimSilenceKeepsSmallPadAndReturnsStartOffset() {
+    byte[] pcm = new byte[Wav.BYTES_PER_SECOND];
+    int firstVoiced = Wav.BYTES_PER_SECOND * 4 / 10;
+    int lastVoiced = Wav.BYTES_PER_SECOND * 6 / 10;
+
+    Wav.Trim trim = Wav.trimSilence(pcm, firstVoiced, lastVoiced);
+
+    assertEquals(firstVoiced - 9600, trim.fromByte());
+    assertEquals(lastVoiced + 9600 - trim.fromByte(), trim.pcm().length);
+  }
+
+  @Test
+  void trimSilenceLeavesUnvoicedOrTinyTakesAlone() {
+    byte[] pcm = new byte[4000];
+
+    assertArrayEquals(pcm, Wav.trimSilence(pcm, -1, -1).pcm());
+    assertArrayEquals(pcm, Wav.trimSilence(pcm, 100, 200).pcm());
+  }
+
+  @Test
   void normalizePcmBoostsQuietSpeechAndIgnoresNearSilence() {
     byte[] quiet = new byte[4];
     ByteBuffer.wrap(quiet)

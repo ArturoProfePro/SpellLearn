@@ -16,7 +16,12 @@
               "look like, and how do",
               "you cope with busy days?"
             ],
-            "targets": ["routine", "cope", "balance", "focus"]
+            "targets": [
+              "routine",
+              "cope",
+              "balance",
+              "focus"
+            ]
           }
         ]
       },
@@ -35,7 +40,12 @@
               "you enjoy, and do you",
               "mingle with friends?"
             ],
-            "targets": ["hobby", "mingle", "relax", "enjoy"]
+            "targets": [
+              "hobby",
+              "mingle",
+              "relax",
+              "enjoy"
+            ]
           }
         ]
       },
@@ -54,7 +64,12 @@
               "focus, and does your",
               "taste ever expire?"
             ],
-            "targets": ["music", "mood", "expire", "daily"]
+            "targets": [
+              "music",
+              "mood",
+              "expire",
+              "daily"
+            ]
           }
         ]
       },
@@ -73,7 +88,12 @@
               "and would you settle",
               "there in the future?"
             ],
-            "targets": ["city", "settle", "modern", "crowd"]
+            "targets": [
+              "city",
+              "settle",
+              "modern",
+              "crowd"
+            ]
           }
         ]
       },
@@ -92,7 +112,132 @@
               "and what makes new",
               "habits sprout fast?"
             ],
-            "targets": ["habit", "sprout", "energy", "diet"]
+            "targets": [
+              "habit",
+              "sprout",
+              "energy",
+              "diet"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_weather",
+        "topic": "Weather & Seasons",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about weather.",
+        "passLine": "Clear answer! Band 5.5 cleared.",
+        "failLine": "More detail needed for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Weather.",
+              "What is the weather like",
+              "in your hometown, and",
+              "which season do you prefer?"
+            ],
+            "targets": [
+              "weather",
+              "season",
+              "forecast",
+              "mood"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_transport",
+        "topic": "Transport & Commute",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about getting around.",
+        "passLine": "Clear answer! Band 5.5 cleared.",
+        "failLine": "More detail needed for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Transport.",
+              "How do you usually travel",
+              "around your city, and",
+              "what is your commute like?"
+            ],
+            "targets": [
+              "commute",
+              "traffic",
+              "prefer",
+              "convenient"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_movies",
+        "topic": "Films & TV",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about films and series.",
+        "passLine": "Clear answer! Band 5.5 cleared.",
+        "failLine": "More detail needed for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Films.",
+              "How often do you watch",
+              "films or series, and",
+              "do you prefer cinema or streaming?"
+            ],
+            "targets": [
+              "cinema",
+              "streaming",
+              "genre",
+              "prefer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_reading",
+        "topic": "Books & Reading",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about reading.",
+        "passLine": "Clear answer! Band 5.5 cleared.",
+        "failLine": "More detail needed for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Reading.",
+              "Do you read in your",
+              "free time, and do you",
+              "prefer paper books or e-books?"
+            ],
+            "targets": [
+              "novel",
+              "digital",
+              "habit",
+              "useful"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_sport",
+        "topic": "Sport & Exercise",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about sport.",
+        "passLine": "Clear answer! Band 5.5 cleared.",
+        "failLine": "More detail needed for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Sport.",
+              "Do you play any sports,",
+              "how often do you exercise,",
+              "and what would you like to try?"
+            ],
+            "targets": [
+              "exercise",
+              "fitness",
+              "popular",
+              "try"
+            ]
           }
         ]
       }
@@ -113,7 +258,14 @@
               "university degrees, and",
               "does it guarantee jobs?"
             ],
-            "targets": ["degree", "sought", "career", "skill", "however", "benefit"]
+            "targets": [
+              "degree",
+              "sought",
+              "career",
+              "skill",
+              "however",
+              "benefit"
+            ]
           }
         ]
       },
@@ -132,7 +284,14 @@
               "on natural flair, or on",
               "daily discipline too?"
             ],
-            "targets": ["flair", "entirely", "talent", "practice", "moreover", "create"]
+            "targets": [
+              "flair",
+              "entirely",
+              "talent",
+              "practice",
+              "moreover",
+              "create"
+            ]
           }
         ]
       },
@@ -151,7 +310,14 @@
               "spout opinions online",
               "instead of in person?"
             ],
-            "targets": ["online", "rant", "spout", "opinion", "impact", "instance"]
+            "targets": [
+              "online",
+              "rant",
+              "spout",
+              "opinion",
+              "impact",
+              "instance"
+            ]
           }
         ]
       },
@@ -170,7 +336,14 @@
               "clutter when stress",
               "makes your mind numb?"
             ],
-            "targets": ["clutter", "numb", "pressure", "sleep", "overall", "crucial"]
+            "targets": [
+              "clutter",
+              "numb",
+              "pressure",
+              "sleep",
+              "overall",
+              "crucial"
+            ]
           }
         ]
       },
@@ -189,7 +362,144 @@
               "to manage budgets and",
               "deduct wasted costs?"
             ],
-            "targets": ["budget", "deduct", "value", "future", "doubt", "smart"]
+            "targets": [
+              "budget",
+              "deduct",
+              "value",
+              "future",
+              "doubt",
+              "smart"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_travel",
+        "topic": "Travel & Holidays",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: a deeper look at travel.",
+        "passLine": "Good detail! Band 6.0 passed.",
+        "failLine": "Push your answer further for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Travel.",
+              "What kind of holidays",
+              "do you enjoy, and do you",
+              "plan trips or go spontaneously?"
+            ],
+            "targets": [
+              "destination",
+              "itinerary",
+              "spontaneous",
+              "culture",
+              "however",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_environment",
+        "topic": "Environment & Recycling",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: let's discuss the environment.",
+        "passLine": "Good detail! Band 6.0 passed.",
+        "failLine": "Push your answer further for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Environment.",
+              "What do you do to reduce",
+              "waste, and is recycling",
+              "common where you live?"
+            ],
+            "targets": [
+              "recycle",
+              "waste",
+              "climate",
+              "concern",
+              "sustainable",
+              "moreover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_advertising",
+        "topic": "Advertising & Shopping",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: let's talk about advertising.",
+        "passLine": "Good detail! Band 6.0 passed.",
+        "failLine": "Push your answer further for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Advertising.",
+              "Do adverts influence what",
+              "you buy, and do you trust",
+              "online reviews?"
+            ],
+            "targets": [
+              "advert",
+              "influence",
+              "review",
+              "trust",
+              "limit",
+              "however"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_online_learning",
+        "topic": "Online Learning",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: let's discuss online learning.",
+        "passLine": "Good detail! Band 6.0 passed.",
+        "failLine": "Push your answer further for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Online Learning.",
+              "Have you taken an online",
+              "course, and what makes",
+              "online lessons difficult?"
+            ],
+            "targets": [
+              "online",
+              "course",
+              "advantage",
+              "difficult",
+              "recommend",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1_festivals",
+        "topic": "Festivals & Culture",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: let's talk about festivals.",
+        "passLine": "Good detail! Band 6.0 passed.",
+        "failLine": "Push your answer further for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Festivals.",
+              "What festival matters most",
+              "in your country, and do",
+              "young people still care?"
+            ],
+            "targets": [
+              "festival",
+              "tradition",
+              "celebrate",
+              "commercial",
+              "culture",
+              "moreover"
+            ]
           }
         ]
       }
@@ -210,7 +520,14 @@
               "- Why it felt tough",
               "- How you avoided stutter"
             ],
-            "targets": ["acquire", "stutter", "cope", "practice", "daily", "progress"]
+            "targets": [
+              "acquire",
+              "stutter",
+              "cope",
+              "practice",
+              "daily",
+              "progress"
+            ]
           },
           {
             "lines": [
@@ -219,7 +536,14 @@
               "- What naysayer you ignored",
               "- Why it mattered overall"
             ],
-            "targets": ["naysayer", "however", "result", "retain", "effort", "overall"]
+            "targets": [
+              "naysayer",
+              "however",
+              "result",
+              "retain",
+              "effort",
+              "overall"
+            ]
           }
         ]
       },
@@ -238,7 +562,14 @@
               "- Who you'd mingle with",
               "- What stands out most"
             ],
-            "targets": ["travel", "mingle", "culture", "unique", "scope", "explore"]
+            "targets": [
+              "travel",
+              "mingle",
+              "culture",
+              "unique",
+              "scope",
+              "explore"
+            ]
           },
           {
             "lines": [
@@ -247,7 +578,14 @@
               "- Why you sought this trip",
               "- How long you'd stay"
             ],
-            "targets": ["sought", "season", "instance", "balance", "budget", "benefit"]
+            "targets": [
+              "sought",
+              "season",
+              "instance",
+              "balance",
+              "budget",
+              "benefit"
+            ]
           }
         ]
       },
@@ -266,7 +604,14 @@
               "- Why not a burly bully",
               "- How they inspired you"
             ],
-            "targets": ["burly", "inspire", "mentor", "patient", "respect", "support"]
+            "targets": [
+              "burly",
+              "inspire",
+              "mentor",
+              "patient",
+              "respect",
+              "support"
+            ]
           },
           {
             "lines": [
@@ -275,7 +620,14 @@
               "- One lesson you retained",
               "- Your opinion today"
             ],
-            "targets": ["strife", "retain", "moreover", "example", "honest", "future"]
+            "targets": [
+              "strife",
+              "retain",
+              "moreover",
+              "example",
+              "honest",
+              "future"
+            ]
           }
         ]
       },
@@ -294,7 +646,14 @@
               "- Why chaos did conspire",
               "- How you stayed calm"
             ],
-            "targets": ["conspire", "stress", "clutter", "plan", "method", "focus"]
+            "targets": [
+              "conspire",
+              "stress",
+              "clutter",
+              "plan",
+              "method",
+              "focus"
+            ]
           },
           {
             "lines": [
@@ -303,7 +662,14 @@
               "- Before time could expire",
               "- What changed afterwards"
             ],
-            "targets": ["expire", "settle", "sustain", "crucial", "growth", "impact"]
+            "targets": [
+              "expire",
+              "settle",
+              "sustain",
+              "crucial",
+              "growth",
+              "impact"
+            ]
           }
         ]
       },
@@ -322,7 +688,14 @@
               "- How it extends scope",
               "- Why people rely on it"
             ],
-            "targets": ["device", "scope", "remote", "study", "fast", "useful"]
+            "targets": [
+              "device",
+              "scope",
+              "remote",
+              "study",
+              "fast",
+              "useful"
+            ]
           },
           {
             "lines": [
@@ -331,7 +704,224 @@
               "- How to balance screen",
               "- Will it replace books?"
             ],
-            "targets": ["doubt", "balance", "entirely", "decline", "however", "future"]
+            "targets": [
+              "doubt",
+              "balance",
+              "entirely",
+              "decline",
+              "however",
+              "future"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_journey",
+        "topic": "A Memorable Journey",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: tell me about a journey.",
+        "passLine": "Strong story! Band 6.5 cleared.",
+        "failLine": "Develop the cue card for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: A Journey.",
+              "- Where you went",
+              "- Who was with you",
+              "- What happened and why it mattered"
+            ],
+            "targets": [
+              "journey",
+              "destination",
+              "companion",
+              "memorable",
+              "unexpected",
+              "overall"
+            ]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Do people travel more now?",
+              "- What makes a trip stressful?",
+              "- Alone or with others?"
+            ],
+            "targets": [
+              "stressful",
+              "alone",
+              "flexible",
+              "however",
+              "experience",
+              "recommend"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_decision",
+        "topic": "An Important Decision",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: describe a big decision.",
+        "passLine": "Strong story! Band 6.5 cleared.",
+        "failLine": "Develop the cue card for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: A Decision.",
+              "- What you decided",
+              "- Why it was difficult",
+              "- What happened afterwards"
+            ],
+            "targets": [
+              "decision",
+              "consequence",
+              "advice",
+              "hesitate",
+              "regret",
+              "eventually"
+            ]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Do young people decide too fast?",
+              "- Should parents guide choices?",
+              "- How can people decide better?"
+            ],
+            "targets": [
+              "independent",
+              "guidance",
+              "choice",
+              "however",
+              "mature",
+              "outcome"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_memory",
+        "topic": "A Childhood Memory",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: share a childhood memory.",
+        "passLine": "Strong story! Band 6.5 cleared.",
+        "failLine": "Develop the cue card for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: A Memory.",
+              "- When it happened",
+              "- Where you were",
+              "- Who was there and why you remember"
+            ],
+            "targets": [
+              "childhood",
+              "vivid",
+              "remember",
+              "joyful",
+              "incident",
+              "overall"
+            ]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Why do memories stay vivid?",
+              "- Do photos help us remember?",
+              "- Is childhood the happiest time?"
+            ],
+            "targets": [
+              "memory",
+              "photograph",
+              "nostalgia",
+              "however",
+              "accurate",
+              "past"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_app",
+        "topic": "A Useful App",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: describe an app you use.",
+        "passLine": "Strong story! Band 6.5 cleared.",
+        "failLine": "Develop the cue card for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: An App.",
+              "- What it does",
+              "- When you started using it",
+              "- How it helps and what to improve"
+            ],
+            "targets": [
+              "app",
+              "feature",
+              "convenient",
+              "rely",
+              "improve",
+              "daily"
+            ]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Are we too dependent on apps?",
+              "- Should apps collect personal data?",
+              "- What app would you invent?"
+            ],
+            "targets": [
+              "dependent",
+              "data",
+              "privacy",
+              "however",
+              "invent",
+              "useful"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_outdoor",
+        "topic": "An Outdoor Activity",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: describe an outdoor activity.",
+        "passLine": "Strong story! Band 6.5 cleared.",
+        "failLine": "Develop the cue card for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Outdoors.",
+              "- What the activity is",
+              "- Where you do it",
+              "- Who you do it with and why"
+            ],
+            "targets": [
+              "outdoor",
+              "activity",
+              "fresh",
+              "scenery",
+              "relax",
+              "overall"
+            ]
+          },
+          {
+            "lines": [
+              "Part 2 Follow-up:",
+              "- Why do children stay indoors?",
+              "- Are outdoor sports safer?",
+              "- How can cities encourage activity?"
+            ],
+            "targets": [
+              "screen",
+              "safety",
+              "encourage",
+              "however",
+              "public",
+              "health"
+            ]
           }
         ]
       }
@@ -352,7 +942,14 @@
               "replace human jobs, or",
               "expand career scope?"
             ],
-            "targets": ["entirely", "scope", "replace", "skill", "however", "future"]
+            "targets": [
+              "entirely",
+              "scope",
+              "replace",
+              "skill",
+              "however",
+              "future"
+            ]
           },
           {
             "lines": [
@@ -361,7 +958,14 @@
               "help workers adapt and",
               "cope with rapid shifts?"
             ],
-            "targets": ["cope", "acquire", "policy", "retrain", "moreover", "society"]
+            "targets": [
+              "cope",
+              "acquire",
+              "policy",
+              "retrain",
+              "moreover",
+              "society"
+            ]
           }
         ]
       },
@@ -380,7 +984,14 @@
               "for higher pay, or also",
               "to mingle & grow?"
             ],
-            "targets": ["sought", "mingle", "benefit", "society", "career", "crucial"]
+            "targets": [
+              "sought",
+              "mingle",
+              "benefit",
+              "society",
+              "career",
+              "crucial"
+            ]
           },
           {
             "lines": [
@@ -389,7 +1000,14 @@
               "value if candidates lack",
               "practical experience?"
             ],
-            "targets": ["deduct", "practice", "instance", "balance", "hire", "overall"]
+            "targets": [
+              "deduct",
+              "practice",
+              "instance",
+              "balance",
+              "hire",
+              "overall"
+            ]
           }
         ]
       },
@@ -408,7 +1026,14 @@
               "squalor sprout when cities",
               "grow too quickly?"
             ],
-            "targets": ["slum", "squalor", "sprout", "housing", "crowd", "impact"]
+            "targets": [
+              "slum",
+              "squalor",
+              "sprout",
+              "housing",
+              "crowd",
+              "impact"
+            ]
           },
           {
             "lines": [
@@ -417,7 +1042,14 @@
               "this strife with public",
               "transport & funding?"
             ],
-            "targets": ["settle", "strife", "funding", "sustain", "policy", "reform"]
+            "targets": [
+              "settle",
+              "strife",
+              "funding",
+              "sustain",
+              "policy",
+              "reform"
+            ]
           }
         ]
       },
@@ -436,7 +1068,14 @@
               "innate flair, or does",
               "every doubt vanish?"
             ],
-            "targets": ["flair", "doubt", "talent", "practice", "however", "skill"]
+            "targets": [
+              "flair",
+              "doubt",
+              "talent",
+              "practice",
+              "however",
+              "skill"
+            ]
           },
           {
             "lines": [
@@ -445,7 +1084,14 @@
               "claim digital tools make",
               "creativity decline?"
             ],
-            "targets": ["naysayer", "decline", "create", "effort", "moreover", "impact"]
+            "targets": [
+              "naysayer",
+              "decline",
+              "create",
+              "effort",
+              "moreover",
+              "impact"
+            ]
           }
         ]
       },
@@ -464,7 +1110,14 @@
               "a political slant or",
               "spout viral outrage?"
             ],
-            "targets": ["slant", "spout", "media", "public", "trust", "decline"]
+            "targets": [
+              "slant",
+              "spout",
+              "media",
+              "public",
+              "trust",
+              "decline"
+            ]
           },
           {
             "lines": [
@@ -473,7 +1126,224 @@
               "online clutter and verify",
               "sources without fail?"
             ],
-            "targets": ["clutter", "verify", "source", "crucial", "instance", "overall"]
+            "targets": [
+              "clutter",
+              "verify",
+              "source",
+              "crucial",
+              "instance",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_climate_growth",
+        "topic": "Climate vs Growth",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3 Discussion: climate and growth.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "More precision needed for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Climate & Growth.",
+              "Can developing countries",
+              "grow without raising",
+              "emissions, and who should pay?"
+            ],
+            "targets": [
+              "emission",
+              "develop",
+              "damage",
+              "realistic",
+              "individual",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Should rich nations fund",
+              "climate adaptation, and is",
+              "individual action enough?"
+            ],
+            "targets": [
+              "fund",
+              "adaptation",
+              "rich",
+              "individual",
+              "action",
+              "moreover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_privacy_safety",
+        "topic": "Privacy vs Safety",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3 Discussion: privacy and safety.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "More precision needed for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Privacy & Safety.",
+              "How much surveillance",
+              "is acceptable in public,",
+              "and do people trade privacy?"
+            ],
+            "targets": [
+              "surveillance",
+              "privacy",
+              "convenience",
+              "data",
+              "acceptable",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Should companies sell",
+              "personal data, and can",
+              "safety exist without surveillance?"
+            ],
+            "targets": [
+              "company",
+              "personal",
+              "sell",
+              "safety",
+              "exist",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_education_access",
+        "topic": "Education Access",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3 Discussion: access to education.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "More precision needed for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Education Access.",
+              "Should university be free,",
+              "and what barriers do",
+              "poorer students still face?"
+            ],
+            "targets": [
+              "tuition",
+              "barrier",
+              "access",
+              "online",
+              "privilege",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Are online courses closing",
+              "the gap, and is education",
+              "a right or a privilege?"
+            ],
+            "targets": [
+              "online",
+              "gap",
+              "right",
+              "privilege",
+              "equal",
+              "moreover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_remote_work",
+        "topic": "Remote Work",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3 Discussion: remote work.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "More precision needed for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Remote Work.",
+              "Is remote work good for",
+              "productivity, and should",
+              "companies force a return?"
+            ],
+            "targets": [
+              "remote",
+              "productivity",
+              "office",
+              "flexibility",
+              "benefit",
+              "overall"
+            ]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "How does remote work",
+              "affect cities, and who",
+              "benefits most?"
+            ],
+            "targets": [
+              "city",
+              "benefit",
+              "worker",
+              "flexibility",
+              "office",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_consumerism",
+        "topic": "Consumerism",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3 Discussion: consumerism.",
+        "passLine": "Balanced analysis! Band 7.0 granted.",
+        "failLine": "More precision needed for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3: Consumerism.",
+              "Why do people buy more",
+              "than they need, and can",
+              "minimalism solve overconsumption?"
+            ],
+            "targets": [
+              "consumer",
+              "advertising",
+              "need",
+              "minimalism",
+              "fashion",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Part 3 Follow-up:",
+              "Does advertising create",
+              "false needs, and should",
+              "fast fashion be limited?"
+            ],
+            "targets": [
+              "false",
+              "need",
+              "fashion",
+              "limit",
+              "government",
+              "however"
+            ]
           }
         ]
       }
@@ -494,7 +1364,14 @@
               "science over arts, or",
               "keep funding balanced?"
             ],
-            "targets": ["funding", "balance", "science", "culture", "priority", "however"]
+            "targets": [
+              "funding",
+              "balance",
+              "science",
+              "culture",
+              "priority",
+              "however"
+            ]
           },
           {
             "lines": [
@@ -503,7 +1380,14 @@
               "deduct arts grants in",
               "times of economic strife."
             ],
-            "targets": ["naysayer", "deduct", "strife", "budget", "moreover", "value"]
+            "targets": [
+              "naysayer",
+              "deduct",
+              "strife",
+              "budget",
+              "moreover",
+              "value"
+            ]
           },
           {
             "lines": [
@@ -512,7 +1396,14 @@
               "creativity goes numb in",
               "a purely STEM society?"
             ],
-            "targets": ["numb", "society", "sustain", "entirely", "overall", "impact"]
+            "targets": [
+              "numb",
+              "society",
+              "sustain",
+              "entirely",
+              "overall",
+              "impact"
+            ]
           }
         ]
       },
@@ -531,7 +1422,14 @@
               "their scope, even if",
               "privacy laws expire?"
             ],
-            "targets": ["privacy", "scope", "expire", "safety", "public", "debate"]
+            "targets": [
+              "privacy",
+              "scope",
+              "expire",
+              "safety",
+              "public",
+              "debate"
+            ]
           },
           {
             "lines": [
@@ -540,7 +1438,14 @@
               "conspire to silence",
               "critical slant & speech?"
             ],
-            "targets": ["conspire", "slant", "control", "law", "however", "risk"]
+            "targets": [
+              "conspire",
+              "slant",
+              "control",
+              "law",
+              "however",
+              "risk"
+            ]
           },
           {
             "lines": [
@@ -549,7 +1454,14 @@
               "security and freedom",
               "beyond a shadow of doubt?"
             ],
-            "targets": ["settle", "doubt", "policy", "trust", "crucial", "balance"]
+            "targets": [
+              "settle",
+              "doubt",
+              "policy",
+              "trust",
+              "crucial",
+              "balance"
+            ]
           }
         ]
       },
@@ -568,7 +1480,14 @@
               "growth without ignoring",
               "climate policy goals?"
             ],
-            "targets": ["sustain", "policy", "growth", "energy", "carbon", "crucial"]
+            "targets": [
+              "sustain",
+              "policy",
+              "growth",
+              "energy",
+              "carbon",
+              "crucial"
+            ]
           },
           {
             "lines": [
@@ -577,7 +1496,14 @@
               "cope worst when floods",
               "and heatwaves strike."
             ],
-            "targets": ["slum", "cope", "impact", "squalor", "moreover", "unfair"]
+            "targets": [
+              "slum",
+              "cope",
+              "impact",
+              "squalor",
+              "moreover",
+              "unfair"
+            ]
           },
           {
             "lines": [
@@ -586,7 +1512,14 @@
               "faster without causing",
               "social strife or panic?"
             ],
-            "targets": ["sprout", "strife", "funding", "global", "instance", "overall"]
+            "targets": [
+              "sprout",
+              "strife",
+              "funding",
+              "global",
+              "instance",
+              "overall"
+            ]
           }
         ]
       },
@@ -605,7 +1538,14 @@
               "remote study, yet gaps",
               "in quality still persist?"
             ],
-            "targets": ["sought", "remote", "access", "quality", "society", "gap"]
+            "targets": [
+              "sought",
+              "remote",
+              "access",
+              "quality",
+              "society",
+              "gap"
+            ]
           },
           {
             "lines": [
@@ -614,7 +1554,14 @@
               "of mentorship conspire",
               "to limit talent early?"
             ],
-            "targets": ["conspire", "talent", "acquire", "mentor", "however", "budget"]
+            "targets": [
+              "conspire",
+              "talent",
+              "acquire",
+              "mentor",
+              "however",
+              "budget"
+            ]
           },
           {
             "lines": [
@@ -623,7 +1570,14 @@
               "would retain teachers",
               "and uplift whole regions?"
             ],
-            "targets": ["reform", "retain", "funding", "benefit", "sustain", "overall"]
+            "targets": [
+              "reform",
+              "retain",
+              "funding",
+              "benefit",
+              "sustain",
+              "overall"
+            ]
           }
         ]
       },
@@ -642,7 +1596,14 @@
               "basic income settle",
               "public fear of job loss?"
             ],
-            "targets": ["settle", "future", "income", "work", "impact", "society"]
+            "targets": [
+              "settle",
+              "future",
+              "income",
+              "work",
+              "impact",
+              "society"
+            ]
           },
           {
             "lines": [
@@ -651,7 +1612,14 @@
               "money could deduct work",
               "drive and slow progress."
             ],
-            "targets": ["rant", "deduct", "effort", "doubt", "however", "budget"]
+            "targets": [
+              "rant",
+              "deduct",
+              "effort",
+              "doubt",
+              "however",
+              "budget"
+            ]
           },
           {
             "lines": [
@@ -660,7 +1628,304 @@
               "purpose when routine",
               "tasks run on autopilot?"
             ],
-            "targets": ["retain", "skill", "cope", "balance", "crucial", "overall"]
+            "targets": [
+              "retain",
+              "skill",
+              "cope",
+              "balance",
+              "crucial",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_ai_ethics",
+        "topic": "AI Ethics",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: AI ethics.",
+        "passLine": "Exceptional argument! Band 7.5.",
+        "failLine": "Warden denies Band 7.5. Precision needed.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): AI Ethics.",
+              "Who is responsible when",
+              "an AI system causes harm,",
+              "and can firms self-regulate?"
+            ],
+            "targets": [
+              "responsible",
+              "harm",
+              "regulate",
+              "system",
+              "trust",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Decisions.",
+              "Should AI make medical",
+              "decisions, and how do we",
+              "protect jobs without stalling?"
+            ],
+            "targets": [
+              "medical",
+              "decision",
+              "protect",
+              "progress",
+              "oversight",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Control.",
+              "Is human oversight possible",
+              "at scale, and what principle",
+              "should guide AI development?"
+            ],
+            "targets": [
+              "oversight",
+              "scale",
+              "principle",
+              "guide",
+              "development",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_gene_editing",
+        "topic": "Gene Editing",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: gene editing.",
+        "passLine": "Exceptional argument! Band 7.5.",
+        "failLine": "Warden denies Band 7.5. Precision needed.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Genes.",
+              "Should parents edit their",
+              "children's genes, and where",
+              "is therapy vs enhancement?"
+            ],
+            "targets": [
+              "gene",
+              "parent",
+              "therapy",
+              "enhancement",
+              "boundary",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Access.",
+              "Who will afford gene",
+              "therapy, and can regulation",
+              "keep pace with science?"
+            ],
+            "targets": [
+              "afford",
+              "therapy",
+              "regulation",
+              "science",
+              "access",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Society.",
+              "What are the long-term",
+              "risks, and should there",
+              "be a global ban?"
+            ],
+            "targets": [
+              "future",
+              "risk",
+              "global",
+              "ban",
+              "society",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_surveillance",
+        "topic": "Surveillance & Freedom",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: surveillance and freedom.",
+        "passLine": "Exceptional argument! Band 7.5.",
+        "failLine": "Warden denies Band 7.5. Precision needed.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Surveillance.",
+              "Is mass surveillance ever",
+              "justified, and how much",
+              "freedom should people trade?"
+            ],
+            "targets": [
+              "surveillance",
+              "justified",
+              "freedom",
+              "trade",
+              "security",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Encryption.",
+              "Should encryption be",
+              "weakened for investigations,",
+              "and can agencies be trusted?"
+            ],
+            "targets": [
+              "encryption",
+              "investigation",
+              "agency",
+              "trust",
+              "weaken",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Safeguards.",
+              "What safeguards prevent",
+              "abuse, and is privacy",
+              "a luxury or a right?"
+            ],
+            "targets": [
+              "safeguard",
+              "abuse",
+              "privacy",
+              "luxury",
+              "right",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_nuclear",
+        "topic": "Nuclear Energy",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: nuclear energy.",
+        "passLine": "Exceptional argument! Band 7.5.",
+        "failLine": "Warden denies Band 7.5. Precision needed.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Nuclear.",
+              "Can nuclear power solve",
+              "the climate crisis, and",
+              "how should waste be handled?"
+            ],
+            "targets": [
+              "nuclear",
+              "climate",
+              "crisis",
+              "waste",
+              "handle",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Fear.",
+              "Is public fear of nuclear",
+              "rational, and should",
+              "private firms build reactors?"
+            ],
+            "targets": [
+              "public",
+              "fear",
+              "rational",
+              "private",
+              "reactor",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Future.",
+              "What role should nuclear",
+              "play by 2050, and how",
+              "can safety be guaranteed?"
+            ],
+            "targets": [
+              "role",
+              "future",
+              "safety",
+              "guarantee",
+              "energy",
+              "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3_space_colony",
+        "topic": "Space Colonisation",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Boss Exam Part 3: space colonisation.",
+        "passLine": "Exceptional argument! Band 7.5.",
+        "failLine": "Warden denies Band 7.5. Precision needed.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss P3 (1/3): Space.",
+              "Should humanity invest",
+              "in colonising Mars, and",
+              "what ethical issues arise?"
+            ],
+            "targets": [
+              "invest",
+              "colonise",
+              "ethical",
+              "issue",
+              "humanity",
+              "however"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (2/3): Governance.",
+              "Who should govern space",
+              "colonies, and can space",
+              "tourism be sustainable?"
+            ],
+            "targets": [
+              "govern",
+              "colony",
+              "tourism",
+              "sustainable",
+              "rule",
+              "moreover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss P3 (3/3): Resources.",
+              "How should space resources",
+              "be shared, and is exploration",
+              "a distraction from Earth?"
+            ],
+            "targets": [
+              "resource",
+              "share",
+              "exploration",
+              "distraction",
+              "earth",
+              "overall"
+            ]
           }
         ]
       }

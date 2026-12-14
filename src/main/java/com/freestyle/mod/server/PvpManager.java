@@ -395,6 +395,15 @@ public final class PvpManager {
     }
   }
 
+  static void reset(UUID player) {
+    CHALLENGES.remove(player);
+    CHALLENGES.values().removeIf(c -> c.to.equals(player));
+    PvpManager.Duel d = BY_PLAYER.get(player);
+    if (d != null) {
+      abort(d, "reset");
+    }
+  }
+
   @SubscribeEvent
   public static void onStopping(ServerStoppingEvent e) {
     for (PvpManager.Duel d : new ArrayList<>(BY_PLAYER.values())) {

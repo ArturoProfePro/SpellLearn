@@ -84,6 +84,8 @@ public final class Session {
   private boolean recordingSaved;
   private int[] lineStarts;
   private long voicedSamples;
+  private int firstVoicedByte = -1;
+  private int lastVoicedByte = -1;
   public boolean judging;
   public AiJudge.Verdict verdict;
   public boolean judgeFailed;
@@ -429,9 +431,14 @@ public final class Session {
               this.lineStarts[li] = this.recording.size();
             }
 
+            int at = this.recording.size();
             this.recording.write(buf, 0, n);
             if (voiced) {
               this.voicedSamples += n / 2;
+              if (this.firstVoicedByte < 0) {
+                this.firstVoicedByte = at;
+              }
+              this.lastVoicedByte = at + n;
             }
           }
         }
@@ -837,9 +844,13 @@ public final class Session {
     Arrays.fill(starts, 0.0F / 0.0F);
     byte[] pcm;
     long voicedNow;
+    int firstVoice;
+    int lastVoice;
     synchronized (this.recording) {
       pcm = this.recording.toByteArray();
       voicedNow = this.voicedSamples;
+      firstVoice = this.firstVoicedByte;
+      lastVoice = this.lastVoicedByte;
 
       for (int i = 0; this.lineStarts != null && i < starts.length; i++) {
         if (this.lineStarts[i] >= 0) {
@@ -850,6 +861,18 @@ public final class Session {
 
     if (pcm.length == 0) {
       pcm = new byte[32000];
+    }
+
+    Wav.Trim trimmed = Wav.trimSilence(pcm, firstVoice, lastVoice);
+    pcm = trimmed.pcm();
+    if (trimmed.fromByte() > 0) {
+      float shift = trimmed.fromByte() / (float) Wav.BYTES_PER_SECOND;
+      float maxSec = pcm.length / (float) Wav.BYTES_PER_SECOND;
+      for (int i = 0; i < starts.length; i++) {
+        if (Float.isFinite(starts[i])) {
+          starts[i] = Math.max(0.0F, Math.min(maxSec, starts[i] - shift));
+        }
+      }
     }
 
     int max = this.plan.isPvp() ? 640000 : 2560000;

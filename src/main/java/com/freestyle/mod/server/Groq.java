@@ -105,6 +105,13 @@ final class Groq {
     boolean ru = lang.equals("ru");
     long end = deadline(mode);
     if (listens()) {
+      if (transcribeFirst()) {
+        FreestyleMod.LOGGER.info(
+            "AI judge two-stage mode={} transcribe={} text={}",
+            new Object[] {mode, model(), textModel()});
+        return transcribeAndJudge(prompt, lang, takes, schema, end);
+      }
+
       JsonArray content = new JsonArray();
       content.add(text(prompt));
 
@@ -118,7 +125,7 @@ final class Groq {
 
       return ask(content, schema, end);
     } else {
-      CompletableFuture<String> all = CompletableFuture.completedFuture(prompt + note(ru));
+      CompletableFuture<String> all = CompletableFuture.completedFuture(prompt + note(ru, true));
 
       for (Groq.Take t : takes) {
         CompletableFuture<String> heard =
@@ -128,6 +135,86 @@ final class Groq {
 
       return all.thenCompose(p -> ask(new JsonPrimitive(p), schema, end));
     }
+  }
+
+  /**
+   * OpenCode Go has no dedicated transcription endpoint, but its audio models are good at
+   * transcription and weak/slow at long structured reasoning. Send the audio to the configured
+   * audio model only for a verbatim transcript, then judge the text with the cheaper, faster text
+   * model. This keeps the whole request inside the same overall timeout and avoids MiMo reasoning
+   * through the full IELTS rubric over a long recording.
+   */
+  static boolean transcribeFirst() {
+    return opencode();
+  }
+
+  private static CompletableFuture<String> transcribeAndJudge(
+      String prompt, String lang, List<Groq.Take> takes, JsonObject schema, long end) {
+    boolean ru = lang.equals("ru");
+    long transcribeEnd = stageDeadline(end, 0.6);
+    CompletableFuture<String> all = CompletableFuture.completedFuture(prompt + note(ru, false));
+
+    for (Groq.Take t : takes) {
+      CompletableFuture<String> heard =
+          t.silent()
+              ? CompletableFuture.completedFuture("")
+              : transcribe(t.wav(), lang, t.hint(), transcribeEnd);
+      all = all.thenCombine(heard, (p, said) -> p + block(ru, t.label(), said));
+    }
+
+    return all.thenCompose(
+        p -> {
+          FreestyleMod.LOGGER.info(
+              "AI judge text chars={} model={}", new Object[] {p.length(), textModel()});
+          return ask(textModel(), new JsonPrimitive(p), schema, end);
+        });
+  }
+
+  private static long stageDeadline(long end, double share) {
+    long now = System.nanoTime();
+    long remain = Math.max(0L, end - now);
+    return now + (long) (remain * share);
+  }
+
+  static CompletableFuture<String> transcribe(byte[] wav, String lang, String hint, long deadline) {
+    JsonArray content = new JsonArray();
+    content.add(text(transcribePrompt(lang, hint)));
+    content.add(audio(wav));
+    FreestyleMod.LOGGER.info(
+        "AI judge transcribe model={} audio={} bytes", new Object[] {model(), wav.length});
+    return ask(model(), content, null, deadline).thenApply(Groq::cleanTranscript);
+  }
+
+  static String transcribePrompt(String lang, String hint) {
+    StringBuilder sb = new StringBuilder();
+    if ("ru".equals(lang)) {
+      sb.append(
+          "Ты — распознавание речи. Верни ТОЛЬКО дословную расшифровку аудио на языке записи. "
+              + "Не переводи, не оценивай, не добавляй пояснений, заголовков и markdown. "
+              + "Сохраняй слова и их порядок. Если речи нет — верни пустую строку.");
+    } else {
+      sb.append(
+          "You are a speech recognizer. Return ONLY a verbatim transcript of the audio in the "
+              + "language spoken. Do not translate, judge, explain, add headings or markdown. "
+              + "Preserve the words and their order. If there is no speech, return an empty string.");
+    }
+    if (hint != null && !hint.isBlank()) {
+      sb.append("ru".equals(lang) ? "\nВозможные слова: " : "\nPossible words: ").append(hint);
+    }
+    return sb.toString();
+  }
+
+  static String cleanTranscript(String s) {
+    String t = s == null ? "" : s.strip();
+    if (t.startsWith("```") && t.endsWith("```") && t.length() >= 6) {
+      t = t.substring(3, t.length() - 3).strip();
+      int nl = t.indexOf('\n');
+      if (nl >= 0 && !t.substring(0, nl).contains(" ")) {
+        t = t.substring(nl + 1).strip();
+      }
+    }
+    t = t.replaceFirst("(?i)^(transcript|transcription|расшифровка|текст|text)\\s*[:\\-—]\\s*", "");
+    return t.strip();
   }
 
   static CompletableFuture<String> test(String mode) {
@@ -430,10 +517,15 @@ final class Groq {
             });
   }
 
-  static String note(boolean ru) {
+  static String note(boolean ru, boolean timed) {
+    if (timed) {
+      return ru
+          ? "\n\nВАЖНО: аудио у тебя нет. Ниже — расшифровка записи автоматическим распознаванием речи, в квадратных скобках — секунды записи. Всё, что выше сказано про «аудио» и «слышишь», относится к этой расшифровке. Распознавание ошибается, особенно на рэпе: если в строке стоит слово, похожее по звучанию на её слово-цель, считай, что слово-цель прозвучало, и в said пиши строку с исправленным словом. Раскладывай текст по строкам по секундам из разметки. Звучание и подачу (критерий 5) оценить нельзя — не учитывай их. Пустая расшифровка — рэпер молчал.\n"
+          : "\n\nIMPORTANT: you have no audio. Below is a transcript of the recording made by automatic speech recognition, with recording seconds in square brackets. Everything above about \"audio\" and \"hear\" refers to this transcript. Recognition makes mistakes, especially on rap: if a line has a word that sounds like its target word, count the target word as said and write the line with the corrected word in said. Split the text into lines by the seconds of the timing. Sound and delivery (criterion 5) cannot be judged — ignore them. An empty transcript means the rapper said nothing.\n";
+    }
     return ru
-        ? "\n\nВАЖНО: аудио у тебя нет. Ниже — расшифровка записи автоматическим распознаванием речи, в квадратных скобках — секунды записи. Всё, что выше сказано про «аудио» и «слышишь», относится к этой расшифровке. Распознавание ошибается, особенно на рэпе: если в строке стоит слово, похожее по звучанию на её слово-цель, считай, что слово-цель прозвучало, и в said пиши строку с исправленным словом. Раскладывай текст по строкам по секундам из разметки. Звучание и подачу (критерий 5) оценить нельзя — не учитывай их. Пустая расшифровка — рэпер молчал.\n"
-        : "\n\nIMPORTANT: you have no audio. Below is a transcript of the recording made by automatic speech recognition, with recording seconds in square brackets. Everything above about \"audio\" and \"hear\" refers to this transcript. Recognition makes mistakes, especially on rap: if a line has a word that sounds like its target word, count the target word as said and write the line with the corrected word in said. Split the text into lines by the seconds of the timing. Sound and delivery (criterion 5) cannot be judged — ignore them. An empty transcript means the rapper said nothing.\n";
+        ? "\n\nВАЖНО: аудио у тебя нет. Ниже — дословная расшифровка записи. Таймкодов слов нет; используй ориентировочные тайминги сегментов выше, чтобы разложить реплики и ошибки. Распознавание ошибается: если в строке стоит слово, похожее по звучанию на её слово-цель, считай, что слово-цель прозвучало, и в said пиши строку с исправленным словом. Звучание и подачу (критерий 5) оценить нельзя — не учитывай их. Пустая расшифровка — кандидат молчал.\n"
+        : "\n\nIMPORTANT: you have no audio. Below is a verbatim transcript of the recording. It has no word timestamps; use the rough segment timing above to place lines and mistakes. Recognition makes mistakes: if a line has a word that sounds like its target word, count the target word as said and write the line with the corrected word in said. Sound and delivery (criterion 5) cannot be judged — ignore them. An empty transcript means the candidate said nothing.\n";
   }
 
   private static String block(boolean ru, String label, String text) {

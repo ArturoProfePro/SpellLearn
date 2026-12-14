@@ -91,6 +91,36 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 - `client/Session`, `client/ClientBattle` — клиентская сессия боя.
 - `server/AiJudge`, `server/PvpJudge` — судейство.
 
+## Банк вопросов IELTS Speaking
+
+- `src/main/resources/assets/freestyle/ielts/prompts_en.json` — 10 промптов на каждый tier
+  (всего 50). Формулировки оригинальные, в стиле Part 1 / Part 2 / Part 3.
+- `IeltsBank.RECENT_KEEP = 8`: последние 8 ID на каждый tier не повторяются.
+- История хранится в NBT игрока (`PlayerPersisted`, ключи `freestyle_ielts_recent_1..5`),
+  поэтому перезапуск игры не сбрасывает разнообразие.
+- `IeltsBank.hasPromptId()` проверяет, что все `speakingIds` из `daily_plan.json` существуют;
+  это покрыто `IeltsBankTest.everyDailyPlanSpeakingPromptExists`.
+- Добавить новую пачку вопросов: отредактируй `tools/expand_ielts_speaking_bank.py`, запусти
+  `python3 tools/expand_ielts_speaking_bank.py`, затем `./gradlew test`.
+
+## Зависший экзамен и «бессмертие»
+
+Если экран экзамена закрылся, а сервер не получил результат, игрок остаётся в состоянии
+`busy`: мобы не могут начать баттл, а входящий урон отменяется. Это выглядит как бессмертие.
+Защита теперь трёхуровневая:
+
+1. **Клиент:** `Reading`, `Listening` и `Writing` всегда отправляют `aborted`, если экран
+   закрывается до результата. Особенно важно для Writing: раньше закрытие во время
+   `awaitingVerdict` не отправляло ничего.
+2. **Серверный watchdog:** `ActiveExam` и `BossGauntlet` живут в `ExpiringMap`. Reading/Writing
+   истекают через 70 минут, Listening — через 45, босс-экзамен — через 90. Просроченное
+   состояние снимается, мобу возвращается AI, игрок освобождается.
+3. **Ручной сброс:** `/ielts reset` (или `/ielts unstick`) очищает баттл, экзамен, босс-экзамен
+   и PvP-состояние игрока. Также состояние очищается на death/respawn/смене измерения.
+
+Тесты на эту механику: `ExpiringMapTest`, `IeltsExamTimeoutsTest`, `IeltsDailyPlanTest`,
+`IeltsSkillTest`.
+
 ## Осторожно
 
 - Не переименовывай строки `m_7515_` и `m_7975_` в `client/MobRap.java`: это SRG-имена для

@@ -6,11 +6,14 @@ import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsBossExam;
+import com.freestyle.mod.battle.IeltsCancelPenalty;
 import com.freestyle.mod.battle.IeltsDailyPlan;
+import com.freestyle.mod.battle.IeltsExamTimeouts;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsSkill;
+import com.freestyle.mod.battle.IeltsStuckState;
 import com.freestyle.mod.battle.Lang;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.Progress;
@@ -56,6 +59,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.FlyingMob;
@@ -89,8 +94,11 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -128,13 +136,15 @@ public final class BattleManager {
   private static final double TAUNT_DISTANCE = 8.0;
   private static final int TAUNT_COOLDOWN = 800;
   private static final Map<UUID, Long> TAUNT_READY = new HashMap<>();
+  private static final Map<UUID, Long> BUSY_NOTICE = new HashMap<>();
   private static final Map<UUID, Vec3> ANCHOR = new HashMap<>();
   private static final int NOTICE_GRAY = 13159642;
   private static final int NOTICE_GOLD = 16766554;
-  private static final Map<UUID, List<String>> RECENT_IELTS = new HashMap<>();
-  private static final Map<UUID, BattleManager.ActiveExam> ACTIVE_EXAMS = new HashMap<>();
+  private static final ExpiringMap<UUID, BattleManager.ActiveExam> ACTIVE_EXAMS =
+      new ExpiringMap<>();
   private static final Map<UUID, BattleManager.ActiveExam> EXAM_MOBS = new HashMap<>();
-  private static final Map<UUID, BattleManager.BossGauntlet> BOSS_GAUNTLETS = new HashMap<>();
+  private static final ExpiringMap<UUID, BattleManager.BossGauntlet> BOSS_GAUNTLETS =
+      new ExpiringMap<>();
   private static final Map<UUID, BattleManager.BossGauntlet> GAUNTLET_MOBS = new HashMap<>();
   private static final Map<UUID, Map<IeltsSkill, Integer>> PLAYER_BANDS = new HashMap<>();
   private static final Map<UUID, Map<String, List<IeltsSkill>>> RECENT_MOB_SKILLS = new HashMap<>();
@@ -155,6 +165,7 @@ public final class BattleManager {
     if (target instanceof Mob mob) {
       e.setCanceled(true);
       if (e.getEntity() instanceof ServerPlayer player && mob.isAlive()) {
+        clearStaleExam(player);
         if (!busy(player.getUUID())
             && !BY_MOB.containsKey(mob.getUUID())
             && !EXAM_MOBS.containsKey(mob.getUUID())
@@ -172,9 +183,58 @@ public final class BattleManager {
           } else {
             start(player, mob, "player");
           }
+        } else if (busy(player.getUUID())) {
+          busyHint(player);
         }
       }
     }
+  }
+
+  /**
+   * A screen exam blocks the player from attacking. If an attack arrives while an exam lease is
+   * active and no world battle exists, the exam screen was closed without a result. Clear the stale
+   * lease immediately instead of leaving the player immortal until the watchdog fires.
+   */
+  private static void clearStaleExam(ServerPlayer player) {
+    UUID id = player.getUUID();
+    if (!IeltsStuckState.staleExam(
+        ACTIVE_EXAMS.contains(id), BY_PLAYER.containsKey(id), PARTNERS.containsKey(id))) {
+      return;
+    }
+    BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(id);
+    if (ex == null) {
+      return;
+    }
+    FreestyleMod.LOGGER.warn(
+        "Clearing stale IELTS exam on attack player={} examId={} skill={}",
+        new Object[] {player.getName().getString(), ex.examId, ex.skill});
+    releaseExamMob(ex);
+    BossGauntlet g = BOSS_GAUNTLETS.get(id);
+    if (g != null && g.mob == ex.mob) {
+      abortBossGauntlet(player, g, "Exam screen closed — released");
+    } else {
+      releasePlayer(player);
+      player.displayClientMessage(
+          Component.translatableWithFallback(
+                  "freestyle.exam.stale", "Зависший экзамен снят — можно начинать новый.")
+              .withStyle(ChatFormatting.GRAY),
+          true);
+    }
+    PLAYER_READY.remove(id);
+    HIDDEN_UNTIL.remove(id);
+  }
+
+  private static void busyHint(ServerPlayer player) {
+    long tick = player.server.getTickCount();
+    if (BUSY_NOTICE.getOrDefault(player.getUUID(), 0L) > tick) {
+      return;
+    }
+    BUSY_NOTICE.put(player.getUUID(), tick + 80L);
+    player.displayClientMessage(
+        Component.translatableWithFallback(
+                "freestyle.busy.reset", "Занят: идёт баттл/экзамен. Если завис — /ielts reset")
+            .withStyle(ChatFormatting.GRAY),
+        true);
   }
 
   @SubscribeEvent
@@ -299,6 +359,9 @@ public final class BattleManager {
           PLAYER_READY.values().removeIf(t -> t < tick);
           HIDDEN_UNTIL.values().removeIf(t -> t < tick);
           IGNORE_LOGGED.values().removeIf(t -> t < tick);
+          BUSY_NOTICE.values().removeIf(t -> t < tick);
+          expireExams(server, tick);
+          expireGauntlets(server, tick);
 
           for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             forget(p);
@@ -329,18 +392,64 @@ public final class BattleManager {
     }
 
     BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(e.getEntity().getUUID());
-    if (ex != null && ex.mob != null) {
-      EXAM_MOBS.remove(ex.mob.getUUID());
-      ex.mob.setNoAi(ex.hadNoAi);
-    }
+    releaseExamMob(ex);
     BattleManager.BossGauntlet g = BOSS_GAUNTLETS.remove(e.getEntity().getUUID());
-    if (g != null && g.mob != null) {
-      GAUNTLET_MOBS.remove(g.mob.getUUID());
-      g.mob.setNoAi(g.hadNoAi);
-      g.mob.getPersistentData().remove(HAD_NO_AI);
-    }
+    releaseGauntletMob(g);
     RECENT_MOB_SKILLS.remove(e.getEntity().getUUID());
     LAST_PLAYER_SKILL.remove(e.getEntity().getUUID());
+    BUSY_NOTICE.remove(e.getEntity().getUUID());
+  }
+
+  @SubscribeEvent
+  public static void onDeath(LivingDeathEvent e) {
+    if (e.getEntity() instanceof ServerPlayer p) {
+      resetPlayer(p, false);
+    }
+  }
+
+  @SubscribeEvent
+  public static void onRespawn(PlayerRespawnEvent e) {
+    if (e.getEntity() instanceof ServerPlayer p) {
+      resetPlayer(p, false);
+    }
+  }
+
+  @SubscribeEvent
+  public static void onChangedDimension(PlayerChangedDimensionEvent e) {
+    if (e.getEntity() instanceof ServerPlayer p) {
+      resetPlayer(p, true);
+    }
+  }
+
+  /** Clears every battle/exam/gauntlet/PvP lease for a player. Used by /ielts reset and death. */
+  public static void resetPlayer(ServerPlayer p) {
+    resetPlayer(p, true);
+  }
+
+  private static void resetPlayer(ServerPlayer p, boolean notify) {
+    UUID id = p.getUUID();
+    FreestyleMod.LOGGER.info(
+        "Player state reset player={} notify={}", new Object[] {p.getName().getString(), notify});
+    BattleManager.Battle b = BY_PLAYER.get(id);
+    if (b != null) {
+      abort(b, "reset");
+    }
+    b = PARTNERS.get(id);
+    if (b != null) {
+      abort(b, "reset");
+    }
+    releaseExamMob(ACTIVE_EXAMS.remove(id));
+    releaseGauntletMob(BOSS_GAUNTLETS.remove(id));
+    PvpManager.reset(id);
+    PLAYER_READY.remove(id);
+    HIDDEN_UNTIL.remove(id);
+    BUSY_NOTICE.remove(id);
+    ANCHOR.remove(id);
+    if (notify && !p.hasDisconnected()) {
+      p.sendSystemMessage(
+          Component.literal("[IELTS] State reset: battles and exams cleared.")
+              .withStyle(ChatFormatting.GRAY));
+    }
   }
 
   private static BattleManager.Battle battleOf(ServerPlayer p) {
@@ -373,18 +482,13 @@ public final class BattleManager {
     }
 
     FEARED.clear();
-    for (BattleManager.ActiveExam ex : new ArrayList<>(ACTIVE_EXAMS.values())) {
-      if (ex.mob != null) {
-        ex.mob.setNoAi(ex.hadNoAi);
-      }
+    for (BattleManager.ActiveExam ex : ACTIVE_EXAMS.values()) {
+      releaseExamMob(ex);
     }
     ACTIVE_EXAMS.clear();
     EXAM_MOBS.clear();
-    for (BattleManager.BossGauntlet g : new ArrayList<>(BOSS_GAUNTLETS.values())) {
-      if (g.mob != null) {
-        g.mob.setNoAi(g.hadNoAi);
-        g.mob.getPersistentData().remove(HAD_NO_AI);
-      }
+    for (BattleManager.BossGauntlet g : BOSS_GAUNTLETS.values()) {
+      releaseGauntletMob(g);
     }
     BOSS_GAUNTLETS.clear();
     GAUNTLET_MOBS.clear();
@@ -396,6 +500,7 @@ public final class BattleManager {
     WINNER_CREEPERS.clear();
     HIDDEN_UNTIL.clear();
     TAUNT_READY.clear();
+    BUSY_NOTICE.clear();
   }
 
   static Component playerTitle(ServerPlayer p) {
@@ -435,7 +540,12 @@ public final class BattleManager {
               new Object[] {
                 player.getName().getString(), b.plan.mobType(), b.team.partner != null ? " duo" : ""
               });
+          boolean ieltsForfeit = IeltsBank.isIelts(b.plan);
+          boolean isBoss = BOSS_GAUNTLETS.get(player.getUUID()) != null;
           finish(b, 0.0F, b.plan.threshold());
+          if (ieltsForfeit) {
+            applyForfeitDebuffs(player, b.mob, b.tier.level, isBoss);
+          }
         } else if (r.abort().equals("nocontest")) {
           noContest(b);
         } else if (!r.abort().isEmpty()) {
@@ -505,7 +615,7 @@ public final class BattleManager {
           IeltsSkill locked = IeltsSkill.parse(WorldSetup.ieltsSkill(player.server));
           if (locked == null
               && IeltsBossExam.isBossExam(type.toString(), tier.level)
-              && !BOSS_GAUNTLETS.containsKey(player.getUUID())) {
+              && !BOSS_GAUNTLETS.contains(player.getUUID())) {
             startBossGauntlet(player, mob, type, tier);
             return;
           }
@@ -556,11 +666,11 @@ public final class BattleManager {
     IeltsBank.Prompt ieltsPrompt = null;
 
     if (ieltsMode) {
-      List<String> recentIelts =
-          RECENT_IELTS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
+      List<String> recentIelts = recentIelts(player, tier.level);
       ieltsPrompt =
           IeltsBank.pickForPlan(
               tier.level, IeltsDailyPlan.today().speakingIds(), RANDOM, recentIelts);
+      saveRecentIelts(player, tier.level, recentIelts);
       verseKey = IeltsBank.verseKey(tier.level);
       for (int r = 0; r < ieltsPrompt.rounds().size(); r++) {
         IeltsBank.RoundPrompt rp = ieltsPrompt.rounds().get(r);
@@ -1403,8 +1513,8 @@ public final class BattleManager {
   public static boolean busy(UUID player) {
     return BY_PLAYER.containsKey(player)
         || PARTNERS.containsKey(player)
-        || ACTIVE_EXAMS.containsKey(player)
-        || BOSS_GAUNTLETS.containsKey(player)
+        || ACTIVE_EXAMS.contains(player)
+        || BOSS_GAUNTLETS.contains(player)
         || PvpManager.busy(player);
   }
 
@@ -1467,6 +1577,64 @@ public final class BattleManager {
       ANCHOR.remove(q.getUUID());
       PLAYER_READY.put(q.getUUID(), tick + 100L);
       HIDDEN_UNTIL.put(q.getUUID(), tick + 60L);
+    }
+  }
+
+  private static void expireExams(MinecraftServer server, long tick) {
+    for (ExpiringMap.Expired<UUID, BattleManager.ActiveExam> expired :
+        ACTIVE_EXAMS.removeExpired(tick)) {
+      UUID id = expired.key();
+      BattleManager.ActiveExam ex = expired.value();
+      FreestyleMod.LOGGER.warn(
+          "IELTS exam expired player={} examId={} skill={}",
+          new Object[] {id, ex.examId, ex.skill});
+      releaseExamMob(ex);
+      ServerPlayer p = server.getPlayerList().getPlayer(id);
+      if (p == null) {
+        continue;
+      }
+      BossGauntlet g = BOSS_GAUNTLETS.get(id);
+      if (g != null && g.mob == ex.mob) {
+        abortBossGauntlet(p, g, "Exam timed out — released");
+      } else {
+        releasePlayer(p);
+        if (!p.hasDisconnected()) {
+          p.sendSystemMessage(
+              Component.literal("[IELTS] Exam timed out — released.")
+                  .withStyle(ChatFormatting.GRAY));
+        }
+      }
+    }
+  }
+
+  private static void expireGauntlets(MinecraftServer server, long tick) {
+    for (ExpiringMap.Expired<UUID, BattleManager.BossGauntlet> expired :
+        BOSS_GAUNTLETS.removeExpired(tick)) {
+      ServerPlayer p = server.getPlayerList().getPlayer(expired.key());
+      FreestyleMod.LOGGER.warn(
+          "IELTS boss exam expired player={} label={}",
+          new Object[] {expired.key(), expired.value().label});
+      if (p == null) {
+        releaseGauntletMob(expired.value());
+      } else {
+        abortBossGauntlet(p, expired.value(), "Boss exam timed out — released");
+      }
+    }
+  }
+
+  private static void releaseExamMob(BattleManager.ActiveExam ex) {
+    if (ex != null && ex.mob != null) {
+      EXAM_MOBS.remove(ex.mob.getUUID());
+      ex.mob.setNoAi(ex.hadNoAi);
+      ex.mob.getPersistentData().remove(HAD_NO_AI);
+    }
+  }
+
+  private static void releaseGauntletMob(BattleManager.BossGauntlet g) {
+    if (g != null && g.mob != null) {
+      GAUNTLET_MOBS.remove(g.mob.getUUID());
+      g.mob.setNoAi(g.hadNoAi);
+      g.mob.getPersistentData().remove(HAD_NO_AI);
     }
   }
 
@@ -1656,8 +1824,12 @@ public final class BattleManager {
     release(b);
     FreestyleMod.LOGGER.info("Battle aborted reason={}", reason);
     BossGauntlet g = BOSS_GAUNTLETS.get(b.player.getUUID());
-    if (g != null && g.mob == b.mob) {
+    boolean bossGauntlet = g != null && g.mob == b.mob;
+    if (bossGauntlet) {
       abortBossGauntlet(b.player, g, "Exam aborted (" + reason + ")");
+    }
+    if (IeltsBank.isIelts(b.plan) && IeltsCancelPenalty.shouldPunishAbortReason(reason)) {
+      applyCancelPenalty(b.player, b.mob, b.tier.level, bossGauntlet);
     }
     if (!reason.equals("server_stop")) {
       plateOver(b, Plates.aborted(), 0, 0.0F, 0.0F);
@@ -1717,6 +1889,34 @@ public final class BattleManager {
 
   private static List<String> or(List<String> own, List<String> fallback) {
     return own.isEmpty() ? fallback : own;
+  }
+
+  private static String ieltsRecentKey(int tier) {
+    return "freestyle_ielts_recent_" + Math.max(1, Math.min(5, tier));
+  }
+
+  private static List<String> recentIelts(ServerPlayer p, int tier) {
+    ListTag tag =
+        p.getPersistentData().getCompound("PlayerPersisted").getList(ieltsRecentKey(tier), 8);
+    List<String> out = new ArrayList<>();
+    for (int i = 0; i < tag.size(); i++) {
+      String id = tag.getString(i);
+      if (!id.isBlank()) {
+        out.add(id);
+      }
+    }
+    return out;
+  }
+
+  private static void saveRecentIelts(ServerPlayer p, int tier, List<String> recent) {
+    ListTag tag = new ListTag();
+    int from = Math.max(0, recent.size() - 8);
+    for (int i = from; i < recent.size(); i++) {
+      tag.add(StringTag.valueOf(recent.get(i)));
+    }
+    CompoundTag persisted = p.getPersistentData().getCompound("PlayerPersisted");
+    persisted.put(ieltsRecentKey(tier), tag);
+    p.getPersistentData().put("PlayerPersisted", persisted);
   }
 
   static List<String> recentRhymes(ServerPlayer p) {
@@ -2159,7 +2359,8 @@ public final class BattleManager {
 
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(examId, mob, type, tier.level, skill, targetScore, hadNoAi);
-    ACTIVE_EXAMS.put(player.getUUID(), exam);
+    ACTIVE_EXAMS.put(
+        player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     EXAM_MOBS.put(mob.getUUID(), exam);
     String hdrMob =
         stagePrefix != null && !stagePrefix.isBlank()
@@ -2192,18 +2393,21 @@ public final class BattleManager {
     int targetScore = 60;
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false);
-    ACTIVE_EXAMS.put(player.getUUID(), exam);
+    ACTIVE_EXAMS.put(
+        player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     Net.toPlayer(
         player, new Net.IeltsOpenExam(examId, skill.code, -1, "Practice Mode", 2, targetScore));
   }
 
   public static void onIeltsExamResult(ServerPlayer player, Net.IeltsExamResult res) {
     BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
-    if (ex != null && ex.mob != null) {
-      EXAM_MOBS.remove(ex.mob.getUUID());
-      ex.mob.setNoAi(ex.hadNoAi);
-      ex.mob.getPersistentData().remove(HAD_NO_AI);
+    if (ex == null) {
+      FreestyleMod.LOGGER.info(
+          "Ignoring stale IELTS result examId={} player={} aborted={}",
+          new Object[] {res.examId(), player.getName().getString(), res.aborted()});
+      return;
     }
+    releaseExamMob(ex);
     IeltsSkill skill = IeltsSkill.byCode(res.skillCode());
     int band = IeltsBank.roundToHalfBandScore(res.bandScore());
     int target = Math.max(40, Math.min(90, res.targetScore()));
@@ -2212,6 +2416,7 @@ public final class BattleManager {
     if (gauntlet != null && ex != null && ex.mob == gauntlet.mob) {
       if (res.aborted()) {
         abortBossGauntlet(player, gauntlet, "Exam cancelled");
+        applyCancelPenalty(player, ex.mob, ex.tier, true);
         return;
       }
       recordSkillBand(player, skill, band);
@@ -2220,8 +2425,12 @@ public final class BattleManager {
     }
     if (res.aborted()) {
       releasePlayer(player);
-      player.sendSystemMessage(
-          Component.literal("[IELTS] Exam cancelled.").withStyle(ChatFormatting.GRAY));
+      if (ex.mob != null) {
+        applyCancelPenalty(player, ex.mob, ex.tier, false);
+      } else {
+        player.sendSystemMessage(
+            Component.literal("[IELTS] Practice exam cancelled.").withStyle(ChatFormatting.GRAY));
+      }
       return;
     }
     recordSkillBand(player, skill, band);
@@ -2373,6 +2582,45 @@ public final class BattleManager {
               .withStyle(ChatFormatting.DARK_GRAY));
     } catch (Exception e) {
       FreestyleMod.LOGGER.warn("Failed saving essay: {}", e.toString());
+    }
+  }
+
+  private static void applyCancelPenalty(ServerPlayer player, Mob mob, int tier, boolean bossExam) {
+    if (player == null || player.hasDisconnected() || player instanceof FakePlayer || mob == null) {
+      return;
+    }
+    IeltsCancelPenalty.Penalty pen = IeltsCancelPenalty.forTier(tier, bossExam);
+    player.hurt(BattleDamage.roast(mob, mob.getName(), playerTitle(player)), pen.damage());
+    applyForfeitDebuffs(player, mob, tier, bossExam);
+    int loss = Math.min(player.totalExperience, pen.xpLoss());
+    if (loss > 0) {
+      player.giveExperiencePoints(-loss);
+    }
+    player.sendSystemMessage(
+        Component.literal(IeltsCancelPenalty.formatMessage(pen))
+            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+    FreestyleMod.LOGGER.info(
+        "IELTS cancel penalty player={} tier={} boss={} dmg={} xpLoss={}",
+        new Object[] {player.getName().getString(), tier, bossExam, pen.damage(), loss});
+  }
+
+  private static void applyForfeitDebuffs(
+      ServerPlayer player, Mob mob, int tier, boolean bossExam) {
+    if (player == null || player.hasDisconnected() || player instanceof FakePlayer) {
+      return;
+    }
+    IeltsCancelPenalty.Penalty pen = IeltsCancelPenalty.forTier(tier, bossExam);
+    player.addEffect(
+        new MobEffectInstance(
+            MobEffects.MOVEMENT_SLOWDOWN, pen.slownessTicks(), pen.slownessAmp()));
+    player.addEffect(
+        new MobEffectInstance(MobEffects.WEAKNESS, pen.weaknessTicks(), pen.weaknessAmp()));
+    if (mob != null && mob.isAlive()) {
+      mob.setTarget(player);
+      if (mob instanceof Creeper creeper) {
+        WINNER_CREEPERS.put(creeper.getUUID(), player.server.getTickCount() + 200L);
+        creeper.ignite();
+      }
     }
   }
 
@@ -2567,7 +2815,8 @@ public final class BattleManager {
 
     BossGauntlet g =
         new BossGauntlet(mob, type, tier, hadNoAi, fullExam, label, stages, targetOverall);
-    BOSS_GAUNTLETS.put(player.getUUID(), g);
+    BOSS_GAUNTLETS.put(
+        player.getUUID(), g, player.server.getTickCount(), IeltsExamTimeouts.GAUNTLET_TICKS);
     GAUNTLET_MOBS.put(mob.getUUID(), g);
 
     StringBuilder stNames = new StringBuilder();
@@ -2598,6 +2847,8 @@ public final class BattleManager {
     }
     PLAYER_READY.remove(player.getUUID());
     MOB_READY.remove(g.mob.getUUID());
+    BOSS_GAUNTLETS.put(
+        player.getUUID(), g, player.server.getTickCount(), IeltsExamTimeouts.GAUNTLET_TICKS);
     g.mob.setNoAi(true);
     g.mob.getNavigation().stop();
     g.mob.setDeltaMovement(Vec3.ZERO);
@@ -2642,11 +2893,7 @@ public final class BattleManager {
 
   private static void finishBossGauntlet(ServerPlayer player, BossGauntlet g) {
     BOSS_GAUNTLETS.remove(player.getUUID());
-    if (g.mob != null) {
-      GAUNTLET_MOBS.remove(g.mob.getUUID());
-      g.mob.setNoAi(g.hadNoAi);
-      g.mob.getPersistentData().remove(HAD_NO_AI);
-    }
+    releaseGauntletMob(g);
     releasePlayer(player);
 
     int overall = IeltsBossExam.overallBand(g.stageBands);
@@ -2688,11 +2935,7 @@ public final class BattleManager {
 
   private static void abortBossGauntlet(ServerPlayer player, BossGauntlet g, String reason) {
     BOSS_GAUNTLETS.remove(player.getUUID());
-    if (g != null && g.mob != null) {
-      GAUNTLET_MOBS.remove(g.mob.getUUID());
-      g.mob.setNoAi(g.hadNoAi);
-      g.mob.getPersistentData().remove(HAD_NO_AI);
-    }
+    releaseGauntletMob(g);
     releasePlayer(player);
     if (!player.hasDisconnected()) {
       player.sendSystemMessage(

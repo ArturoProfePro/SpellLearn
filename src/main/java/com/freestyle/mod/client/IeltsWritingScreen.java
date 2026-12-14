@@ -5,6 +5,7 @@ import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsOfflineBank;
+import com.freestyle.mod.battle.IeltsStuckState;
 import com.freestyle.mod.battle.IeltsTask1Chart;
 import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
@@ -208,8 +209,10 @@ public final class IeltsWritingScreen extends Screen {
     this.addRenderableWidget(this.offlineBtn);
 
     Button cancelBtn =
-        Button.builder(Component.literal("Cancel"), b -> this.onClose())
-            .bounds(this.width - margin - 306, btnY, 58, 20)
+        Button.builder(
+                Component.literal(this.mobEntityId >= 0 ? "Forfeit (-HP)" : "Cancel"),
+                b -> this.onClose())
+            .bounds(this.width - margin - 324, btnY, 76, 20)
             .build();
     cancelBtn.visible = !this.done;
     this.addRenderableWidget(cancelBtn);
@@ -348,12 +351,27 @@ public final class IeltsWritingScreen extends Screen {
   public void onClose() {
     if (this.done) {
       this.sendFinalResolutionOnce();
-    } else if (!this.awaitingVerdict) {
+    }
+    this.sendAbortOnce();
+    super.onClose();
+  }
+
+  @Override
+  public void removed() {
+    this.sendAbortOnce();
+    super.removed();
+  }
+
+  private void sendAbortOnce() {
+    if (!IeltsStuckState.needsAbort(this.resultSent)) {
+      return;
+    }
+    this.resultSent = true;
+    if (this.minecraft != null && this.minecraft.getConnection() != null) {
       Net.toServer(
           new Net.IeltsExamResult(
               this.examId, this.mobEntityId, 3, 0, this.targetScore, true, "cancelled"));
     }
-    super.onClose();
   }
 
   @Override

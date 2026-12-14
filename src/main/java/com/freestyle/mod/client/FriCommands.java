@@ -57,6 +57,7 @@ public final class FriCommands {
     root.then(Commands.literal("writing").executes(c -> words("ielts writing")));
     root.then(Commands.literal("plan").executes(c -> words("plan")));
     root.then(Commands.literal("mistakes").executes(c -> words("mistakes")));
+    root.then(Commands.literal("reset").executes(c -> resetAll()));
     root.then(Commands.literal("api").executes(c -> api()));
     root.then(
         Commands.literal("stop")
@@ -751,6 +752,21 @@ public final class FriCommands {
 
   private static int aiTest() {
     Net.toServer(new Net.AiCmd("test"));
+    return 1;
+  }
+
+  private static int resetAll() {
+    Net.toServer(new Net.AiCmd("reset"));
+    Session.stopCurrent(true);
+    Minecraft mc = Minecraft.getInstance();
+    mc.tell(
+        () -> {
+          if (mc.screen instanceof IeltsReadingScreen
+              || mc.screen instanceof IeltsListeningScreen
+              || mc.screen instanceof IeltsWritingScreen) {
+            mc.setScreen(null);
+          }
+        });
     return 1;
   }
 

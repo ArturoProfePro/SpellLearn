@@ -6,9 +6,13 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 /** Writes raw 16-bit PCM as a canonical little-endian WAV file. */
 public final class Wav {
+  public static final int BYTES_PER_SECOND = 32000;
+  private static final int TRIM_PAD_BYTES = 9600;
+
   private Wav() {}
 
   public static void write(Path file, byte[] pcm) throws IOException {
@@ -42,6 +46,28 @@ public final class Wav {
     System.arraycopy(pcm, 0, out, head.length, pcm.length);
     Files.write(file, out);
   }
+
+  /**
+   * Cuts leading and trailing silence from raw 16-bit mono PCM. The caller passes the byte offsets
+   * of the first and last VAD-voiced chunk in the same buffer. A small pad keeps breath and word
+   * tails, and {@link Trim#fromByte()} lets the caller shift word/line timestamps.
+   */
+  public static Wav.Trim trimSilence(byte[] pcm, int firstVoicedByte, int lastVoicedByte) {
+    if (pcm == null || pcm.length < 2 || firstVoicedByte < 0 || lastVoicedByte <= firstVoicedByte) {
+      return new Wav.Trim(pcm, 0);
+    }
+    int from = Math.max(0, firstVoicedByte - TRIM_PAD_BYTES);
+    int to = Math.min(pcm.length, lastVoicedByte + TRIM_PAD_BYTES);
+    from -= from & 1;
+    to -= to & 1;
+    if (to - from < 6400 || (from == 0 && to == pcm.length)) {
+      return new Wav.Trim(pcm, 0);
+    }
+    return new Wav.Trim(Arrays.copyOfRange(pcm, from, to), from);
+  }
+
+  /** A trimmed PCM buffer and the byte offset that was cut from its start. */
+  public record Trim(byte[] pcm, int fromByte) {}
 
   /** Peak-normalizes quiet 16-bit signed LE PCM up to 8x (target peak ~18000) without clipping. */
   public static byte[] normalizePcm(byte[] pcm) {

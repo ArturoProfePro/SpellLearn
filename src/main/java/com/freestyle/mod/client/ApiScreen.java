@@ -170,7 +170,8 @@ public final class ApiScreen extends Screen {
           Component.translatableWithFallback(
               "freestyle.api.opencode_key", "OpenCode Go: ключ (oc_sk_...)");
       default ->
-          Component.translatableWithFallback("freestyle.api.opencode_model", "OpenCode Go: модель");
+          Component.translatableWithFallback(
+              "freestyle.api.opencode_model", "OpenCode Go: модель распознавания");
     };
   }
 
