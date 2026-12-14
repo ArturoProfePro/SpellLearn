@@ -1,0 +1,64 @@
+package com.freestyle.mod.learning.client;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+
+/** Client-side /learn command. It never evaluates answers locally; the server owns that. */
+public final class LearningCommands {
+  private LearningCommands() {}
+
+  public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    LiteralArgumentBuilder<CommandSourceStack> root =
+        Commands.literal("learn")
+            .executes(
+                c -> {
+                  LearningClient.openScreen();
+                  return 1;
+                });
+    root.then(
+        Commands.literal("book")
+            .executes(
+                c -> {
+                  LearningClient.openScreen();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("cast")
+            .executes(
+                c -> {
+                  LearningClient.quickCast();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("voice")
+            .executes(
+                c -> {
+                  LearningClient.startVoice();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("type")
+            .executes(
+                c -> {
+                  LearningClient.openCastScreen();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("en")
+            .executes(
+                c -> {
+                  LearningClient.sendSetTrack("en");
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("de")
+            .executes(
+                c -> {
+                  LearningClient.sendSetTrack("de");
+                  return 1;
+                }));
+    dispatcher.register(root);
+  }
+}

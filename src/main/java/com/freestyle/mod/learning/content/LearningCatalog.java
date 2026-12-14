@@ -1,0 +1,80 @@
+package com.freestyle.mod.learning.content;
+
+import com.freestyle.mod.learning.api.LearningPack;
+import com.freestyle.mod.learning.api.WordEntry;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Loads the bundled English and German packs. No Minecraft classes are used here. */
+public final class LearningCatalog {
+  private static final Logger LOGGER = LoggerFactory.getLogger("Freestyle-Learning");
+  private static final String RESOURCE = "/assets/freestyle/learning/packs.json";
+
+  private final Map<String, LearningPack> tracks;
+
+  private LearningCatalog(Map<String, LearningPack> tracks) {
+    this.tracks = Map.copyOf(tracks);
+  }
+
+  public static LearningCatalog loadDefault() {
+    Map<String, LearningPack> out = new LinkedHashMap<>();
+    try (InputStream in = LearningCatalog.class.getResourceAsStream(RESOURCE)) {
+      if (in == null) {
+        LOGGER.warn("Learning catalog is missing: {}", RESOURCE);
+        return new LearningCatalog(out);
+      }
+      JsonObject root =
+          JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+              .getAsJsonObject();
+      for (JsonElement el : root.getAsJsonArray("tracks")) {
+        if (!el.isJsonObject()) {
+          continue;
+        }
+        JsonObject track = el.getAsJsonObject();
+        String id = track.get("id").getAsString();
+        String title = track.has("title") ? track.get("title").getAsString() : id;
+        String language = track.has("language") ? track.get("language").getAsString() : id;
+        List<WordEntry> words = new ArrayList<>();
+        for (JsonElement we : track.getAsJsonArray("words")) {
+          if (!we.isJsonObject()) {
+            continue;
+          }
+          JsonObject w = we.getAsJsonObject();
+          words.add(
+              new WordEntry(
+                  w.get("id").getAsString(),
+                  w.get("word").getAsString(),
+                  w.get("prompt").getAsString(),
+                  w.has("example") ? w.get("example").getAsString() : "",
+                  w.has("spell") ? w.get("spell").getAsString() : "dash"));
+        }
+        out.put(id, new LearningPack(id, title, language, words));
+      }
+    } catch (Exception e) {
+      LOGGER.warn("Failed loading learning catalog {}: {}", RESOURCE, e.toString());
+    }
+    return new LearningCatalog(out);
+  }
+
+  public LearningPack pack(String track) {
+    return this.tracks.get(track);
+  }
+
+  public Iterable<LearningPack> packs() {
+    return this.tracks.values();
+  }
+
+  public boolean isEmpty() {
+    return this.tracks.isEmpty();
+  }
+}

@@ -1,0 +1,103 @@
+package com.freestyle.mod.learning;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.freestyle.mod.learning.api.LearningPack;
+import com.freestyle.mod.learning.api.WordEntry;
+import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.AnswerNormalizer;
+import com.freestyle.mod.learning.core.LearningProfile;
+import com.freestyle.mod.learning.core.LearningProfileCodec;
+import com.freestyle.mod.learning.core.TrackState;
+import com.freestyle.mod.learning.core.WordPlanner;
+import com.freestyle.mod.learning.core.WordStat;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class LearningCoreTest {
+  @Test
+  void catalogLoadsEnglishAndGermanPacks() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack en = catalog.pack("en");
+    LearningPack de = catalog.pack("de");
+    assertNotNull(en);
+    assertNotNull(de);
+    assertEquals("en", en.language());
+    assertEquals("de", de.language());
+    assertTrue(en.words().size() >= 10);
+    assertTrue(de.words().size() >= 10);
+    for (WordEntry word : de.words()) {
+      assertFalse(word.word().isBlank());
+      assertFalse(word.prompt().isBlank());
+    }
+  }
+
+  @Test
+  void answerNormalizerIsCaseAndWhitespaceSafe() {
+    assertTrue(AnswerNormalizer.matches("  ÜBEN ", "üben"));
+    assertTrue(AnswerNormalizer.matches("environment", "ENVIRONMENT"));
+    assertTrue(AnswerNormalizer.matches("der Apfel", "der   apfel"));
+    assertFalse(AnswerNormalizer.matches("enviroment", "environment"));
+  }
+
+  @Test
+  void plannerKeepsTheSameWordForOneDayAndPrefersAnErrorWord() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack pack = catalog.pack("en");
+    assertNotNull(pack);
+    TrackState state = new TrackState();
+    long day = 1234L;
+    UUID player = UUID.fromString("11111111-2222-3333-4444-555555555555");
+
+    // Mark every word as mastered, then make one word the only strong error.
+    for (WordEntry word : pack.words()) {
+      WordStat stat = new WordStat();
+      stat.correct = 3;
+      stat.wrong = 0;
+      stat.streak = 3;
+      stat.nextDay = day + 10;
+      state.words.put(word.id(), stat);
+    }
+    WordEntry error = pack.words().get(0);
+    WordStat errorStat = state.words.get(error.id());
+    errorStat.correct = 0;
+    errorStat.wrong = 4;
+    errorStat.streak = 0;
+    errorStat.nextDay = day + 1;
+
+    WordEntry first = WordPlanner.choose(pack, state, player, day);
+    assertEquals(error.id(), first.id());
+    WordEntry again = WordPlanner.choose(pack, state, player, day);
+    assertEquals(error.id(), again.id(), "a daily word must be stable within the same day");
+
+    state.wordId = "";
+    WordEntry next = WordPlanner.choose(pack, state, player, day);
+    assertNotNull(next);
+    assertFalse(next.id().isBlank());
+  }
+
+  @Test
+  void profileCodecRoundTrips() {
+    LearningProfile profile = new LearningProfile();
+    profile.activeTrack = "de";
+    TrackState state = profile.track("de");
+    state.charges = 4;
+    state.wordId = "de-01";
+    state.day = 99L;
+    WordStat stat = state.stat("de-01");
+    stat.wrong = 2;
+    stat.streak = 1;
+
+    String json = LearningProfileCodec.encode(profile);
+    LearningProfile decoded = LearningProfileCodec.decode(json);
+
+    assertEquals("de", decoded.activeTrack);
+    assertEquals(4, decoded.track("de").charges);
+    assertEquals("de-01", decoded.track("de").wordId);
+    assertEquals(2, decoded.track("de").stat("de-01").wrong);
+    assertEquals(1, decoded.track("de").stat("de-01").streak);
+  }
+}

@@ -1,6 +1,8 @@
 package com.freestyle.mod;
 
 import com.freestyle.mod.client.ClientEvents;
+import com.freestyle.mod.learning.net.LearningNet;
+import com.freestyle.mod.learning.server.LearningService;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.server.BattleManager;
 import com.freestyle.mod.server.PvpManager;
@@ -20,11 +22,14 @@ import org.slf4j.LoggerFactory;
 public class FreestyleMod {
   public static final String MODID = "freestyle";
   public static final Logger LOGGER = LoggerFactory.getLogger("Freestyle");
+  public static final LearningService LEARNING = new LearningService();
 
   public FreestyleMod() {
     ModLoadingContext.get().registerConfig(Type.COMMON, Config.SPEC);
     Net.init();
+    LearningNet.init();
     FreestyleSounds.init(FMLJavaModLoadingContext.get().getModEventBus());
+    MinecraftForge.EVENT_BUS.register(LEARNING);
     MinecraftForge.EVENT_BUS.register(BattleManager.class);
     MinecraftForge.EVENT_BUS.register(WorldSetup.class);
     MinecraftForge.EVENT_BUS.register(PvpManager.class);

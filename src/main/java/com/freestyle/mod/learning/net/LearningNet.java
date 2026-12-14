@@ -1,0 +1,210 @@
+package com.freestyle.mod.learning.net;
+
+import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.learning.client.LearningClient;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent.Context;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+/** Small independent channel for the additive learning/spell system. */
+public final class LearningNet {
+  private static final String VERSION = "1";
+  private static final SimpleChannel CHANNEL =
+      NetworkRegistry.newSimpleChannel(
+          new ResourceLocation("freestyle", "learning"),
+          () -> VERSION,
+          VERSION::equals,
+          VERSION::equals);
+
+  private LearningNet() {}
+
+  public static void init() {
+    CHANNEL
+        .messageBuilder(Sync.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(Sync::write)
+        .decoder(Sync::read)
+        .consumerMainThread(Sync::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Feedback.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(Feedback::write)
+        .decoder(Feedback::read)
+        .consumerMainThread(Feedback::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Attempt.class, 2, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Attempt::write)
+        .decoder(Attempt::read)
+        .consumerMainThread(Attempt::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(Cast.class, 3, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Cast::write)
+        .decoder(Cast::read)
+        .consumerMainThread(Cast::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(SetTrack.class, 4, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(SetTrack::write)
+        .decoder(SetTrack::read)
+        .consumerMainThread(SetTrack::handle)
+        .add();
+  }
+
+  public static void sendSync(ServerPlayer player, Sync msg) {
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
+  }
+
+  public static void sendFeedback(ServerPlayer player, Feedback msg) {
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
+  }
+
+  public static void toServer(Object msg) {
+    CHANNEL.sendToServer(msg);
+  }
+
+  public record TrackView(
+      String track,
+      String title,
+      String language,
+      String wordId,
+      String prompt,
+      String spell,
+      int charges) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeUtf(this.title, 64);
+      buf.writeUtf(this.language, 8);
+      buf.writeUtf(this.wordId, 32);
+      buf.writeUtf(this.prompt, 128);
+      buf.writeUtf(this.spell, 16);
+      buf.writeVarInt(this.charges);
+    }
+
+    public static TrackView read(FriendlyByteBuf buf) {
+      return new TrackView(
+          buf.readUtf(8),
+          buf.readUtf(64),
+          buf.readUtf(8),
+          buf.readUtf(32),
+          buf.readUtf(128),
+          buf.readUtf(16),
+          buf.readVarInt());
+    }
+  }
+
+  public record Sync(List<TrackView> tracks, String activeTrack) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeCollection(this.tracks, (b, t) -> t.write(b));
+      buf.writeUtf(this.activeTrack, 8);
+    }
+
+    public static Sync read(FriendlyByteBuf buf) {
+      return new Sync(buf.readList(TrackView::read), buf.readUtf(8));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onSync(this));
+    }
+  }
+
+  public record Feedback(
+      String track,
+      boolean success,
+      String expected,
+      String example,
+      String message,
+      int charges,
+      boolean cast,
+      String spell) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeBoolean(this.success);
+      buf.writeUtf(this.expected, 64);
+      buf.writeUtf(this.example, 192);
+      buf.writeUtf(this.message, 192);
+      buf.writeVarInt(this.charges);
+      buf.writeBoolean(this.cast);
+      buf.writeUtf(this.spell, 16);
+    }
+
+    public static Feedback read(FriendlyByteBuf buf) {
+      return new Feedback(
+          buf.readUtf(8),
+          buf.readBoolean(),
+          buf.readUtf(64),
+          buf.readUtf(192),
+          buf.readUtf(192),
+          buf.readVarInt(),
+          buf.readBoolean(),
+          buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onFeedback(this));
+    }
+  }
+
+  public record Attempt(String track, String wordId, String answer, int source) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeUtf(this.wordId, 32);
+      buf.writeUtf(this.answer == null ? "" : this.answer, 64);
+      buf.writeVarInt(this.source);
+    }
+
+    public static Attempt read(FriendlyByteBuf buf) {
+      return new Attempt(buf.readUtf(8), buf.readUtf(32), buf.readUtf(64), buf.readVarInt());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onAttempt(sender, this);
+      }
+    }
+  }
+
+  public record Cast(String track) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+    }
+
+    public static Cast read(FriendlyByteBuf buf) {
+      return new Cast(buf.readUtf(8));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onCast(sender, this);
+      }
+    }
+  }
+
+  public record SetTrack(String track) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+    }
+
+    public static SetTrack read(FriendlyByteBuf buf) {
+      return new SetTrack(buf.readUtf(8));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onSetTrack(sender, this);
+      }
+    }
+  }
+}

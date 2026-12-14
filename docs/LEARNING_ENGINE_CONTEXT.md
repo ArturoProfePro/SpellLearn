@@ -1,0 +1,219 @@
+# Learning Engine — контекст, модульная архитектура и текущее состояние
+
+> Рабочая память для продолжения после сброса контекста.
+> Ветка: `feat/modular-learning-core`
+> Дата обновления: 2026-12-15
+> Статус: модульный learning-слой + английский/немецкий + action-спеллы.
+> IELTS legacy-мод не переписан, но изолирован от нового слоя.
+
+---
+
+## 1. Рамка проекта
+
+Цель — **не переписать IELTS-мод целиком за один заход**, а выделить новый модульный
+learning/RPG слой, который:
+
+- поддерживает несколько языков/предметов;
+- даёт каждому игроку свои слова и прогресс;
+- связывает активное вспоминание слов с action-спеллами;
+- не ломает существующий моб-цикл IELTS.
+
+Текущие приоритеты:
+
+- **IELTS**: экзамен 29.12.2026, нужна практика и исправление ошибок. Скрижали/теория-гейты не нужны.
+- **Немецкий**: для друга, экзамен не скоро, нужен future ACQUIRE-режим с теорией/ветками.
+- **Моб-цикл**: сохранить. Убийство моба = существующий IELTS-тест. Новый слой не заменяет `BattleManager`.
+- **Новые мобы/encounter-обёртки не добавлять.**
+- **Заклинания сейчас**: только action-спеллы для активного запоминания слов.
+- **Никаких notes/loot/cases/website/SQLite** на этом этапе.
+
+---
+
+## 2. Модульная структура
+
+Пакеты:
+
+```text
+com.freestyle.mod.learning
+  api/       контракты и records: ExerciseType, SpellCatalog, MobGrades,
+             LearningPack/WordEntry; ноль Minecraft imports
+  core/      профиль, правила, планировщик слов, нормализация, LearningStore
+  content/   загрузка JSON-паков; зависит только от api
+  net/       отдельный Forge SimpleChannel
+  server/    Minecraft-адаптер: ServerPlayer, NBT, эффекты
+  client/    экраны, HUD, Vosk/voice, key handling
+```
+
+Правило зависимостей:
+
+```text
+content -> api
+core    -> api
+server  -> api + core + content + net
+client  -> api + core + content + net + Minecraft client
+net     -> api/core records + Forge networking
+```
+
+`api`/`core`/`content` не импортируют Minecraft. Minecraft-классы находятся только в
+`server`/`client`/`net`.
+
+### 2.1 API
+
+- `ExerciseType<P,A>` — контракт типа упражнения;
+- `Exercise<P,A>` — инстанс с server-side answer key;
+- `Evaluation` — результат;
+- `ExerciseTypeRegistry` — регистрация типов с защитой от дублей;
+- `SpellDefinition` + `SpellCatalog` — стабильный каталог action-заклинаний;
+- `MobRole` / `ThreatGrade` / `MobGrade` / `MobGradeService`;
+- `DefaultMobGrades` — MVP-таблица ролей/силы без Minecraft;
+- `LearningStore` + `InMemoryLearningStore` — граница хранения (в core, не в api).
+
+### 2.2 Core
+
+- `LearningProfile` / `TrackState` / `WordStat`;
+- `LearningProfileCodec` — JSON-кодек профиля;
+- `AnswerNormalizer` — NFC/lower/trim/whitespace;
+- `WordPlanner` — ежедневный выбор слова с приоритетом ошибок;
+- `LearningRules` — инварианты зарядов/кулдауна/статистики.
+
+### 2.3 Content
+
+- `LearningCatalog` — загрузка `/assets/freestyle/learning/packs.json`;
+- `LearningPack` и `WordEntry`.
+
+### 2.4 Server
+
+- `LearningService` — login/sync/attempt/cast/set-track; профиль в
+  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID;
+- `SpellEffects` — реализация `dash`, `haste`, `prospect`;
+- баттлы/IELTS не изменяются.
+
+### 2.5 Net
+
+Отдельный канал `freestyle:learning`, version `1`:
+
+- S2C `Sync` / `Feedback`;
+- C2S `Attempt` / `Cast` / `SetTrack`.
+
+`TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`.
+
+### 2.6 Client
+
+- `/learn` — кодекс;
+- `/learn en|de`, `/learn type`, `/learn voice`, `/learn cast`;
+- `R` = quick cast; `V` = voice recall;
+- `LearningScreen`, `SpellCastScreen`;
+- `LearningClient` HUD/voice;
+- typed recall: server-authoritative, immediate feedback;
+- voice recall: existing Vosk, grammar = words of current pack, ~3.5s;
+- voice не оценивает spelling — это отдельное правило.
+
+---
+
+## 3. Текущий контент
+
+`src/main/resources/assets/freestyle/learning/packs.json`:
+
+- `en` — 20 английских слов;
+- `de` — 20 немецких слов;
+- каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
+- `spell` ∈ `dash`, `haste`, `prospect`.
+
+Немецкий пока использует тот же vocabulary-loop. Теория/ветки — следующий этап.
+
+---
+
+## 4. Инварианты, закреплённые тестами
+
+- пакеты `en`/`de` загружаются, id/words уникальны;
+- каждый `spell` существует в `SpellCatalog`;
+- `TrackView` не содержит ответа (`word`/`answer`/`answerKey`);
+- начальные заряды = 3, максимум = 5, минимум = 0;
+- успех добавляет 2 заряда, но не выше 5;
+- ошибка снимает заряд, но не ниже 0, сбрасывает streak и ставит review на следующий день;
+- кулдаун истекает ровно в `cooldownUntilMs` (inclusive);
+- `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, не зацикливается;
+- `LearningProfileCodec` делает round-trip;
+- `InMemoryLearningStore` изолирует игроков;
+- `DefaultMobGrades` разделяет роль и силу: blaze/enderman — key, warden/wither/elder guardian — boss,
+  iron golem — strong, chicken — ambient;
+- `ExerciseTypeRegistry` запрещает дубли и делегирует evaluate;
+- **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
+  `core` не зависит от server/client/net; `content` зависит только от api;
+- `LearningNet.TrackView`/`Feedback` проходят round-trip через `FriendlyByteBuf`.
+
+---
+
+## 5. Проверка
+
+На текущем состоянии:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
+```
+
+Результат: `BUILD SUCCESSFUL`.
+Тесты: **150/150 passed, 0 failed** (38 suites).
+Lint: Spotless + Checkstyle прошли.
+
+Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
+внутри есть `assets/freestyle/learning/packs.json` и все learning-классы.
+
+---
+
+## 6. Что НЕ сделано / следующие шаги
+
+1. **IELTS Refine adapter**: ошибки из Writing/Speaking → `ErrorPattern`/слова. Сейчас IELTS legacy и
+   learning loop работают параллельно.
+2. **German theory/quest book**: ACQUIRE-ветки, теория, guided practice. Сейчас German — vocabulary loop.
+3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
+4. **MobGrade integration**: `DefaultMobGrades` есть в API, но UI/каталог/сложность ещё не используют.
+5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.
+6. **Полный Gradle multi-module split** не делался; сейчас модульность через пакеты/контракты
+   и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
+   Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
+7. **Полный live UI runClient** не проверен; нужен визуальный прогон.
+8. **Notes/loot/cases/website/SQLite** — отложено.
+
+---
+
+## 7. Важные архитектурные решения
+
+- **Server authority**: ответы, заряды, прогресс, касты — сервер.
+- **Клиент — view/input/cache**, не источник правды.
+- **Immediate feedback** для typed/voice recall; сервер отвечает сразу.
+- **Spelling только typed input**, не STT.
+- **Quick cast** тратит заряд, **recall** даёт +2 и может сразу кастовать action.
+- **Кулдаун 7 секунд**, действия utility-only.
+- **Не трогать `BattleManager`** и IELTS-экраны без отдельного решения.
+- **No new mobs/encounters**.
+- **Content in JSON**, profile in NBT; external DB — через `LearningStore`.
+
+---
+
+## 8. Команды
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew compileJava
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew test
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew lint
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew build
+JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
+```
+
+Ветка:
+
+```bash
+git checkout feat/modular-learning-core
+```
+
+---
+
+## 9. Как продолжать после сброса контекста
+
+1. Прочитать этот файл.
+2. Проверить `git status`, последние коммиты.
+3. Запустить `./gradlew test` и `./gradlew lint`.
+4. Не переписывать `BattleManager` без явной миграционной задачи.
+5. Следующий правильный шаг — IELTS adapter и/или German theory, а не новые мобы.

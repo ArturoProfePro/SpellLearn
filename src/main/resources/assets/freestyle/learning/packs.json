@@ -1,0 +1,58 @@
+{
+  "tracks": [
+    {
+      "id": "en",
+      "title": "English — Active Recall",
+      "language": "en",
+      "words": [
+        {"id":"en-01","word":"environment","prompt":"окружающая среда","example":"We must protect the environment.","spell":"prospect"},
+        {"id":"en-02","word":"receive","prompt":"получать","example":"I receive a letter every week.","spell":"haste"},
+        {"id":"en-03","word":"necessary","prompt":"необходимый","example":"Water is necessary for life.","spell":"haste"},
+        {"id":"en-04","word":"business","prompt":"бизнес","example":"She runs a small business.","spell":"prospect"},
+        {"id":"en-05","word":"separate","prompt":"отдельный","example":"Keep the two lists separate.","spell":"dash"},
+        {"id":"en-06","word":"definitely","prompt":"определённо","example":"I will definitely come.","spell":"haste"},
+        {"id":"en-07","word":"government","prompt":"правительство","example":"The government announced a new plan.","spell":"prospect"},
+        {"id":"en-08","word":"occurred","prompt":"произошло","example":"The accident occurred at night.","spell":"dash"},
+        {"id":"en-09","word":"embarrass","prompt":"смущать","example":"Do not embarrass your friend.","spell":"haste"},
+        {"id":"en-10","word":"accommodate","prompt":"размещать","example":"The hotel can accommodate fifty guests.","spell":"prospect"},
+        {"id":"en-11","word":"rhythm","prompt":"ритм","example":"The rhythm of the song is simple.","spell":"dash"},
+        {"id":"en-12","word":"conscience","prompt":"совесть","example":"His conscience told him to help.","spell":"prospect"},
+        {"id":"en-13","word":"weird","prompt":"странный","example":"That was a weird dream.","spell":"dash"},
+        {"id":"en-14","word":"because","prompt":"потому что","example":"I stayed home because it rained.","spell":"haste"},
+        {"id":"en-15","word":"friend","prompt":"друг","example":"My friend lives next door.","spell":"dash"},
+        {"id":"en-16","word":"language","prompt":"язык","example":"English is a global language.","spell":"prospect"},
+        {"id":"en-17","word":"practice","prompt":"практика","example":"Daily practice makes perfect.","spell":"haste"},
+        {"id":"en-18","word":"believe","prompt":"верить","example":"I believe in you.","spell":"dash"},
+        {"id":"en-19","word":"achieve","prompt":"достигать","example":"You can achieve your goal.","spell":"haste"},
+        {"id":"en-20","word":"success","prompt":"успех","example":"Hard work leads to success.","spell":"prospect"}
+      ]
+    },
+    {
+      "id": "de",
+      "title": "Deutsch — Theorie + Wortschatz",
+      "language": "de",
+      "words": [
+        {"id":"de-01","word":"Apfel","prompt":"яблоко (der)","example":"Der Apfel ist rot.","spell":"haste"},
+        {"id":"de-02","word":"Haus","prompt":"дом (das)","example":"Das Haus ist alt.","spell":"prospect"},
+        {"id":"de-03","word":"Wasser","prompt":"вода (das)","example":"Das Wasser ist kalt.","spell":"prospect"},
+        {"id":"de-04","word":"Buch","prompt":"книга (das)","example":"Ich lese ein Buch.","spell":"haste"},
+        {"id":"de-05","word":"Baum","prompt":"дерево (der)","example":"Der Baum ist hoch.","spell":"prospect"},
+        {"id":"de-06","word":"Schule","prompt":"школа (die)","example":"Die Schule beginnt um acht.","spell":"haste"},
+        {"id":"de-07","word":"Freund","prompt":"друг (der)","example":"Mein Freund kommt heute.","spell":"dash"},
+        {"id":"de-08","word":"Leben","prompt":"жизнь (das)","example":"Das Leben ist schön.","spell":"haste"},
+        {"id":"de-09","word":"Zeit","prompt":"время (die)","example":"Ich habe keine Zeit.","spell":"dash"},
+        {"id":"de-10","word":"Welt","prompt":"мир (die)","example":"Die Welt ist groß.","spell":"prospect"},
+        {"id":"de-11","word":"Sprache","prompt":"язык (die)","example":"Deutsch ist eine schöne Sprache.","spell":"haste"},
+        {"id":"de-12","word":"schnell","prompt":"быстрый","example":"Der Zug ist schnell.","spell":"dash"},
+        {"id":"de-13","word":"lernen","prompt":"учиться","example":"Ich lerne jeden Tag.","spell":"haste"},
+        {"id":"de-14","word":"üben","prompt":"упражняться","example":"Wir müssen Grammatik üben.","spell":"haste"},
+        {"id":"de-15","word":"finden","prompt":"находить","example":"Ich kann den Schlüssel finden.","spell":"prospect"},
+        {"id":"de-16","word":"suchen","prompt":"искать","example":"Wir suchen einen Weg.","spell":"prospect"},
+        {"id":"de-17","word":"entdecken","prompt":"открывать/обнаруживать","example":"Wir entdecken eine Höhle.","spell":"prospect"},
+        {"id":"de-18","word":"zeigen","prompt":"показывать","example":"Zeig mir den Weg.","spell":"dash"},
+        {"id":"de-19","word":"laufen","prompt":"бежать/идти","example":"Ich laufe zum Dorf.","spell":"dash"},
+        {"id":"de-20","word":"springen","prompt":"прыгать","example":"Er kann hoch springen.","spell":"dash"}
+      ]
+    }
+  ]
+}

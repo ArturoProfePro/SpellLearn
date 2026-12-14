@@ -278,5 +278,7 @@
   "freestyle.premium.how": "Как получить ключ",
   "freestyle.premium.how_text": "Нужен премиум-ключ для записи ролика или стрима? Напиши в Telegram на аккаунт @off_vkm_owner. Если посчитаем нужным — выдадим ключ.",
   "freestyle.premium.copy": "Скопировать ник",
-  "freestyle.premium.copied": "Ник скопирован."
+  "freestyle.premium.copied": "Ник скопирован.",
+  "key.freestyle.spell_cast": "Быстрый каст",
+  "key.freestyle.spell_voice": "Голосовое заклинание"
 }

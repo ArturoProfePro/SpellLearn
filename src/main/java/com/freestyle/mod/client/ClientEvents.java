@@ -1,6 +1,8 @@
 package com.freestyle.mod.client;
 
 import com.freestyle.mod.audio.IeltsTtsPlayer;
+import com.freestyle.mod.learning.client.LearningClient;
+import com.freestyle.mod.learning.client.LearningCommands;
 import com.freestyle.mod.voice.Voice;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import java.util.Set;
@@ -62,6 +64,20 @@ public final class ClientEvents {
           KeyConflictContext.IN_GAME,
           Type.KEYSYM,
           257,
+          "key.categories.freestyle");
+  public static final KeyMapping SPELL_CAST =
+      new KeyMapping(
+          "key.freestyle.spell_cast",
+          KeyConflictContext.IN_GAME,
+          Type.KEYSYM,
+          82,
+          "key.categories.freestyle");
+  public static final KeyMapping SPELL_VOICE =
+      new KeyMapping(
+          "key.freestyle.spell_voice",
+          KeyConflictContext.IN_GAME,
+          Type.KEYSYM,
+          86,
           "key.categories.freestyle");
   private static final Set<ResourceLocation> HIDDEN =
       Set.of(
@@ -159,6 +175,8 @@ public final class ClientEvents {
     e.register(DUO_YES);
     e.register(DUO_NO);
     e.register(SPEAK_DONE);
+    e.register(SPELL_CAST);
+    e.register(SPELL_VOICE);
   }
 
   private static void setup(FMLClientSetupEvent e) {
@@ -174,10 +192,13 @@ public final class ClientEvents {
     e.registerAboveAll("bubbles", (gui, g, partialTick, sw, sh) -> MobBubbles.renderGui(g));
     e.registerAboveAll("battle", new BattleHud());
     e.registerAboveAll("notices", (gui, g, partialTick, sw, sh) -> Notices.render(g, sw, sh));
+    e.registerAboveAll(
+        "learning_hud", (gui, g, partialTick, sw, sh) -> LearningClient.renderHud(g, sw, sh));
   }
 
   private static void commands(RegisterClientCommandsEvent e) {
     FriCommands.register(e.getDispatcher());
+    LearningCommands.register(e.getDispatcher());
   }
 
   private static void tick(ClientTickEvent e) {
@@ -193,6 +214,14 @@ public final class ClientEvents {
 
       while (SPEAK_DONE.consumeClick()) {
         Session.onIeltsDoneKey();
+      }
+
+      while (SPELL_CAST.consumeClick()) {
+        LearningClient.quickCast();
+      }
+
+      while (SPELL_VOICE.consumeClick()) {
+        LearningClient.startVoice();
       }
 
       ClientBattle.duoKeys();
@@ -243,6 +272,7 @@ public final class ClientEvents {
   private static void logout(LoggingOut e) {
     Session.stopCurrent(false);
     ClientBattle.logout();
+    LearningClient.logout();
     MobBubbles.clear();
     BattlePlates.clear();
     Notices.clear();

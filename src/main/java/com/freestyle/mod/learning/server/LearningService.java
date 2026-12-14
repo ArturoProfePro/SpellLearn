@@ -1,0 +1,292 @@
+package com.freestyle.mod.learning.server;
+
+import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.learning.api.LearningPack;
+import com.freestyle.mod.learning.api.SpellCatalog;
+import com.freestyle.mod.learning.api.WordEntry;
+import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.AnswerNormalizer;
+import com.freestyle.mod.learning.core.LearningProfile;
+import com.freestyle.mod.learning.core.LearningProfileCodec;
+import com.freestyle.mod.learning.core.LearningRules;
+import com.freestyle.mod.learning.core.TrackState;
+import com.freestyle.mod.learning.core.WordPlanner;
+import com.freestyle.mod.learning.core.WordStat;
+import com.freestyle.mod.learning.net.LearningNet;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+/**
+ * Server-side owner of the additive English/German vocabulary-spell loop.
+ *
+ * <p>It does not touch BattleManager or the existing IELTS exam flow. Profiles live in the player's
+ * persistent data, so this works in singleplayer and on a dedicated server without an external
+ * database.
+ */
+public final class LearningService {
+  private static final String TAG = "freestyle_learning";
+
+  private final LearningCatalog catalog = LearningCatalog.loadDefault();
+  private final SpellCatalog spells = new SpellCatalog();
+  private final Map<UUID, LearningProfile> cache = new HashMap<>();
+
+  public LearningService() {
+    if (catalog.isEmpty()) {
+      FreestyleMod.LOGGER.warn("Learning catalog is empty; English/German spell loop disabled");
+    }
+  }
+
+  @SubscribeEvent
+  public void onLogin(PlayerLoggedInEvent event) {
+    if (event.getEntity() instanceof ServerPlayer player) {
+      this.sync(player);
+    }
+  }
+
+  @SubscribeEvent
+  public void onLogout(PlayerLoggedOutEvent event) {
+    if (event.getEntity() instanceof ServerPlayer player) {
+      LearningProfile profile = this.cache.remove(player.getUUID());
+      if (profile != null) {
+        this.save(player, profile);
+      }
+    }
+  }
+
+  @SubscribeEvent
+  public void onStopping(ServerStoppingEvent event) {
+    this.cache.clear();
+  }
+
+  public void onSetTrack(ServerPlayer player, LearningNet.SetTrack packet) {
+    LearningProfile profile = this.profile(player);
+    if (this.catalog.pack(packet.track()) == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+    profile.activeTrack = packet.track();
+    this.save(player, profile);
+    this.sync(player);
+  }
+
+  public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {
+    LearningProfile profile = this.profile(player);
+    LearningPack pack = this.catalog.pack(packet.track());
+    if (pack == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+
+    long day = LocalDate.now().toEpochDay();
+    TrackState state = profile.track(packet.track());
+    WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
+    if (current == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "No words loaded for this track.", 0, false, ""));
+      return;
+    }
+    if (!current.id().equals(packet.wordId())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              current.word(),
+              current.example(),
+              "This word changed. Try the new prompt.",
+              state.charges,
+              false,
+              current.spell()));
+      this.sync(player);
+      return;
+    }
+
+    WordStat stat = state.stat(current.id());
+    stat.lastDay = day;
+    boolean success = AnswerNormalizer.matches(packet.answer(), current.word());
+    boolean cast = false;
+    String message;
+
+    if (success) {
+      LearningRules.applyCorrect(state, stat, day);
+      cast = this.castAction(player, state, current.spell());
+      state.wordId = "";
+      message =
+          "Correct: "
+              + current.word()
+              + ". +2 charges"
+              + (cast
+                  ? " · " + this.spells.displayName(current.spell()) + " cast"
+                  : " · action on cooldown");
+    } else {
+      LearningRules.applyWrong(state, stat, day);
+      message = "Not quite. Correct answer: " + current.word();
+    }
+
+    this.save(player, profile);
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            packet.track(),
+            success,
+            current.word(),
+            current.example(),
+            message,
+            state.charges,
+            cast,
+            current.spell()));
+    this.sync(player);
+  }
+
+  public void onCast(ServerPlayer player, LearningNet.Cast packet) {
+    LearningProfile profile = this.profile(player);
+    LearningPack pack = this.catalog.pack(packet.track());
+    if (pack == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+
+    long day = LocalDate.now().toEpochDay();
+    TrackState state = profile.track(packet.track());
+    WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
+    if (current == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "No words loaded for this track.", 0, false, ""));
+      return;
+    }
+    if (state.charges <= 0) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "No charges. Recall the daily word first.",
+              0,
+              false,
+              current.spell()));
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (state.cooldownUntilMs > now) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Spell is on cooldown.",
+              state.charges,
+              false,
+              current.spell()));
+      return;
+    }
+
+    LearningRules.spendCharge(state);
+    LearningRules.markCooldown(state, now, this.spells.cooldownMs(current.spell()));
+    boolean cast = this.castAction(player, state, current.spell());
+    this.save(player, profile);
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            packet.track(),
+            true,
+            "",
+            "",
+            cast
+                ? this.spells.displayName(current.spell()) + " cast. -1 charge"
+                : "Action is on cooldown.",
+            state.charges,
+            cast,
+            current.spell()));
+    this.sync(player);
+  }
+
+  private boolean castAction(ServerPlayer player, TrackState state, String spell) {
+    long now = System.currentTimeMillis();
+    if (state.cooldownUntilMs > now) {
+      return false;
+    }
+    SpellEffects.cast(player, spell);
+    LearningRules.markCooldown(state, now, this.spells.cooldownMs(spell));
+    return true;
+  }
+
+  private void sync(ServerPlayer player) {
+    LearningProfile profile = this.profile(player);
+    long day = LocalDate.now().toEpochDay();
+    List<LearningNet.TrackView> views = new ArrayList<>();
+    boolean activeFound = false;
+
+    for (LearningPack pack : this.catalog.packs()) {
+      TrackState state = profile.track(pack.id());
+      WordEntry word = WordPlanner.choose(pack, state, player.getUUID(), day);
+      if (word == null) {
+        continue;
+      }
+      views.add(
+          new LearningNet.TrackView(
+              pack.id(),
+              pack.title(),
+              pack.language(),
+              word.id(),
+              word.prompt(),
+              word.spell(),
+              state.charges));
+      if (pack.id().equals(profile.activeTrack)) {
+        activeFound = true;
+      }
+    }
+
+    if (!activeFound && !views.isEmpty()) {
+      profile.activeTrack = views.get(0).track();
+    }
+    this.save(player, profile);
+    LearningNet.sendSync(player, new LearningNet.Sync(List.copyOf(views), profile.activeTrack));
+  }
+
+  private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {
+    LearningNet.sendFeedback(player, feedback);
+  }
+
+  private LearningProfile profile(ServerPlayer player) {
+    return this.cache.computeIfAbsent(
+        player.getUUID(),
+        ignored -> {
+          CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
+          return LearningProfileCodec.decode(persisted.getString(TAG));
+        });
+  }
+
+  private void save(ServerPlayer player, LearningProfile profile) {
+    this.cache.put(player.getUUID(), profile);
+    CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
+    persisted.putString(TAG, LearningProfileCodec.encode(profile));
+    player.getPersistentData().put("PlayerPersisted", persisted);
+  }
+}

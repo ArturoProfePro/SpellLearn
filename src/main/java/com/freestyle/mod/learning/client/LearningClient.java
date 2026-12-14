@@ -1,0 +1,292 @@
+package com.freestyle.mod.learning.client;
+
+import com.freestyle.mod.FreestyleMod;
+import com.freestyle.mod.client.ClientBattle;
+import com.freestyle.mod.client.ClientConfig;
+import com.freestyle.mod.client.Notices;
+import com.freestyle.mod.client.Session;
+import com.freestyle.mod.learning.api.LearningPack;
+import com.freestyle.mod.learning.api.SpellCatalog;
+import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.net.LearningNet;
+import com.freestyle.mod.voice.Mic;
+import com.freestyle.mod.voice.Voice;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.sound.sampled.TargetDataLine;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+
+/** Client-side cache + voice/hotkey bridge for the additive learning/spell loop. */
+public final class LearningClient {
+  private static final int GOLD = 0xFFD24A;
+  private static final int GREEN = 0x55FF55;
+  private static final int RED = 0xFF5555;
+  private static final int GREY = 0x9FB0D6;
+  private static final LearningCatalog CATALOG = LearningCatalog.loadDefault();
+  private static final SpellCatalog SPELLS = new SpellCatalog();
+
+  private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
+  private static String activeTrack = "en";
+  private static LearningNet.Feedback lastFeedback;
+  private static volatile boolean listening;
+
+  private LearningClient() {}
+
+  public static void onSync(LearningNet.Sync sync) {
+    TRACKS.clear();
+    if (sync.tracks() != null) {
+      for (LearningNet.TrackView view : sync.tracks()) {
+        TRACKS.put(view.track(), view);
+      }
+    }
+    activeTrack = sync.activeTrack();
+  }
+
+  public static void onFeedback(LearningNet.Feedback feedback) {
+    lastFeedback = feedback;
+    int color = feedback.success() ? GREEN : RED;
+    Notices.add(Component.literal("[Learning] " + feedback.message()), color, 4);
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.screen instanceof SpellCastScreen screen && screen.track().equals(feedback.track())) {
+      screen.onFeedback(feedback);
+    }
+  }
+
+  public static void logout() {
+    TRACKS.clear();
+    activeTrack = "en";
+    lastFeedback = null;
+    listening = false;
+  }
+
+  public static void openScreen() {
+    Minecraft.getInstance().setScreen(new LearningScreen());
+  }
+
+  public static void openCastScreen() {
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      openScreen();
+      Notices.add(Component.literal("[Learning] No track synced yet."), GOLD, 4);
+      return;
+    }
+    Minecraft.getInstance().setScreen(new SpellCastScreen(view));
+  }
+
+  public static void sendAttempt(String track, String wordId, String answer, int source) {
+    LearningNet.toServer(new LearningNet.Attempt(track, wordId, answer, source));
+  }
+
+  public static void quickCast() {
+    Minecraft mc = Minecraft.getInstance();
+    if (Session.inBattle() || ClientBattle.locked()) {
+      Notices.add(Component.literal("[Learning] Spells are disabled during a battle."), GREY, 3);
+      return;
+    }
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      openScreen();
+      return;
+    }
+    if (view.charges() <= 0) {
+      Notices.add(
+          Component.literal("[Learning] No charges. Recall the daily word instead."), GOLD, 4);
+      openCastScreen();
+      return;
+    }
+    LearningNet.toServer(new LearningNet.Cast(view.track()));
+  }
+
+  public static void startVoice() {
+    Minecraft mc = Minecraft.getInstance();
+    if (Session.inBattle() || ClientBattle.locked()) {
+      Notices.add(
+          Component.literal("[Learning] Voice spells are disabled during a battle."), GREY, 3);
+      return;
+    }
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      openScreen();
+      return;
+    }
+    LearningPack pack = CATALOG.pack(view.track());
+    if (pack == null || pack.words().isEmpty()) {
+      Notices.add(Component.literal("[Learning] No words loaded for this track."), RED, 4);
+      return;
+    }
+    if (listening) {
+      Notices.add(Component.literal("[Learning] Already listening..."), GOLD, 3);
+      return;
+    }
+
+    String lang = pack.language();
+    if (!Voice.ready(lang)) {
+      if (!Voice.loading(lang) && Voice.error(lang) == null) {
+        Voice.loadAsync(mc.gameDirectory.toPath(), lang);
+      }
+      Notices.add(
+          Component.literal(
+              Voice.loading(lang)
+                  ? "[Learning] Loading speech model for " + lang + "... try again in a moment."
+                  : "[Learning] Speech model failed: " + String.valueOf(Voice.error(lang))),
+          Voice.loading(lang) ? GOLD : RED,
+          4);
+      return;
+    }
+
+    List<String> grammar = new ArrayList<>();
+    for (var word : pack.words()) {
+      grammar.add(word.word());
+    }
+
+    listening = true;
+    Notices.add(Component.literal("[Learning] Say the word for: " + view.prompt()), GOLD, 4);
+    Thread thread =
+        new Thread(
+            () -> {
+              TargetDataLine line = null;
+              Voice.Recognizer recognizer = null;
+              try {
+                line = Mic.open(ClientConfig.mic);
+                line.start();
+                recognizer = new Voice.Recognizer(lang, grammar);
+                byte[] buffer = new byte[640];
+                List<Voice.Word> last = List.of();
+                long until = System.currentTimeMillis() + 3_500L;
+                while (System.currentTimeMillis() < until) {
+                  int read = line.read(buffer, 0, buffer.length);
+                  if (read <= 0) {
+                    continue;
+                  }
+                  List<Voice.Word> got = recognizer.feed(buffer, read);
+                  if (got != null && !got.isEmpty()) {
+                    last = got;
+                  }
+                }
+                List<Voice.Word> finalWords = recognizer.flush();
+                if (finalWords != null && !finalWords.isEmpty()) {
+                  last = finalWords;
+                }
+                String said = "";
+                for (Voice.Word word : last) {
+                  if (!word.partial()) {
+                    said = word.text();
+                  }
+                }
+                if (said.isBlank() && !last.isEmpty()) {
+                  said = last.get(last.size() - 1).text();
+                }
+                String result = said;
+                mc.execute(
+                    () -> {
+                      if (result.isBlank()) {
+                        Notices.add(
+                            Component.literal("[Learning] I did not hear a word."), GOLD, 4);
+                      } else {
+                        sendAttempt(view.track(), view.wordId(), result, 1);
+                      }
+                    });
+              } catch (Exception e) {
+                FreestyleMod.LOGGER.warn("Voice learning failed: {}", e.toString());
+                mc.execute(
+                    () ->
+                        Notices.add(
+                            Component.literal("[Learning] Voice failed: " + e.getMessage()),
+                            RED,
+                            5));
+              } finally {
+                listening = false;
+                if (recognizer != null) {
+                  recognizer.close();
+                }
+                if (line != null) {
+                  try {
+                    line.stop();
+                    line.close();
+                  } catch (Exception ignored) {
+                  }
+                }
+              }
+            },
+            "Learning-Voice");
+    thread.setDaemon(true);
+    thread.start();
+  }
+
+  public static void sendSetTrack(String track) {
+    LearningNet.toServer(new LearningNet.SetTrack(track));
+  }
+
+  public static LearningNet.TrackView activeView() {
+    return TRACKS.get(activeTrack);
+  }
+
+  public static LearningNet.TrackView view(String track) {
+    return TRACKS.get(track);
+  }
+
+  public static List<LearningNet.TrackView> views() {
+    return List.copyOf(TRACKS.values());
+  }
+
+  public static String activeTrack() {
+    return activeTrack;
+  }
+
+  public static boolean listening() {
+    return listening;
+  }
+
+  public static LearningNet.Feedback lastFeedback() {
+    return lastFeedback;
+  }
+
+  public static String spellName(String spell) {
+    return SPELLS.displayName(spell);
+  }
+
+  public static void renderHud(GuiGraphics g, int width, int height) {
+    if (ClientBattle.locked() || Session.inBattle() || effectiveScreen()) {
+      return;
+    }
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      return;
+    }
+    Minecraft mc = Minecraft.getInstance();
+    int x = 6;
+    int y = 6;
+    int w = 230;
+    int h = 50;
+    g.fill(x, y, x + w, y + h, 0xC8101624);
+    g.renderOutline(x, y, w, h, 0xFF345078);
+    String head = "LEARN · " + view.title() + " · " + view.charges() + " charges";
+    g.drawString(mc.font, head, x + 5, y + 5, GOLD, false);
+    String prompt = "Say: " + view.prompt();
+    g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
+    g.drawString(mc.font, "[R] cast · [V] voice · /learn", x + 5, y + 32, GREY, false);
+    if (listening()) {
+      g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);
+    }
+  }
+
+  private static boolean effectiveScreen() {
+    return Minecraft.getInstance().screen != null;
+  }
+
+  private static String clip(Minecraft mc, String text, int maxWidth) {
+    if (mc.font.width(text) <= maxWidth) {
+      return text;
+    }
+    String suffix = "...";
+    int end = text.length();
+    while (end > 1 && mc.font.width(text.substring(0, end) + suffix) > maxWidth) {
+      end--;
+    }
+    return text.substring(0, end) + suffix;
+  }
+}

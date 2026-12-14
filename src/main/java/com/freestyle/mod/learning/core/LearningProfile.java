@@ -1,0 +1,34 @@
+package com.freestyle.mod.learning.core;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Server-authoritative learning profile, serialized into the player's persistent NBT. */
+public final class LearningProfile {
+  public static final int VERSION = 1;
+
+  public int version = VERSION;
+  public String activeTrack = "en";
+  public Map<String, TrackState> tracks = new HashMap<>();
+
+  public TrackState track(String id) {
+    return this.tracks.computeIfAbsent(id, ignored -> new TrackState());
+  }
+
+  public void ensure() {
+    if (this.activeTrack == null || this.activeTrack.isBlank()) {
+      this.activeTrack = "en";
+    }
+    if (this.tracks == null) {
+      this.tracks = new HashMap<>();
+    }
+    for (TrackState state : this.tracks.values()) {
+      if (state.words == null) {
+        state.words = new HashMap<>();
+      }
+      if (state.wordId == null) {
+        state.wordId = "";
+      }
+    }
+  }
+}

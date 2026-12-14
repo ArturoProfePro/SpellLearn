@@ -168,5 +168,7 @@
   "freestyle.duo.short": "%s hat einen kurzen Zug — im Duo braucht man mindestens %s Lines",
   "freestyle.duo.taken": "%s rappt schon nicht mehr allein",
   "freestyle.api.bad_premium": "der Premium-Key ist ungültig — öffne Premium und prüfe ihn",
-  "freestyle.api.premium_down": "der VKM-Judge antwortet gerade nicht — versuch es später"
+  "freestyle.api.premium_down": "der VKM-Judge antwortet gerade nicht — versuch es später",
+  "key.freestyle.spell_cast": "Schnellzauber",
+  "key.freestyle.spell_voice": "Sprachzauber"
 }
