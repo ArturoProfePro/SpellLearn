@@ -142,7 +142,7 @@ public final class LearningClient {
       openScreen();
       return;
     }
-    if (view.charges() <= 0) {
+    if (!debug && view.charges() <= 0) {
       Notices.add(
           Component.literal("[Learning] No charges. Recall the daily word instead."), GOLD, 4);
       openCastScreen();
@@ -398,11 +398,13 @@ public final class LearningClient {
     g.drawString(mc.font, head, x + 5, y + 5, GOLD, false);
     String prompt = "Say: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
-    long cooldown = cooldownRemainingMs(view.track());
+    long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
     String hint =
-        cooldown > 0
-            ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · /learn"
-            : "[R] cast · [V] voice · /learn";
+        debug
+            ? "[R] debug cast · [V] voice · /learn"
+            : cooldown > 0
+                ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · /learn"
+                : "[R] cast · [V] voice · /learn";
     g.drawString(mc.font, hint, x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
     if (listening()) {
       g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);

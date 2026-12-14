@@ -146,7 +146,7 @@ public final class SpellCastScreen extends Screen {
         y + 14,
         0xFF9FB0D6);
     g.drawCenteredString(this.font, "Word for: " + this.view.prompt(), cx, y + 34, 0xFFE6EAFF);
-    long cooldown = LearningClient.cooldownRemainingMs(this.track);
+    long cooldown = LearningClient.isDebug() ? 0L : LearningClient.cooldownRemainingMs(this.track);
     String chargesLine =
         "Charges: "
             + this.view.charges()

@@ -195,6 +195,9 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - HUD в cooldown показывает `Cooldown Ns · [V] voice · /learn`, feedback каста пишет
   `cast. -1 charge · cooldown 7s`, повторный каст — `Spell is on cooldown (Ns).`; live-проверено
   cast → cooldown 7s → blocked 7s → cast после истечения;
+- debug-режим: HUD показывает `[R] debug cast`, клиент не блокирует каст при 0 зарядах и не
+  показывает cooldown; live-проверено: 3 платных каста (charges 3→0) → `/learn debug on` →
+  `Debug cast: Prospector's Chant` (без списывания заряда);
 - Vosk grammar нормализуется в lowercase и дедуплицируется (`Voice.normalizeGrammar`);
 - `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, не зацикливается;
 - `LearningProfileCodec` делает round-trip;
