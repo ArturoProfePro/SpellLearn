@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +25,8 @@ public final class LearningCatalog {
   private final Map<String, LearningPack> tracks;
 
   private LearningCatalog(Map<String, LearningPack> tracks) {
-    this.tracks = Map.copyOf(tracks);
+    // Keep JSON track order stable for Codex, sync and program fallbacks.
+    this.tracks = Collections.unmodifiableMap(new LinkedHashMap<>(tracks));
   }
 
   public static LearningCatalog loadDefault() {

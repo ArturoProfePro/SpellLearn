@@ -36,6 +36,16 @@ class LearningCoreTest {
   }
 
   @Test
+  void catalogKeepsPackOrderStable() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    java.util.List<String> ids = new java.util.ArrayList<>();
+    for (LearningPack pack : catalog.packs()) {
+      ids.add(pack.id());
+    }
+    assertEquals(java.util.List.of("en", "de"), ids);
+  }
+
+  @Test
   void answerNormalizerIsCaseAndWhitespaceSafe() {
     assertTrue(AnswerNormalizer.matches("  ÜBEN ", "üben"));
     assertTrue(AnswerNormalizer.matches("environment", "ENVIRONMENT"));

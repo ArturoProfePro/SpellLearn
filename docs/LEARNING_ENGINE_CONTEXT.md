@@ -85,7 +85,8 @@ net     -> api/core records + Forge networking
 
 ### 2.3 Content
 
-- `LearningCatalog` — загрузка `/assets/freestyle/learning/packs.json`;
+- `LearningCatalog` — загрузка `/assets/freestyle/learning/packs.json` с сохранением порядка
+  треков из JSON (`en`, `de`) для стабильного Codex/sync/fallback;
 - `LearningPack` и `WordEntry`.
 
 ### 2.4 Server
@@ -207,6 +208,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
+- `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
   отклоняет SetTrack/Attempt/Cast на неназначенный трек; `resolveActive` переключает active при
   смене программы; назначение переживает `/learn reset` и round-trip кодека;
@@ -251,7 +253,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **197/197 passed, 0 failed** (48 suites).
+Тесты: **198/198 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
