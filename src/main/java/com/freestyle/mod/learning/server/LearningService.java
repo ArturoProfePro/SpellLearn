@@ -9,6 +9,7 @@ import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.core.AnswerNormalizer;
+import com.freestyle.mod.learning.core.IeltsImportPolicy;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.LearningRules;
@@ -174,7 +175,7 @@ public final class LearningService {
     IeltsMistakeTracker.Snapshot snapshot =
         IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
     LearningProfile profile = this.profile(player);
-    if (snapshot.totalSessions() <= profile.lastIeltsSessions) {
+    if (!IeltsImportPolicy.shouldImport(snapshot.totalSessions(), profile.lastIeltsSessions)) {
       if (!silent) {
         player.displayClientMessage(
             Component.literal("[Learning] No new IELTS sessions to import."), false);

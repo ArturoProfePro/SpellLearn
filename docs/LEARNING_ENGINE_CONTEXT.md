@@ -156,7 +156,7 @@ net     -> api/core records + Forge networking
 - `IeltsWordBridge` находит `enviroment` → `environment` и импортирует IELTS-ошибки в word priority;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` хранится в профиле;
-  тик проверяет новые сессии раз в 1200 тиков.
+  тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом.
 
 ---
 
@@ -169,7 +169,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **159/159 passed, 0 failed** (41 suites), проверено с `--rerun-tasks`.
+Тесты: **160/160 passed, 0 failed** (42 suites), проверено с `--rerun-tasks`.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
