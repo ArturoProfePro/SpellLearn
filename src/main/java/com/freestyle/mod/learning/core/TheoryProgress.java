@@ -49,6 +49,28 @@ public final class TheoryProgress {
   }
 
   /**
+   * Quest-book suggestion for the next theme: first unfinished unlocked node, then first unfinished
+   * node if everything available is done, otherwise the first node.
+   */
+  public static int recommendedIndex(List<TheoryNode> nodes, Set<String> done) {
+    if (nodes == null || nodes.isEmpty()) {
+      return -1;
+    }
+    for (int i = 0; i < nodes.size(); i++) {
+      TheoryNode node = nodes.get(i);
+      if (!isDone(node, done) && isUnlocked(node, done)) {
+        return i;
+      }
+    }
+    for (int i = 0; i < nodes.size(); i++) {
+      if (!isDone(nodes.get(i), done)) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  /**
    * Removes a node and every transitive dependent, so quest-book progress never keeps a completed
    * branch whose prerequisite was reopened.
    */

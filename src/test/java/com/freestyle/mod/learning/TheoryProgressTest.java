@@ -74,6 +74,22 @@ class TheoryProgressTest {
   }
 
   @Test
+  void recommendedIndexPicksNextUnlockedUnfinishedNodeThenFallbacks() {
+    TheoryNode artikel = node("a");
+    TheoryNode faelle = node("b", "a");
+    TheoryNode praep = node("c", "b");
+    List<TheoryNode> nodes = List.of(artikel, faelle, praep);
+
+    assertEquals(0, TheoryProgress.recommendedIndex(nodes, Set.of()));
+    assertEquals(1, TheoryProgress.recommendedIndex(nodes, Set.of("a")));
+    assertEquals(2, TheoryProgress.recommendedIndex(nodes, Set.of("a", "b")));
+    assertEquals(0, TheoryProgress.recommendedIndex(nodes, Set.of("a", "b", "c")));
+    assertEquals(1, TheoryProgress.recommendedIndex(nodes, Set.of("a", "c")), "skips done nodes");
+    assertEquals(-1, TheoryProgress.recommendedIndex(List.of(), Set.of()));
+    assertEquals(-1, TheoryProgress.recommendedIndex(null, Set.of()));
+  }
+
+  @Test
   void nullSafety() {
     assertFalse(TheoryProgress.isUnlocked(null, Set.of()));
     assertFalse(TheoryProgress.isDone(node("a"), null));

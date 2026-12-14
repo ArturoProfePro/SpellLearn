@@ -24,6 +24,7 @@ public final class TheoryScreen extends Screen {
   private final String track;
   private List<TheoryNode> nodes;
   private int selected;
+  private boolean selectionInitialized;
 
   public TheoryScreen(String track) {
     super(Component.literal("Theory Book"));
@@ -57,8 +58,13 @@ public final class TheoryScreen extends Screen {
               .build());
       return;
     }
-    this.selected = Math.max(0, Math.min(this.selected, this.nodes.size() - 1));
     Set<String> done = this.doneSet();
+    if (!this.selectionInitialized) {
+      int recommended = TheoryProgress.recommendedIndex(this.nodes, done);
+      this.selected = Math.max(0, recommended);
+      this.selectionInitialized = true;
+    }
+    this.selected = Math.max(0, Math.min(this.selected, this.nodes.size() - 1));
     for (int i = 0; i < this.nodes.size(); i++) {
       final int index = i;
       TheoryNode node = this.nodes.get(i);

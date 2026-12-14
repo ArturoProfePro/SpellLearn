@@ -125,7 +125,10 @@ net     -> api/core records + Forge networking
   `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
   (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
   продолжает); closed/locked тема показывает, что закончить первым, Practice не блокируется теорией;
-  длинный title и guided line переносятся по ширине панели;
+  длинный title и guided line переносятся по ширине панели; при открытии книги авто-выбирается
+  первая доступная незавершённая тема (`TheoryProgress.recommendedIndex`), если все завершены —
+  первая; live-проверено: завершил Artikel → title `Падежи: ...` переносится на 2 строки без
+  обрезания, guided practice `друг (der)` отображается;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
@@ -194,6 +197,8 @@ net     -> api/core records + Forge networking
 - `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
 - German theory: у всех 8 нод `practiceWordId` существует в `de` паке; pinned guided word
   переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
+- `TheoryProgress.recommendedIndex`: первая незавершённая разблокированная нода, иначе первая
+  незавершённая, иначе 0/-1 для пустого списка;
 - integration-тест `IeltsRefineEndToEndTest`: реальный `IeltsMistake.detectOfflineWritingMistakes` →
   `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
   `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
@@ -224,7 +229,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **191/191 passed, 0 failed** (48 suites).
+Тесты: **192/192 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
