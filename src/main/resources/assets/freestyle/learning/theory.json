@@ -16,13 +16,16 @@
             "Der Apfel ist rot.",
             "Die Schule beginnt um acht.",
             "Das Haus ist alt."
-          ]
+          ],
+          "practiceWordId": "de-01"
         },
         {
           "id": "de-faelle",
           "title": "Падежи: Nominativ / Akkusativ / Dativ",
           "summary": "Падеж показывает роль слова в предложении.",
-          "prerequisites": ["de-artikel"],
+          "prerequisites": [
+            "de-artikel"
+          ],
           "paragraphs": [
             "Nominativ — кто/что делает: Der Mann liest.",
             "Akkusativ — кого/что: Ich sehe den Mann.",
@@ -33,13 +36,16 @@
             "Der Hund schläft.",
             "Ich sehe den Hund.",
             "Ich gebe dem Hund Wasser."
-          ]
+          ],
+          "practiceWordId": "de-07"
         },
         {
           "id": "de-praepositionen",
           "title": "Предлоги: Dativ, Akkusativ, Wechsel",
           "summary": "Предлог диктует падеж, а для Wechselpräpositionen важен вопрос wo/wohin.",
-          "prerequisites": ["de-faelle"],
+          "prerequisites": [
+            "de-faelle"
+          ],
           "paragraphs": [
             "Всегда Dativ: mit, nach, aus, zu, von, bei — Ich fahre mit dem Bus.",
             "Всегда Akkusativ: durch, für, gegen, ohne, um — Das Geschenk ist für den Freund.",
@@ -50,13 +56,16 @@
             "Ich fahre mit dem Fahrrad.",
             "Wir warten auf den Bus.",
             "Das Buch liegt auf dem Tisch."
-          ]
+          ],
+          "practiceWordId": "de-06"
         },
         {
           "id": "de-wortstellung",
           "title": "Порядок слов: глагол на втором месте",
           "summary": "В простом немецком предложении спрягаемый глагол стоит на втором месте.",
-          "prerequisites": ["de-artikel"],
+          "prerequisites": [
+            "de-artikel"
+          ],
           "paragraphs": [
             "В утвердительном предложении глагол занимает вторую позицию: Ich lerne Deutsch.",
             "Если предложение начинается с обстоятельства, подлежащее уходит после глагола: Heute lerne ich Deutsch.",
@@ -66,13 +75,16 @@
             "Ich lerne jeden Tag.",
             "Heute lerne ich Deutsch.",
             "Lernst du Deutsch?"
-          ]
+          ],
+          "practiceWordId": "de-13"
         },
         {
           "id": "de-verben",
           "title": "Глаголы: lernen, üben, üben, üben",
           "summary": "Регулярность важнее одного длинного урока.",
-          "prerequisites": ["de-wortstellung"],
+          "prerequisites": [
+            "de-wortstellung"
+          ],
           "paragraphs": [
             "Учи слово в контексте: не просто «lernen = учиться», а целая фраза.",
             "Повторяй вслух и пиши: Ich lerne Deutsch. Wir üben Grammatik.",
@@ -82,13 +94,16 @@
             "Ich lerne Deutsch.",
             "Wir üben jeden Abend.",
             "Er lernt schnell."
-          ]
+          ],
+          "practiceWordId": "de-14"
         },
         {
           "id": "de-modalverben",
           "title": "Модальные глаголы: können, müssen, wollen",
           "summary": "Модальный глагол занимает второе место, а инфинитив уходит в конец.",
-          "prerequisites": ["de-verben"],
+          "prerequisites": [
+            "de-verben"
+          ],
           "paragraphs": [
             "können (мочь), müssen (быть должным), wollen (хотеть), dürfen (сметь), sollen (следовать), mögen (нравиться).",
             "Спряжение в единственном числе часто меняет гласную: ich kann, du kannst, er kann; ich muss, du musst, er muss.",
@@ -99,13 +114,16 @@
             "Ich kann gut schwimmen.",
             "Wir müssen noch lernen.",
             "Willst du einen Kaffee?"
-          ]
+          ],
+          "practiceWordId": "de-15"
         },
         {
           "id": "de-perfekt",
           "title": "Perfekt: прошедшее время в разговоре",
           "summary": "Perfekt = haben/sein во втором месте + Partizip II в конце.",
-          "prerequisites": ["de-verben"],
+          "prerequisites": [
+            "de-verben"
+          ],
           "paragraphs": [
             "Для большинства глаголов используется haben: Ich habe gelernt. Er hat gearbeitet.",
             "Глаголы движения и изменения состояния чаще берут sein: Ich bin gegangen. Sie ist angekommen.",
@@ -116,13 +134,16 @@
             "Ich habe heute Deutsch gelernt.",
             "Wir sind gestern ins Kino gegangen.",
             "Hast du das Buch gelesen?"
-          ]
+          ],
+          "practiceWordId": "de-19"
         },
         {
           "id": "de-konnektoren",
           "title": "Союзы: und, aber, weil, dass",
           "summary": "Союз определяет, куда попадает спрягаемый глагол.",
-          "prerequisites": ["de-wortstellung"],
+          "prerequisites": [
+            "de-wortstellung"
+          ],
           "paragraphs": [
             "und, aber, oder, denn соединяют равноправные части, порядок слов не меняется: Ich lerne Deutsch, aber ich übe noch wenig.",
             "weil и dass отправляют спрягаемый глагол в конец: Ich lerne viel, weil ich die Prüfung bestehen will.",
@@ -133,7 +154,8 @@
             "Ich mag Tee, aber Kaffee trinke ich nicht.",
             "Er sagt, dass er müde ist.",
             "Wir bleiben zu Hause, weil es regnet."
-          ]
+          ],
+          "practiceWordId": "de-16"
         }
       ]
     }

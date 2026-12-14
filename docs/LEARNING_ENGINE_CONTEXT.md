@@ -122,8 +122,10 @@ net     -> api/core records + Forge networking
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - `TheoryScreen`: ветки с prerequisites, `↑/↓` — темы, `C` — Mark done/Reopen (server-authoritative),
-  `P`/кнопка Practice — typed recall; closed/locked тема показывает, что закончить первым,
-  Practice не блокируется теорией;
+  `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
+  (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
+  продолжает); closed/locked тема показывает, что закончить первым, Practice не блокируется теорией;
+  длинный title и guided line переносятся по ширине панели;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
@@ -153,9 +155,9 @@ net     -> api/core records + Forge networking
 
 Дополнительно `theory.json` содержит 8 немецких theory-нод с ветками:
 артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
-плюс союзы после порядка слов. У нод есть `prerequisites`; progress хранится в
-`TrackState.theoryDone` и профиле. Это quest-book/ACQUIRE-слой; английский theory не навязывает,
-а теория не гейтит practice/спеллы.
+плюс союзы после порядка слов. У нод есть `prerequisites` и `practiceWordId` (связанное слово
+из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это quest-book/ACQUIRE-слой;
+английский theory не навязывает, а теория не гейтит practice/спеллы.
 
 ---
 
@@ -189,7 +191,9 @@ net     -> api/core records + Forge networking
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
   отклоняет SetTrack/Attempt/Cast на неназначенный трек; `resolveActive` переключает active при
   смене программы; назначение переживает `/learn reset` и round-trip кодека;
-- `SetProgram` пакет делает round-trip через `FriendlyByteBuf`;
+- `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
+- German theory: у всех 8 нод `practiceWordId` существует в `de` паке; pinned guided word
+  переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
 - integration-тест `IeltsRefineEndToEndTest`: реальный `IeltsMistake.detectOfflineWritingMistakes` →
   `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
   `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
@@ -220,7 +224,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **190/190 passed, 0 failed** (48 suites).
+Тесты: **191/191 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -239,7 +243,8 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    в debug-мире). Осталось: delta для случая, когда 12 одинаковых examples вытесняют друг друга
    (fingerprint-count эвристика не видит повтор сверх лимита), и прогон на реальных
    Writing/Speaking сессиях с голосом/судьёй.
-2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress и Practice
+2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress, guided
+   practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: `/learn program en|de|both` работает (persisted `programTracks`,
    server-side фильтрация sync/SetTrack/Attempt/Cast, auto active switch); live-проверено.

@@ -10,11 +10,24 @@ public record TheoryNode(
     String summary,
     List<String> paragraphs,
     List<String> examples,
-    List<String> prerequisites) {
+    List<String> prerequisites,
+    String practiceWordId) {
   public TheoryNode {
     paragraphs = List.copyOf(paragraphs);
     examples = List.copyOf(examples);
     prerequisites = prerequisites == null ? List.of() : List.copyOf(prerequisites);
+    practiceWordId = practiceWordId == null ? "" : practiceWordId;
+  }
+
+  public TheoryNode(
+      String id,
+      String track,
+      String title,
+      String summary,
+      List<String> paragraphs,
+      List<String> examples,
+      List<String> prerequisites) {
+    this(id, track, title, summary, paragraphs, examples, prerequisites, "");
   }
 
   public TheoryNode(
@@ -24,6 +37,6 @@ public record TheoryNode(
       String summary,
       List<String> paragraphs,
       List<String> examples) {
-    this(id, track, title, summary, paragraphs, examples, List.of());
+    this(id, track, title, summary, paragraphs, examples, List.of(), "");
   }
 }

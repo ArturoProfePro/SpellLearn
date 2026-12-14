@@ -159,6 +159,48 @@ public final class LearningService {
     this.sync(player);
   }
 
+  public void onPractice(ServerPlayer player, LearningNet.Practice packet) {
+    LearningProfile profile = this.profile(player);
+    LearningPack pack = this.catalog.pack(packet.track());
+    if (pack == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              0,
+              false,
+              ""));
+      return;
+    }
+    WordEntry word = pack.word(packet.wordId());
+    if (word == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown guided practice word.", 0, false, ""));
+      return;
+    }
+    TrackState state = profile.track(packet.track());
+    state.day = LocalDate.now().toEpochDay();
+    state.wordId = word.id();
+    profile.activeTrack = packet.track();
+    this.save(player, profile);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] Guided practice: " + word.prompt()), false);
+  }
+
   public void onSetDebug(ServerPlayer player, LearningNet.SetDebug packet) {
     LearningProfile profile = this.profile(player);
     profile.debug = packet.enabled();

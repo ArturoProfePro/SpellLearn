@@ -100,6 +100,12 @@ public final class LearningNet {
         .decoder(SetProgram::read)
         .consumerMainThread(SetProgram::handle)
         .add();
+    CHANNEL
+        .messageBuilder(Practice.class, 12, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Practice::write)
+        .decoder(Practice::read)
+        .consumerMainThread(Practice::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -378,6 +384,24 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onSetProgram(sender, this);
+      }
+    }
+  }
+
+  public record Practice(String track, String wordId) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeUtf(this.wordId == null ? "" : this.wordId, 32);
+    }
+
+    public static Practice read(FriendlyByteBuf buf) {
+      return new Practice(buf.readUtf(8), buf.readUtf(32));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onPractice(sender, this);
       }
     }
   }

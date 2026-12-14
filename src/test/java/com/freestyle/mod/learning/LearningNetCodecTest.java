@@ -100,6 +100,13 @@ class LearningNetCodecTest {
     FriendlyByteBuf programBuf = new FriendlyByteBuf(Unpooled.buffer());
     program.write(programBuf);
     assertEquals("both", LearningNet.SetProgram.read(programBuf).program());
+
+    LearningNet.Practice practice = new LearningNet.Practice("de", "de-07");
+    FriendlyByteBuf practiceBuf = new FriendlyByteBuf(Unpooled.buffer());
+    practice.write(practiceBuf);
+    LearningNet.Practice decodedPractice = LearningNet.Practice.read(practiceBuf);
+    assertEquals("de", decodedPractice.track());
+    assertEquals("de-07", decodedPractice.wordId());
   }
 
   @Test

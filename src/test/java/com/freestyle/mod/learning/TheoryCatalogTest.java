@@ -60,6 +60,13 @@ class TheoryCatalogTest {
     assertTrue(byId.get("de-praepositionen").prerequisites().contains("de-faelle"));
     assertTrue(byId.get("de-verben").prerequisites().contains("de-wortstellung"));
     assertNull(catalog.find("de", "missing-node"));
+
+    var dePack = com.freestyle.mod.learning.content.LearningCatalog.loadDefault().pack("de");
+    assertNotNull(dePack);
+    for (TheoryNode node : nodes) {
+      assertFalse(node.practiceWordId().isBlank(), node.id() + " needs guided practice word");
+      assertNotNull(dePack.word(node.practiceWordId()), node.id() + " practice word must exist");
+    }
   }
 
   private static void assertAcyclic(

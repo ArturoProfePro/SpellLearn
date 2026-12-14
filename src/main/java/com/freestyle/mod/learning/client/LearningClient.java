@@ -268,6 +268,37 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.SetProgram(program));
   }
 
+  public static void startGuidedPractice(String track, String wordId) {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    if (wordId == null || wordId.isBlank()) {
+      openCastScreen();
+      return;
+    }
+    LearningNet.TrackView view = view(track);
+    if (view == null) {
+      openScreen();
+      Notices.add(Component.literal("[Learning] No track synced yet."), GOLD, 4);
+      return;
+    }
+    LearningNet.toServer(new LearningNet.Practice(track, wordId));
+    Minecraft.getInstance().setScreen(new SpellCastScreen(view));
+  }
+
+  public static String wordPrompt(String track, String wordId) {
+    if (track == null || wordId == null || wordId.isBlank()) {
+      return "";
+    }
+    LearningPack pack = CATALOG.pack(track);
+    if (pack == null) {
+      return "";
+    }
+    var word = pack.word(wordId);
+    return word == null ? "" : word.prompt();
+  }
+
   public static void sendSetDebug(boolean enabled) {
     LearningNet.toServer(new LearningNet.SetDebug(enabled));
   }

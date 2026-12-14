@@ -85,13 +85,22 @@ public final class TheoryScreen extends Screen {
     progress.active = isDone || unlocked;
     this.addRenderableWidget(progress);
     this.addRenderableWidget(
-        Button.builder(Component.literal("Practice"), b -> LearningClient.openCastScreen())
+        Button.builder(Component.literal("Practice"), b -> this.practice(node))
             .bounds(220, this.height - 34, 90, 20)
             .build());
     this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
             .bounds(20, this.height - 34, 80, 20)
             .build());
+  }
+
+  private void practice(TheoryNode node) {
+    String wordId = node.practiceWordId();
+    if (wordId == null || wordId.isBlank()) {
+      LearningClient.openCastScreen();
+      return;
+    }
+    LearningClient.startGuidedPractice(this.track, wordId);
   }
 
   private void toggle(TheoryNode node) {
@@ -110,7 +119,7 @@ public final class TheoryScreen extends Screen {
   @Override
   public boolean keyPressed(int key, int scan, int mods) {
     if (key == 80 && !this.nodes.isEmpty()) {
-      LearningClient.openCastScreen();
+      this.practice(this.nodes.get(this.selected));
       return true;
     }
     if (key == 67 && !this.nodes.isEmpty()) {
@@ -143,9 +152,12 @@ public final class TheoryScreen extends Screen {
     TheoryNode node = this.nodes.get(this.selected);
     int x = 290;
     int y = 48;
-    int width = Math.max(180, this.width - x - 20);
-    g.drawString(this.font, node.title(), x, y, 0xFFE6EAFF, true);
-    y += 14;
+    int width = Math.max(120, this.width - x - 10);
+    for (var line : this.font.split(Component.literal(node.title()), width)) {
+      g.drawString(this.font, line, x, y, 0xFFE6EAFF, true);
+      y += 10;
+    }
+    y += 4;
     boolean isDone = TheoryProgress.isDone(node, done);
     boolean unlocked = TheoryProgress.isUnlocked(node, done);
     String status = isDone ? "DONE" : (unlocked ? "AVAILABLE" : "LOCKED");
@@ -163,6 +175,15 @@ public final class TheoryScreen extends Screen {
         y += 10;
       }
       y += 3;
+    }
+    String guidedPrompt = LearningClient.wordPrompt(this.track, node.practiceWordId());
+    if (!guidedPrompt.isBlank()) {
+      for (var line :
+          this.font.split(Component.literal("Guided practice: " + guidedPrompt), width)) {
+        g.drawString(this.font, line, x, y, GOLD, false);
+        y += 10;
+      }
+      y += 2;
     }
     if (!node.summary().isBlank()) {
       for (var line : this.font.split(Component.literal(node.summary()), width)) {

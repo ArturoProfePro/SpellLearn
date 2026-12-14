@@ -80,6 +80,22 @@ class LearningCoreTest {
   }
 
   @Test
+  void pinnedGuidedWordOverridesPlannerPriorityForTheDay() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack de = catalog.pack("de");
+    assertNotNull(de);
+    TrackState state = new TrackState();
+    long day = 4321L;
+    UUID player = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    state.day = day;
+    state.wordId = "de-16";
+
+    WordEntry chosen = WordPlanner.choose(de, state, player, day);
+    assertEquals("de-16", chosen.id());
+    assertEquals("искать", chosen.prompt());
+  }
+
+  @Test
   void profileResetClearsTracksAndImportMarker() {
     LearningProfile profile = new LearningProfile();
     profile.lastIeltsSessions = 9;

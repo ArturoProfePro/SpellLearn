@@ -49,6 +49,10 @@ public final class TheoryCatalog {
           List<String> paragraphs = strings(node, "paragraphs");
           List<String> examples = strings(node, "examples");
           List<String> prerequisites = strings(node, "prerequisites");
+          String practiceWordId =
+              node.has("practiceWordId") && node.get("practiceWordId").isJsonPrimitive()
+                  ? node.get("practiceWordId").getAsString()
+                  : "";
           nodes.add(
               new TheoryNode(
                   node.get("id").getAsString(),
@@ -57,7 +61,8 @@ public final class TheoryCatalog {
                   node.has("summary") ? node.get("summary").getAsString() : "",
                   paragraphs,
                   examples,
-                  prerequisites));
+                  prerequisites,
+                  practiceWordId));
         }
         out.put(trackId, List.copyOf(nodes));
       }

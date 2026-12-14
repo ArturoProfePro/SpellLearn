@@ -106,7 +106,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (190 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (191 тест).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -139,7 +139,8 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn program en|de|both` — назначить программу игроку (какие треки ему доступны и синкаются);
 - `/learn type` — typed recall;
 - `/learn theory` — немецкий theory/quest book: 8 тем с ветками/prerequisites, persisted прогресс,
-  `C` — отметить/переоткрыть тему, кнопка Practice; (`↑/↓` — темы, `P` — practice);
+  у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
+  `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
   импорт session-aware: старые examples не переимпортируются, только новые/повторные mistakes;
   грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
