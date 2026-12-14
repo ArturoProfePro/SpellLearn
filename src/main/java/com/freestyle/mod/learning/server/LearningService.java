@@ -57,6 +57,7 @@ public final class LearningService {
   public void onLogin(PlayerLoggedInEvent event) {
     if (event.getEntity() instanceof ServerPlayer player) {
       this.sync(player);
+      this.importIeltsMistakes(player, true);
     }
   }
 
@@ -141,14 +142,30 @@ public final class LearningService {
   }
 
   public void onSyncIelts(ServerPlayer player) {
+    this.importIeltsMistakes(player, false);
+  }
+
+  private void importIeltsMistakes(ServerPlayer player, boolean silent) {
     LearningPack pack = this.catalog.pack("en");
     if (pack == null) {
-      player.displayClientMessage(Component.literal("[Learning] English pack is missing."), false);
+      if (!silent) {
+        player.displayClientMessage(
+            Component.literal("[Learning] English pack is missing."), false);
+      }
       return;
     }
 
     IeltsMistakeTracker.Snapshot snapshot =
         IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
+    LearningProfile profile = this.profile(player);
+    if (snapshot.totalSessions() <= profile.lastIeltsSessions) {
+      if (!silent) {
+        player.displayClientMessage(
+            Component.literal("[Learning] No new IELTS sessions to import."), false);
+      }
+      return;
+    }
+
     List<IeltsMistake> mistakes = new ArrayList<>();
     for (IeltsMistakeTracker.CategoryStat category : snapshot.topCategories()) {
       for (IeltsMistakeTracker.Example example : category.recentExamples()) {
@@ -158,14 +175,17 @@ public final class LearningService {
       }
     }
     List<String> ids = IeltsWordBridge.fromMistakes(mistakes, pack);
+    profile.lastIeltsSessions = snapshot.totalSessions();
     if (ids.isEmpty()) {
-      player.displayClientMessage(
-          Component.literal("[Learning] No IELTS mistakes mapped to English words yet."), false);
+      this.save(player, profile);
+      if (!silent) {
+        player.displayClientMessage(
+            Component.literal("[Learning] No IELTS mistakes mapped to English words yet."), false);
+      }
       return;
     }
 
     long day = LocalDate.now().toEpochDay();
-    LearningProfile profile = this.profile(player);
     TrackState state = profile.track("en");
     for (String id : ids) {
       WordStat stat = state.stat(id);

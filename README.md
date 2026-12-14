@@ -138,7 +138,7 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn en` / `/learn de` — переключить трек;
 - `/learn type` — typed recall;
 - `/learn theory` — немецкий theory/quest book;
-- `/learn sync` — импортировать ошибки IELTS в English word priority;
+- `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
 - `/learn mobs` — Mob Codex с ролями и threat-грейдами;
 - `/learn voice` — голосовое вспоминание (Vosk; не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;

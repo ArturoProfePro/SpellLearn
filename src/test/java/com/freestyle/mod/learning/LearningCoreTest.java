@@ -83,6 +83,7 @@ class LearningCoreTest {
   void profileCodecRoundTrips() {
     LearningProfile profile = new LearningProfile();
     profile.activeTrack = "de";
+    profile.lastIeltsSessions = 7;
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -95,6 +96,7 @@ class LearningCoreTest {
     LearningProfile decoded = LearningProfileCodec.decode(json);
 
     assertEquals("de", decoded.activeTrack);
+    assertEquals(7, decoded.lastIeltsSessions);
     assertEquals(4, decoded.track("de").charges);
     assertEquals("de-01", decoded.track("de").wordId);
     assertEquals(2, decoded.track("de").stat("de-01").wrong);

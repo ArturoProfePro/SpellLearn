@@ -10,6 +10,7 @@ public final class LearningProfile {
   public int version = VERSION;
   public String activeTrack = "en";
   public boolean debug;
+  public int lastIeltsSessions;
   public Map<String, TrackState> tracks = new HashMap<>();
 
   public TrackState track(String id) {
