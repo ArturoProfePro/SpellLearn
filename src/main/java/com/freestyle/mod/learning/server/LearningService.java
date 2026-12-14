@@ -28,6 +28,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.event.TickEvent.Phase;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -68,6 +70,20 @@ public final class LearningService {
       if (profile != null) {
         this.save(player, profile);
       }
+    }
+  }
+
+  @SubscribeEvent
+  public void onServerTick(ServerTickEvent event) {
+    if (event.phase != Phase.END || event.getServer() == null) {
+      return;
+    }
+    // Once a minute, import new IELTS sessions without requiring a relog.
+    if (event.getServer().getTickCount() % 1200 != 0) {
+      return;
+    }
+    for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+      this.importIeltsMistakes(player, true);
     }
   }
 

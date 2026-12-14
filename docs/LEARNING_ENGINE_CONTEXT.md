@@ -154,7 +154,8 @@ net     -> api/core records + Forge networking
 - German theory загружается, не пустая; English theory пустая (не навязываем);
 - `IeltsWordBridge` находит `enviroment` → `environment` и импортирует IELTS-ошибки в word priority;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
-- повторный login не дублирует импорт: `lastIeltsSessions` хранится в профиле.
+- повторный login/тик не дублирует импорт: `lastIeltsSessions` хранится в профиле;
+  тик проверяет новые сессии раз в 1200 тиков.
 
 ---
 
