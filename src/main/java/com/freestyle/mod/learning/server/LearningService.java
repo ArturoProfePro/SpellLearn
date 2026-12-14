@@ -222,6 +222,9 @@ public final class LearningService {
   public void onReset(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
     profile.resetProgress();
+    // Do not immediately re-import mistakes that existed before the reset.
+    profile.lastIeltsSessions =
+        IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString()).totalSessions();
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(
