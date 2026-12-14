@@ -4,11 +4,13 @@ import com.freestyle.mod.audio.IeltsSpeechPlayback;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
+import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.server.AiJudge;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,6 +25,7 @@ public final class IeltsSpeakingReviewScreen extends Screen {
   private final AiJudge.Verdict verdict;
   private final IeltsSpeechPlayback playback;
   private final IeltsMistakeTracker.Snapshot stats;
+  private final IeltsSpeakingPacing.TimingSummary timing;
   private final Runnable onFinishReview;
   private final AtomicBoolean finished = new AtomicBoolean(false);
   private final List<MistakeHit> mistakeHits = new ArrayList<>();
@@ -44,6 +47,7 @@ public final class IeltsSpeakingReviewScreen extends Screen {
       String topic,
       AiJudge.Verdict verdict,
       byte[] pcm,
+      IeltsSpeakingPacing.TimingSummary timing,
       Runnable onFinishReview) {
     super(Component.literal("IELTS Speaking Review · #" + battleId));
     this.mobName = mobName == null ? "Examiner" : mobName;
@@ -51,7 +55,10 @@ public final class IeltsSpeakingReviewScreen extends Screen {
     this.topic = topic == null ? "Speaking" : topic;
     this.verdict = verdict;
     this.playback = new IeltsSpeechPlayback(pcm, verdict != null ? verdict.mistakes() : List.of());
-    this.stats = IeltsMistakeTracker.reloadAndSnapshot();
+    Minecraft mc = Minecraft.getInstance();
+    String pKey = mc != null && mc.player != null ? mc.player.getUUID().toString() : "";
+    this.stats = IeltsMistakeTracker.reloadAndSnapshot(pKey);
+    this.timing = timing;
     this.onFinishReview = onFinishReview;
   }
 
@@ -222,6 +229,13 @@ public final class IeltsSpeakingReviewScreen extends Screen {
         10,
         pass ? 0xFF55FF55 : 0xFFFF6666,
         true);
+    if (this.timing != null && this.timing.turns() > 0) {
+      String paceTag = this.timing.compactLabel();
+      int paceX = this.width - margin - this.font.width(resTag) - 12 - this.font.width(paceTag);
+      if (paceX > margin + this.font.width(hdr) + 8) {
+        g.drawString(this.font, paceTag, paceX, 10, 0xFF000000 | this.timing.colorRgb(), false);
+      }
+    }
 
     // Interactive Audio Timeline Bar
     this.barX = margin;
@@ -412,6 +426,26 @@ public final class IeltsSpeakingReviewScreen extends Screen {
     g.enableScissor(rightX + 2, top + 2, rightX + rightW - 2, bot - 2);
     int ry = top + 8 - this.rightScroll;
     int rTextW = rightW - 18;
+    if (this.timing != null && this.timing.turns() > 0) {
+      g.drawString(
+          this.font,
+          "TIME SENSE (" + this.timing.target().partLabel() + ")",
+          rightX + 8,
+          ry,
+          0xFF000000 | this.timing.colorRgb(),
+          true);
+      ry += 12;
+      g.drawString(this.font, this.timing.compactLabel(), rightX + 8, ry, 0xFFE6EAFF, false);
+      ry += 11;
+      for (FormattedCharSequence line :
+          this.font.split(Component.literal(this.timing.advice()), rTextW)) {
+        if (ry >= top - 12 && ry <= bot + 4) {
+          g.drawString(this.font, line, rightX + 8, ry, 0xFF9FB0D6, false);
+        }
+        ry += 10;
+      }
+      ry += 6;
+    }
 
     g.drawString(
         this.font,

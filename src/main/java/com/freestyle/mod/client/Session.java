@@ -6,6 +6,7 @@ import com.freestyle.mod.audio.IeltsTtsPlayer;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.battle.Round;
@@ -106,13 +107,19 @@ public final class Session {
   private static final long PVP_WAIT_NANOS = 140000000000L;
   private static final long AI_WAIT_NANOS = 100000000000L;
   private static final int PVP_AUDIO_MAX = 640000;
-  private static final int AUDIO_MAX = 2560000;
+  private static final int AUDIO_MAX = 5760000;
   public List<AiJudge.LineVerdict> rivalHeard = List.of();
   public String rivalTranscript = "";
   private byte[] lastSentPcm;
   boolean awaitingReview;
   private final IeltsTtsPlayer questionTts = new IeltsTtsPlayer();
   private int spokenIeltsRound = -1;
+  private volatile int ieltsRound;
+  private volatile boolean ieltsPrep = true;
+  private volatile long ieltsPhaseStartNanos;
+  private final List<Double> ieltsTurnDurations = new ArrayList<>();
+  private boolean ieltsCueSweetPlayed;
+  private boolean ieltsCueOverPlayed;
 
   private Session(
       Session.Mode mode,
@@ -333,6 +340,7 @@ public final class Session {
           String.format(Locale.ROOT, "%.3f", shift)
         });
     this.alive = true;
+    this.ieltsPhaseStartNanos = System.nanoTime();
     this.player.start();
     if (this.line != null) {
       this.line.start();
@@ -422,16 +430,30 @@ public final class Session {
         boolean voiced = rms > Math.max(noise * 2.5, 120.0);
         this.level = (float) Math.min(1.0, rms / 2500.0);
         this.events.add(new Session.VoiceEvent(chunkStart, voiced));
-        if ((this.ai || ClientConfig.saveAudio) && this.inPlayerTurn(mt) && this.records(mt)) {
+        boolean ieltsMode = IeltsBank.isIelts(this.plan);
+        boolean shouldRecord =
+            (this.ai || ClientConfig.saveAudio)
+                && (ieltsMode
+                    ? (this.phase == Session.Phase.PLAY && !this.ieltsPrep)
+                    : (this.inPlayerTurn(mt) && this.records(mt)));
+        if (shouldRecord) {
           synchronized (this.recording) {
             if (this.lineStarts == null) {
               this.lineStarts = new int[this.round.lines.size()];
               Arrays.fill(this.lineStarts, -1);
             }
 
-            int li = this.round.lineAt(this.beat.beatAt(mt));
-            if (li >= 0 && !this.round.lines.get(li).partner && this.lineStarts[li] < 0) {
-              this.lineStarts[li] = this.recording.size();
+            if (ieltsMode) {
+              int per = Math.max(1, this.plan.playerLines());
+              int li = this.ieltsRound * per;
+              if (li >= 0 && li < this.lineStarts.length && this.lineStarts[li] < 0) {
+                this.lineStarts[li] = this.recording.size();
+              }
+            } else {
+              int li = this.round.lineAt(this.beat.beatAt(mt));
+              if (li >= 0 && !this.round.lines.get(li).partner && this.lineStarts[li] < 0) {
+                this.lineStarts[li] = this.recording.size();
+              }
             }
 
             int at = this.recording.size();
@@ -550,10 +572,11 @@ public final class Session {
     } else if (this.phase == Session.Phase.RESULT && now - this.phaseSince > this.resultNanos()) {
       stopCurrent(false);
     } else if (this.phase == Session.Phase.PLAY) {
-      this.logTurn(beatPos);
       if (IeltsBank.isIelts(this.plan)) {
-        this.tickIeltsQuestionTts(beatPos);
+        this.tickIeltsSpeaking(now);
+        return;
       }
+      this.logTurn(beatPos);
       if (!this.ai) {
         if (this.sim >= 0.0) {
           this.simulate(beatPos);
@@ -590,24 +613,122 @@ public final class Session {
     }
   }
 
-  private void tickIeltsQuestionTts(double beatPos) {
-    int bpl = this.beat.beatsPerLine();
-    int totalRounds = Math.max(1, this.plan.rounds());
-    int r = 0;
-    for (int i = 0; i < totalRounds; i++) {
-      if (beatPos >= this.plan.roundStart(i, bpl)) {
-        r = i;
+  private void tickIeltsSpeaking(long now) {
+    IeltsSpeakingPacing.Target target = this.ieltsPacingTarget();
+    double elapsed = Math.max(0.0, (now - this.ieltsPhaseStartNanos) / 1.0E9);
+    if (this.ieltsPrep) {
+      int r = this.ieltsRound;
+      if (r != this.spokenIeltsRound && r < this.plan.verses().size()) {
+        this.spokenIeltsRound = r;
+        String spoken = String.join(" ", this.plan.verses().get(r)).strip();
+        if (!spoken.isEmpty()) {
+          this.questionTts.speakEnglishAsync(spoken);
+        }
       }
+      if (elapsed >= target.prepSec()) {
+        this.startIeltsSpeakPhase(now);
+      }
+      return;
     }
-    boolean prep = beatPos < this.plan.playerStart(r, bpl);
-    if (prep && r != this.spokenIeltsRound && r < this.plan.verses().size()) {
-      this.spokenIeltsRound = r;
-      String spoken = String.join(" ", this.plan.verses().get(r)).strip();
-      if (!spoken.isEmpty()) {
-        this.questionTts.speakEnglishAsync(spoken);
-      }
-    } else if (!prep) {
-      this.questionTts.stop();
+
+    if (!this.ieltsCueSweetPlayed && elapsed >= target.minSec()) {
+      this.ieltsCueSweetPlayed = true;
+      playCue(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35F, 1.35F);
+    }
+    if (!this.ieltsCueOverPlayed && elapsed >= target.maxSec()) {
+      this.ieltsCueOverPlayed = true;
+      playCue(SoundEvents.NOTE_BLOCK_BELL.value(), 0.45F, 0.72F);
+    }
+    if (elapsed >= target.hardMaxSec()) {
+      this.finishIeltsSpeakingTurn(now);
+    }
+  }
+
+  private void startIeltsSpeakPhase(long now) {
+    this.questionTts.stop();
+    this.ieltsPrep = false;
+    this.ieltsPhaseStartNanos = now;
+    this.ieltsCueSweetPlayed = false;
+    this.ieltsCueOverPlayed = false;
+    playCue(SoundEvents.UI_BUTTON_CLICK.value(), 0.3F, 1.25F);
+  }
+
+  private void finishIeltsSpeakingTurn(long now) {
+    double spokenSec = Math.max(0.1, (now - this.ieltsPhaseStartNanos) / 1.0E9);
+    this.ieltsTurnDurations.add(spokenSec);
+    int totalRounds = Math.max(1, this.plan.rounds());
+    if (this.ieltsRound + 1 < totalRounds) {
+      this.ieltsRound++;
+      this.ieltsPrep = true;
+      this.ieltsPhaseStartNanos = now;
+      this.ieltsCueSweetPlayed = false;
+      this.ieltsCueOverPlayed = false;
+      playCue(SoundEvents.UI_BUTTON_CLICK.value(), 0.35F, 1.05F);
+      return;
+    }
+
+    playCue(SoundEvents.UI_BUTTON_CLICK.value(), 0.4F, 1.4F);
+    this.phase = Session.Phase.JUDGING;
+    this.phaseSince = now;
+    if (this.ai) {
+      FreestyleMod.LOGGER.info(
+          "IELTS Speaking manual finish rounds={} durations={}s judge={}",
+          totalRounds,
+          this.ieltsTurnDurations,
+          this.plan.judgeMode());
+      this.askJudge();
+    } else {
+      this.round.missRemaining();
+      this.finalAccuracy = (float) this.round.accuracy();
+      this.rhythm = this.finalAccuracy;
+      ClientBattle.report(this.plan.id(), this.finalAccuracy, this.mobAccuracy);
+    }
+  }
+
+  public static void onIeltsDoneKey() {
+    Session s = current;
+    if (s == null || s.phase != Session.Phase.PLAY || !IeltsBank.isIelts(s.plan)) {
+      return;
+    }
+    long now = System.nanoTime();
+    if (s.ieltsPrep) {
+      s.startIeltsSpeakPhase(now);
+      return;
+    }
+    if (s.ieltsPhaseElapsedSec() >= 1.5) {
+      s.finishIeltsSpeakingTurn(now);
+    }
+  }
+
+  int ieltsRoundIndex() {
+    return this.ieltsRound;
+  }
+
+  boolean ieltsInPrep() {
+    return this.ieltsPrep;
+  }
+
+  double ieltsPhaseElapsedSec() {
+    if (this.ieltsPhaseStartNanos == 0L) {
+      return 0.0;
+    }
+    return Math.max(0.0, (System.nanoTime() - this.ieltsPhaseStartNanos) / 1.0E9);
+  }
+
+  IeltsSpeakingPacing.Target ieltsPacingTarget() {
+    int tier = this.plan != null ? this.plan.tier() : 1;
+    return IeltsSpeakingPacing.forTier(tier);
+  }
+
+  IeltsSpeakingPacing.TimingSummary ieltsTimingSummary() {
+    int tier = this.plan != null ? this.plan.tier() : 1;
+    return IeltsSpeakingPacing.summarize(tier, this.ieltsTurnDurations);
+  }
+
+  private static void playCue(SoundEvent sound, float volume, float pitch) {
+    Minecraft mc = Minecraft.getInstance();
+    if (mc != null && mc.getSoundManager() != null && sound != null) {
+      mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }
   }
 
@@ -715,6 +836,7 @@ public final class Session {
           String mobName = this.plan.mobName().getString();
           String partLabel = IeltsBank.partLabel(this.plan.tier());
           String topic = this.plan.mobAlias().isEmpty() ? partLabel : this.plan.mobAlias();
+          IeltsSpeakingPacing.TimingSummary timing = this.ieltsTimingSummary();
           mc.execute(
               () ->
                   mc.setScreen(
@@ -725,6 +847,7 @@ public final class Session {
                           topic,
                           v,
                           reviewPcm,
+                          timing,
                           () -> {
                             this.awaitingReview = false;
                             this.phaseSince = System.nanoTime();
@@ -781,6 +904,16 @@ public final class Session {
     }
     if (!v.commentAlt().isEmpty()) {
       say(Component.literal("RU: " + v.commentAlt()).withStyle(ChatFormatting.GRAY));
+    }
+    IeltsSpeakingPacing.TimingSummary timing = this.ieltsTimingSummary();
+    if (timing.turns() > 0) {
+      ChatFormatting col =
+          switch (timing.zone()) {
+            case SWEET_SPOT -> ChatFormatting.GREEN;
+            case TOO_SHORT -> ChatFormatting.YELLOW;
+            case TOO_LONG -> ChatFormatting.RED;
+          };
+      say(Component.literal(timing.compactLabel() + " — " + timing.advice()).withStyle(col));
     }
   }
 
@@ -902,7 +1035,7 @@ public final class Session {
       }
     }
 
-    int max = this.plan.isPvp() ? 640000 : 2560000;
+    int max = this.plan.isPvp() ? PVP_AUDIO_MAX : AUDIO_MAX;
     if (pcm.length > max) {
       pcm = Arrays.copyOf(pcm, max);
     }

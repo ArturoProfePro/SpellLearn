@@ -226,6 +226,7 @@
   "freestyle.setup.world_no_key": "The world's server has no key - rhythm judges.",
   "key.freestyle.duo_yes": "Duo: accept partner",
   "key.freestyle.duo_no": "Duo: decline partner",
+  "key.freestyle.speak_done": "IELTS Speaking: Finish / Next Answer",
   "freestyle.battle.abort.partner": "Battle interrupted: your partner left.",
   "freestyle.duo.ask": "%s wants to rap with you — [%s] accept / [%s] decline",
   "freestyle.duo.declined": "%s decided to rap solo",

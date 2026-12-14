@@ -203,6 +203,7 @@
   "freestyle.battle.abort.partner": "Баттл прерван: напарник ушёл.",
   "key.freestyle.duo_yes": "Братская читка: принять",
   "key.freestyle.duo_no": "Братская читка: отклонить",
+  "key.freestyle.speak_done": "IELTS Speaking: Завершить / Следующий вопрос",
   "freestyle.spectate.reads": "читает %s",
   "freestyle.duo.progress.feared": "Для тебя победа не засчитана: этот вид тебя и так боится",
   "freestyle.duo.progress.skip": "Для тебя победа не засчитана: у тебя уже %s-я встреча с этим видом",

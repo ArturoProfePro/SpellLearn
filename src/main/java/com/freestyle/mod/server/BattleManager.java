@@ -819,6 +819,7 @@ public final class BattleManager {
             BattlePlan.Duo.NONE);
     long tick = player.server.getTickCount();
     long length = Math.round(beat.beatTime(plan.endBeat(beat.beatsPerLine())) * 20.0);
+    long extraTicks = ieltsPrompt != null ? 7200L : 3600L;
     BattleManager.Battle b =
         new BattleManager.Battle(
             plan,
@@ -828,7 +829,7 @@ public final class BattleManager {
             sec,
             altSec,
             mob.isNoAi(),
-            tick + length + 3600L,
+            tick + length + extraTicks,
             tick,
             beat,
             new BattleManager.Team());

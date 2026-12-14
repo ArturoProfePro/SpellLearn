@@ -25,7 +25,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class ServerJudge {
   static final float SILENCE_SECONDS = 0.5F;
-  private static final int AUDIO_MAX = 2560000;
+  private static final int AUDIO_MAX = 5760000;
   private static final Map<UUID, ServerJudge.Upload> UPLOADS = new HashMap<>();
 
   private ServerJudge() {}
@@ -56,7 +56,7 @@ public final class ServerJudge {
           new Object[] {p.getName().getString(), a.part(), u.next, a.id()});
     } else {
       u.next++;
-      u.pcm.write(a.data(), 0, Math.max(0, Math.min(a.data().length, 2560000 - u.pcm.size())));
+      u.pcm.write(a.data(), 0, Math.max(0, Math.min(a.data().length, AUDIO_MAX - u.pcm.size())));
       if (a.part() >= a.parts() - 1) {
         UPLOADS.remove(p.getUUID());
         float[] starts = new float[a.starts().size()];

@@ -55,6 +55,13 @@ public final class ClientEvents {
           Type.KEYSYM,
           78,
           "key.categories.freestyle");
+  public static final KeyMapping SPEAK_DONE =
+      new KeyMapping(
+          "key.freestyle.speak_done",
+          KeyConflictContext.IN_GAME,
+          Type.KEYSYM,
+          257,
+          "key.categories.freestyle");
   private static final Set<ResourceLocation> HIDDEN =
       Set.of(
           VanillaGuiOverlay.HOTBAR.id(),
@@ -150,6 +157,7 @@ public final class ClientEvents {
     e.register(TABLET);
     e.register(DUO_YES);
     e.register(DUO_NO);
+    e.register(SPEAK_DONE);
   }
 
   private static void setup(FMLClientSetupEvent e) {
@@ -179,6 +187,10 @@ public final class ClientEvents {
 
       while (TABLET.consumeClick()) {
         TabletScreen.open();
+      }
+
+      while (SPEAK_DONE.consumeClick()) {
+        Session.onIeltsDoneKey();
       }
 
       ClientBattle.duoKeys();

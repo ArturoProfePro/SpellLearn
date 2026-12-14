@@ -2,6 +2,7 @@ package com.freestyle.mod.client;
 
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.JudgeFail;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.Round;
@@ -890,26 +891,17 @@ final class ShowHud {
 
   private static void renderIeltsSpeakingHud(
       GuiGraphics g, Font font, Session s, double beat, int sw, int sh, int top) {
-    int bpl = s.beat.beatsPerLine();
     int totalRounds = Math.max(1, s.plan.rounds());
-    int r = 0;
-    for (int i = 0; i < totalRounds; i++) {
-      if (beat >= s.plan.roundStart(i, bpl)) {
-        r = i;
-      }
+    int r = Math.max(0, Math.min(totalRounds - 1, s.ieltsRoundIndex()));
+    boolean prep = s.ieltsInPrep();
+    IeltsSpeakingPacing.Target target = s.ieltsPacingTarget();
+    double elapsedSec = s.ieltsPhaseElapsedSec();
+    String keyName = ClientEvents.SPEAK_DONE.getTranslatedKeyMessage().getString();
+    if (keyName == null || keyName.isBlank()) {
+      keyName = "Enter";
     }
 
-    double rStart = s.plan.roundStart(r, bpl);
-    double speakStart = s.plan.playerStart(r, bpl);
-    double rEnd = s.plan.roundStart(r + 1, bpl);
-    boolean prep = beat < speakStart;
-    double phaseTotalSec =
-        Math.max(1.0, ((prep ? speakStart - rStart : rEnd - speakStart)) * s.beat.beatLength());
-    double phaseLeftSec =
-        Math.max(0.0, ((prep ? speakStart - beat : rEnd - beat)) * s.beat.beatLength());
-    double progress = Math.max(0.0, Math.min(1.0, 1.0 - phaseLeftSec / phaseTotalSec));
-
-    int w = Math.min(430, sw - 28);
+    int w = Math.min(448, sw - 28);
     int x0 = (sw - w) / 2;
     int pad = 10;
 
@@ -918,62 +910,105 @@ final class ShowHud {
     int per = Math.max(1, s.plan.playerLines());
     int wordOffset = r * per;
 
-    int headerH = 22;
+    int headerH = 26;
+    int statusH = 14;
     int questionH = qLines.size() * 11 + 8;
-    int guideH = 18;
-    int chipsH = 22;
-    int h = headerH + questionH + guideH + chipsH + 16;
+    int guideH = 16;
+    int chipsH = 20;
+    int footerH = 16;
+    int h = headerH + statusH + questionH + guideH + chipsH + footerH + 16;
     int bottom = sh - Math.max(top, 8) - 10;
     int y0 = Math.max(top + 6, bottom - h);
 
-    // Translucent exam panel
-    g.fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, -10662);
+    IeltsSpeakingPacing.Zone zone =
+        prep ? IeltsSpeakingPacing.Zone.TOO_SHORT : IeltsSpeakingPacing.zoneOf(target, elapsedSec);
+    int borderColor =
+        prep
+            ? 0xFFFFCC44
+            : switch (zone) {
+              case TOO_SHORT -> 0xFFD8A83C;
+              case SWEET_SPOT -> 0xFF45D86B;
+              case TOO_LONG ->
+                  ((System.currentTimeMillis() / 350L) % 2L == 0L) ? 0xFFFF5555 : 0xFFAA2222;
+            };
+
+    // Translucent exam panel with live pace-colored border
+    g.fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, borderColor);
     g.fill(x0, y0, x0 + w, y0 + h, -434890984);
 
     String part = IeltsBank.partLabel(s.plan.tier());
     String targetBand = IeltsBank.formatBand(IeltsBank.targetScore(s.plan.tier()));
-    String timerStr =
-        String.format(
-            Locale.ROOT,
-            "%d:%02d",
-            (int) Math.ceil(phaseLeftSec) / 60,
-            (int) Math.ceil(phaseLeftSec) % 60);
-    String phaseTag = prep ? "PREPARE" : "SPEAK";
-    int phaseColor = prep ? 0xFFCC44 : 0x55FF55;
-
     int y = y0 + 6;
     g.drawString(
         font,
-        "IELTS " + part + " · Target Band " + targetBand + " · Turn " + (r + 1) + "/" + totalRounds,
+        "IELTS " + part + " · Band " + targetBand + " · Turn " + (r + 1) + "/" + totalRounds,
         x0 + pad,
         y,
         16766554,
         false);
-    String rightLabel = phaseTag + " " + timerStr;
+
+    String rightLabel;
+    int phaseColor;
+    if (prep) {
+      int left = Math.max(0, (int) Math.ceil(target.prepSec() - elapsedSec));
+      rightLabel = "PREPARE " + IeltsSpeakingPacing.formatSec(left);
+      phaseColor = 0xFFCC44;
+    } else {
+      String elapsedStr = IeltsSpeakingPacing.formatSec((int) Math.floor(elapsedSec));
+      rightLabel = "SPEAK " + elapsedStr + " / " + target.rangeText();
+      phaseColor = IeltsSpeakingPacing.zoneColor(zone);
+    }
     g.drawString(font, rightLabel, x0 + w - pad - font.width(rightLabel), y, phaseColor, false);
 
-    // Smooth progress bar (no jitter)
-    int barY = y + 11;
+    // 3-zone Time-Sense Pace Bar (TOO SHORT | SWEET SPOT | TOO LONG)
+    int barY = y + 12;
     int barW = w - 2 * pad;
-    g.fill(x0 + pad, barY, x0 + pad + barW, barY + 4, 0xFF22222A);
-    g.fill(
-        x0 + pad,
-        barY,
-        x0 + pad + Math.max(2, (int) Math.round(barW * progress)),
-        barY + 4,
-        0xFF000000 | phaseColor);
+    int barH = 6;
+    if (prep) {
+      double prepFrac = Math.max(0.0, Math.min(1.0, elapsedSec / Math.max(1.0, target.prepSec())));
+      g.fill(x0 + pad, barY, x0 + pad + barW, barY + barH, 0xFF22222A);
+      g.fill(
+          x0 + pad,
+          barY,
+          x0 + pad + Math.max(2, (int) Math.round(barW * prepFrac)),
+          barY + barH,
+          0xFFFFCC44);
+    } else {
+      int minX = x0 + pad + (int) Math.round(barW * IeltsSpeakingPacing.minMarkerFraction(target));
+      int maxX = x0 + pad + (int) Math.round(barW * IeltsSpeakingPacing.maxMarkerFraction(target));
+      // Dim background showing the 3 target zones
+      g.fill(x0 + pad, barY, minX, barY + barH, 0xFF3A311A);
+      g.fill(minX, barY, maxX, barY + barH, 0xFF173D24);
+      g.fill(maxX, barY, x0 + pad + barW, barY + barH, 0xFF421A1D);
+      // Active fill up to current time
+      int curW =
+          Math.max(2, (int) Math.round(barW * IeltsSpeakingPacing.barFraction(target, elapsedSec)));
+      g.fill(x0 + pad, barY, x0 + pad + curW, barY + barH, 0xFF000000 | phaseColor);
+      // Crisp MIN and MAX marker ticks
+      g.fill(minX, barY - 2, minX + 1, barY + barH + 2, 0xFFFFFFFF);
+      g.fill(maxX, barY - 2, maxX + 1, barY + barH + 2, 0xFFFFFFFF);
+    }
+
+    // Live Time-Sense Coaching Line
+    int sy = barY + 10;
+    String statusLine =
+        prep
+            ? "Listen to the question · Press [" + keyName + "] to start speaking immediately"
+            : IeltsSpeakingPacing.liveHint(target, elapsedSec, keyName);
+    g.drawString(font, statusLine, x0 + pad, sy, prep ? 0xFFE6EAFF : phaseColor, false);
 
     // Examiner question (always visible)
-    int qy = barY + 9;
+    int qy = sy + 13;
     g.fill(x0 + pad - 2, qy - 2, x0 + w - pad + 2, qy + qLines.size() * 11 + 2, 0xCC12141E);
     for (int i = 0; i < qLines.size(); i++) {
       g.drawString(font, qLines.get(i), x0 + pad + 2, qy + i * 11 + 1, 16777215, false);
     }
 
-    // Soft structure phase indicator
+    // Soft structure phase indicator synced to target maxSec
     int gy = qy + qLines.size() * 11 + 6;
     String[] steps = {"1.Answer", "2.Reason", "3.Example", "4.Wrap-up"};
-    int activeStep = prep ? -1 : Math.min(3, (int) Math.floor(progress * 4.0));
+    double structProg = Math.min(0.999, elapsedSec / Math.max(1.0, target.maxSec()));
+    int activeStep = prep ? -1 : Math.min(3, (int) Math.floor(structProg * 4.0));
     int gx = x0 + pad;
     for (int i = 0; i < steps.length; i++) {
       int col = i == activeStep ? 0x55FFFF : 0x888C9E;
@@ -983,14 +1018,14 @@ final class ShowHud {
     }
 
     // Free-order target word checklist pills
-    int cy = gy + 15;
+    int cy = gy + 14;
     int cx = x0 + pad;
     for (int i = 0; i < per && (wordOffset + i) < s.round.lines.size(); i++) {
       Round.Line ln = s.round.lines.get(wordOffset + i);
       boolean used = ln.grade != Round.Grade.NONE;
       String chip = (used ? "✓ " : "• ") + ln.word;
       int cw = font.width(chip) + 8;
-      if (cx + cw > x0 + w - pad) {
+      if (cx + cw > x0 + w - pad - 12) {
         break;
       }
       int bg = used ? 0xFF194D28 : 0xFF262A3A;
@@ -1000,10 +1035,38 @@ final class ShowHud {
       cx += cw + 5;
     }
 
+    // Bottom manual control bar
+    int fy = cy + 16;
+    boolean lastTurn = (r + 1 >= totalRounds);
+    String actionText =
+        prep
+            ? "[" + keyName + "] Start Speaking Now"
+            : (lastTurn
+                ? "[" + keyName + "] Finish & Submit Answer"
+                : "[" + keyName + "] Finish Turn -> Next Question");
+    int btnBg =
+        prep
+            ? 0xFF2B3448
+            : (zone == IeltsSpeakingPacing.Zone.SWEET_SPOT
+                ? 0xFF19522B
+                : (zone == IeltsSpeakingPacing.Zone.TOO_LONG ? 0xFF662226 : 0xFF2B3448));
+    int btnFg =
+        prep
+            ? 0xFFE6EAFF
+            : (zone == IeltsSpeakingPacing.Zone.SWEET_SPOT
+                ? 0xFF88FFAA
+                : (zone == IeltsSpeakingPacing.Zone.TOO_LONG ? 0xFFFFAAAA : 0xFFD0D8EE));
+    int bw = font.width(actionText) + 12;
+    g.fill(x0 + pad, fy - 2, x0 + pad + bw, fy + 10, btnBg);
+    g.drawString(font, actionText, x0 + pad + 6, fy, btnFg, false);
+
+    String escHint = "Esc x2: Forfeit";
+    g.drawString(font, escHint, x0 + w - pad - 12 - font.width(escHint), fy, 0xFF8A93A8, false);
+
     if (s.micActive() && s.phase == Session.Phase.PLAY) {
       int lh = Math.round(s.level * 18.0F);
       int mx = x0 + w - pad - 4;
-      int mb = cy + 10;
+      int mb = fy + 9;
       g.fill(mx - 1, mb - 19, mx + 4, mb + 1, -16777216);
       g.fill(mx, mb - lh, mx + 3, mb, -11141291);
     }
