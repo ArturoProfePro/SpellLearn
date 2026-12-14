@@ -240,6 +240,726 @@
             ]
           }
         ]
+      },
+      {
+        "id": "p1x_coffee",
+        "topic": "Coffee & Cafes",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about coffee & cafes.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Coffee & Cafes.",
+              "Do you enjoy visiting local",
+              "cafes, and what drink do you",
+              "usually order there?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_mornings",
+        "topic": "Morning Routines",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about morning routines.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Morning Routines.",
+              "What does your typical",
+              "morning routine look like",
+              "on busy weekdays?"
+            ],
+            "targets": [
+              "habit",
+              "schedule",
+              "fresh",
+              "focus"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_photos",
+        "topic": "Photography",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about photography.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Photography.",
+              "Do you like taking photos",
+              "on your phone, and what",
+              "subjects do you capture?"
+            ],
+            "targets": [
+              "memory",
+              "capture",
+              "moment",
+              "portrait"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_shoes",
+        "topic": "Footwear & Style",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about footwear & style.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Footwear & Style.",
+              "How do you choose comfortable",
+              "shoes, and do you prefer",
+              "style over durability?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_noise",
+        "topic": "Quiet & Noise",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about quiet & noise.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Quiet & Noise.",
+              "Where do you go when you",
+              "need quiet time, and what",
+              "sounds bother you most?"
+            ],
+            "targets": [
+              "peaceful",
+              "quiet",
+              "focus",
+              "noisy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_gifts",
+        "topic": "Gifts & Occasions",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about gifts & occasions.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Gifts & Occasions.",
+              "What kind of gift do you",
+              "enjoy choosing for close",
+              "friends or family?"
+            ],
+            "targets": [
+              "thoughtful",
+              "present",
+              "surprise",
+              "grateful"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_cooking",
+        "topic": "Home Cooking",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about home cooking.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Home Cooking.",
+              "How often do you cook meals",
+              "at home, and what dish can",
+              "you prepare well?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_parks",
+        "topic": "Public Parks",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about public parks.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Public Parks.",
+              "Are there pleasant green",
+              "parks near your home, and",
+              "how do residents use them?"
+            ],
+            "targets": [
+              "greenery",
+              "stroll",
+              "shade",
+              "bench"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_mirrors",
+        "topic": "Daily Habits",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about daily habits.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Daily Habits.",
+              "How important is appearance",
+              "in daily life, and how long",
+              "do you spend getting ready?"
+            ],
+            "targets": [
+              "neat",
+              "mirror",
+              "habit",
+              "confidence"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_keys",
+        "topic": "Memory & Organization",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about memory & organization.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Memory & Organization.",
+              "How do you keep track of",
+              "keys and small items so",
+              "you rarely lose them?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_cycling",
+        "topic": "Cycling & Walking",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about cycling & walking.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Cycling & Walking.",
+              "Do you prefer walking or",
+              "cycling short distances in",
+              "your neighborhood?"
+            ],
+            "targets": [
+              "healthy",
+              "commute",
+              "lane",
+              "exercise"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_snacks",
+        "topic": "Food & Snacks",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about food & snacks.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Food & Snacks.",
+              "What snacks do you eat while",
+              "studying, and have your",
+              "tastes changed since childhood?"
+            ],
+            "targets": [
+              "snack",
+              "crave",
+              "healthy",
+              "habit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_bags",
+        "topic": "Bags & Backpacks",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about bags & backpacks.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Bags & Backpacks.",
+              "What items do you always",
+              "carry in your backpack",
+              "when leaving home?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_handwriting",
+        "topic": "Writing & Notes",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about writing & notes.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Writing & Notes.",
+              "Do you still write notes",
+              "by hand, or do you type",
+              "almost everything now?"
+            ],
+            "targets": [
+              "notebook",
+              "memory",
+              "digital",
+              "neat"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_museums",
+        "topic": "Local Museums",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about local museums.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Local Museums.",
+              "Did you enjoy visiting",
+              "museums as a child, and do",
+              "you visit them today?"
+            ],
+            "targets": [
+              "exhibit",
+              "history",
+              "curious",
+              "culture"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_plants",
+        "topic": "Indoor Plants",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about indoor plants.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Indoor Plants.",
+              "Do you keep plants at home,",
+              "and why do many people enjoy",
+              "gardening indoors?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_holidays",
+        "topic": "Public Holidays",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about public holidays.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Public Holidays.",
+              "Which public holiday in your",
+              "country do you look forward",
+              "to the most, and why?"
+            ],
+            "targets": [
+              "tradition",
+              "gather",
+              "festive",
+              "celebrate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_maps",
+        "topic": "Maps & Navigation",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about maps & navigation.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Maps & Navigation.",
+              "Do you still use paper maps",
+              "or rely strictly on GPS apps",
+              "when visiting new places?"
+            ],
+            "targets": [
+              "route",
+              "explore",
+              "offline",
+              "sense"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_languages",
+        "topic": "Learning Languages",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about learning languages.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Learning Languages.",
+              "What part of learning",
+              "English feels most natural",
+              "or challenging for you?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_emails",
+        "topic": "Messages & Emails",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about messages & emails.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Messages & Emails.",
+              "Do you prefer short voice",
+              "messages or clear emails",
+              "when planning with others?"
+            ],
+            "targets": [
+              "concise",
+              "reply",
+              "formal",
+              "quick"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_sky",
+        "topic": "Night Sky & Stars",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about night sky & stars.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Night Sky & Stars.",
+              "Do you ever look at the night",
+              "sky, and is stargazing easy",
+              "in your area?"
+            ],
+            "targets": [
+              "stars",
+              "clear",
+              "wonder",
+              "city"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_chocolate",
+        "topic": "Treats & Desserts",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about treats & desserts.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Treats & Desserts.",
+              "Why is chocolate a popular",
+              "gift worldwide, and when do",
+              "you usually eat it?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_jewelry",
+        "topic": "Accessories",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about accessories.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Accessories.",
+              "Do you wear watches or",
+              "simple accessories daily,",
+              "or prefer none at all?"
+            ],
+            "targets": [
+              "watch",
+              "subtle",
+              "gift",
+              "classic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_libraries",
+        "topic": "Libraries",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about libraries.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Libraries.",
+              "How often do you visit",
+              "libraries for quiet study",
+              "or borrowing books?"
+            ],
+            "targets": [
+              "quiet",
+              "shelf",
+              "borrow",
+              "focus"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_swimming",
+        "topic": "Water & Swimming",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about water & swimming.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Water & Swimming.",
+              "Did you learn to swim young,",
+              "and is swimming popular",
+              "where you live?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_laughter",
+        "topic": "Humor & Comedy",
+        "examiner": "Examiner Cloud [P1 · 5.5]",
+        "intro": "Part 1: let's talk about humor & comedy.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Humor & Comedy.",
+              "What makes you laugh easily,",
+              "and do you share funny",
+              "clips with friends?"
+            ],
+            "targets": [
+              "humor",
+              "comedy",
+              "smile",
+              "share"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_shoes2",
+        "topic": "Shopping Habits",
+        "examiner": "Examiner Sparrow [P1 · 5.5]",
+        "intro": "Part 1: let's talk about shopping habits.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Shopping Habits.",
+              "Do you enjoy browsing small",
+              "shops or ordering quickly",
+              "online from home?"
+            ],
+            "targets": [
+              "browse",
+              "price",
+              "compare",
+              "deliver"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_sleep",
+        "topic": "Sleep & Rest",
+        "examiner": "Examiner Fox [P1 · 5.5]",
+        "intro": "Part 1: let's talk about sleep & rest.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Sleep & Rest.",
+              "How many hours of sleep do",
+              "you need to feel sharp and",
+              "productive all day?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_letters",
+        "topic": "Postcards & Cards",
+        "examiner": "Examiner Owl [P1 · 5.5]",
+        "intro": "Part 1: let's talk about postcards & cards.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Postcards & Cards.",
+              "Have you ever sent a real",
+              "postcard while travelling,",
+              "or saved handwritten cards?"
+            ],
+            "targets": [
+              "keepsake",
+              "stamp",
+              "personal",
+              "travel"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1x_science",
+        "topic": "Everyday Science",
+        "examiner": "Examiner Rabbit [P1 · 5.5]",
+        "intro": "Part 1: let's talk about everyday science.",
+        "passLine": "Clear flow! Band 5.5 cleared.",
+        "failLine": "Extend ideas more for Band 5.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1: Everyday Science.",
+              "Did science lessons excite",
+              "you at school, and what",
+              "topics interest you now?"
+            ],
+            "targets": [
+              "curious",
+              "experiment",
+              "logic",
+              "physics"
+            ]
+          }
+        ]
       }
     ],
     "2": [
@@ -499,6 +1219,786 @@
               "commercial",
               "culture",
               "moreover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_coffee",
+        "topic": "Coffee & Cafes + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Coffee & Cafes.",
+              "Do you enjoy visiting local",
+              "cafes, and what drink do you",
+              "urban overcrowding?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social",
+              "routine",
+              "cozy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_mornings",
+        "topic": "Morning Routines + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Morning Routines.",
+              "What does your typical",
+              "morning routine look like",
+              "the modern workplace?"
+            ],
+            "targets": [
+              "habit",
+              "schedule",
+              "fresh",
+              "focus",
+              "breakfast",
+              "early"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_photos",
+        "topic": "Photography + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Photography.",
+              "Do you like taking photos",
+              "on your phone, and what",
+              "easier repairability?"
+            ],
+            "targets": [
+              "memory",
+              "capture",
+              "moment",
+              "portrait",
+              "gallery",
+              "vivid"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_shoes",
+        "topic": "Footwear & Style + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Footwear & Style.",
+              "How do you choose comfortable",
+              "shoes, and do you prefer",
+              "bus networks?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical",
+              "pair",
+              "walk"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_noise",
+        "topic": "Quiet & Noise + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Quiet & Noise.",
+              "Where do you go when you",
+              "need quiet time, and what",
+              "mentorship over time?"
+            ],
+            "targets": [
+              "peaceful",
+              "quiet",
+              "focus",
+              "noisy",
+              "calm",
+              "distract"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_gifts",
+        "topic": "Gifts & Occasions + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Gifts & Occasions.",
+              "What kind of gift do you",
+              "enjoy choosing for close",
+              "on social platforms?"
+            ],
+            "targets": [
+              "thoughtful",
+              "present",
+              "surprise",
+              "grateful",
+              "budget",
+              "memory"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_cooking",
+        "topic": "Home Cooking + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Home Cooking.",
+              "How often do you cook meals",
+              "at home, and what dish can",
+              "hospital treatments?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor",
+              "kitchen",
+              "simple"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_parks",
+        "topic": "Public Parks + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Public Parks.",
+              "Are there pleasant green",
+              "parks near your home, and",
+              "residents or harming heritage?"
+            ],
+            "targets": [
+              "greenery",
+              "stroll",
+              "shade",
+              "bench",
+              "outdoor",
+              "fresh"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_mirrors",
+        "topic": "Daily Habits + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Daily Habits.",
+              "How important is appearance",
+              "in daily life, and how long",
+              "trades undervalued today?"
+            ],
+            "targets": [
+              "neat",
+              "mirror",
+              "habit",
+              "confidence",
+              "brief",
+              "ready"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_keys",
+        "topic": "Memory & Organization + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Memory & Organization.",
+              "How do you keep track of",
+              "keys and small items so",
+              "economies?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket",
+              "careful",
+              "locate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_cycling",
+        "topic": "Cycling & Walking + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Cycling & Walking.",
+              "Do you prefer walking or",
+              "cycling short distances in",
+              "self-regulation instead?"
+            ],
+            "targets": [
+              "healthy",
+              "commute",
+              "lane",
+              "exercise",
+              "steady",
+              "active"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_snacks",
+        "topic": "Food & Snacks + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Food & Snacks.",
+              "What snacks do you eat while",
+              "studying, and have your",
+              "persist on Earth?"
+            ],
+            "targets": [
+              "snack",
+              "crave",
+              "healthy",
+              "habit",
+              "sweet",
+              "moderate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_bags",
+        "topic": "Bags & Backpacks + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Bags & Backpacks.",
+              "What items do you always",
+              "carry in your backpack",
+              "citizen privacy rights?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight",
+              "daily",
+              "gear"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_handwriting",
+        "topic": "Writing & Notes + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Writing & Notes.",
+              "Do you still write notes",
+              "by hand, or do you type",
+              "wider global audience?"
+            ],
+            "targets": [
+              "notebook",
+              "memory",
+              "digital",
+              "neat",
+              "speed",
+              "journal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_museums",
+        "topic": "Local Museums + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Local Museums.",
+              "Did you enjoy visiting",
+              "museums as a child, and do",
+              "and cultural identity?"
+            ],
+            "targets": [
+              "exhibit",
+              "history",
+              "curious",
+              "culture",
+              "artifact",
+              "learn"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_plants",
+        "topic": "Indoor Plants + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Indoor Plants.",
+              "Do you keep plants at home,",
+              "and why do many people enjoy",
+              "that responsibility?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm",
+              "window",
+              "alive"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_holidays",
+        "topic": "Public Holidays + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Public Holidays.",
+              "Which public holiday in your",
+              "country do you look forward",
+              "or national pensions?"
+            ],
+            "targets": [
+              "tradition",
+              "gather",
+              "festive",
+              "celebrate",
+              "family",
+              "feast"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_maps",
+        "topic": "Maps & Navigation + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Maps & Navigation.",
+              "Do you still use paper maps",
+              "or rely strictly on GPS apps",
+              "emissions in megacities?"
+            ],
+            "targets": [
+              "route",
+              "explore",
+              "offline",
+              "sense",
+              "landmark",
+              "guide"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_languages",
+        "topic": "Learning Languages + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Learning Languages.",
+              "What part of learning",
+              "English feels most natural",
+              "seasonal droughts?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent",
+              "listen",
+              "daily"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_emails",
+        "topic": "Messages & Emails + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Messages & Emails.",
+              "Do you prefer short voice",
+              "messages or clear emails",
+              "than harsh isolation?"
+            ],
+            "targets": [
+              "concise",
+              "reply",
+              "formal",
+              "quick",
+              "clarify",
+              "contact"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_sky",
+        "topic": "Night Sky & Stars + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Night Sky & Stars.",
+              "Do you ever look at the night",
+              "sky, and is stargazing easy",
+              "Olympic athletes?"
+            ],
+            "targets": [
+              "stars",
+              "clear",
+              "wonder",
+              "city",
+              "horizon",
+              "bright"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_chocolate",
+        "topic": "Treats & Desserts + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Treats & Desserts.",
+              "Why is chocolate a popular",
+              "gift worldwide, and when do",
+              "environmental cost?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward",
+              "flavor",
+              "mood"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_jewelry",
+        "topic": "Accessories + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Accessories.",
+              "Do you wear watches or",
+              "simple accessories daily,",
+              "unstructured outdoor play?"
+            ],
+            "targets": [
+              "watch",
+              "subtle",
+              "gift",
+              "classic",
+              "memory",
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_libraries",
+        "topic": "Libraries + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Libraries.",
+              "How often do you visit",
+              "libraries for quiet study",
+              "findings today?"
+            ],
+            "targets": [
+              "quiet",
+              "shelf",
+              "borrow",
+              "focus",
+              "archive",
+              "study"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_swimming",
+        "topic": "Water & Swimming + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Water & Swimming.",
+              "Did you learn to swim young,",
+              "and is swimming popular",
+              "in the curriculum?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe",
+              "summer",
+              "stroke"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_laughter",
+        "topic": "Humor & Comedy + Why",
+        "examiner": "Examiner Bones [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Humor & Comedy.",
+              "What makes you laugh easily,",
+              "and do you share funny",
+              "new roads or apartments?"
+            ],
+            "targets": [
+              "humor",
+              "comedy",
+              "smile",
+              "share",
+              "cheer",
+              "story"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_shoes2",
+        "topic": "Shopping Habits + Why",
+        "examiner": "Examiner Trader [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Shopping Habits.",
+              "Do you enjoy browsing small",
+              "shops or ordering quickly",
+              "digital games?"
+            ],
+            "targets": [
+              "browse",
+              "price",
+              "compare",
+              "deliver",
+              "choice",
+              "save"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_sleep",
+        "topic": "Sleep & Rest + Why",
+        "examiner": "Examiner Witch [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Sleep & Rest.",
+              "How many hours of sleep do",
+              "you need to feel sharp and",
+              "luxury during tight budgets?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep",
+              "habit",
+              "recover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_letters",
+        "topic": "Postcards & Cards + Why",
+        "examiner": "Examiner Villager [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Postcards & Cards.",
+              "Have you ever sent a real",
+              "postcard while travelling,",
+              "is freely chosen?"
+            ],
+            "targets": [
+              "keepsake",
+              "stamp",
+              "personal",
+              "travel",
+              "warm",
+              "write"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p1plus_science",
+        "topic": "Everyday Science + Why",
+        "examiner": "Examiner Piglin [P1+ · 6.0]",
+        "intro": "Part 1+: explain reasons clearly.",
+        "passLine": "Clear flow! Band 6.0 cleared.",
+        "failLine": "Extend ideas more for Band 6.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 1+: Everyday Science.",
+              "Did science lessons excite",
+              "you at school, and what",
+              "economies?"
+            ],
+            "targets": [
+              "curious",
+              "experiment",
+              "logic",
+              "physics",
+              "discover",
+              "fact"
             ]
           }
         ]
@@ -924,6 +2424,1266 @@
             ]
           }
         ]
+      },
+      {
+        "id": "p2_skill_learned",
+        "topic": "Practical Skill Learned",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Practical Skill Learned.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Practical Skill Learned.",
+              "Describe a useful practical skill you learned, h",
+              "practised it, and why it",
+              "still helps you today."
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social",
+              "routine",
+              "cozy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_crowded_place",
+        "topic": "Crowded Place Visited",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Crowded Place Visited.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Crowded Place Visited.",
+              "Describe a very crowded place you visited, what",
+              "you saw there, and how",
+              "the atmosphere felt."
+            ],
+            "targets": [
+              "crowded",
+              "vibrant",
+              "noise",
+              "patience",
+              "escape",
+              "bustle"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "habit",
+              "schedule",
+              "fresh",
+              "focus",
+              "breakfast",
+              "early"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_historical_site",
+        "topic": "Historical Building",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Historical Building.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Historical Building.",
+              "Describe an old building you remember clearly, i",
+              "design, and why people",
+              "should preserve it."
+            ],
+            "targets": [
+              "heritage",
+              "preserve",
+              "century",
+              "facade",
+              "archive",
+              "stone"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "memory",
+              "capture",
+              "moment",
+              "portrait",
+              "gallery",
+              "vivid"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_helpful_advice",
+        "topic": "Valuable Advice Received",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Valuable Advice Received.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Valuable Advice Received.",
+              "Describe useful advice someone gave you, when",
+              "it happened, and how it",
+              "changed your decision."
+            ],
+            "targets": [
+              "mentor",
+              "insight",
+              "clarify",
+              "outcome",
+              "wise",
+              "decide"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical",
+              "pair",
+              "walk"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_broken_item",
+        "topic": "Broken Device Fixed",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Broken Device Fixed.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Broken Device Fixed.",
+              "Describe an item that broke, how you repaired or",
+              "it, and what lesson that",
+              "experience taught you."
+            ],
+            "targets": [
+              "repair",
+              "durable",
+              "waste",
+              "thrifty",
+              "solution",
+              "fault"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "peaceful",
+              "quiet",
+              "focus",
+              "noisy",
+              "calm",
+              "distract"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_sport_event",
+        "topic": "Memorable Match",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Memorable Match.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Memorable Match.",
+              "Describe an exciting sports match you watched, w",
+              "competed, and what made",
+              "the ending unforgettable."
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "thoughtful",
+              "present",
+              "surprise",
+              "grateful",
+              "budget",
+              "memory"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_creative_person",
+        "topic": "Creative Person Admired",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Creative Person Admired.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Creative Person Admired.",
+              "Describe a creative person whose work inspires y",
+              "what they make, and why",
+              "they stand out."
+            ],
+            "targets": [
+              "flair",
+              "original",
+              "craft",
+              "inspire",
+              "vision",
+              "detail"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor",
+              "kitchen",
+              "simple"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_nature_trip",
+        "topic": "Natural Scenery",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Natural Scenery.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Natural Scenery.",
+              "Describe an area of natural beauty you visited, ",
+              "landscape you saw, and",
+              "why you felt refreshed."
+            ],
+            "targets": [
+              "scenic",
+              "horizon",
+              "tranquil",
+              "breeze",
+              "valley",
+              "wander"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "greenery",
+              "stroll",
+              "shade",
+              "bench",
+              "outdoor",
+              "fresh"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_team_project",
+        "topic": "Group Project Success",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Group Project Success.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Group Project Success.",
+              "Describe a project you built with a team, your r",
+              "it, and how you solved",
+              "any disagreements."
+            ],
+            "targets": [
+              "teamwork",
+              "deadline",
+              "compromise",
+              "delegate",
+              "result",
+              "shared"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "neat",
+              "mirror",
+              "habit",
+              "confidence",
+              "brief",
+              "ready"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_quiet_cafe",
+        "topic": "Favorite Study Spot",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Favorite Study Spot.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Favorite Study Spot.",
+              "Describe a quiet place you like studying or read",
+              "how often you go, and",
+              "why it boosts focus."
+            ],
+            "targets": [
+              "minimal",
+              "clutter",
+              "focus",
+              "calm",
+              "ambient",
+              "routine"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket",
+              "careful",
+              "locate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_childhood_toy",
+        "topic": "Childhood Favorite",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Childhood Favorite.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Childhood Favorite.",
+              "Describe something you loved playing with as a c",
+              "who gave it to you, and",
+              "why you kept the memory."
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "healthy",
+              "commute",
+              "lane",
+              "exercise",
+              "steady",
+              "active"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_free_service",
+        "topic": "Good Public Service",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Good Public Service.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Good Public Service.",
+              "Describe a helpful public service in your city, ",
+              "uses it most, and how it",
+              "could get even better."
+            ],
+            "targets": [
+              "efficient",
+              "citizen",
+              "commute",
+              "reliable",
+              "fund",
+              "modern"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "snack",
+              "crave",
+              "healthy",
+              "habit",
+              "sweet",
+              "moderate"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_wait_patiently",
+        "topic": "Waiting Patiently",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Waiting Patiently.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Waiting Patiently.",
+              "Describe a time you had to wait a long time, how",
+              "passed those minutes, and",
+              "whether it was worth it."
+            ],
+            "targets": [
+              "patient",
+              "delay",
+              "schedule",
+              "calm",
+              "queue",
+              "outcome"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight",
+              "daily",
+              "gear"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_book_changed",
+        "topic": "Influential Book",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Influential Book.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Influential Book.",
+              "Describe a book or article that changed your opi",
+              "its main idea, and why",
+              "you recommend it."
+            ],
+            "targets": [
+              "concept",
+              "insight",
+              "evidence",
+              "persuade",
+              "shift",
+              "author"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "notebook",
+              "memory",
+              "digital",
+              "neat",
+              "speed",
+              "journal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_good_law",
+        "topic": "Fair Local Rule",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Fair Local Rule.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Fair Local Rule.",
+              "Describe a fair law or rule in society, why it e",
+              "and how it protects",
+              "ordinary citizens daily."
+            ],
+            "targets": [
+              "fairness",
+              "protect",
+              "enforce",
+              "order",
+              "prevent",
+              "safety"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "exhibit",
+              "history",
+              "curious",
+              "culture",
+              "artifact",
+              "learn"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_unusual_meal",
+        "topic": "Memorable Meal",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Memorable Meal.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Memorable Meal.",
+              "Describe a special meal you shared with others, ",
+              "was served, and why the",
+              "conversation flowed well."
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm",
+              "window",
+              "alive"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_long_journey",
+        "topic": "Long Journey Taken",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Long Journey Taken.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Long Journey Taken.",
+              "Describe a long journey you made, how you travel",
+              "what slowed you down, and",
+              "what you noticed en route."
+            ],
+            "targets": [
+              "route",
+              "scenery",
+              "delay",
+              "endure",
+              "arrive",
+              "journey"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "tradition",
+              "gather",
+              "festive",
+              "celebrate",
+              "family",
+              "feast"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_photo_proud",
+        "topic": "Favorite Photograph",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Favorite Photograph.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Favorite Photograph.",
+              "Describe a photograph you like looking at, when ",
+              "was taken, and the story",
+              "behind that moment."
+            ],
+            "targets": [
+              "frame",
+              "candid",
+              "memory",
+              "lighting",
+              "smile",
+              "moment"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "route",
+              "explore",
+              "offline",
+              "sense",
+              "landmark",
+              "guide"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_app_daily",
+        "topic": "Useful App or Tool",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Useful App or Tool.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Useful App or Tool.",
+              "Describe a digital app you use daily, what probl",
+              "solves for you, and why",
+              "it beats alternatives."
+            ],
+            "targets": [
+              "interface",
+              "efficient",
+              "sync",
+              "track",
+              "streamline",
+              "reliable"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent",
+              "listen",
+              "daily"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_music_piece",
+        "topic": "Favorite Song or Piece",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Favorite Song or Piece.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Favorite Song or Piece.",
+              "Describe a piece of music you listen to often, i",
+              "mood, and when it helps",
+              "you focus or unwind."
+            ],
+            "targets": [
+              "rhythm",
+              "melody",
+              "focus",
+              "uplift",
+              "lyrics",
+              "tempo"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "concise",
+              "reply",
+              "formal",
+              "quick",
+              "clarify",
+              "contact"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_kind_stranger",
+        "topic": "Kindness from Stranger",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Kindness from Stranger.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Kindness from Stranger.",
+              "Describe a time a stranger helped you unexpected",
+              "what happened, and how",
+              "you felt afterwards."
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "stars",
+              "clear",
+              "wonder",
+              "city",
+              "horizon",
+              "bright"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_hard_goal",
+        "topic": "Difficult Goal Reached",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Difficult Goal Reached.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Difficult Goal Reached.",
+              "Describe an ambitious goal you set for yourself,",
+              "obstacles appeared, and",
+              "how you pushed through."
+            ],
+            "targets": [
+              "persist",
+              "milestone",
+              "discipline",
+              "cope",
+              "setback",
+              "triumph"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward",
+              "flavor",
+              "mood"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_outdoor_sport",
+        "topic": "New Activity Tried",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: New Activity Tried.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: New Activity Tried.",
+              "Describe a physical activity you tried recently,",
+              "was hard at first, and",
+              "whether you will continue."
+            ],
+            "targets": [
+              "stamina",
+              "balance",
+              "improve",
+              "coach",
+              "active",
+              "reward"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "watch",
+              "subtle",
+              "gift",
+              "classic",
+              "memory",
+              "light"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_festival_crowd",
+        "topic": "Cultural Festival",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Cultural Festival.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Cultural Festival.",
+              "Describe a cultural event in your country, what",
+              "traditions stood out, and",
+              "why visitors enjoy it."
+            ],
+            "targets": [
+              "heritage",
+              "parade",
+              "vibrant",
+              "costume",
+              "ritual",
+              "pride"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "quiet",
+              "shelf",
+              "borrow",
+              "focus",
+              "archive",
+              "study"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_save_money",
+        "topic": "Saving for Something",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Saving for Something.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Saving for Something.",
+              "Describe something expensive you saved up to buy",
+              "long it took, and whether",
+              "it matched expectations."
+            ],
+            "targets": [
+              "budget",
+              "thrifty",
+              "deduct",
+              "prioritize",
+              "value",
+              "worth"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe",
+              "summer",
+              "stroke"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_morning_early",
+        "topic": "Waking Up Early",
+        "examiner": "Examiner Kaboom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Waking Up Early.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Waking Up Early.",
+              "Describe a day you woke up unusually early, why ",
+              "had to, and how the quiet",
+              "hours felt different."
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "humor",
+              "comedy",
+              "smile",
+              "share",
+              "cheer",
+              "story"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_teacher_best",
+        "topic": "Inspiring Teacher",
+        "examiner": "Examiner Piglin [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Inspiring Teacher.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Inspiring Teacher.",
+              "Describe a teacher who left a strong impression,",
+              "they explained ideas, and",
+              "what habit you kept."
+            ],
+            "targets": [
+              "mentor",
+              "clarity",
+              "encourage",
+              "curious",
+              "feedback",
+              "respect"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "browse",
+              "price",
+              "compare",
+              "deliver",
+              "choice",
+              "save"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_park_visit",
+        "topic": "City Park Memory",
+        "examiner": "Examiner Warden [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: City Park Memory.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: City Park Memory.",
+              "Describe a park or garden you enjoy visiting, wh",
+              "features attract locals,",
+              "and its best season."
+            ],
+            "targets": [
+              "canopy",
+              "fountain",
+              "stroll",
+              "shade",
+              "bench",
+              "serene"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep",
+              "habit",
+              "recover"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_lost_way",
+        "topic": "Getting Lost Once",
+        "examiner": "Examiner Golem [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Getting Lost Once.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Getting Lost Once.",
+              "Describe a time you got lost in a new area, how",
+              "you found your route back,",
+              "and what you learned."
+            ],
+            "targets": [
+              "landmark",
+              "orient",
+              "calm",
+              "ask",
+              "detour",
+              "lesson"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "keepsake",
+              "stamp",
+              "personal",
+              "travel",
+              "warm",
+              "write"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p2_science_fact",
+        "topic": "Science Topic Liked",
+        "examiner": "Examiner Phantom [P2 · 6.5]",
+        "intro": "Part 2 Cue Card: Science Topic Liked.",
+        "passLine": "Clear flow! Band 6.5 cleared.",
+        "failLine": "Extend ideas more for Band 6.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Cue Card: Science Topic Liked.",
+              "Describe a field of science that fascinates you,",
+              "you first heard of it,",
+              "and its daily impact."
+            ],
+            "targets": [
+              "theory",
+              "evidence",
+              "research",
+              "innovate",
+              "energy",
+              "curious"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up Question:",
+              "What lasting effect did this",
+              "experience have on your",
+              "routine or outlook today?"
+            ],
+            "targets": [
+              "curious",
+              "experiment",
+              "logic",
+              "physics",
+              "discover",
+              "fact"
+            ]
+          }
+        ]
       }
     ],
     "4": [
@@ -1343,6 +4103,1266 @@
               "limit",
               "government",
               "however"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_1_housing",
+        "topic": "Housing",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Housing discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Housing): Why do housing costs ris",
+              "so rapidly in major cities,",
+              "and how can planners reduce",
+              "urban overcrowding?"
+            ],
+            "targets": [
+              "housing",
+              "density",
+              "afford",
+              "squalor",
+              "suburb",
+              "policy"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Housing):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "tourism",
+              "preserve",
+              "regulate",
+              "local",
+              "quota",
+              "income"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_2_automation",
+        "topic": "Automation",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Automation discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Automation): How will AI reshape entr",
+              "level jobs, and what skills",
+              "remain uniquely human in",
+              "the modern workplace?"
+            ],
+            "targets": [
+              "automate",
+              "empathy",
+              "retrain",
+              "adapt",
+              "demand",
+              "career"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Automation):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "degree",
+              "vocation",
+              "mobility",
+              "tuition",
+              "practical",
+              "demand"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_3_consumerism",
+        "topic": "Consumerism",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Consumerism discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Consumerism): Why do consumers replace",
+              "working gadgets so quickly,",
+              "and should firms guarantee",
+              "easier repairability?"
+            ],
+            "targets": [
+              "consume",
+              "obsolete",
+              "repair",
+              "waste",
+              "regulate",
+              "durable"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Consumerism):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "grid",
+              "storage",
+              "subsidy",
+              "carbon",
+              "invest",
+              "transition"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_4_publictransit",
+        "topic": "Public Transit",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Public Transit discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Public Transit): Should city centers cha",
+              "private drivers to fund",
+              "cleaner trains and electric",
+              "bus networks?"
+            ],
+            "targets": [
+              "transit",
+              "subsidize",
+              "emission",
+              "commute",
+              "congestion",
+              "shift"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Public Transit):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "focus",
+              "habit",
+              "distract",
+              "balance",
+              "enforce",
+              "mature"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_5_remotework",
+        "topic": "Remote Work",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: Remote Work discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Remote Work): Does working from home",
+              "strengthen work-life",
+              "balance, or weaken team",
+              "mentorship over time?"
+            ],
+            "targets": [
+              "remote",
+              "autonomy",
+              "isolate",
+              "mentor",
+              "flexible",
+              "output"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Remote Work):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "budget",
+              "spinoff",
+              "poverty",
+              "priority",
+              "discover",
+              "ethics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_6_mediatrust",
+        "topic": "Media Trust",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Media Trust discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Media Trust): How can young readers te",
+              "credible journalism apart",
+              "from sensational clickbait",
+              "on social platforms?"
+            ],
+            "targets": [
+              "credible",
+              "verify",
+              "bias",
+              "source",
+              "clickbait",
+              "critical"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Media Trust):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "privacy",
+              "monitor",
+              "consent",
+              "safety",
+              "abuse",
+              "balance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_7_healthcare",
+        "topic": "Healthcare",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Healthcare discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Healthcare): Should governments spend",
+              "more on preventive health",
+              "campaigns than on costly",
+              "hospital treatments?"
+            ],
+            "targets": [
+              "prevent",
+              "budget",
+              "chronic",
+              "clinic",
+              "welfare",
+              "invest"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Healthcare):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "heritage",
+              "diverse",
+              "preserve",
+              "global",
+              "craft",
+              "adapt"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_8_tourismimpact",
+        "topic": "Tourism Impact",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Tourism Impact discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Tourism Impact): How can historic destin",
+              "welcome global visitors",
+              "without pricing out local",
+              "residents or harming heritage?"
+            ],
+            "targets": [
+              "tourism",
+              "preserve",
+              "regulate",
+              "local",
+              "quota",
+              "income"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Tourism Impact):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "skyline",
+              "heritage",
+              "density",
+              "modern",
+              "contrast",
+              "zoning"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_9_highereducation",
+        "topic": "Higher Education",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Higher Education discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Higher Education): Does a university deg",
+              "still guarantee social",
+              "mobility, or are vocational",
+              "trades undervalued today?"
+            ],
+            "targets": [
+              "degree",
+              "vocation",
+              "mobility",
+              "tuition",
+              "practical",
+              "demand"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Higher Education):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "welfare",
+              "charity",
+              "tax",
+              "accountable",
+              "gap",
+              "policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_10_renewableenergy",
+        "topic": "Renewable Energy",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: Renewable Energy discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Renewable Energy): What slows the shift ",
+              "fossil fuels to solar and",
+              "wind power in fast-growing",
+              "economies?"
+            ],
+            "targets": [
+              "grid",
+              "storage",
+              "subsidy",
+              "carbon",
+              "invest",
+              "transition"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Renewable Energy):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "aging",
+              "pension",
+              "burden",
+              "dignity",
+              "support",
+              "demographics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_11_youthscreentime",
+        "topic": "Youth & Screen Time",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Youth & Screen Time discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Youth & Screen Time): Do strict school p",
+              "bans improve teenage focus,",
+              "or should students learn",
+              "self-regulation instead?"
+            ],
+            "targets": [
+              "focus",
+              "habit",
+              "distract",
+              "balance",
+              "enforce",
+              "mature"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Youth & Screen Time):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "harvest",
+              "yield",
+              "import",
+              "supply",
+              "local",
+              "sustain"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_12_spacespending",
+        "topic": "Space Spending",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Space Spending discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Space Spending): Is funding deep-space",
+              "missions justified when",
+              "poverty and climate threats",
+              "persist on Earth?"
+            ],
+            "targets": [
+              "budget",
+              "spinoff",
+              "poverty",
+              "priority",
+              "discover",
+              "ethics"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Space Spending):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "drought",
+              "quota",
+              "irrigate",
+              "scarce",
+              "conserve",
+              "enforce"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_13_privacyvssecurity",
+        "topic": "Privacy vs Security",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Privacy vs Security discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Privacy vs Security): Where should socie",
+              "the line between public",
+              "camera surveillance and",
+              "citizen privacy rights?"
+            ],
+            "targets": [
+              "privacy",
+              "monitor",
+              "consent",
+              "safety",
+              "abuse",
+              "balance"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Privacy vs Security):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "rehab",
+              "offend",
+              "vocation",
+              "reintegrate",
+              "deter",
+              "second"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_14_localculture",
+        "topic": "Local Culture",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Local Culture discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Local Culture): Does globalization erase",
+              "traditional languages and",
+              "crafts, or give them a",
+              "wider global audience?"
+            ],
+            "targets": [
+              "heritage",
+              "diverse",
+              "preserve",
+              "global",
+              "craft",
+              "adapt"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Local Culture):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "grassroots",
+              "elite",
+              "health",
+              "inspire",
+              "public",
+              "budget"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_15_cityarchitecture",
+        "topic": "City Architecture",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: City Architecture discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (City Architecture): Should historic dist",
+              "ban glass skyscrapers to",
+              "keep architectural harmony",
+              "and cultural identity?"
+            ],
+            "targets": [
+              "skyline",
+              "heritage",
+              "density",
+              "modern",
+              "contrast",
+              "zoning"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (City Architecture):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "textile",
+              "landfill",
+              "impulse",
+              "durable",
+              "ethics",
+              "price"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_16_charitytax",
+        "topic": "Charity & Tax",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Charity & Tax discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Charity & Tax): Are private charities be",
+              "at tackling inequality, or",
+              "should state welfare carry",
+              "that responsibility?"
+            ],
+            "targets": [
+              "welfare",
+              "charity",
+              "tax",
+              "accountable",
+              "gap",
+              "policy"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Charity & Tax):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "creative",
+              "pressure",
+              "autonomy",
+              "play",
+              "social",
+              "stress"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_17_elderlycare",
+        "topic": "Elderly Care",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Elderly Care discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Elderly Care): As populations age rapid",
+              "who should bear the main",
+              "cost of eldercare: families",
+              "or national pensions?"
+            ],
+            "targets": [
+              "aging",
+              "pension",
+              "burden",
+              "dignity",
+              "support",
+              "demographics"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Elderly Care):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "verify",
+              "emotion",
+              "skeptic",
+              "literacy",
+              "share",
+              "trust"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_18_foodsecurity",
+        "topic": "Food Security",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Food Security discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Food Security): Can vertical urban farmi",
+              "meaningfully reduce food",
+              "imports and transport",
+              "emissions in megacities?"
+            ],
+            "targets": [
+              "harvest",
+              "yield",
+              "import",
+              "supply",
+              "local",
+              "sustain"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Food Security):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "fluent",
+              "logic",
+              "cognitive",
+              "future",
+              "early",
+              "balance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_19_waterscarcity",
+        "topic": "Water Scarcity",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Water Scarcity discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Water Scarcity): Should heavy agricultur",
+              "and industrial water users",
+              "face strict quotas during",
+              "seasonal droughts?"
+            ],
+            "targets": [
+              "drought",
+              "quota",
+              "irrigate",
+              "scarce",
+              "conserve",
+              "enforce"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Water Scarcity):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "habitat",
+              "corridor",
+              "species",
+              "expand",
+              "coexist",
+              "protect"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_20_crimerehab",
+        "topic": "Crime & Rehab",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: Crime & Rehab discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Crime & Rehab): Why does vocational trai",
+              "for first-time offenders",
+              "lower repeat crime better",
+              "than harsh isolation?"
+            ],
+            "targets": [
+              "rehab",
+              "offend",
+              "vocation",
+              "reintegrate",
+              "deter",
+              "second"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Crime & Rehab):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "persuade",
+              "regulate",
+              "immune",
+              "ethics",
+              "parent",
+              "limit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_21_sportsfunding",
+        "topic": "Sports Funding",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Sports Funding discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Sports Funding): Should public sports bu",
+              "prioritize grassroots parks",
+              "for everyone over elite",
+              "Olympic athletes?"
+            ],
+            "targets": [
+              "grassroots",
+              "elite",
+              "health",
+              "inspire",
+              "public",
+              "budget"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Sports Funding):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "aesthetic",
+              "identity",
+              "budget",
+              "tourist",
+              "vital",
+              "critic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_22_fastfashion",
+        "topic": "Fast Fashion",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Fast Fashion discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Fast Fashion): Why do shoppers still bu",
+              "cheap disposable clothing",
+              "despite knowing its severe",
+              "environmental cost?"
+            ],
+            "targets": [
+              "textile",
+              "landfill",
+              "impulse",
+              "durable",
+              "ethics",
+              "price"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Fast Fashion):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "civic",
+              "empathy",
+              "genuine",
+              "duty",
+              "incentive",
+              "impact"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_23_childhoodplay",
+        "topic": "Childhood Play",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Childhood Play discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Childhood Play): Do overly scheduled aft",
+              "school classes limit",
+              "creativity compared with",
+              "unstructured outdoor play?"
+            ],
+            "targets": [
+              "creative",
+              "pressure",
+              "autonomy",
+              "play",
+              "social",
+              "stress"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Childhood Play):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "adapt",
+              "obsolete",
+              "upskill",
+              "resilient",
+              "shift",
+              "career"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_24_scientificliteracy",
+        "topic": "Scientific Literacy",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Scientific Literacy discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Scientific Literacy): Why do conspiracy ",
+              "spread faster online than",
+              "peer-reviewed scientific",
+              "findings today?"
+            ],
+            "targets": [
+              "verify",
+              "emotion",
+              "skeptic",
+              "literacy",
+              "share",
+              "trust"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Scientific Literacy):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "housing",
+              "density",
+              "afford",
+              "squalor",
+              "suburb",
+              "policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_25_multilingualism",
+        "topic": "Multilingualism",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: Multilingualism discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Multilingualism): Should primary schools",
+              "coding and a second foreign",
+              "language with equal weight",
+              "in the curriculum?"
+            ],
+            "targets": [
+              "fluent",
+              "logic",
+              "cognitive",
+              "future",
+              "early",
+              "balance"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Multilingualism):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "automate",
+              "empathy",
+              "retrain",
+              "adapt",
+              "demand",
+              "career"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_26_animalconservation",
+        "topic": "Animal Conservation",
+        "examiner": "Examiner Ender [P3 · 7.0]",
+        "intro": "Part 3: Animal Conservation discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Animal Conservation): Should cities crea",
+              "wildlife corridors even if",
+              "land could otherwise build",
+              "new roads or apartments?"
+            ],
+            "targets": [
+              "habitat",
+              "corridor",
+              "species",
+              "expand",
+              "coexist",
+              "protect"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Animal Conservation):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "consume",
+              "obsolete",
+              "repair",
+              "waste",
+              "regulate",
+              "durable"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_27_advertisingethics",
+        "topic": "Advertising Ethics",
+        "examiner": "Examiner Warden [P3 · 7.0]",
+        "intro": "Part 3: Advertising Ethics discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Advertising Ethics): Should ads targetin",
+              "children be strictly banned",
+              "for sugary foods and pricey",
+              "digital games?"
+            ],
+            "targets": [
+              "persuade",
+              "regulate",
+              "immune",
+              "ethics",
+              "parent",
+              "limit"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Advertising Ethics):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "transit",
+              "subsidize",
+              "emission",
+              "commute",
+              "congestion",
+              "shift"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_28_publicart",
+        "topic": "Public Art",
+        "examiner": "Examiner Phantom [P3 · 7.0]",
+        "intro": "Part 3: Public Art discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Public Art): Are sculptures and mural",
+              "a wise use of municipal",
+              "taxes, or an unnecessary",
+              "luxury during tight budgets?"
+            ],
+            "targets": [
+              "aesthetic",
+              "identity",
+              "budget",
+              "tourist",
+              "vital",
+              "critic"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Public Art):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "remote",
+              "autonomy",
+              "isolate",
+              "mentor",
+              "flexible",
+              "output"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_29_volunteering",
+        "topic": "Volunteering",
+        "examiner": "Examiner Blaze [P3 · 7.0]",
+        "intro": "Part 3: Volunteering discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Volunteering): Does mandatory community",
+              "service teach civic duty,",
+              "or lose meaning unless it",
+              "is freely chosen?"
+            ],
+            "targets": [
+              "civic",
+              "empathy",
+              "genuine",
+              "duty",
+              "incentive",
+              "impact"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Volunteering):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "credible",
+              "verify",
+              "bias",
+              "source",
+              "clickbait",
+              "critical"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3x_30_lifelonglearning",
+        "topic": "Lifelong Learning",
+        "examiner": "Examiner Wither [P3 · 7.0]",
+        "intro": "Part 3: Lifelong Learning discussion.",
+        "passLine": "Clear flow! Band 7.0 cleared.",
+        "failLine": "Extend ideas more for Band 7.0.",
+        "rounds": [
+          {
+            "lines": [
+              "Part 3 (Lifelong Learning): Why must mid-career ",
+              "keep updating skills every",
+              "five years in knowledge",
+              "economies?"
+            ],
+            "targets": [
+              "adapt",
+              "obsolete",
+              "upskill",
+              "resilient",
+              "shift",
+              "career"
+            ]
+          },
+          {
+            "lines": [
+              "Follow-up (Lifelong Learning):",
+              "Compare how younger and older",
+              "generations view this issue",
+              "and who should take action?"
+            ],
+            "targets": [
+              "prevent",
+              "budget",
+              "chronic",
+              "clinic",
+              "welfare",
+              "invest"
             ]
           }
         ]
@@ -1925,6 +5945,1746 @@
               "distraction",
               "earth",
               "overall"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_1_housing",
+        "topic": "Boss: Housing",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Housing.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Coffee & Cafes):",
+              "Do you enjoy visiting local",
+              "cafes, and what drink do you",
+              "usually order there?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social",
+              "routine",
+              "cozy"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Practical Skill Learned):",
+              "Describe a useful practical",
+              "skill you learned, how you",
+              "practised it, and why it still helps "
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Housing):",
+              "Why do housing costs rise so rapidly in ma",
+              "and how can planners reduce",
+              "urban overcrowding?"
+            ],
+            "targets": [
+              "housing",
+              "density",
+              "afford",
+              "squalor",
+              "suburb",
+              "policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_2_automation",
+        "topic": "Boss: Automation",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Automation.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Footwear & Style):",
+              "How do you choose comfortable",
+              "shoes, and do you prefer",
+              "style over durability?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical",
+              "pair",
+              "walk"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Match):",
+              "Describe an exciting sports",
+              "match you watched, who",
+              "competed, and what made the ending u"
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Automation):",
+              "How will AI reshape entry- level jobs, and ",
+              "remain uniquely human in",
+              "the modern workplace?"
+            ],
+            "targets": [
+              "automate",
+              "empathy",
+              "retrain",
+              "adapt",
+              "demand",
+              "career"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_3_consumerism",
+        "topic": "Boss: Consumerism",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Consumerism.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Home Cooking):",
+              "How often do you cook meals",
+              "at home, and what dish can",
+              "you prepare well?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor",
+              "kitchen",
+              "simple"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Childhood Favorite):",
+              "Describe something you loved",
+              "playing with as a child,",
+              "who gave it to you, and why you kept"
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Consumerism):",
+              "Why do consumers replace working gadgets ",
+              "and should firms guarantee",
+              "easier repairability?"
+            ],
+            "targets": [
+              "consume",
+              "obsolete",
+              "repair",
+              "waste",
+              "regulate",
+              "durable"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_4_publictransit",
+        "topic": "Boss: Public Transit",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Public Transit.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Memory & Organization):",
+              "How do you keep track of",
+              "keys and small items so",
+              "you rarely lose them?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket",
+              "careful",
+              "locate"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Meal):",
+              "Describe a special meal you",
+              "shared with others, what",
+              "was served, and why the conversation"
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Public Transit):",
+              "Should city centers charge private drivers ",
+              "cleaner trains and electric",
+              "bus networks?"
+            ],
+            "targets": [
+              "transit",
+              "subsidize",
+              "emission",
+              "commute",
+              "congestion",
+              "shift"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_5_remotework",
+        "topic": "Boss: Remote Work",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: Remote Work.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Bags & Backpacks):",
+              "What items do you always",
+              "carry in your backpack",
+              "when leaving home?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight",
+              "daily",
+              "gear"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Kindness from Stranger):",
+              "Describe a time a stranger",
+              "helped you unexpectedly,",
+              "what happened, and how you felt aft"
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Remote Work):",
+              "Does working from home strengthen work-",
+              "balance, or weaken team",
+              "mentorship over time?"
+            ],
+            "targets": [
+              "remote",
+              "autonomy",
+              "isolate",
+              "mentor",
+              "flexible",
+              "output"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_6_mediatrust",
+        "topic": "Boss: Media Trust",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Media Trust.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Indoor Plants):",
+              "Do you keep plants at home,",
+              "and why do many people enjoy",
+              "gardening indoors?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm",
+              "window",
+              "alive"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Waking Up Early):",
+              "Describe a day you woke up",
+              "unusually early, why you",
+              "had to, and how the quiet hours felt d"
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Media Trust):",
+              "How can young readers tell credible journal",
+              "from sensational clickbait",
+              "on social platforms?"
+            ],
+            "targets": [
+              "credible",
+              "verify",
+              "bias",
+              "source",
+              "clickbait",
+              "critical"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_7_healthcare",
+        "topic": "Boss: Healthcare",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Healthcare.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Learning Languages):",
+              "What part of learning",
+              "English feels most natural",
+              "or challenging for you?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent",
+              "listen",
+              "daily"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Practical Skill Learned):",
+              "Describe a useful practical",
+              "skill you learned, how you",
+              "practised it, and why it still helps "
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Healthcare):",
+              "Should governments spend more on preventi",
+              "campaigns than on costly",
+              "hospital treatments?"
+            ],
+            "targets": [
+              "prevent",
+              "budget",
+              "chronic",
+              "clinic",
+              "welfare",
+              "invest"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_8_tourismimpact",
+        "topic": "Boss: Tourism Impact",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Tourism Impact.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Treats & Desserts):",
+              "Why is chocolate a popular",
+              "gift worldwide, and when do",
+              "you usually eat it?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward",
+              "flavor",
+              "mood"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Match):",
+              "Describe an exciting sports",
+              "match you watched, who",
+              "competed, and what made the ending u"
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Tourism Impact):",
+              "How can historic destinations welcome global v",
+              "without pricing out local",
+              "residents or harming heritage?"
+            ],
+            "targets": [
+              "tourism",
+              "preserve",
+              "regulate",
+              "local",
+              "quota",
+              "income"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_9_highereducation",
+        "topic": "Boss: Higher Education",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Higher Education.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Water & Swimming):",
+              "Did you learn to swim young,",
+              "and is swimming popular",
+              "where you live?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe",
+              "summer",
+              "stroke"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Childhood Favorite):",
+              "Describe something you loved",
+              "playing with as a child,",
+              "who gave it to you, and why you kept"
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Higher Education):",
+              "Does a university degree still guarantee ",
+              "mobility, or are vocational",
+              "trades undervalued today?"
+            ],
+            "targets": [
+              "degree",
+              "vocation",
+              "mobility",
+              "tuition",
+              "practical",
+              "demand"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_10_renewableenergy",
+        "topic": "Boss: Renewable Energy",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: Renewable Energy.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Sleep & Rest):",
+              "How many hours of sleep do",
+              "you need to feel sharp and",
+              "productive all day?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep",
+              "habit",
+              "recover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Meal):",
+              "Describe a special meal you",
+              "shared with others, what",
+              "was served, and why the conversation"
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Renewable Energy):",
+              "What slows the shift from fossil fuels to ",
+              "wind power in fast-growing",
+              "economies?"
+            ],
+            "targets": [
+              "grid",
+              "storage",
+              "subsidy",
+              "carbon",
+              "invest",
+              "transition"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_11_youthscreentime",
+        "topic": "Boss: Youth & Screen Time",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Youth & Screen Time.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Coffee & Cafes):",
+              "Do you enjoy visiting local",
+              "cafes, and what drink do you",
+              "usually order there?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social",
+              "routine",
+              "cozy"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Kindness from Stranger):",
+              "Describe a time a stranger",
+              "helped you unexpectedly,",
+              "what happened, and how you felt aft"
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Youth & Screen Time):",
+              "Do strict school phone bans improve tee",
+              "or should students learn",
+              "self-regulation instead?"
+            ],
+            "targets": [
+              "focus",
+              "habit",
+              "distract",
+              "balance",
+              "enforce",
+              "mature"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_12_spacespending",
+        "topic": "Boss: Space Spending",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Space Spending.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Footwear & Style):",
+              "How do you choose comfortable",
+              "shoes, and do you prefer",
+              "style over durability?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical",
+              "pair",
+              "walk"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Waking Up Early):",
+              "Describe a day you woke up",
+              "unusually early, why you",
+              "had to, and how the quiet hours felt d"
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Space Spending):",
+              "Is funding deep-space missions justifi",
+              "poverty and climate threats",
+              "persist on Earth?"
+            ],
+            "targets": [
+              "budget",
+              "spinoff",
+              "poverty",
+              "priority",
+              "discover",
+              "ethics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_13_privacyvssecurity",
+        "topic": "Boss: Privacy vs Security",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Privacy vs Security.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Home Cooking):",
+              "How often do you cook meals",
+              "at home, and what dish can",
+              "you prepare well?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor",
+              "kitchen",
+              "simple"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Practical Skill Learned):",
+              "Describe a useful practical",
+              "skill you learned, how you",
+              "practised it, and why it still helps "
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Privacy vs Security):",
+              "Where should societies draw the line between",
+              "camera surveillance and",
+              "citizen privacy rights?"
+            ],
+            "targets": [
+              "privacy",
+              "monitor",
+              "consent",
+              "safety",
+              "abuse",
+              "balance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_14_localculture",
+        "topic": "Boss: Local Culture",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Local Culture.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Memory & Organization):",
+              "How do you keep track of",
+              "keys and small items so",
+              "you rarely lose them?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket",
+              "careful",
+              "locate"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Match):",
+              "Describe an exciting sports",
+              "match you watched, who",
+              "competed, and what made the ending u"
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Local Culture):",
+              "Does globalization erase traditional lang",
+              "crafts, or give them a",
+              "wider global audience?"
+            ],
+            "targets": [
+              "heritage",
+              "diverse",
+              "preserve",
+              "global",
+              "craft",
+              "adapt"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_15_cityarchitecture",
+        "topic": "Boss: City Architecture",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: City Architecture.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Bags & Backpacks):",
+              "What items do you always",
+              "carry in your backpack",
+              "when leaving home?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight",
+              "daily",
+              "gear"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Childhood Favorite):",
+              "Describe something you loved",
+              "playing with as a child,",
+              "who gave it to you, and why you kept"
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (City Architecture):",
+              "Should historic districts ban glass skyscr",
+              "keep architectural harmony",
+              "and cultural identity?"
+            ],
+            "targets": [
+              "skyline",
+              "heritage",
+              "density",
+              "modern",
+              "contrast",
+              "zoning"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_16_charitytax",
+        "topic": "Boss: Charity & Tax",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Charity & Tax.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Indoor Plants):",
+              "Do you keep plants at home,",
+              "and why do many people enjoy",
+              "gardening indoors?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm",
+              "window",
+              "alive"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Meal):",
+              "Describe a special meal you",
+              "shared with others, what",
+              "was served, and why the conversation"
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Charity & Tax):",
+              "Are private charities better at tackling ineq",
+              "should state welfare carry",
+              "that responsibility?"
+            ],
+            "targets": [
+              "welfare",
+              "charity",
+              "tax",
+              "accountable",
+              "gap",
+              "policy"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_17_elderlycare",
+        "topic": "Boss: Elderly Care",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Elderly Care.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Learning Languages):",
+              "What part of learning",
+              "English feels most natural",
+              "or challenging for you?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent",
+              "listen",
+              "daily"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Kindness from Stranger):",
+              "Describe a time a stranger",
+              "helped you unexpectedly,",
+              "what happened, and how you felt aft"
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Elderly Care):",
+              "As populations age rapidly, who should bear ",
+              "cost of eldercare: families",
+              "or national pensions?"
+            ],
+            "targets": [
+              "aging",
+              "pension",
+              "burden",
+              "dignity",
+              "support",
+              "demographics"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_18_foodsecurity",
+        "topic": "Boss: Food Security",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Food Security.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Treats & Desserts):",
+              "Why is chocolate a popular",
+              "gift worldwide, and when do",
+              "you usually eat it?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward",
+              "flavor",
+              "mood"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Waking Up Early):",
+              "Describe a day you woke up",
+              "unusually early, why you",
+              "had to, and how the quiet hours felt d"
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Food Security):",
+              "Can vertical urban farming meaningfully red",
+              "imports and transport",
+              "emissions in megacities?"
+            ],
+            "targets": [
+              "harvest",
+              "yield",
+              "import",
+              "supply",
+              "local",
+              "sustain"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_19_waterscarcity",
+        "topic": "Boss: Water Scarcity",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Water Scarcity.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Water & Swimming):",
+              "Did you learn to swim young,",
+              "and is swimming popular",
+              "where you live?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe",
+              "summer",
+              "stroke"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Practical Skill Learned):",
+              "Describe a useful practical",
+              "skill you learned, how you",
+              "practised it, and why it still helps "
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Water Scarcity):",
+              "Should heavy agricultural and industrial w",
+              "face strict quotas during",
+              "seasonal droughts?"
+            ],
+            "targets": [
+              "drought",
+              "quota",
+              "irrigate",
+              "scarce",
+              "conserve",
+              "enforce"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_20_crimerehab",
+        "topic": "Boss: Crime & Rehab",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: Crime & Rehab.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Sleep & Rest):",
+              "How many hours of sleep do",
+              "you need to feel sharp and",
+              "productive all day?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep",
+              "habit",
+              "recover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Match):",
+              "Describe an exciting sports",
+              "match you watched, who",
+              "competed, and what made the ending u"
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Crime & Rehab):",
+              "Why does vocational training for first-time o",
+              "lower repeat crime better",
+              "than harsh isolation?"
+            ],
+            "targets": [
+              "rehab",
+              "offend",
+              "vocation",
+              "reintegrate",
+              "deter",
+              "second"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_21_sportsfunding",
+        "topic": "Boss: Sports Funding",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Sports Funding.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Coffee & Cafes):",
+              "Do you enjoy visiting local",
+              "cafes, and what drink do you",
+              "usually order there?"
+            ],
+            "targets": [
+              "cafe",
+              "aroma",
+              "relax",
+              "social",
+              "routine",
+              "cozy"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Childhood Favorite):",
+              "Describe something you loved",
+              "playing with as a child,",
+              "who gave it to you, and why you kept"
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Sports Funding):",
+              "Should public sports budgets prioritize grass",
+              "for everyone over elite",
+              "Olympic athletes?"
+            ],
+            "targets": [
+              "grassroots",
+              "elite",
+              "health",
+              "inspire",
+              "public",
+              "budget"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_22_fastfashion",
+        "topic": "Boss: Fast Fashion",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Fast Fashion.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Footwear & Style):",
+              "How do you choose comfortable",
+              "shoes, and do you prefer",
+              "style over durability?"
+            ],
+            "targets": [
+              "comfort",
+              "durable",
+              "style",
+              "practical",
+              "pair",
+              "walk"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Meal):",
+              "Describe a special meal you",
+              "shared with others, what",
+              "was served, and why the conversation"
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Fast Fashion):",
+              "Why do shoppers still buy cheap disposable",
+              "despite knowing its severe",
+              "environmental cost?"
+            ],
+            "targets": [
+              "textile",
+              "landfill",
+              "impulse",
+              "durable",
+              "ethics",
+              "price"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_23_childhoodplay",
+        "topic": "Boss: Childhood Play",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Childhood Play.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Home Cooking):",
+              "How often do you cook meals",
+              "at home, and what dish can",
+              "you prepare well?"
+            ],
+            "targets": [
+              "recipe",
+              "healthy",
+              "fresh",
+              "flavor",
+              "kitchen",
+              "simple"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Kindness from Stranger):",
+              "Describe a time a stranger",
+              "helped you unexpectedly,",
+              "what happened, and how you felt aft"
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Childhood Play):",
+              "Do overly scheduled after- school classes l",
+              "creativity compared with",
+              "unstructured outdoor play?"
+            ],
+            "targets": [
+              "creative",
+              "pressure",
+              "autonomy",
+              "play",
+              "social",
+              "stress"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_24_scientificliteracy",
+        "topic": "Boss: Scientific Literacy",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Scientific Literacy.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Memory & Organization):",
+              "How do you keep track of",
+              "keys and small items so",
+              "you rarely lose them?"
+            ],
+            "targets": [
+              "habit",
+              "drawer",
+              "remind",
+              "pocket",
+              "careful",
+              "locate"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Waking Up Early):",
+              "Describe a day you woke up",
+              "unusually early, why you",
+              "had to, and how the quiet hours felt d"
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Scientific Literacy):",
+              "Why do conspiracy theories spread faster on",
+              "peer-reviewed scientific",
+              "findings today?"
+            ],
+            "targets": [
+              "verify",
+              "emotion",
+              "skeptic",
+              "literacy",
+              "share",
+              "trust"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_25_multilingualism",
+        "topic": "Boss: Multilingualism",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: Multilingualism.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Bags & Backpacks):",
+              "What items do you always",
+              "carry in your backpack",
+              "when leaving home?"
+            ],
+            "targets": [
+              "practical",
+              "pocket",
+              "laptop",
+              "lightweight",
+              "daily",
+              "gear"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Practical Skill Learned):",
+              "Describe a useful practical",
+              "skill you learned, how you",
+              "practised it, and why it still helps "
+            ],
+            "targets": [
+              "practice",
+              "steady",
+              "fluent",
+              "improve",
+              "habit",
+              "patient"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Multilingualism):",
+              "Should primary schools teach coding and a sec",
+              "language with equal weight",
+              "in the curriculum?"
+            ],
+            "targets": [
+              "fluent",
+              "logic",
+              "cognitive",
+              "future",
+              "early",
+              "balance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_26_animalconservation",
+        "topic": "Boss: Animal Conservation",
+        "examiner": "Chief Warden [P3 · 7.5]",
+        "intro": "Final Exam Boss: Animal Conservation.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Indoor Plants):",
+              "Do you keep plants at home,",
+              "and why do many people enjoy",
+              "gardening indoors?"
+            ],
+            "targets": [
+              "greenery",
+              "water",
+              "care",
+              "calm",
+              "window",
+              "alive"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Match):",
+              "Describe an exciting sports",
+              "match you watched, who",
+              "competed, and what made the ending u"
+            ],
+            "targets": [
+              "tension",
+              "cheer",
+              "teamwork",
+              "clutch",
+              "arena",
+              "victory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Animal Conservation):",
+              "Should cities create green wildlife corrido",
+              "land could otherwise build",
+              "new roads or apartments?"
+            ],
+            "targets": [
+              "habitat",
+              "corridor",
+              "species",
+              "expand",
+              "coexist",
+              "protect"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_27_advertisingethics",
+        "topic": "Boss: Advertising Ethics",
+        "examiner": "Final Examiner [P3 · 7.5]",
+        "intro": "Final Exam Boss: Advertising Ethics.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Learning Languages):",
+              "What part of learning",
+              "English feels most natural",
+              "or challenging for you?"
+            ],
+            "targets": [
+              "fluent",
+              "practice",
+              "phrase",
+              "accent",
+              "listen",
+              "daily"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Childhood Favorite):",
+              "Describe something you loved",
+              "playing with as a child,",
+              "who gave it to you, and why you kept"
+            ],
+            "targets": [
+              "nostalgia",
+              "curious",
+              "imaginative",
+              "gift",
+              "simple",
+              "cherish"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Advertising Ethics):",
+              "Should ads targeting young children be stri",
+              "for sugary foods and pricey",
+              "digital games?"
+            ],
+            "targets": [
+              "persuade",
+              "regulate",
+              "immune",
+              "ethics",
+              "parent",
+              "limit"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_28_publicart",
+        "topic": "Boss: Public Art",
+        "examiner": "Examiner Void [P3 · 7.5]",
+        "intro": "Final Exam Boss: Public Art.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Treats & Desserts):",
+              "Why is chocolate a popular",
+              "gift worldwide, and when do",
+              "you usually eat it?"
+            ],
+            "targets": [
+              "treat",
+              "bitter",
+              "share",
+              "reward",
+              "flavor",
+              "mood"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Memorable Meal):",
+              "Describe a special meal you",
+              "shared with others, what",
+              "was served, and why the conversation"
+            ],
+            "targets": [
+              "cuisine",
+              "aroma",
+              "host",
+              "feast",
+              "lively",
+              "memory"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Public Art):",
+              "Are sculptures and murals a wise use of mu",
+              "taxes, or an unnecessary",
+              "luxury during tight budgets?"
+            ],
+            "targets": [
+              "aesthetic",
+              "identity",
+              "budget",
+              "tourist",
+              "vital",
+              "critic"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_29_volunteering",
+        "topic": "Boss: Volunteering",
+        "examiner": "Examiner Dragon [P3 · 7.5]",
+        "intro": "Final Exam Boss: Volunteering.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Water & Swimming):",
+              "Did you learn to swim young,",
+              "and is swimming popular",
+              "where you live?"
+            ],
+            "targets": [
+              "pool",
+              "fitness",
+              "breathe",
+              "safe",
+              "summer",
+              "stroke"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Kindness from Stranger):",
+              "Describe a time a stranger",
+              "helped you unexpectedly,",
+              "what happened, and how you felt aft"
+            ],
+            "targets": [
+              "generous",
+              "stranger",
+              "grateful",
+              "gesture",
+              "kindness",
+              "faith"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Volunteering):",
+              "Does mandatory community service teach ci",
+              "or lose meaning unless it",
+              "is freely chosen?"
+            ],
+            "targets": [
+              "civic",
+              "empathy",
+              "genuine",
+              "duty",
+              "incentive",
+              "impact"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p3boss_30_lifelonglearning",
+        "topic": "Boss: Lifelong Learning",
+        "examiner": "Examiner Titan [P3 · 7.5]",
+        "intro": "Final Exam Boss: Lifelong Learning.",
+        "passLine": "Clear flow! Band 7.5 cleared.",
+        "failLine": "Extend ideas more for Band 7.5.",
+        "rounds": [
+          {
+            "lines": [
+              "Boss R1 (Sleep & Rest):",
+              "How many hours of sleep do",
+              "you need to feel sharp and",
+              "productive all day?"
+            ],
+            "targets": [
+              "rest",
+              "energy",
+              "alarm",
+              "deep",
+              "habit",
+              "recover"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R2 (Waking Up Early):",
+              "Describe a day you woke up",
+              "unusually early, why you",
+              "had to, and how the quiet hours felt d"
+            ],
+            "targets": [
+              "dawn",
+              "alert",
+              "quiet",
+              "commute",
+              "schedule",
+              "fresh"
+            ]
+          },
+          {
+            "lines": [
+              "Boss R3 (Lifelong Learning):",
+              "Why must mid-career workers keep updating sk",
+              "five years in knowledge",
+              "economies?"
+            ],
+            "targets": [
+              "adapt",
+              "obsolete",
+              "upskill",
+              "resilient",
+              "shift",
+              "career"
             ]
           }
         ]

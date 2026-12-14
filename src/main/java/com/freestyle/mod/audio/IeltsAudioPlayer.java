@@ -95,22 +95,30 @@ public final class IeltsAudioPlayer {
   private void streamLoop(int startFrom) {
     SourceDataLine line = null;
     try {
-      ProcessBuilder pb =
-          new ProcessBuilder(
-              "ffmpeg",
-              "-v",
-              "error",
-              "-ss",
-              String.valueOf(startFrom),
-              "-i",
-              this.audioPath,
-              "-f",
-              "s16le",
-              "-ar",
-              "44100",
-              "-ac",
-              "2",
-              "pipe:1");
+      java.util.List<String> cmd = new java.util.ArrayList<>();
+      cmd.add("ffmpeg");
+      cmd.add("-v");
+      cmd.add("error");
+      if (this.audioPath.startsWith("http://") || this.audioPath.startsWith("https://")) {
+        cmd.add("-reconnect");
+        cmd.add("1");
+        cmd.add("-reconnect_streamed");
+        cmd.add("1");
+        cmd.add("-reconnect_delay_max");
+        cmd.add("2");
+      }
+      cmd.add("-ss");
+      cmd.add(String.valueOf(startFrom));
+      cmd.add("-i");
+      cmd.add(this.audioPath);
+      cmd.add("-f");
+      cmd.add("s16le");
+      cmd.add("-ar");
+      cmd.add("44100");
+      cmd.add("-ac");
+      cmd.add("2");
+      cmd.add("pipe:1");
+      ProcessBuilder pb = new ProcessBuilder(cmd);
       Process proc = pb.start();
       this.ffmpeg = proc;
 

@@ -1,6 +1,8 @@
 package com.freestyle.mod.battle;
 
 import com.freestyle.mod.FreestyleMod;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -8,17 +10,26 @@ import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 public final class IeltsOfflineBank {
   private static final String DIR_NAME = "ielts-offline";
+  private static final String SEEN_FILE = "seen_exams.json";
+  private static final int MAX_RECENT_KEEP = 120;
+  private static final int MAX_PERSISTED_SEEN = 240;
+  private static final int READING_WINDOW_SIZE = 6;
+  private static final int LISTENING_WINDOW_SIZE = 8;
+  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static List<IeltsOfflineBank.ReadingExam> readingCache;
   private static List<IeltsOfflineBank.ListeningExam> listeningCache;
   private static List<IeltsOfflineBank.WritingExam> writingCache;
@@ -37,26 +48,35 @@ public final class IeltsOfflineBank {
   }
 
   private static JsonArray loadArray(String configFile, String fallbackResource) {
+    JsonArray external = null;
     Path dir = offlineDir();
     if (dir != null) {
       Path file = dir.resolve(configFile);
       if (Files.isRegularFile(file)) {
         try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-          return JsonParser.parseReader(r).getAsJsonArray();
+          external = JsonParser.parseReader(r).getAsJsonArray();
         } catch (Exception e) {
           FreestyleMod.LOGGER.warn("Failed reading {}: {}", file, e.toString());
         }
       }
     }
+    JsonArray embedded = null;
     try (InputStream in = IeltsOfflineBank.class.getResourceAsStream(fallbackResource)) {
       if (in != null) {
-        return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-            .getAsJsonArray();
+        embedded =
+            JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                .getAsJsonArray();
       }
     } catch (Exception e) {
       FreestyleMod.LOGGER.error("Failed reading fallback {}: {}", fallbackResource, e.toString());
     }
-    return new JsonArray();
+    if (external != null && embedded != null) {
+      return external.size() >= embedded.size() ? external : embedded;
+    }
+    if (external != null) {
+      return external;
+    }
+    return embedded != null ? embedded : new JsonArray();
   }
 
   private static String str(JsonObject o, String key) {
@@ -184,16 +204,50 @@ public final class IeltsOfflineBank {
     if (pool.isEmpty()) {
       throw new IllegalStateException("No offline Reading exams loaded");
     }
+    Random r = rng != null ? rng : new Random();
+    Set<String> seen = combinedSeen("reading", recent);
     List<IeltsOfflineBank.ReadingExam> fresh = new ArrayList<>();
-    for (IeltsOfflineBank.ReadingExam r : pool) {
-      if (recent == null || !recent.contains(r.id())) {
-        fresh.add(r);
+    for (IeltsOfflineBank.ReadingExam ex : pool) {
+      if (!seen.contains(ex.id())) {
+        fresh.add(ex);
+      }
+    }
+    if (fresh.isEmpty()) {
+      // Whole pool seen or recent; reset persistent ring but still avoid immediate session repeats
+      clearSeen("reading");
+      for (IeltsOfflineBank.ReadingExam ex : pool) {
+        if (recent == null || !recent.contains(ex.id())) {
+          fresh.add(ex);
+        }
       }
     }
     List<IeltsOfflineBank.ReadingExam> cands = fresh.isEmpty() ? pool : fresh;
-    IeltsOfflineBank.ReadingExam chosen = cands.get(rng.nextInt(cands.size()));
+    IeltsOfflineBank.ReadingExam chosen = cands.get(r.nextInt(cands.size()));
     remember(recent, chosen.id());
-    return chosen;
+    markSeen("reading", chosen.id());
+    return sliceReading(chosen, r);
+  }
+
+  public static IeltsOfflineBank.ReadingExam sliceReading(
+      IeltsOfflineBank.ReadingExam exam, Random rng) {
+    if (exam == null
+        || exam.questions() == null
+        || exam.questions().size() <= READING_WINDOW_SIZE) {
+      return exam;
+    }
+    int total = exam.questions().size();
+    int maxOffset = total - READING_WINDOW_SIZE;
+    int start = (rng != null ? rng : new Random()).nextInt(maxOffset + 1);
+    List<IeltsOfflineBank.ExamQuestion> sub =
+        List.copyOf(exam.questions().subList(start, start + READING_WINDOW_SIZE));
+    return new IeltsOfflineBank.ReadingExam(
+        exam.id(),
+        exam.title(),
+        exam.part(),
+        exam.passageTitle(),
+        exam.paragraphs(),
+        exam.instructions(),
+        sub);
   }
 
   public static IeltsOfflineBank.ListeningExam pickListening(Random rng, List<String> recent) {
@@ -201,16 +255,44 @@ public final class IeltsOfflineBank {
     if (pool.isEmpty()) {
       throw new IllegalStateException("No offline Listening exams loaded");
     }
+    Random r = rng != null ? rng : new Random();
+    Set<String> seen = combinedSeen("listening", recent);
     List<IeltsOfflineBank.ListeningExam> fresh = new ArrayList<>();
     for (IeltsOfflineBank.ListeningExam l : pool) {
-      if (recent == null || !recent.contains(l.id())) {
+      if (!seen.contains(l.id())) {
         fresh.add(l);
       }
     }
+    if (fresh.isEmpty()) {
+      clearSeen("listening");
+      for (IeltsOfflineBank.ListeningExam l : pool) {
+        if (recent == null || !recent.contains(l.id())) {
+          fresh.add(l);
+        }
+      }
+    }
     List<IeltsOfflineBank.ListeningExam> cands = fresh.isEmpty() ? pool : fresh;
-    IeltsOfflineBank.ListeningExam chosen = cands.get(rng.nextInt(cands.size()));
+    IeltsOfflineBank.ListeningExam chosen = cands.get(r.nextInt(cands.size()));
     remember(recent, chosen.id());
-    return chosen;
+    markSeen("listening", chosen.id());
+    return sliceListening(chosen);
+  }
+
+  /** Keeps up to 8 questions starting from index 0 so they stay synced with the start of MP3. */
+  public static IeltsOfflineBank.ListeningExam sliceListening(IeltsOfflineBank.ListeningExam exam) {
+    if (exam == null
+        || exam.questions() == null
+        || exam.questions().size() <= LISTENING_WINDOW_SIZE) {
+      return exam;
+    }
+    return new IeltsOfflineBank.ListeningExam(
+        exam.id(),
+        exam.title(),
+        exam.part(),
+        exam.audioPath(),
+        exam.startTimeSec(),
+        exam.instructions(),
+        List.copyOf(exam.questions().subList(0, LISTENING_WINDOW_SIZE)));
   }
 
   public static String writingTaskForTier(int tier) {
@@ -238,15 +320,26 @@ public final class IeltsOfflineBank {
     if (pool.isEmpty()) {
       throw new IllegalStateException("No offline Writing prompts loaded");
     }
+    String seenKey = "writing_" + (task == null ? "all" : task.strip().toLowerCase(Locale.ROOT));
+    Set<String> seen = combinedSeen(seenKey, recent);
     List<IeltsOfflineBank.WritingExam> fresh = new ArrayList<>();
     for (IeltsOfflineBank.WritingExam w : pool) {
-      if (recent == null || !recent.contains(w.id())) {
+      if (!seen.contains(w.id())) {
         fresh.add(w);
+      }
+    }
+    if (fresh.isEmpty()) {
+      clearSeen(seenKey);
+      for (IeltsOfflineBank.WritingExam w : pool) {
+        if (recent == null || !recent.contains(w.id())) {
+          fresh.add(w);
+        }
       }
     }
     List<IeltsOfflineBank.WritingExam> cands = fresh.isEmpty() ? pool : fresh;
     IeltsOfflineBank.WritingExam chosen = cands.get(rng == null ? 0 : rng.nextInt(cands.size()));
     remember(recent, chosen.id());
+    markSeen(seenKey, chosen.id());
     return chosen;
   }
 
@@ -291,9 +384,100 @@ public final class IeltsOfflineBank {
     if (recent != null) {
       recent.remove(id);
       recent.add(id);
-      while (recent.size() > 16) {
+      while (recent.size() > MAX_RECENT_KEEP) {
         recent.remove(0);
       }
+    }
+  }
+
+  private static Path seenFile() {
+    try {
+      Path cfg = FMLPaths.CONFIGDIR.get();
+      if (cfg != null) {
+        return cfg.resolve("ielts-analytics").resolve(SEEN_FILE);
+      }
+    } catch (Throwable ignored) {
+    }
+    return null;
+  }
+
+  private static synchronized JsonObject readSeenRoot() {
+    Path file = seenFile();
+    if (file != null && Files.isRegularFile(file)) {
+      try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        JsonElement el = JsonParser.parseReader(r);
+        if (el != null && el.isJsonObject()) {
+          return el.getAsJsonObject();
+        }
+      } catch (Exception ignored) {
+      }
+    }
+    return new JsonObject();
+  }
+
+  private static synchronized void writeSeenRoot(JsonObject root) {
+    Path file = seenFile();
+    if (file == null) {
+      return;
+    }
+    try {
+      Files.createDirectories(file.getParent());
+      Path tmp = file.resolveSibling(SEEN_FILE + ".tmp");
+      try (Writer w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
+        GSON.toJson(root, w);
+      }
+      Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    } catch (Exception ignored) {
+    }
+  }
+
+  private static synchronized Set<String> combinedSeen(String skill, List<String> recent) {
+    Set<String> out = new HashSet<>();
+    if (recent != null) {
+      out.addAll(recent);
+    }
+    JsonObject root = readSeenRoot();
+    if (root.has(skill) && root.get(skill).isJsonArray()) {
+      for (JsonElement el : root.getAsJsonArray(skill)) {
+        if (el.isJsonPrimitive()) {
+          out.add(el.getAsString());
+        }
+      }
+    }
+    return out;
+  }
+
+  private static synchronized void markSeen(String skill, String id) {
+    if (id == null || id.isBlank()) {
+      return;
+    }
+    JsonObject root = readSeenRoot();
+    List<String> list = new ArrayList<>();
+    if (root.has(skill) && root.get(skill).isJsonArray()) {
+      for (JsonElement el : root.getAsJsonArray(skill)) {
+        if (el.isJsonPrimitive()) {
+          list.add(el.getAsString());
+        }
+      }
+    }
+    list.remove(id);
+    list.add(id);
+    while (list.size() > MAX_PERSISTED_SEEN) {
+      list.remove(0);
+    }
+    JsonArray arr = new JsonArray();
+    for (String s : list) {
+      arr.add(s);
+    }
+    root.add(skill, arr);
+    writeSeenRoot(root);
+  }
+
+  private static synchronized void clearSeen(String skill) {
+    JsonObject root = readSeenRoot();
+    if (root.has(skill)) {
+      root.remove(skill);
+      writeSeenRoot(root);
     }
   }
 

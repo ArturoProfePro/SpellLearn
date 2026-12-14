@@ -15,7 +15,9 @@ OUT_CONFIG = Path(
 ).expanduser()
 OUT_RES = Path("<PROJECT_ROOT>/src/main/resources/assets/freestyle/ielts")
 
-MAX_QUESTIONS_PER_EXAM = 6
+MAX_READING_SECTIONS = 420
+MAX_LISTENING_SECTIONS = 320
+MAX_QUESTIONS_PER_SECTION = 12
 
 
 def strip_tags(raw: str) -> str:
@@ -129,17 +131,13 @@ def extract_question_from_html(
         ctx = ctx_before + after[:block_end]
         # Replace question items with readable blanks
         ctx = re.sub(
-            rf'<strong[^>]*id="ielts-{skill}-question-number-(\d+)"[^>]*>\s*\1\s*</strong>\s*<input[^>]*>',
+            rf'<strong[^>]*id="ielts-{skill}-question-number-(\d+)"[^>]*>\s*\1\s*</strong>\s*(?:<input[^>]*>)?',
             r"[____]",
             ctx,
             flags=re.S,
         )
-        ctx = re.sub(
-            rf'<strong[^>]*id="ielts-{skill}-question-number-\d+"[^>]*>\s*\d+\s*</strong>',
-            "",
-            ctx,
-            flags=re.S,
-        )
+        ctx = re.sub(r'<strong[^>]*id="ielts-[^"]+"[^>]*>.*?(?:</strong>|$)', "", ctx, flags=re.S)
+        ctx = re.sub(r"<strong[^>]*$", "", ctx)
         prompt = re.sub(r"\s+", " ", strip_tags(ctx)).strip()
         if "[____]" not in prompt:
             prompt = f"Q{q_num}: {prompt} [____]"
@@ -191,7 +189,7 @@ def build_reading_packs() -> list[dict]:
     seen_slugs: set[str] = set()
 
     for path in files:
-        if len(exams) >= 35:
+        if len(exams) >= MAX_READING_SECTIONS:
             break
         try:
             d = json.loads(path.read_text(encoding="utf-8"))
@@ -210,8 +208,9 @@ def build_reading_packs() -> list[dict]:
         answers = d.get("answers") or {}
         qpart = d.get("qpart") or {}
 
-        # Try parts 1, 2, 3 and pick the cleanest section per test
         for sec_no, instr, sec_html in sections:
+            if len(exams) >= MAX_READING_SECTIONS:
+                break
             sec_qs = []
             sec_part = None
             for qn in sorted(q_meta_by_num):
@@ -236,38 +235,49 @@ def build_reading_packs() -> list[dict]:
                         "prompt": prompt,
                         "options": opts,
                         "answer": str(ans_obj.get("answer", "")).strip(),
-                        "evidence": str(ans_obj.get("evidence", "")).strip()[:280],
-                        "explanation": str(ans_obj.get("explanation", "")).strip()[:280],
+                        "evidence": str(ans_obj.get("evidence", "")).strip()[:240],
+                        "explanation": str(ans_obj.get("explanation", "")).strip()[:240],
                     }
                 )
             if len(sec_qs) >= 5 and sec_part and sum(len(p) for p in passages[sec_part]) >= 600:
                 paras = passages[sec_part]
-                slug = f"{path.parent.name}-s{sec_no}"
+                slug = f"{path.parent.name}-p{sec_part}-s{sec_no}"
                 if slug in seen_slugs:
                     continue
                 seen_slugs.add(slug)
                 exams.append(
                     {
                         "id": slug,
-                        "title": str(d.get("title") or path.parent.name),
+                        "title": f"{str(d.get('title') or path.parent.name)} · Passage {sec_part}",
                         "part": sec_part,
                         "passageTitle": paras[0][:120] if paras else "Reading Passage",
                         "paragraphs": paras,
                         "instructions": instr or f"Questions {sec_qs[0]['number']}-{sec_qs[-1]['number']}",
-                        "questions": sec_qs[:MAX_QUESTIONS_PER_EXAM],
+                        "questions": sec_qs[:MAX_QUESTIONS_PER_SECTION],
                     }
                 )
-                break
     return exams
 
 
 def build_listening_packs() -> list[dict]:
     files = sorted(SITE_DIR.glob("listening/*/data.json"), key=sort_key_test)
+    # Prioritize tests that have Cloudflare R2 HTTPS audio URLs
+    def listen_key(p: Path) -> tuple[int, int, str]:
+        base = sort_key_test(p)
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            aud = d.get("audio") or {}
+            has_r2 = 0 if any(isinstance(v, str) and v.startswith("http") for v in aud.values()) else 1
+        except Exception:
+            has_r2 = 1
+        return (has_r2, base[0], base[1])
+
+    files = sorted(files, key=listen_key)
     exams: list[dict] = []
     seen_slugs: set[str] = set()
 
     for path in files:
-        if len(exams) >= 35:
+        if len(exams) >= MAX_LISTENING_SECTIONS:
             break
         try:
             d = json.loads(path.read_text(encoding="utf-8"))
@@ -284,8 +294,11 @@ def build_listening_packs() -> list[dict]:
                 q_meta_by_num[int(nums[0])] = qm
         answers = d.get("answers") or {}
         qpart = d.get("qpart") or {}
+        audio_map = d.get("audio") or {}
 
         for sec_no, instr, sec_html in sections:
+            if len(exams) >= MAX_LISTENING_SECTIONS:
+                break
             sec_qs = []
             sec_part = None
             for qn in sorted(q_meta_by_num):
@@ -308,13 +321,18 @@ def build_listening_packs() -> list[dict]:
                         "prompt": prompt,
                         "options": opts,
                         "answer": str(ans_obj.get("answer", "")).strip(),
-                        "evidence": str(ans_obj.get("evidence", "")).strip()[:280],
-                        "explanation": str(ans_obj.get("explanation", "")).strip()[:280],
+                        "evidence": str(ans_obj.get("evidence", "")).strip()[:240],
+                        "explanation": str(ans_obj.get("explanation", "")).strip()[:240],
                     }
                 )
             if len(sec_qs) >= 5 and sec_part:
+                r2_url = str(audio_map.get(str(sec_part)) or "").strip()
                 mp3 = path.parent / f"part-{sec_part}.mp3"
-                if not mp3.exists():
+                if r2_url.startswith("http"):
+                    audio_ref = r2_url
+                elif mp3.exists():
+                    audio_ref = str(mp3)
+                else:
                     continue
                 start_sec = parse_start_time_sec(sec_html)
                 slug = f"{path.parent.name}-p{sec_part}-s{sec_no}"
@@ -326,13 +344,12 @@ def build_listening_packs() -> list[dict]:
                         "id": slug,
                         "title": f"{d.get('title') or path.parent.name} · Part {sec_part}",
                         "part": sec_part,
-                        "audioPath": str(mp3),
+                        "audioPath": audio_ref,
                         "startTimeSec": start_sec,
                         "instructions": instr or f"Part {sec_part} Questions",
-                        "questions": sec_qs[:8],
+                        "questions": sec_qs[:MAX_QUESTIONS_PER_SECTION],
                     }
                 )
-                break
     return exams
 
 
@@ -342,33 +359,47 @@ def main() -> int:
 
     reading = build_reading_packs()
     listening = build_listening_packs()
-    writing = json.loads(TRAINER_WRITING.read_text(encoding="utf-8"))
+    writing_res = OUT_RES / "writing_fallback.json"
+    if writing_res.exists():
+        # Preserve enriched Task 1 DATA cards & Sprint targetWords in writing_fallback.json
+        (OUT_CONFIG / "ielts_writing.json").write_text(
+            writing_res.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        writing = json.loads(writing_res.read_text(encoding="utf-8"))
+    else:
+        writing = json.loads(TRAINER_WRITING.read_text(encoding="utf-8"))
+        (OUT_CONFIG / "ielts_writing.json").write_text(
+            json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        writing_res.write_text(
+            json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
+    # Write compact JSON to both launcher config and embedded JAR resources so host & friends share full banks
     (OUT_CONFIG / "ielts_reading.json").write_text(
-        json.dumps(reading, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(reading, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
     (OUT_RES / "reading_fallback.json").write_text(
-        json.dumps(reading[:6], ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(reading, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
     (OUT_CONFIG / "ielts_listening.json").write_text(
-        json.dumps(listening, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(listening, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
-    listening_fb = [{**x, "audioPath": ""} for x in listening[:6]]
+    listening_jar = [
+        x if str(x.get("audioPath", "")).startswith("http") else {**x, "audioPath": ""}
+        for x in listening
+    ]
     (OUT_RES / "listening_fallback.json").write_text(
-        json.dumps(listening_fb, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(listening_jar, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    (OUT_CONFIG / "ielts_writing.json").write_text(
-        json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (OUT_RES / "writing_fallback.json").write_text(
-        json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    # writing_fallback.json & ielts_writing.json handled above to preserve Task 1 DATA cards
 
-    print(f"Exported Reading: {len(reading)} (fallback 6)")
-    print(f"Exported Listening: {len(listening)} (fallback 6)")
-    print(f"Exported Writing: {len(writing)}")
+    r2_cnt = sum(1 for x in listening_jar if str(x.get("audioPath", "")).startswith("http"))
+    print(f"Exported Reading: {len(reading)} sections")
+    print(f"Exported Listening: {len(listening)} sections ({r2_cnt} with R2 HTTPS audio)")
+    print(f"Exported Writing: {len(writing)} prompts")
     if reading:
         print("\nSample Reading #1:", reading[0]["title"], "| paras:", len(reading[0]["paragraphs"]))
         print("  Q1:", reading[0]["questions"][0])

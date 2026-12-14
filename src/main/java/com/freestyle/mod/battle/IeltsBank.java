@@ -18,7 +18,7 @@ import java.util.Random;
 public final class IeltsBank {
   public static final String VERSE_KEY_PREFIX = "ielts.";
   private static final String RESOURCE = "/assets/freestyle/ielts/prompts_en.json";
-  private static final int RECENT_KEEP = 8;
+  private static final int RECENT_KEEP = 36;
   private static Map<Integer, List<IeltsBank.Prompt>> byTier;
 
   private IeltsBank() {}
@@ -122,7 +122,7 @@ public final class IeltsBank {
       nonPreferred.removeAll(preferred);
       // Keep the daily plan as a soft preference, not a hard replay of the same 4 questions.
       candidates =
-          preferred.size() <= 1 || nonPreferred.isEmpty() || rng.nextFloat() < 0.5F
+          preferred.size() <= 1 || nonPreferred.isEmpty() || rng.nextFloat() < 0.25F
               ? preferred
               : nonPreferred;
     }
