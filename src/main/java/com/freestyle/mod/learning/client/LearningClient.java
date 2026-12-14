@@ -189,7 +189,12 @@ public final class LearningClient {
                 List<Voice.Word> last = List.of();
                 long until = System.currentTimeMillis() + 3_500L;
                 while (System.currentTimeMillis() < until) {
-                  int read = line.read(buffer, 0, buffer.length);
+                  int available = line.available();
+                  if (available <= 0) {
+                    Thread.sleep(20L);
+                    continue;
+                  }
+                  int read = line.read(buffer, 0, Math.min(buffer.length, available));
                   if (read <= 0) {
                     continue;
                   }
