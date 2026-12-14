@@ -146,7 +146,8 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn mobs` — Mob Codex с ролями и threat-грейдами;
 - `/learn stats` — сводка mastery/review по активному треку;
 - `/learn reset` — сброс learning-прогресса (debug);
-- `/learn voice` — голосовое вспоминание (Vosk; не проверяет spelling, только слово/произношение);
+- `/learn voice` — голосовое вспоминание (Vosk; grammar нормализуется в lowercase, EN/DE;
+  не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова;
 - `K` — открыть Learning Codex.

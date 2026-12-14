@@ -236,8 +236,12 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    `EN · total 30 · new 28 · due 2`; `/learn reset` сбрасывает заряды (2→3), cooldown и theory
    (1/8→0/8); quick cast реально кастует (`Prospector's Chant cast. -1 charge`); voice EN/DE
    загружает модель, слушает ~3.5s и завершается `I did not hear a word.` без зависания,
-   German grammar больше не даёт Vosk warnings. Реальный микрофонный ввод/распознавание фразы
-   ещё стоит проверить вживую с голосом.
+   German grammar больше не даёт Vosk warnings; реальный voice recall проверен end-to-end через
+   PipeWire loopback (`learn_sink.monitor` + piper TTS «environment»): Vosk распознал слово,
+   сервер ответил `Correct: environment. +2 charges · Prospector's Chant cast`, HUD показал 5 charges
+   и следующее слово. Для повторного прогона: `pactl load-module module-null-sink sink_name=learn_sink`,
+   `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
+   `paplay --device=learn_sink`.
 8. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---
