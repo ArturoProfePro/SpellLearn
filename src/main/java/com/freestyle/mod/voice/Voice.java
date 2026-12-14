@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,6 +96,28 @@ public final class Voice {
     return out;
   }
 
+  /**
+   * Vosk model vocabularies are lowercase; grammar tokens with capital letters (for example German
+   * nouns such as "Apfel") are silently ignored by the native recognizer. Normalize and dedupe them
+   * before passing the grammar.
+   */
+  public static List<String> normalizeGrammar(Collection<String> words) {
+    if (words == null || words.isEmpty()) {
+      return List.of();
+    }
+    Set<String> out = new LinkedHashSet<>();
+    for (String word : words) {
+      if (word == null) {
+        continue;
+      }
+      String normalized = word.strip().toLowerCase(Locale.ROOT);
+      if (!normalized.isBlank()) {
+        out.add(normalized);
+      }
+    }
+    return List.copyOf(out);
+  }
+
   public static final class Recognizer implements AutoCloseable {
     private final Pointer rec;
 
@@ -105,7 +129,7 @@ public final class Voice {
 
       JsonArray grammar = new JsonArray();
 
-      for (String w : words) {
+      for (String w : normalizeGrammar(words)) {
         grammar.add(w);
       }
 

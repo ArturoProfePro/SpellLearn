@@ -511,9 +511,10 @@ public final class LearningService {
       return;
     }
 
-    LearningRules.spendCharge(state);
-    LearningRules.markCooldown(state, now, this.spells.cooldownMs(current.spell()));
-    boolean cast = this.castAction(player, state, current.spell());
+    boolean cast = LearningRules.beginCast(state, now, this.spells.cooldownMs(current.spell()));
+    if (cast) {
+      SpellEffects.cast(player, current.spell());
+    }
     this.save(player, profile);
     this.feedback(
         player,

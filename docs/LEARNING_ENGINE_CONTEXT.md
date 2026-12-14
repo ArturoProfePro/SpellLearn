@@ -121,7 +121,8 @@ net     -> api/core records + Forge networking
   Practice не блокируется теорией;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback;
-- voice recall: existing Vosk, grammar = words of current pack, ~3.5s;
+- voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
+  (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
 - voice не оценивает spelling — это отдельное правило.
 
 ---
@@ -157,6 +158,10 @@ net     -> api/core records + Forge networking
 - успех добавляет 2 заряда, но не выше 5;
 - ошибка снимает заряд, но не ниже 0, сбрасывает streak и ставит review на следующий день;
 - кулдаун истекает ровно в `cooldownUntilMs` (inclusive);
+- `LearningRules.beginCast` атомарно списывает заряд и ставит кулдаун; отклонённый каст не меняет
+  заряды/кулдаун; `onCast` применяет эффект после успешного `beginCast` (иначе quick cast списывал
+  заряд, но не кастовал);
+- Vosk grammar нормализуется в lowercase и дедуплицируется (`Voice.normalizeGrammar`);
 - `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, не зацикливается;
 - `LearningProfileCodec` делает round-trip;
 - `InMemoryLearningStore` изолирует игроков;
@@ -197,7 +202,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **180/180 passed, 0 failed** (45 suites).
+Тесты: **184/184 passed, 0 failed** (46 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -224,12 +229,15 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 6. **Полный Gradle multi-module split** не делался; сейчас модульность через пакеты/контракты
    и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
    Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
-7. **Live UI runClient** частично проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
+7. **Live UI runClient** проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
    ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked),
    `/learn stats` с `theory 1/8` после отметки темы; IELTS auto-import на login, `/learn sync`
    delta (1 новый word вместо reimport старых), clean session без новых mistakes и stats
-   `EN · total 30 · new 28 · due 2`. Полные сценарии voice/реальных Writing/Speaking сессий
-   ещё стоит прогнать отдельно.
+   `EN · total 30 · new 28 · due 2`; `/learn reset` сбрасывает заряды (2→3), cooldown и theory
+   (1/8→0/8); quick cast реально кастует (`Prospector's Chant cast. -1 charge`); voice EN/DE
+   загружает модель, слушает ~3.5s и завершается `I did not hear a word.` без зависания,
+   German grammar больше не даёт Vosk warnings. Реальный микрофонный ввод/распознавание фразы
+   ещё стоит проверить вживую с голосом.
 8. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---

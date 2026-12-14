@@ -40,4 +40,16 @@ public final class LearningRules {
   public static void markCooldown(TrackState state, long nowMs, int cooldownMs) {
     state.cooldownUntilMs = nowMs + Math.max(0, cooldownMs);
   }
+
+  /**
+   * Atomically starts a paid quick cast. Returns false without spending a charge or touching the
+   * existing cooldown when the player cannot cast yet.
+   */
+  public static boolean beginCast(TrackState state, long nowMs, int cooldownMs) {
+    if (!canCast(state, nowMs) || !spendCharge(state)) {
+      return false;
+    }
+    markCooldown(state, nowMs, cooldownMs);
+    return true;
+  }
 }

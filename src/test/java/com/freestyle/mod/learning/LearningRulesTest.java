@@ -58,4 +58,25 @@ class LearningRulesTest {
     LearningRules.markCooldown(state, 1_000L, -50);
     assertEquals(1_000L, state.cooldownUntilMs);
   }
+
+  @Test
+  void beginCastSpendsChargeAndMarksCooldownAtomically() {
+    TrackState state = new TrackState();
+    state.charges = 1;
+    assertTrue(LearningRules.beginCast(state, 1_000L, 7_000));
+    assertEquals(0, state.charges);
+    assertEquals(8_000L, state.cooldownUntilMs);
+    assertFalse(LearningRules.beginCast(state, 8_000L, 7_000));
+    assertEquals(0, state.charges);
+  }
+
+  @Test
+  void rejectedBeginCastKeepsChargesAndCooldown() {
+    TrackState state = new TrackState();
+    state.charges = 3;
+    state.cooldownUntilMs = 5_000L;
+    assertFalse(LearningRules.beginCast(state, 4_000L, 7_000));
+    assertEquals(3, state.charges);
+    assertEquals(5_000L, state.cooldownUntilMs);
+  }
 }
