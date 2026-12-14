@@ -55,6 +55,10 @@ public final class LearningScreen extends Screen {
             .bounds(240, btnY, 104, 20)
             .build());
     this.addRenderableWidget(
+        Button.builder(Component.literal("Theory"), b -> LearningClient.openTheory())
+            .bounds(350, btnY, 76, 20)
+            .build());
+    this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
             .bounds(this.width - 96, btnY, 76, 20)
             .build());

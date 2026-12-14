@@ -100,7 +100,7 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn type`, `/learn voice`, `/learn cast`;
+- `/learn en|de`, `/learn type`, `/learn theory`, `/learn voice`, `/learn cast`;
 - `R` = quick cast; `V` = voice recall;
 - `LearningScreen`, `SpellCastScreen`;
 - `LearningClient` HUD/voice;
@@ -119,7 +119,8 @@ net     -> api/core records + Forge networking
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - `spell` ∈ `dash`, `haste`, `prospect`.
 
-Немецкий пока использует тот же vocabulary-loop. Теория/ветки — следующий этап.
+Дополнительно `theory.json` содержит базовые немецкие theory-ноды: артикли, падежи, порядок слов,
+регулярность. Это минимальный quest-book/ACQUIRE-слой; английский theory не навязывает.
 
 ---
 
@@ -140,7 +141,8 @@ net     -> api/core records + Forge networking
 - `ExerciseTypeRegistry` запрещает дубли и делегирует evaluate;
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
-- `LearningNet.TrackView`/`Feedback` проходят round-trip через `FriendlyByteBuf`.
+- `LearningNet.TrackView`/`Feedback` проходят round-trip через `FriendlyByteBuf`;
+- German theory загружается, не пустая; English theory пустая (не навязываем).
 
 ---
 
@@ -153,7 +155,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **150/150 passed, 0 failed** (38 suites).
+Тесты: **153/153 passed, 0 failed** (39 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -169,7 +171,7 @@ Dedicated server smoke test: `timeout 75s ./gradlew runServer` дошёл до
 
 1. **IELTS Refine adapter**: ошибки из Writing/Speaking → `ErrorPattern`/слова. Сейчас IELTS legacy и
    learning loop работают параллельно.
-2. **German theory/quest book**: ACQUIRE-ветки, теория, guided practice. Сейчас German — vocabulary loop.
+2. **German theory/quest book**: базовые theory-ноды уже есть; нужны ветки, prerequisites и guided practice.
 3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
 4. **MobGrade integration**: `DefaultMobGrades` есть в API, но UI/каталог/сложность ещё не используют.
 5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.

@@ -1,0 +1,70 @@
+{
+  "tracks": [
+    {
+      "id": "de",
+      "nodes": [
+        {
+          "id": "de-artikel",
+          "title": "Artikel: der / die / das",
+          "summary": "Род существительного нужно учить вместе со словом.",
+          "paragraphs": [
+            "В немецком у каждого существительного есть род: der (m), die (f), das (n).",
+            "Артикль лучше запоминать сразу вместе с существительным: der Apfel, die Schule, das Haus.",
+            "Во множественном числе артикль обычно die: die Äpfel, die Häuser."
+          ],
+          "examples": [
+            "Der Apfel ist rot.",
+            "Die Schule beginnt um acht.",
+            "Das Haus ist alt."
+          ]
+        },
+        {
+          "id": "de-faelle",
+          "title": "Падежи: Nominativ / Akkusativ / Dativ",
+          "summary": "Падеж показывает роль слова в предложении.",
+          "paragraphs": [
+            "Nominativ — кто/что делает: Der Mann liest.",
+            "Akkusativ — кого/что: Ich sehe den Mann.",
+            "Dativ — кому/чему: Ich helfe dem Mann.",
+            "Артикли меняются: der → den/dem, die → die/der, das → das/dem."
+          ],
+          "examples": [
+            "Der Hund schläft.",
+            "Ich sehe den Hund.",
+            "Ich gebe dem Hund Wasser."
+          ]
+        },
+        {
+          "id": "de-wortstellung",
+          "title": "Порядок слов: глагол на втором месте",
+          "summary": "В простом немецком предложении спрягаемый глагол стоит на втором месте.",
+          "paragraphs": [
+            "В утвердительном предложении глагол занимает вторую позицию: Ich lerne Deutsch.",
+            "Если предложение начинается с обстоятельства, подлежащее уходит после глагола: Heute lerne ich Deutsch.",
+            "В вопросах без вопросительного слова глагол стоит первым: Lernst du Deutsch?"
+          ],
+          "examples": [
+            "Ich lerne jeden Tag.",
+            "Heute lerne ich Deutsch.",
+            "Lernst du Deutsch?"
+          ]
+        },
+        {
+          "id": "de-verben",
+          "title": "Глаголы: lernen, üben, üben, üben",
+          "summary": "Регулярность важнее одного длинного урока.",
+          "paragraphs": [
+            "Учи слово в контексте: не просто «lernen = учиться», а целая фраза.",
+            "Повторяй вслух и пиши: Ich lerne Deutsch. Wir üben Grammatik.",
+            "Ошибки — это материал для следующего короткого повтора, а не повод бросить."
+          ],
+          "examples": [
+            "Ich lerne Deutsch.",
+            "Wir üben jeden Abend.",
+            "Er lernt schnell."
+          ]
+        }
+      ]
+    }
+  ]
+}

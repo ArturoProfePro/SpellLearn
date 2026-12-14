@@ -137,6 +137,7 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn` — открыть кодекс;
 - `/learn en` / `/learn de` — переключить трек;
 - `/learn type` — typed recall;
+- `/learn theory` — немецкий theory/quest book;
 - `/learn voice` — голосовое вспоминание (Vosk; не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова.

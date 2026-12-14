@@ -77,6 +77,10 @@ public final class LearningClient {
     Minecraft.getInstance().setScreen(new SpellCastScreen(view));
   }
 
+  public static void openTheory() {
+    Minecraft.getInstance().setScreen(new TheoryScreen(activeTrack));
+  }
+
   public static void sendAttempt(String track, String wordId, String answer, int source) {
     LearningNet.toServer(new LearningNet.Attempt(track, wordId, answer, source));
   }

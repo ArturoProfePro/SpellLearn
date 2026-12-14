@@ -46,6 +46,13 @@ public final class LearningCommands {
                   return 1;
                 }));
     root.then(
+        Commands.literal("theory")
+            .executes(
+                c -> {
+                  LearningClient.openTheory();
+                  return 1;
+                }));
+    root.then(
         Commands.literal("en")
             .executes(
                 c -> {

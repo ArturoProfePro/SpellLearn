@@ -1,0 +1,107 @@
+package com.freestyle.mod.learning.client;
+
+import com.freestyle.mod.learning.api.TheoryNode;
+import com.freestyle.mod.learning.content.TheoryCatalog;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** Minimal ACQUIRE-themed quest book for theory. Currently used by the German track. */
+public final class TheoryScreen extends Screen {
+  private static final TheoryCatalog CATALOG = TheoryCatalog.loadDefault();
+  private static final int GOLD = 0xFFFFD24A;
+  private static final int GREY = 0xFF9FB0D6;
+
+  private final String track;
+  private List<TheoryNode> nodes;
+  private int selected;
+
+  public TheoryScreen(String track) {
+    super(Component.literal("Theory Book"));
+    this.track = track;
+    this.nodes = CATALOG.forTrack(track);
+  }
+
+  @Override
+  public boolean isPauseScreen() {
+    return false;
+  }
+
+  @Override
+  protected void init() {
+    this.clearWidgets();
+    int x = 20;
+    int y = 48;
+    if (this.nodes.isEmpty()) {
+      this.addRenderableWidget(
+          Button.builder(Component.literal("Close"), b -> this.onClose())
+              .bounds(20, this.height - 34, 80, 20)
+              .build());
+      return;
+    }
+    this.selected = Math.max(0, Math.min(this.selected, this.nodes.size() - 1));
+    for (int i = 0; i < this.nodes.size(); i++) {
+      final int index = i;
+      TheoryNode node = this.nodes.get(i);
+      this.addRenderableWidget(
+          Button.builder(
+                  Component.literal((i == this.selected ? "▶ " : "") + node.title()),
+                  b -> {
+                    this.selected = index;
+                    this.init();
+                  })
+              .bounds(x, y + i * 22, 250, 20)
+              .build());
+    }
+    this.addRenderableWidget(
+        Button.builder(Component.literal("Close"), b -> this.onClose())
+            .bounds(20, this.height - 34, 80, 20)
+            .build());
+  }
+
+  @Override
+  public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    g.fill(0, 0, this.width, this.height, 0xE60B0E17);
+    g.drawCenteredString(
+        this.font, "THEORY BOOK · " + this.track.toUpperCase(), this.width / 2, 14, GOLD);
+    if (this.nodes.isEmpty()) {
+      g.drawCenteredString(this.font, "No theory for this track yet.", this.width / 2, 80, GREY);
+      super.render(g, mouseX, mouseY, partialTick);
+      return;
+    }
+
+    TheoryNode node = this.nodes.get(this.selected);
+    int x = 290;
+    int y = 48;
+    int width = Math.max(180, this.width - x - 20);
+    g.drawString(this.font, node.title(), x, y, 0xFFE6EAFF, true);
+    y += 16;
+    if (!node.summary().isBlank()) {
+      for (var line : this.font.split(Component.literal(node.summary()), width)) {
+        g.drawString(this.font, line, x, y, 0xFF66E3FF, false);
+        y += 10;
+      }
+      y += 4;
+    }
+    for (String paragraph : node.paragraphs()) {
+      for (var line : this.font.split(Component.literal(paragraph), width)) {
+        g.drawString(this.font, line, x, y, 0xFFE6EAFF, false);
+        y += 10;
+      }
+      y += 5;
+    }
+    if (!node.examples().isEmpty()) {
+      g.drawString(this.font, "Examples:", x, y, GOLD, false);
+      y += 12;
+      for (String example : node.examples()) {
+        for (var line : this.font.split(Component.literal("• " + example), width)) {
+          g.drawString(this.font, line, x, y, 0xFF9FB0D6, false);
+          y += 10;
+        }
+      }
+    }
+    super.render(g, mouseX, mouseY, partialTick);
+  }
+}
