@@ -41,6 +41,13 @@ public final class LearningRules {
     state.cooldownUntilMs = nowMs + Math.max(0, cooldownMs);
   }
 
+  public static long cooldownRemainingMs(TrackState state, long nowMs) {
+    if (state == null) {
+      return 0L;
+    }
+    return Math.max(0L, state.cooldownUntilMs - nowMs);
+  }
+
   /**
    * Atomically starts a paid quick cast. Returns false without spending a charge or touching the
    * existing cooldown when the player cannot cast yet.

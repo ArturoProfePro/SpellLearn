@@ -79,4 +79,14 @@ class LearningRulesTest {
     assertEquals(3, state.charges);
     assertEquals(5_000L, state.cooldownUntilMs);
   }
+
+  @Test
+  void cooldownRemainingIsClampedAtZero() {
+    TrackState state = new TrackState();
+    state.cooldownUntilMs = 5_000L;
+    assertEquals(5_000L, LearningRules.cooldownRemainingMs(state, 0L));
+    assertEquals(0L, LearningRules.cooldownRemainingMs(state, 5_000L));
+    assertEquals(0L, LearningRules.cooldownRemainingMs(state, 9_000L));
+    assertEquals(0L, LearningRules.cooldownRemainingMs(null, 0L));
+  }
 }

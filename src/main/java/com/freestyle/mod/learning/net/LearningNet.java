@@ -128,9 +128,23 @@ public final class LearningNet {
       String prompt,
       String spell,
       int charges,
-      List<String> theoryDone) {
+      List<String> theoryDone,
+      long cooldownRemainingMs) {
     public TrackView {
       theoryDone = theoryDone == null ? List.of() : List.copyOf(theoryDone);
+      cooldownRemainingMs = Math.max(0L, cooldownRemainingMs);
+    }
+
+    public TrackView(
+        String track,
+        String title,
+        String language,
+        String wordId,
+        String prompt,
+        String spell,
+        int charges,
+        List<String> theoryDone) {
+      this(track, title, language, wordId, prompt, spell, charges, theoryDone, 0L);
     }
 
     public TrackView(
@@ -141,7 +155,7 @@ public final class LearningNet {
         String prompt,
         String spell,
         int charges) {
-      this(track, title, language, wordId, prompt, spell, charges, List.of());
+      this(track, title, language, wordId, prompt, spell, charges, List.of(), 0L);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -153,6 +167,7 @@ public final class LearningNet {
       buf.writeUtf(this.spell, 16);
       buf.writeVarInt(this.charges);
       buf.writeCollection(this.theoryDone, FriendlyByteBuf::writeUtf);
+      buf.writeLong(this.cooldownRemainingMs);
     }
 
     public static TrackView read(FriendlyByteBuf buf) {
@@ -164,7 +179,8 @@ public final class LearningNet {
           buf.readUtf(128),
           buf.readUtf(16),
           buf.readVarInt(),
-          buf.readList(b -> b.readUtf(64)));
+          buf.readList(b -> b.readUtf(64)),
+          buf.readLong());
     }
   }
 

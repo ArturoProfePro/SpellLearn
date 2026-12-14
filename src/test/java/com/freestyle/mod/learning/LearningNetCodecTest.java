@@ -19,7 +19,8 @@ class LearningNetCodecTest {
             "яблоко",
             "haste",
             4,
-            java.util.List.of("de-artikel", "de-faelle"));
+            java.util.List.of("de-artikel", "de-faelle"),
+            2_500L);
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
     view.write(buf);
     LearningNet.TrackView decoded = LearningNet.TrackView.read(buf);
@@ -32,6 +33,7 @@ class LearningNetCodecTest {
     assertEquals(view.spell(), decoded.spell());
     assertEquals(view.charges(), decoded.charges());
     assertEquals(java.util.List.of("de-artikel", "de-faelle"), decoded.theoryDone());
+    assertEquals(2_500L, decoded.cooldownRemainingMs());
   }
 
   @Test

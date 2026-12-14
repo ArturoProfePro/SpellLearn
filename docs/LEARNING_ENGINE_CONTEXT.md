@@ -106,7 +106,8 @@ net     -> api/core records + Forge networking
 - C2S `Attempt` / `Cast` / `SetTrack` / `SetProgram` / `TheoryProgress` / `Stats` / `Reset`.
 
 `TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`,
-`theoryDone` (ids завершённых theory-нод для quest book).
+`theoryDone` (ids завершённых theory-нод для quest book), `cooldownRemainingMs` (клиент считает
+локальный deadline и показывает таймер в HUD/SpellCastScreen).
 
 ### 2.6 Client
 
@@ -178,7 +179,10 @@ net     -> api/core records + Forge networking
 - кулдаун истекает ровно в `cooldownUntilMs` (inclusive);
 - `LearningRules.beginCast` атомарно списывает заряд и ставит кулдаун; отклонённый каст не меняет
   заряды/кулдаун; `onCast` применяет эффект после успешного `beginCast` (иначе quick cast списывал
-  заряд, но не кастовал);
+  заряд, но не кастовал); `cooldownRemainingMs` clamped ≥0 и проходит в `TrackView` (codec test);
+- HUD в cooldown показывает `Cooldown Ns · [V] voice · /learn`, feedback каста пишет
+  `cast. -1 charge · cooldown 7s`, повторный каст — `Spell is on cooldown (Ns).`; live-проверено
+  cast → cooldown 7s → blocked 7s → cast после истечения;
 - Vosk grammar нормализуется в lowercase и дедуплицируется (`Voice.normalizeGrammar`);
 - `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, не зацикливается;
 - `LearningProfileCodec` делает round-trip;
@@ -238,7 +242,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **195/195 passed, 0 failed** (48 suites).
+Тесты: **196/196 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

@@ -30,6 +30,7 @@ public final class LearningClient {
   private static final SpellCatalog SPELLS = new SpellCatalog();
 
   private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
+  private static final Map<String, Long> COOLDOWN_UNTIL = new LinkedHashMap<>();
   private static String activeTrack = "en";
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
@@ -39,9 +40,14 @@ public final class LearningClient {
 
   public static void onSync(LearningNet.Sync sync) {
     TRACKS.clear();
+    COOLDOWN_UNTIL.clear();
+    long now = System.currentTimeMillis();
     if (sync.tracks() != null) {
       for (LearningNet.TrackView view : sync.tracks()) {
         TRACKS.put(view.track(), view);
+        if (view.cooldownRemainingMs() > 0) {
+          COOLDOWN_UNTIL.put(view.track(), now + view.cooldownRemainingMs());
+        }
       }
     }
     activeTrack = sync.activeTrack();
@@ -69,6 +75,7 @@ public final class LearningClient {
 
   public static void logout() {
     TRACKS.clear();
+    COOLDOWN_UNTIL.clear();
     activeTrack = "en";
     debug = false;
     lastFeedback = null;
@@ -345,6 +352,11 @@ public final class LearningClient {
     return debug;
   }
 
+  public static long cooldownRemainingMs(String track) {
+    Long until = COOLDOWN_UNTIL.get(track);
+    return until == null ? 0L : Math.max(0L, until - System.currentTimeMillis());
+  }
+
   public static boolean listening() {
     return listening;
   }
@@ -383,7 +395,12 @@ public final class LearningClient {
     g.drawString(mc.font, head, x + 5, y + 5, GOLD, false);
     String prompt = "Say: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
-    g.drawString(mc.font, "[R] cast · [V] voice · /learn", x + 5, y + 32, GREY, false);
+    long cooldown = cooldownRemainingMs(view.track());
+    String hint =
+        cooldown > 0
+            ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · /learn"
+            : "[R] cast · [V] voice · /learn";
+    g.drawString(mc.font, hint, x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
     if (listening()) {
       g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);
     }

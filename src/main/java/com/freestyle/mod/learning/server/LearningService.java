@@ -616,6 +616,7 @@ public final class LearningService {
     }
     long now = System.currentTimeMillis();
     if (state.cooldownUntilMs > now) {
+      long remainingSec = (state.cooldownUntilMs - now + 999L) / 1000L;
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -623,7 +624,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Spell is on cooldown.",
+              "Spell is on cooldown (" + remainingSec + "s).",
               state.charges,
               false,
               current.spell()));
@@ -643,7 +644,10 @@ public final class LearningService {
             "",
             "",
             cast
-                ? this.spells.displayName(current.spell()) + " cast. -1 charge"
+                ? this.spells.displayName(current.spell())
+                    + " cast. -1 charge · cooldown "
+                    + (this.spells.cooldownMs(current.spell()) / 1000)
+                    + "s"
                 : "Action is on cooldown.",
             state.charges,
             cast,
@@ -664,6 +668,7 @@ public final class LearningService {
   private void sync(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
     long day = LocalDate.now().toEpochDay();
+    long nowMs = System.currentTimeMillis();
     List<LearningNet.TrackView> views = new ArrayList<>();
     boolean activeFound = false;
 
@@ -685,7 +690,8 @@ public final class LearningService {
               word.prompt(),
               word.spell(),
               state.charges,
-              List.copyOf(state.theoryDone)));
+              List.copyOf(state.theoryDone),
+              LearningRules.cooldownRemainingMs(state, nowMs)));
       if (pack.id().equals(profile.activeTrack)) {
         activeFound = true;
       }
