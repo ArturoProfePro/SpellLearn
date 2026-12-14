@@ -142,7 +142,8 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn mobs` — Mob Codex с ролями и threat-грейдами;
 - `/learn voice` — голосовое вспоминание (Vosk; не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;
-- `V` — голосовое вспоминание слова.
+- `V` — голосовое вспоминание слова;
+- `K` — открыть Learning Codex.
 
 Контент: `src/main/resources/assets/freestyle/learning/packs.json` (английский и немецкий).
 Заряды: 0..5, quick cast тратит 1, успешный recall даёт +2. Action-спеллы: `Word Dash`,
