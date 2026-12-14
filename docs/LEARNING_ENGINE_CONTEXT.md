@@ -212,8 +212,8 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 git checkout feat/modular-learning-core
 ```
 
-Последний известный commit: `62223b1 feat(learning): add modular English/German active-recall spell engine`
-(плюс локальные правки после него — тесты/документация).
+Последние commits: `62223b1` (engine), `03c4562` (module boundary test),
+`ee8a093` (README + test count).
 
 ---
 
