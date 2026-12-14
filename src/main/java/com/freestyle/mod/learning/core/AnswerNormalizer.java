@@ -21,4 +21,20 @@ public final class AnswerNormalizer {
     String b = normalize(expected);
     return !a.isEmpty() && a.equals(b);
   }
+
+  /**
+   * Spoken recall must not fail because STT dropped an umlaut or wrote ß as ss: compare folded
+   * forms while keeping strict spelling checks for typed input.
+   */
+  public static String normalizeSpoken(String value) {
+    String s = normalize(value);
+    s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
+    return s.replace("ß", "ss");
+  }
+
+  public static boolean matchesSpoken(String input, String expected) {
+    String a = normalizeSpoken(input);
+    String b = normalizeSpoken(expected);
+    return !a.isEmpty() && a.equals(b);
+  }
 }

@@ -515,7 +515,11 @@ public final class LearningService {
 
     WordStat stat = state.stat(current.id());
     stat.lastDay = day;
-    boolean success = AnswerNormalizer.matches(packet.answer(), current.word());
+    // Source 1 = voice/STT: spelling differences such as dropped umlauts must not fail recall.
+    boolean success =
+        packet.source() == 1
+            ? AnswerNormalizer.matchesSpoken(packet.answer(), current.word())
+            : AnswerNormalizer.matches(packet.answer(), current.word());
     boolean cast = false;
     String message;
 

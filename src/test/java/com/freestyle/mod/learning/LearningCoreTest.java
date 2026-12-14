@@ -44,6 +44,17 @@ class LearningCoreTest {
   }
 
   @Test
+  void spokenNormalizerIgnoresDroppedUmlautsAndSharpSOnlyForVoice() {
+    assertTrue(AnswerNormalizer.matchesSpoken("uben", "üben"));
+    assertTrue(AnswerNormalizer.matchesSpoken("  ÜBEN ", "üben"));
+    assertTrue(AnswerNormalizer.matchesSpoken("strasse", "Straße"));
+    assertTrue(AnswerNormalizer.matchesSpoken("environment", "environment"));
+    assertFalse(AnswerNormalizer.matches("uben", "üben"), "typed spelling remains strict");
+    assertFalse(AnswerNormalizer.matchesSpoken("enviroment", "environment"));
+    assertFalse(AnswerNormalizer.matchesSpoken("", "üben"));
+  }
+
+  @Test
   void plannerKeepsTheSameWordForOneDayAndPrefersAnErrorWord() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
     LearningPack pack = catalog.pack("en");

@@ -144,7 +144,8 @@ net     -> api/core records + Forge networking
   `отдельный` = `Word Dash`, HUD 5 charges / DEBUG;
 - voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
-- voice не оценивает spelling — это отдельное правило.
+- voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
+  (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;
 
 ---
 
@@ -188,6 +189,8 @@ net     -> api/core records + Forge networking
 - Vosk grammar нормализуется в lowercase и дедуплицируется (`Voice.normalizeGrammar`);
 - `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, не зацикливается;
 - `LearningProfileCodec` делает round-trip;
+- `AnswerNormalizer.matchesSpoken` vs `matches`: только voice игнорирует потерянные умлауты/ß,
+  typed spelling остаётся строгим;
 - `InMemoryLearningStore` изолирует игроков;
 - `DefaultMobGrades` разделяет роль и силу: blaze/enderman — key, warden/wither/elder guardian — boss,
   iron golem — strong, chicken — ambient;
@@ -244,7 +247,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **196/196 passed, 0 failed** (48 suites).
+Тесты: **197/197 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -303,7 +306,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 - **Server authority**: ответы, заряды, прогресс, касты — сервер.
 - **Клиент — view/input/cache**, не источник правды.
 - **Immediate feedback** для typed/voice recall; сервер отвечает сразу.
-- **Spelling только typed input**, не STT.
+- **Spelling только typed input**, не STT: voice attempt (`source=1`) сравнивается через
+  `AnswerNormalizer.matchesSpoken` (fold umlauts `ü→u`, `ß→ss`), typed остаётся строгим
+  `AnswerNormalizer.matches`;
 - **Quick cast** тратит заряд, **recall** даёт +2 и может сразу кастовать action.
 - **Кулдаун 7 секунд**, действия utility-only.
 - **Не трогать `BattleManager`** и IELTS-экраны без отдельного решения.
