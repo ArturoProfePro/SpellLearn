@@ -159,6 +159,10 @@ Lint: Spotless + Checkstyle прошли.
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
 внутри есть `assets/freestyle/learning/packs.json` и все learning-классы.
 
+Dedicated server smoke test: `timeout 75s ./gradlew runServer` дошёл до
+`Done (7.971s)! For help, type "help"` без ошибок learning-слоя; процесс убит таймаутом
+(exit 124 — ожидаемо).
+
 ---
 
 ## 6. Что НЕ сделано / следующие шаги
@@ -207,6 +211,9 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 ```bash
 git checkout feat/modular-learning-core
 ```
+
+Последний известный commit: `62223b1 feat(learning): add modular English/German active-recall spell engine`
+(плюс локальные правки после него — тесты/документация).
 
 ---
 
