@@ -94,7 +94,8 @@ net     -> api/core records + Forge networking
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; sync отдаёт только назначенные
   `programTracks`, а SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются
-  server-side;
+  server-side; IELTS auto-import/sync пропускается при program без `en` (live: `Program: de` →
+  `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
 - `SpellEffects` — реализация `dash`, `haste`, `prospect`;

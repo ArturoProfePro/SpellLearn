@@ -266,9 +266,16 @@ public final class LearningService {
       return;
     }
 
+    LearningProfile profile = this.profile(player);
+    if (!LearningProgram.allows(profile.programTracks, "en")) {
+      if (!silent) {
+        player.displayClientMessage(
+            Component.literal("[Learning] English track is not assigned."), false);
+      }
+      return;
+    }
     IeltsMistakeTracker.Snapshot snapshot =
         IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
-    LearningProfile profile = this.profile(player);
     if (!IeltsImportPolicy.shouldImport(snapshot.totalSessions(), profile.lastIeltsSessions)) {
       if (!silent) {
         player.displayClientMessage(
