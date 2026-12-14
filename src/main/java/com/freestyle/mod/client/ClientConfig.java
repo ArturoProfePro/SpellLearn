@@ -18,6 +18,7 @@ public final class ClientConfig {
   public static boolean fancyHud = true;
   public static boolean coldFx = true;
   public static boolean saveAudio = false;
+  public static String blindTimer = "off";
   public static String aiKey = "";
   static final String MODEL_FAST = "gemini-3.8-flash";
   static final String MODEL_ACCURATE = "gemini-4-argon";
@@ -49,6 +50,7 @@ public final class ClientConfig {
         fancyHud = bool(p, "fancyHud", fancyHud);
         coldFx = bool(p, "coldFx", coldFx);
         saveAudio = bool(p, "save_audio", saveAudio);
+        blindTimer = normalizeBlindTimer(p.getProperty("blind_timer", blindTimer));
         aiKey = p.getProperty("ai_key", aiKey).trim();
         groqKey = p.getProperty("groq_key", groqKey).trim();
         aiModelFast = p.getProperty("ai_model_fast", aiModelFast).trim();
@@ -99,6 +101,22 @@ public final class ClientConfig {
         }
       }
     }
+  }
+
+  public static String normalizeBlindTimer(String raw) {
+    if (raw == null) {
+      return "off";
+    }
+    String s = raw.strip().toLowerCase(Locale.ROOT);
+    return switch (s) {
+      case "on", "true", "all" -> "on";
+      case "auto", "boss", "hard" -> "auto";
+      default -> "off";
+    };
+  }
+
+  public static boolean isBlindTimerActive(int tier) {
+    return "on".equals(blindTimer) || ("auto".equals(blindTimer) && tier >= 3);
   }
 
   public static boolean hasCustom() {
@@ -167,6 +185,7 @@ public final class ClientConfig {
     p.setProperty("fancyHud", Boolean.toString(fancyHud));
     p.setProperty("coldFx", Boolean.toString(coldFx));
     p.setProperty("save_audio", Boolean.toString(saveAudio));
+    p.setProperty("blind_timer", normalizeBlindTimer(blindTimer));
     p.setProperty("ai_key", aiKey);
     p.setProperty("groq_key", groqKey);
     p.setProperty("groq_model", groqModel);

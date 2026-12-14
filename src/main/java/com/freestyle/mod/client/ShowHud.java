@@ -922,15 +922,18 @@ final class ShowHud {
 
     IeltsSpeakingPacing.Zone zone =
         prep ? IeltsSpeakingPacing.Zone.TOO_SHORT : IeltsSpeakingPacing.zoneOf(target, elapsedSec);
+    boolean blind = !prep && ClientConfig.isBlindTimerActive(s.plan.tier());
     int borderColor =
         prep
             ? 0xFFFFCC44
-            : switch (zone) {
-              case TOO_SHORT -> 0xFFD8A83C;
-              case SWEET_SPOT -> 0xFF45D86B;
-              case TOO_LONG ->
-                  ((System.currentTimeMillis() / 350L) % 2L == 0L) ? 0xFFFF5555 : 0xFFAA2222;
-            };
+            : (blind
+                ? 0xFF4A78C2
+                : switch (zone) {
+                  case TOO_SHORT -> 0xFFD8A83C;
+                  case SWEET_SPOT -> 0xFF45D86B;
+                  case TOO_LONG ->
+                      ((System.currentTimeMillis() / 350L) % 2L == 0L) ? 0xFFFF5555 : 0xFFAA2222;
+                });
 
     // Translucent exam panel with live pace-colored border
     g.fill(x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2, borderColor);
@@ -953,6 +956,9 @@ final class ShowHud {
       int left = Math.max(0, (int) Math.ceil(target.prepSec() - elapsedSec));
       rightLabel = "PREPARE " + IeltsSpeakingPacing.formatSec(left);
       phaseColor = 0xFFCC44;
+    } else if (blind) {
+      rightLabel = "BLIND TIMER · " + target.rangeText();
+      phaseColor = 0x77B5FF;
     } else {
       String elapsedStr = IeltsSpeakingPacing.formatSec((int) Math.floor(elapsedSec));
       rightLabel = "SPEAK " + elapsedStr + " / " + target.rangeText();
@@ -960,7 +966,7 @@ final class ShowHud {
     }
     g.drawString(font, rightLabel, x0 + w - pad - font.width(rightLabel), y, phaseColor, false);
 
-    // 3-zone Time-Sense Pace Bar (TOO SHORT | SWEET SPOT | TOO LONG)
+    // 3-zone Time-Sense Pace Bar (or hidden Blind Timer bar)
     int barY = y + 12;
     int barW = w - 2 * pad;
     int barH = 6;
@@ -973,6 +979,11 @@ final class ShowHud {
           x0 + pad + Math.max(2, (int) Math.round(barW * prepFrac)),
           barY + barH,
           0xFFFFCC44);
+    } else if (blind) {
+      g.fill(x0 + pad, barY, x0 + pad + barW, barY + barH, 0xFF1A2538);
+      int pulseW = (int) (barW * (0.18 + 0.08 * Math.sin(System.currentTimeMillis() / 420.0)));
+      int pulseX = x0 + pad + (barW - pulseW) / 2;
+      g.fill(pulseX, barY, pulseX + pulseW, barY + barH, 0xFF3E6BB3);
     } else {
       int minX = x0 + pad + (int) Math.round(barW * IeltsSpeakingPacing.minMarkerFraction(target));
       int maxX = x0 + pad + (int) Math.round(barW * IeltsSpeakingPacing.maxMarkerFraction(target));
@@ -994,7 +1005,13 @@ final class ShowHud {
     String statusLine =
         prep
             ? "Listen to the question · Press [" + keyName + "] to start speaking immediately"
-            : IeltsSpeakingPacing.liveHint(target, elapsedSec, keyName);
+            : (blind
+                ? "BLIND TIMER ON — trust your internal clock ("
+                    + target.rangeText()
+                    + ") & press ["
+                    + keyName
+                    + "] when done"
+                : IeltsSpeakingPacing.liveHint(target, elapsedSec, keyName));
     g.drawString(font, statusLine, x0 + pad, sy, prep ? 0xFFE6EAFF : phaseColor, false);
 
     // Examiner question (always visible)

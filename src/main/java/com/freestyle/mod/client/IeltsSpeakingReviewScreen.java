@@ -2,6 +2,7 @@ package com.freestyle.mod.client;
 
 import com.freestyle.mod.audio.IeltsSpeechPlayback;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsFluencyAnalyzer;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsSpeakingPacing;
@@ -26,6 +27,7 @@ public final class IeltsSpeakingReviewScreen extends Screen {
   private final IeltsSpeechPlayback playback;
   private final IeltsMistakeTracker.Snapshot stats;
   private final IeltsSpeakingPacing.TimingSummary timing;
+  private final IeltsFluencyAnalyzer.Metrics fluency;
   private final Runnable onFinishReview;
   private final AtomicBoolean finished = new AtomicBoolean(false);
   private final List<MistakeHit> mistakeHits = new ArrayList<>();
@@ -48,6 +50,7 @@ public final class IeltsSpeakingReviewScreen extends Screen {
       AiJudge.Verdict verdict,
       byte[] pcm,
       IeltsSpeakingPacing.TimingSummary timing,
+      IeltsFluencyAnalyzer.Metrics fluency,
       Runnable onFinishReview) {
     super(Component.literal("IELTS Speaking Review · #" + battleId));
     this.mobName = mobName == null ? "Examiner" : mobName;
@@ -59,6 +62,7 @@ public final class IeltsSpeakingReviewScreen extends Screen {
     String pKey = mc != null && mc.player != null ? mc.player.getUUID().toString() : "";
     this.stats = IeltsMistakeTracker.reloadAndSnapshot(pKey);
     this.timing = timing;
+    this.fluency = fluency;
     this.onFinishReview = onFinishReview;
   }
 
@@ -439,6 +443,26 @@ public final class IeltsSpeakingReviewScreen extends Screen {
       ry += 11;
       for (FormattedCharSequence line :
           this.font.split(Component.literal(this.timing.advice()), rTextW)) {
+        if (ry >= top - 12 && ry <= bot + 4) {
+          g.drawString(this.font, line, rightX + 8, ry, 0xFF9FB0D6, false);
+        }
+        ry += 10;
+      }
+      ry += 6;
+    }
+    if (this.fluency != null && this.fluency.wordCount() > 0) {
+      g.drawString(
+          this.font,
+          "FLUENCY (WPM & PAUSES)",
+          rightX + 8,
+          ry,
+          0xFF000000 | this.fluency.colorRgb(),
+          true);
+      ry += 12;
+      g.drawString(this.font, this.fluency.compactLabel(), rightX + 8, ry, 0xFFE6EAFF, false);
+      ry += 11;
+      for (FormattedCharSequence line :
+          this.font.split(Component.literal(this.fluency.advice()), rTextW)) {
         if (ry >= top - 12 && ry <= bot + 4) {
           g.drawString(this.font, line, rightX + 8, ry, 0xFF9FB0D6, false);
         }

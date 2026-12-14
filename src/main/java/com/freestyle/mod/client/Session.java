@@ -6,6 +6,7 @@ import com.freestyle.mod.audio.IeltsTtsPlayer;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
+import com.freestyle.mod.battle.IeltsFluencyAnalyzer;
 import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.PvpResult;
@@ -837,6 +838,8 @@ public final class Session {
           String partLabel = IeltsBank.partLabel(this.plan.tier());
           String topic = this.plan.mobAlias().isEmpty() ? partLabel : this.plan.mobAlias();
           IeltsSpeakingPacing.TimingSummary timing = this.ieltsTimingSummary();
+          IeltsFluencyAnalyzer.Metrics fluency =
+              IeltsFluencyAnalyzer.analyze(reviewPcm, v.transcript(), timing.totalSec());
           mc.execute(
               () ->
                   mc.setScreen(
@@ -848,6 +851,7 @@ public final class Session {
                           v,
                           reviewPcm,
                           timing,
+                          fluency,
                           () -> {
                             this.awaitingReview = false;
                             this.phaseSince = System.nanoTime();
@@ -914,6 +918,11 @@ public final class Session {
             case TOO_LONG -> ChatFormatting.RED;
           };
       say(Component.literal(timing.compactLabel() + " — " + timing.advice()).withStyle(col));
+    }
+    IeltsFluencyAnalyzer.Metrics fluency =
+        IeltsFluencyAnalyzer.analyze(this.lastSentPcm, v.transcript(), timing.totalSec());
+    if (fluency.wordCount() > 0) {
+      say(Component.literal(fluency.compactLabel()).withStyle(ChatFormatting.AQUA));
     }
   }
 

@@ -120,6 +120,20 @@ public final class FriCommands {
                             .executes(
                                 c -> setupReset(StringArgumentType.getString(c, "player"))))));
     root.then(
+        Commands.literal("blindtimer")
+            .executes(c -> setBlindTimer(""))
+            .then(Commands.literal("off").executes(c -> setBlindTimer("off")))
+            .then(Commands.literal("auto").executes(c -> setBlindTimer("auto")))
+            .then(Commands.literal("on").executes(c -> setBlindTimer("on"))));
+    root.then(
+        Commands.literal("drill")
+            .executes(
+                c -> {
+                  Minecraft mc = Minecraft.getInstance();
+                  mc.tell(() -> ClientIelts.openGrammarDrill(-1, -1, "Grammar Coach", 1, 60));
+                  return 1;
+                }));
+    root.then(
         Commands.literal("ai")
             .executes(c -> aiStatus())
             .then(Commands.literal("test").executes(c -> aiTest())));
@@ -891,6 +905,24 @@ public final class FriCommands {
     Session.say(
         Component.translatableWithFallback("freestyle.mic.pick", "Выбрать: /ielts mic <номер>")
             .withStyle(ChatFormatting.GRAY));
+    return 1;
+  }
+
+  private static int setBlindTimer(String mode) {
+    if (mode != null && !mode.isBlank()) {
+      ClientConfig.blindTimer = ClientConfig.normalizeBlindTimer(mode);
+      ClientConfig.save();
+    }
+    String cur = ClientConfig.normalizeBlindTimer(ClientConfig.blindTimer);
+    String desc =
+        switch (cur) {
+          case "on" -> "ON (timer hidden on all Speaking turns)";
+          case "auto" -> "AUTO (timer hidden on Part 2/3 & Bosses)";
+          default -> "OFF (3-zone pace bar always visible)";
+        };
+    Session.say(
+        Component.literal("[IELTS] Blind Timer: " + desc + " · /ielts blindtimer <off|auto|on>")
+            .withStyle(ChatFormatting.AQUA));
     return 1;
   }
 
