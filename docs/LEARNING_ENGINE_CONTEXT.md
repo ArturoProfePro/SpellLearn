@@ -91,6 +91,8 @@ net     -> api/core records + Forge networking
 
 ### 2.4 Server
 
+- `/learn stats`: если planner изменил дневное слово/день, состояние сохраняется и sync-ится;
+  при активном cooldown строка показывает `· cooldown Ns` (live: `charges 2 · cooldown 5s`);
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
   и реально удаляет профиль из cache (раньше `save` возвращал его обратно); onStopping

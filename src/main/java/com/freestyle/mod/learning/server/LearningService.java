@@ -353,9 +353,16 @@ public final class LearningService {
       return;
     }
     long day = LocalDate.now().toEpochDay();
+    long now = System.currentTimeMillis();
     TrackState state = profile.track(profile.activeTrack);
+    String beforeChoice = state.day + ":" + state.wordId;
     WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
+    boolean choiceChanged = !beforeChoice.equals(state.day + ":" + state.wordId);
+    if (choiceChanged) {
+      this.save(player, profile);
+    }
     LearningStats stats = LearningStats.of(pack, state, day);
+    long cooldownSec = (LearningRules.cooldownRemainingMs(state, now) + 999L) / 1000L;
     List<TheoryNode> theoryNodes = this.theory.forTrack(pack.id());
     String theorySummary =
         theoryNodes.isEmpty()
@@ -370,6 +377,7 @@ public final class LearningService {
             + stats.compact()
             + " · charges "
             + state.charges
+            + (cooldownSec > 0 ? " · cooldown " + cooldownSec + "s" : "")
             + theorySummary
             + (current == null ? "" : " · current: " + current.prompt());
     this.feedback(
@@ -383,6 +391,9 @@ public final class LearningService {
             state.charges,
             false,
             current == null ? "" : current.spell()));
+    if (choiceChanged) {
+      this.sync(player);
+    }
   }
 
   public void onTheoryProgress(ServerPlayer player, LearningNet.TheoryProgress packet) {
