@@ -202,11 +202,35 @@ public final class WorldSetup {
   public static void onLogin(PlayerLoggedInEvent e) {
     if (e.getEntity() instanceof ServerPlayer p) {
       migrate(p);
+      if (ielts(p.server) && !done(p)) {
+        autoCompleteIeltsSetup(p);
+      }
       send(p);
       if (ielts(p.server)) {
         BattleManager.showDailyPlan(p);
       }
     }
+  }
+
+  private static void autoCompleteIeltsSetup(ServerPlayer p) {
+    String alias = cleanAlias(p.getName().getString());
+    if (alias.isEmpty()) {
+      alias = "Candidate";
+    }
+    CompoundTag t = tag(p);
+    t.putBoolean("done", true);
+    t.putString("alias", alias);
+    if (host(p)) {
+      WorldSetup.WorldData d = data(p.server);
+      if (d.judge.isEmpty()) {
+        d.judge =
+            JudgeConfig.ready(FAST) ? FAST : (JudgeConfig.ready(ACCURATE) ? ACCURATE : RHYTHM);
+        d.setDirty();
+      }
+      t.putString("judge", d.judge);
+    }
+    FreestyleMod.LOGGER.info(
+        "Auto-completed IELTS setup on login player={} judge={}", alias, judge(p.server));
   }
 
   private static void migrate(ServerPlayer p) {
