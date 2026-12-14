@@ -79,7 +79,7 @@ public final class LearningService {
     if (event.getEntity() instanceof ServerPlayer player) {
       LearningProfile profile = this.cache.remove(player.getUUID());
       if (profile != null) {
-        this.save(player, profile);
+        this.persist(player, profile);
       }
     }
   }
@@ -100,6 +100,14 @@ public final class LearningService {
 
   @SubscribeEvent
   public void onStopping(ServerStoppingEvent event) {
+    if (event.getServer() != null) {
+      for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+        LearningProfile profile = this.cache.get(player.getUUID());
+        if (profile != null) {
+          this.persist(player, profile);
+        }
+      }
+    }
     this.cache.clear();
   }
 
@@ -758,6 +766,10 @@ public final class LearningService {
 
   private void save(ServerPlayer player, LearningProfile profile) {
     this.cache.put(player.getUUID(), profile);
+    this.persist(player, profile);
+  }
+
+  private void persist(ServerPlayer player, LearningProfile profile) {
     CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
     persisted.putString(TAG, LearningProfileCodec.encode(profile));
     player.getPersistentData().put("PlayerPersisted", persisted);

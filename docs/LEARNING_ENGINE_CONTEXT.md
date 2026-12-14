@@ -92,7 +92,9 @@ net     -> api/core records + Forge networking
 ### 2.4 Server
 
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
-  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; sync отдаёт только назначенные
+  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
+  и реально удаляет профиль из cache (раньше `save` возвращал его обратно); onStopping
+  persist-ит онлайн-профили перед `cache.clear()`; sync отдаёт только назначенные
   `programTracks`, а SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются
   server-side; IELTS auto-import/sync пропускается при program без `en` (live: `Program: de` →
   `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
