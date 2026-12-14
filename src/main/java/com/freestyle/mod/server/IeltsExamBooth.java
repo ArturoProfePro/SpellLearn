@@ -78,8 +78,6 @@ public final class IeltsExamBooth {
           chairNbt.putBoolean("Marker", true);
           chair.load(chairNbt);
           chair.getPersistentData().putBoolean(TAG, true);
-          level.addFreshEntity(chair);
-          player.startRiding(chair, true);
         }
       }
 
@@ -96,7 +94,6 @@ public final class IeltsExamBooth {
         deskNbt.put("block_state", NbtUtils.writeBlockState(Blocks.LECTERN.defaultBlockState()));
         desk.load(deskNbt);
         desk.getPersistentData().putBoolean(TAG, true);
-        level.addFreshEntity(desk);
       }
 
       // 3. Floating Exam Hologram above the desk visible to all players
@@ -125,12 +122,24 @@ public final class IeltsExamBooth {
         signNbt.putByte("shadow", (byte) 1);
         sign.load(signNbt);
         sign.getPersistentData().putBoolean(TAG, true);
-        level.addFreshEntity(sign);
       }
 
+      // Register BEFORE addFreshEntity so EntityJoinLevelEvent does not treat them as orphans!
       ACTIVE.put(player.getUUID(), new Booth(origin, chair, desk, sign));
+
+      if (chair != null) {
+        level.addFreshEntity(chair);
+        player.startRiding(chair, true);
+      }
+      if (desk != null) {
+        level.addFreshEntity(desk);
+      }
+      if (sign != null) {
+        level.addFreshEntity(sign);
+      }
     } catch (Exception e) {
       FreestyleMod.LOGGER.warn("Failed spawning IELTS exam booth: {}", e.toString());
+      ACTIVE.remove(player.getUUID());
       discardSafe(chair);
       discardSafe(desk);
       discardSafe(sign);

@@ -19,6 +19,8 @@ import javax.sound.sampled.SourceDataLine;
 
 public final class IeltsTtsPlayer {
   private static final int PIPER_RATE = 22050;
+  private static final int KOKORO_RATE = 24000;
+  private static final String KOKORO_UK_VOICE = "bm_george";
   private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
   private volatile boolean stopped;
   private volatile Process activeProc;
@@ -70,8 +72,27 @@ public final class IeltsTtsPlayer {
     return null;
   }
 
+  public static Path resolveKokoroPython() {
+    String home = System.getProperty("user.home", "");
+    if (!home.isBlank()) {
+      Path py = Path.of(home, ".local", "share", "kokoro-tts", "venv", "bin", "python");
+      Path script = Path.of(home, ".local", "share", "kokoro-tts", "speak_raw.py");
+      Path model = Path.of(home, ".local", "share", "kokoro-tts", "kokoro-v1.0.int8.onnx");
+      Path voices = Path.of(home, ".local", "share", "kokoro-tts", "voices-v1.0.bin");
+      if (Files.isExecutable(py)
+          && Files.isRegularFile(script)
+          && Files.isRegularFile(model)
+          && Files.isRegularFile(voices)) {
+        return py;
+      }
+    }
+    return null;
+  }
+
   public boolean hasLocalTts() {
-    return resolvePiperBin() != null || Files.isExecutable(Path.of("/usr/bin/flite"));
+    return resolveKokoroPython() != null
+        || resolvePiperBin() != null
+        || Files.isExecutable(Path.of("/usr/bin/flite"));
   }
 
   public synchronized void speakEnglishAsync(String text) {
@@ -160,6 +181,17 @@ public final class IeltsTtsPlayer {
     if (text == null || text.isBlank() || this.stopped) {
       return;
     }
+    // Prefer Kokoro-82M neural UK examiner voice for English prompts/fixes
+    if (allowFliteFallback) {
+      Path kokoroPy = resolveKokoroPython();
+      if (kokoroPy != null) {
+        byte[] pcm = this.synthesizeKokoroRaw(kokoroPy, KOKORO_UK_VOICE, text);
+        if (pcm.length > 0 && !this.stopped) {
+          this.playRawPcm(pcm, KOKORO_RATE);
+          return;
+        }
+      }
+    }
     Path piper = resolvePiperBin();
     Path model = resolveVoiceModel(voiceFile);
     if (piper != null && model != null) {
@@ -171,6 +203,41 @@ public final class IeltsTtsPlayer {
     }
     if (allowFliteFallback && Files.isExecutable(Path.of("/usr/bin/flite")) && !this.stopped) {
       this.speakFlite(text);
+    }
+  }
+
+  private byte[] synthesizeKokoroRaw(Path kokoroPy, String voice, String text) {
+    String key = "kokoro:" + voice + ":" + text;
+    byte[] cached = this.cache.get(key);
+    if (cached != null) {
+      return cached;
+    }
+    Process proc = null;
+    try {
+      Path script = kokoroPy.getParent().getParent().getParent().resolve("speak_raw.py");
+      ProcessBuilder pb = new ProcessBuilder(kokoroPy.toString(), script.toString(), voice, "1.0");
+      proc = pb.start();
+      this.activeProc = proc;
+      try (OutputStream os = proc.getOutputStream()) {
+        os.write(text.getBytes(StandardCharsets.UTF_8));
+        os.flush();
+      }
+      byte[] raw = proc.getInputStream().readAllBytes();
+      proc.waitFor(14L, TimeUnit.SECONDS);
+      if (raw.length > 0) {
+        this.cache.put(key, raw);
+      }
+      return raw;
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Kokoro-82M TTS failed, falling back to Piper: {}", e.toString());
+      return new byte[0];
+    } finally {
+      if (this.activeProc == proc) {
+        this.activeProc = null;
+      }
+      if (proc != null) {
+        proc.destroyForcibly();
+      }
     }
   }
 
