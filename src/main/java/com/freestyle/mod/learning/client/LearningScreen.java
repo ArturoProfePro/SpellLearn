@@ -59,6 +59,10 @@ public final class LearningScreen extends Screen {
             .bounds(350, btnY, 76, 20)
             .build());
     this.addRenderableWidget(
+        Button.builder(Component.literal("Stats"), b -> LearningClient.requestStats())
+            .bounds(this.width - 276, this.height - 30, 76, 20)
+            .build());
+    this.addRenderableWidget(
         Button.builder(Component.literal("Mobs"), b -> LearningClient.openMobCodex())
             .bounds(this.width - 186, this.height - 30, 76, 20)
             .build());
