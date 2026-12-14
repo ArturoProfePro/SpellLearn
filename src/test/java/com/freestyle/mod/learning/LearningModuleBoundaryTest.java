@@ -50,6 +50,18 @@ class LearningModuleBoundaryTest {
   }
 
   @Test
+  void learningCodeDoesNotDependOnLegacyBattleManager() throws IOException {
+    for (String module : List.of("api", "core", "content", "server", "client", "net")) {
+      for (Path file : javaFiles(SOURCE.resolve(module))) {
+        String source = Files.readString(file, StandardCharsets.UTF_8);
+        assertFalse(
+            source.contains("import com.freestyle.mod.server.BattleManager"),
+            "legacy BattleManager leaked into " + module + ": " + file);
+      }
+    }
+  }
+
+  @Test
   void contentDependsOnlyOnApiAndLibraries() throws IOException {
     for (Path file : javaFiles(SOURCE.resolve("content"))) {
       String source = Files.readString(file, StandardCharsets.UTF_8);
