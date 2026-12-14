@@ -380,6 +380,20 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown theory node.", 0, false, ""));
       return;
     }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              stateCharges(profile, packet.track()),
+              false,
+              ""));
+      return;
+    }
     TrackState state = profile.track(packet.track());
     if (packet.completed()) {
       List<String> missing = TheoryProgress.missingPrerequisites(node, state.theoryDone);
@@ -711,6 +725,11 @@ public final class LearningService {
 
   private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {
     LearningNet.sendFeedback(player, feedback);
+  }
+
+  private static int stateCharges(LearningProfile profile, String track) {
+    TrackState state = profile.tracks.get(track);
+    return state == null ? 0 : state.charges;
   }
 
   private List<String> knownTracks() {

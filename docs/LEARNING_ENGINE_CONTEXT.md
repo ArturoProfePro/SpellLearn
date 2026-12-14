@@ -93,7 +93,8 @@ net     -> api/core records + Forge networking
 
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; sync отдаёт только назначенные
-  `programTracks`, а SetTrack/Attempt/Cast для чужого трека отклоняются server-side;
+  `programTracks`, а SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются
+  server-side;
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
 - `SpellEffects` — реализация `dash`, `haste`, `prospect`;
@@ -214,7 +215,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
-  отклоняет SetTrack/Attempt/Cast на неназначенный трек; `resolveActive` переключает active при
+  отклоняет SetTrack/Attempt/Cast/Practice/TheoryProgress на неназначенный трек; `resolveActive` переключает active при
   смене программы; назначение переживает `/learn reset` и round-trip кодека;
 - `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
 - German theory: у всех 8 нод `practiceWordId` существует в `de` паке; pinned guided word
@@ -243,6 +244,8 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` + `ieltsExampleCounts` хранятся в
   профиле; тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом;
+  live-проверено: analytics-файл создан после входа, без `/learn sync`, на tick 1200 пришло
+  `[Learning] IELTS mistakes imported: 1 word(s).`;
 - после `/learn reset` counts текущего snapshot сохраняются, поэтому старые examples не
   импортируются заново, а новые mistakes следующей сессии импортируются только как delta.
 
