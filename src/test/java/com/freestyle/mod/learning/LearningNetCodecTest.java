@@ -95,6 +95,11 @@ class LearningNetCodecTest {
     assertEquals("de", decodedTheory.track());
     assertEquals("de-artikel", decodedTheory.nodeId());
     assertEquals(true, decodedTheory.completed());
+
+    LearningNet.SetProgram program = new LearningNet.SetProgram("both");
+    FriendlyByteBuf programBuf = new FriendlyByteBuf(Unpooled.buffer());
+    program.write(programBuf);
+    assertEquals("both", LearningNet.SetProgram.read(programBuf).program());
   }
 
   @Test

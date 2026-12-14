@@ -94,6 +94,12 @@ public final class LearningNet {
         .decoder(TheoryProgress::read)
         .consumerMainThread(TheoryProgress::handle)
         .add();
+    CHANNEL
+        .messageBuilder(SetProgram.class, 11, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(SetProgram::write)
+        .decoder(SetProgram::read)
+        .consumerMainThread(SetProgram::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -355,6 +361,23 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onTheoryProgress(sender, this);
+      }
+    }
+  }
+
+  public record SetProgram(String program) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.program == null ? "" : this.program, 16);
+    }
+
+    public static SetProgram read(FriendlyByteBuf buf) {
+      return new SetProgram(buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onSetProgram(sender, this);
       }
     }
   }

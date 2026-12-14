@@ -79,7 +79,9 @@ net     -> api/core records + Forge networking
 - `LearningProfileCodec` — JSON-кодек профиля;
 - `AnswerNormalizer` — NFC/lower/trim/whitespace;
 - `WordPlanner` — ежедневный выбор слова с приоритетом ошибок;
-- `LearningRules` — инварианты зарядов/кулдауна/статистики.
+- `LearningRules` — инварианты зарядов/кулдауна/статистики;
+- `LearningProgram` — назначение программы игрока: пустой Set = оба трека (default), иначе
+  только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек).
 
 ### 2.3 Content
 
@@ -88,8 +90,9 @@ net     -> api/core records + Forge networking
 
 ### 2.4 Server
 
-- `LearningService` — login/sync/attempt/cast/set-track/theory-progress; профиль в
-  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID;
+- `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
+  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; sync отдаёт только назначенные
+  `programTracks`, а SetTrack/Attempt/Cast для чужого трека отклоняются server-side;
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
 - `SpellEffects` — реализация `dash`, `haste`, `prospect`;
@@ -100,7 +103,7 @@ net     -> api/core records + Forge networking
 Отдельный канал `freestyle:learning`, version `1`:
 
 - S2C `Sync` / `Feedback`;
-- C2S `Attempt` / `Cast` / `SetTrack` / `TheoryProgress` / `Stats` / `Reset`.
+- C2S `Attempt` / `Cast` / `SetTrack` / `SetProgram` / `TheoryProgress` / `Stats` / `Reset`.
 
 `TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`,
 `theoryDone` (ids завершённых theory-нод для quest book).
@@ -108,9 +111,9 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`, `/learn stats`,
-  `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически
-  при входе и раз в минуту;
+- `/learn en|de`, `/learn program en|de|both`, `/learn type`, `/learn theory`, `/learn sync`,
+  `/learn mobs`, `/learn stats`, `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии
+  импортируются автоматически при входе и раз в минуту;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
@@ -183,6 +186,10 @@ net     -> api/core records + Forge networking
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
+- `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
+  отклоняет SetTrack/Attempt/Cast на неназначенный трек; `resolveActive` переключает active при
+  смене программы; назначение переживает `/learn reset` и round-trip кодека;
+- `SetProgram` пакет делает round-trip через `FriendlyByteBuf`;
 - integration-тест `IeltsRefineEndToEndTest`: реальный `IeltsMistake.detectOfflineWritingMistakes` →
   `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
   `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
@@ -213,7 +220,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **186/186 passed, 0 failed** (47 suites).
+Тесты: **190/190 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -234,8 +241,10 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    Writing/Speaking сессиях с голосом/судьёй.
 2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
-3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
-4. **MobGrade integration**: `DefaultMobGrades` есть в API, но UI/каталог/сложность ещё не используют.
+3. **Program assignment per player**: `/learn program en|de|both` работает (persisted `programTracks`,
+   server-side фильтрация sync/SetTrack/Attempt/Cast, auto active switch); live-проверено.
+4. **MobGrade integration**: read-only Mob Codex использует `DefaultMobGrades` + `MobGradeCatalog`
+   (10 записей, role/threat/power); новые обёртки/encounters запрещены условием, дальше не расширять.
 5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.
 6. **Полный Gradle multi-module split** не делался; сейчас модульность через пакеты/контракты
    и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
@@ -256,7 +265,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    `pactl load-module module-null-sink sink_name=learn_sink`,
    `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
    `paplay --device=learn_sink`.
-8. **Notes/loot/cases/website/SQLite** — отложено.
+8. **Program UI**: назначение пока командой `/learn program`; отдельный экран выбора программы
+   не делался.
+9. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---
 

@@ -122,6 +122,29 @@ public final class LearningCommands {
                   LearningClient.resetProgress();
                   return 1;
                 }));
+    root.then(
+        Commands.literal("program")
+            .then(
+                Commands.literal("en")
+                    .executes(
+                        c -> {
+                          LearningClient.sendSetProgram("en");
+                          return 1;
+                        }))
+            .then(
+                Commands.literal("de")
+                    .executes(
+                        c -> {
+                          LearningClient.sendSetProgram("de");
+                          return 1;
+                        }))
+            .then(
+                Commands.literal("both")
+                    .executes(
+                        c -> {
+                          LearningClient.sendSetProgram("both");
+                          return 1;
+                        })));
     dispatcher.register(root);
   }
 }

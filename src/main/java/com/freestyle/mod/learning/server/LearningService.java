@@ -15,6 +15,7 @@ import com.freestyle.mod.learning.core.AnswerNormalizer;
 import com.freestyle.mod.learning.core.IeltsImportPolicy;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
+import com.freestyle.mod.learning.core.LearningProgram;
 import com.freestyle.mod.learning.core.LearningRules;
 import com.freestyle.mod.learning.core.LearningStats;
 import com.freestyle.mod.learning.core.TheoryProgress;
@@ -25,8 +26,11 @@ import com.freestyle.mod.learning.net.LearningNet;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -99,6 +103,34 @@ public final class LearningService {
     this.cache.clear();
   }
 
+  public void onSetProgram(ServerPlayer player, LearningNet.SetProgram packet) {
+    LearningProfile profile = this.profile(player);
+    Optional<Set<String>> parsed = LearningProgram.parse(packet.program(), this.knownTracks());
+    if (parsed.isEmpty()) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              profile.activeTrack,
+              false,
+              "",
+              "",
+              "Unknown learning program. Use en, de or both.",
+              0,
+              false,
+              ""));
+      return;
+    }
+    profile.programTracks = new HashSet<>(parsed.get());
+    profile.activeTrack =
+        LearningProgram.resolveActive(
+            profile.programTracks, profile.activeTrack, this.knownTracks());
+    this.save(player, profile);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] Program: " + LearningProgram.describe(profile.programTracks)),
+        false);
+  }
+
   public void onSetTrack(ServerPlayer player, LearningNet.SetTrack packet) {
     LearningProfile profile = this.profile(player);
     if (this.catalog.pack(packet.track()) == null) {
@@ -106,6 +138,20 @@ public final class LearningService {
           player,
           new LearningNet.Feedback(
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              0,
+              false,
+              ""));
       return;
     }
     profile.activeTrack = packet.track();
@@ -381,6 +427,20 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              0,
+              false,
+              ""));
+      return;
+    }
 
     long day = LocalDate.now().toEpochDay();
     TrackState state = profile.track(packet.track());
@@ -453,6 +513,20 @@ public final class LearningService {
           player,
           new LearningNet.Feedback(
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              0,
+              false,
+              ""));
       return;
     }
 
@@ -549,6 +623,9 @@ public final class LearningService {
     boolean activeFound = false;
 
     for (LearningPack pack : this.catalog.packs()) {
+      if (!LearningProgram.allows(profile.programTracks, pack.id())) {
+        continue;
+      }
       TrackState state = profile.track(pack.id());
       WordEntry word = WordPlanner.choose(pack, state, player.getUUID(), day);
       if (word == null) {
@@ -579,6 +656,14 @@ public final class LearningService {
 
   private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {
     LearningNet.sendFeedback(player, feedback);
+  }
+
+  private List<String> knownTracks() {
+    List<String> out = new ArrayList<>();
+    for (LearningPack pack : this.catalog.packs()) {
+      out.add(pack.id());
+    }
+    return out;
   }
 
   private LearningProfile profile(ServerPlayer player) {

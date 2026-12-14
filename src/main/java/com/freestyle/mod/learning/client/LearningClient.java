@@ -264,6 +264,10 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.SetTrack(track));
   }
 
+  public static void sendSetProgram(String program) {
+    LearningNet.toServer(new LearningNet.SetProgram(program));
+  }
+
   public static void sendSetDebug(boolean enabled) {
     LearningNet.toServer(new LearningNet.SetDebug(enabled));
   }

@@ -84,11 +84,13 @@ class LearningCoreTest {
     LearningProfile profile = new LearningProfile();
     profile.lastIeltsSessions = 9;
     profile.ieltsExampleCounts.put("abc", 2);
+    profile.programTracks.add("de");
     profile.track("en").charges = 5;
     profile.resetProgress();
     assertTrue(profile.tracks.isEmpty());
     assertEquals(0, profile.lastIeltsSessions);
     assertTrue(profile.ieltsExampleCounts.isEmpty());
+    assertTrue(profile.programTracks.contains("de"), "program assignment survives progress reset");
     assertEquals(3, profile.track("en").charges);
   }
 
@@ -98,6 +100,7 @@ class LearningCoreTest {
     profile.activeTrack = "de";
     profile.lastIeltsSessions = 7;
     profile.ieltsExampleCounts.put("fp-1", 3);
+    profile.programTracks.add("en");
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -118,6 +121,7 @@ class LearningCoreTest {
     assertEquals(1, decoded.track("de").stat("de-01").streak);
     assertTrue(decoded.track("de").theoryDone.contains("de-artikel"));
     assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
+    assertTrue(decoded.programTracks.contains("en"));
   }
 
   @Test
@@ -131,5 +135,7 @@ class LearningCoreTest {
     assertTrue(decoded.track("de").theoryDone.isEmpty());
     assertNotNull(decoded.ieltsExampleCounts);
     assertTrue(decoded.ieltsExampleCounts.isEmpty());
+    assertNotNull(decoded.programTracks);
+    assertTrue(decoded.programTracks.isEmpty());
   }
 }
