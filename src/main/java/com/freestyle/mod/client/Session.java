@@ -7,6 +7,7 @@ import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsFluencyAnalyzer;
+import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.Layer;
 import com.freestyle.mod.battle.PvpResult;
@@ -868,6 +869,15 @@ public final class Session {
           String mobName = this.plan.mobName().getString();
           String partLabel = IeltsBank.partLabel(this.plan.tier());
           String topic = this.plan.mobAlias().isEmpty() ? partLabel : this.plan.mobAlias();
+          if (mc.getSingleplayerServer() == null && mc.player != null) {
+            IeltsMistakeTracker.recordSession(
+                mc.player.getUUID().toString(),
+                mc.player.getName().getString(),
+                "speaking",
+                topic,
+                v.score(),
+                v.mistakes() == null ? List.of() : v.mistakes());
+          }
           IeltsSpeakingPacing.TimingSummary timing = this.ieltsTimingSummary();
           IeltsFluencyAnalyzer.Metrics fluency =
               IeltsFluencyAnalyzer.analyze(reviewPcm, v.transcript(), timing.totalSec());

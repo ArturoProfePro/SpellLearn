@@ -2,6 +2,7 @@ package com.freestyle.mod.audio;
 
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsMistake;
+import com.mojang.text2speech.Narrator;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -174,7 +175,16 @@ public final class IeltsTtsPlayer {
   public boolean hasLocalTts() {
     return resolveKokoroPython() != null
         || resolvePiperBin() != null
-        || Files.isExecutable(Path.of("/usr/bin/flite"));
+        || Files.isExecutable(Path.of("/usr/bin/flite"))
+        || isNarratorAvailable();
+  }
+
+  private static boolean isNarratorAvailable() {
+    try {
+      return Narrator.getNarrator().active();
+    } catch (Throwable ignored) {
+      return false;
+    }
   }
 
   public boolean isPreparing() {
@@ -278,6 +288,13 @@ public final class IeltsTtsPlayer {
     if (p != null) {
       p.destroyForcibly();
     }
+    try {
+      Narrator n = Narrator.getNarrator();
+      if (n.active()) {
+        n.clear();
+      }
+    } catch (Throwable ignored) {
+    }
     SourceDataLine line = this.activeLine;
     this.activeLine = null;
     if (line != null) {
@@ -324,6 +341,20 @@ public final class IeltsTtsPlayer {
     this.preparing = false;
     if (allowFliteFallback && Files.isExecutable(Path.of("/usr/bin/flite")) && !this.stopped) {
       this.speakFlite(text);
+      return;
+    }
+    if (!this.stopped) {
+      speakSystemNarrator(text);
+    }
+  }
+
+  private static void speakSystemNarrator(String text) {
+    try {
+      Narrator n = Narrator.getNarrator();
+      if (n.active()) {
+        n.say(text, true);
+      }
+    } catch (Throwable ignored) {
     }
   }
 

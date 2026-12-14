@@ -40,6 +40,7 @@ public final class IeltsWritingScreen extends Screen {
   private boolean awaitingVerdict;
   private boolean done;
   private boolean resultSent;
+  private boolean recordedLocally;
   private boolean showAnnotatedDiff = true;
   private Net.IeltsWritingVerdict verdict;
   private IeltsMistakeTracker.Snapshot mistakeStats;
@@ -283,6 +284,7 @@ public final class IeltsWritingScreen extends Screen {
         this.minecraft != null && this.minecraft.player != null
             ? this.minecraft.player.getName().getString()
             : "";
+    this.recordedLocally = true;
     IeltsMistakeTracker.recordSession(
         pKey,
         pName,
@@ -324,6 +326,21 @@ public final class IeltsWritingScreen extends Screen {
         this.minecraft != null && this.minecraft.player != null
             ? this.minecraft.player.getUUID().toString()
             : null;
+    if (!this.recordedLocally
+        && this.minecraft != null
+        && this.minecraft.getSingleplayerServer() == null
+        && pKey != null) {
+      this.recordedLocally = true;
+      String pName =
+          this.minecraft.player != null ? this.minecraft.player.getName().getString() : "";
+      IeltsMistakeTracker.recordSession(
+          pKey,
+          pName,
+          "writing",
+          this.prompt.task() + " " + this.prompt.questionType(),
+          v.bandScore(),
+          v.mistakes() == null ? List.of() : v.mistakes());
+    }
     this.mistakeStats = IeltsMistakeTracker.reloadAndSnapshot(pKey);
     if (this.editor != null) {
       this.savedDraft = this.editor.getValue();
