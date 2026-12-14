@@ -225,7 +225,7 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 /learn arena       # площадка: пол, свет, лектерн; требует OP
 /learn debug on    # бесплатный каст action-спеллов (без зарядов/кулдауна)
 /learn debug off
-/learn theory      # кодекс теории
+/learn theory      # кодекс теории; кнопка Practice запускает typed recall
 /learn type        # typed recall
 /learn voice       # Vosk recall
 ```
