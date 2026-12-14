@@ -115,6 +115,13 @@ public final class LearningCommands {
                   LearningClient.requestStats();
                   return 1;
                 }));
+    root.then(
+        Commands.literal("reset")
+            .executes(
+                c -> {
+                  LearningClient.resetProgress();
+                  return 1;
+                }));
     dispatcher.register(root);
   }
 }

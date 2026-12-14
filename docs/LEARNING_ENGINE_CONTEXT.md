@@ -169,7 +169,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **161/161 passed, 0 failed** (43 suites), проверено с `--rerun-tasks`.
+Тесты: **162/162 passed, 0 failed** (43 suites), проверено с `--rerun-tasks`.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

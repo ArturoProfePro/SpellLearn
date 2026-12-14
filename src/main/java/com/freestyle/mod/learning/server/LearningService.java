@@ -219,6 +219,15 @@ public final class LearningService {
         false);
   }
 
+  public void onReset(ServerPlayer player) {
+    LearningProfile profile = this.profile(player);
+    profile.resetProgress();
+    this.save(player, profile);
+    this.sync(player);
+    player.displayClientMessage(
+        Component.literal("[Learning] Learning progress reset for all tracks."), false);
+  }
+
   public void onStats(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
     LearningPack pack = this.catalog.pack(profile.activeTrack);

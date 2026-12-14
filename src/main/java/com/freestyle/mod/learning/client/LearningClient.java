@@ -268,6 +268,10 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.Stats());
   }
 
+  public static void resetProgress() {
+    LearningNet.toServer(new LearningNet.Reset());
+  }
+
   public static LearningNet.TrackView activeView() {
     return TRACKS.get(activeTrack);
   }

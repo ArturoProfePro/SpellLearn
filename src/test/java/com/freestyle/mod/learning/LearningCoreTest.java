@@ -80,6 +80,17 @@ class LearningCoreTest {
   }
 
   @Test
+  void profileResetClearsTracksAndImportMarker() {
+    LearningProfile profile = new LearningProfile();
+    profile.lastIeltsSessions = 9;
+    profile.track("en").charges = 5;
+    profile.resetProgress();
+    assertTrue(profile.tracks.isEmpty());
+    assertEquals(0, profile.lastIeltsSessions);
+    assertEquals(3, profile.track("en").charges);
+  }
+
+  @Test
   void profileCodecRoundTrips() {
     LearningProfile profile = new LearningProfile();
     profile.activeTrack = "de";

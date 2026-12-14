@@ -17,6 +17,11 @@ public final class LearningProfile {
     return this.tracks.computeIfAbsent(id, ignored -> new TrackState());
   }
 
+  public void resetProgress() {
+    this.tracks.clear();
+    this.lastIeltsSessions = 0;
+  }
+
   public void ensure() {
     if (this.activeTrack == null || this.activeTrack.isBlank()) {
       this.activeTrack = "en";
