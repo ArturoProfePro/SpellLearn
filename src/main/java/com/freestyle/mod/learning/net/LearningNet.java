@@ -76,6 +76,12 @@ public final class LearningNet {
         .decoder(SyncIelts::read)
         .consumerMainThread(SyncIelts::handle)
         .add();
+    CHANNEL
+        .messageBuilder(Stats.class, 8, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(Stats::write)
+        .decoder(Stats::read)
+        .consumerMainThread(Stats::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -270,6 +276,21 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onSyncIelts(sender);
+      }
+    }
+  }
+
+  public record Stats() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static Stats read(FriendlyByteBuf buf) {
+      return new Stats();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onStats(sender);
       }
     }
   }

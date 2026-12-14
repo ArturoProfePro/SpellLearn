@@ -108,6 +108,13 @@ public final class LearningCommands {
                   LearningClient.openMobCodex();
                   return 1;
                 }));
+    root.then(
+        Commands.literal("stats")
+            .executes(
+                c -> {
+                  LearningClient.requestStats();
+                  return 1;
+                }));
     dispatcher.register(root);
   }
 }

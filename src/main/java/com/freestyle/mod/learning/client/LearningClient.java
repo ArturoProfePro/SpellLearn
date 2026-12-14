@@ -264,6 +264,10 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.SyncIelts());
   }
 
+  public static void requestStats() {
+    LearningNet.toServer(new LearningNet.Stats());
+  }
+
   public static LearningNet.TrackView activeView() {
     return TRACKS.get(activeTrack);
   }

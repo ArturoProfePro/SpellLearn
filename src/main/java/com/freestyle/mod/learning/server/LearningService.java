@@ -13,6 +13,7 @@ import com.freestyle.mod.learning.core.IeltsImportPolicy;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.LearningRules;
+import com.freestyle.mod.learning.core.LearningStats;
 import com.freestyle.mod.learning.core.TrackState;
 import com.freestyle.mod.learning.core.WordPlanner;
 import com.freestyle.mod.learning.core.WordStat;
@@ -216,6 +217,40 @@ public final class LearningService {
     player.displayClientMessage(
         Component.literal("[Learning] IELTS mistakes imported: " + ids.size() + " word(s)."),
         false);
+  }
+
+  public void onStats(ServerPlayer player) {
+    LearningProfile profile = this.profile(player);
+    LearningPack pack = this.catalog.pack(profile.activeTrack);
+    if (pack == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              profile.activeTrack, false, "", "", "No active learning track.", 0, false, ""));
+      return;
+    }
+    long day = LocalDate.now().toEpochDay();
+    TrackState state = profile.track(profile.activeTrack);
+    WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
+    LearningStats stats = LearningStats.of(pack, state, day);
+    String message =
+        pack.id().toUpperCase(java.util.Locale.ROOT)
+            + " · "
+            + stats.compact()
+            + " · charges "
+            + state.charges
+            + (current == null ? "" : " · current: " + current.prompt());
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            profile.activeTrack,
+            true,
+            "",
+            "",
+            message,
+            state.charges,
+            false,
+            current == null ? "" : current.spell()));
   }
 
   public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {
