@@ -952,7 +952,12 @@ final class ShowHud {
 
     String rightLabel;
     int phaseColor;
-    if (prep) {
+    boolean ttsPrep = s.ieltsIsPreparingTts();
+    if (ttsPrep) {
+      String dots = ".".repeat((int) ((System.currentTimeMillis() / 350L) % 3L) + 1);
+      rightLabel = "PREPARING TTS" + dots;
+      phaseColor = 0x77E5FF;
+    } else if (prep) {
       int left = Math.max(0, (int) Math.ceil(target.prepSec() - elapsedSec));
       rightLabel = "PREPARE " + IeltsSpeakingPacing.formatSec(left);
       phaseColor = 0xFFCC44;
@@ -966,11 +971,16 @@ final class ShowHud {
     }
     g.drawString(font, rightLabel, x0 + w - pad - font.width(rightLabel), y, phaseColor, false);
 
-    // 3-zone Time-Sense Pace Bar (or hidden Blind Timer bar)
+    // 3-zone Time-Sense Pace Bar (or TTS loading / hidden Blind Timer bar)
     int barY = y + 12;
     int barW = w - 2 * pad;
     int barH = 6;
-    if (prep) {
+    if (ttsPrep) {
+      g.fill(x0 + pad, barY, x0 + pad + barW, barY + barH, 0xFF1A2538);
+      int segW = Math.max(24, barW / 4);
+      int pos = (int) ((System.currentTimeMillis() / 12L) % Math.max(1, barW - segW));
+      g.fill(x0 + pad + pos, barY, x0 + pad + pos + segW, barY + barH, 0xFF55DDFF);
+    } else if (prep) {
       double prepFrac = Math.max(0.0, Math.min(1.0, elapsedSec / Math.max(1.0, target.prepSec())));
       g.fill(x0 + pad, barY, x0 + pad + barW, barY + barH, 0xFF22222A);
       g.fill(
@@ -1003,15 +1013,19 @@ final class ShowHud {
     // Live Time-Sense Coaching Line
     int sy = barY + 10;
     String statusLine =
-        prep
-            ? "Listen to the question · Press [" + keyName + "] to start speaking immediately"
-            : (blind
-                ? "BLIND TIMER ON — trust your internal clock ("
-                    + target.rangeText()
-                    + ") & press ["
-                    + keyName
-                    + "] when done"
-                : IeltsSpeakingPacing.liveHint(target, elapsedSec, keyName));
+        ttsPrep
+            ? "Preparing Examiner Voice (Kokoro-82M UK)... Timer starts when ready · ["
+                + keyName
+                + "] Skip"
+            : (prep
+                ? "Listen to the question · Press [" + keyName + "] to start speaking immediately"
+                : (blind
+                    ? "BLIND TIMER ON — trust your internal clock ("
+                        + target.rangeText()
+                        + ") & press ["
+                        + keyName
+                        + "] when done"
+                    : IeltsSpeakingPacing.liveHint(target, elapsedSec, keyName)));
     g.drawString(font, statusLine, x0 + pad, sy, prep ? 0xFFE6EAFF : phaseColor, false);
 
     // Examiner question (always visible)

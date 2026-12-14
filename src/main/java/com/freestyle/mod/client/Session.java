@@ -117,6 +117,8 @@ public final class Session {
   private int spokenIeltsRound = -1;
   private volatile int ieltsRound;
   private volatile boolean ieltsPrep = true;
+  private volatile boolean ieltsWaitingTts;
+  private volatile long ieltsTtsWaitStartNanos;
   private volatile long ieltsPhaseStartNanos;
   private final List<Double> ieltsTurnDurations = new ArrayList<>();
   private boolean ieltsCueSweetPlayed;
@@ -623,8 +625,32 @@ public final class Session {
         this.spokenIeltsRound = r;
         String spoken = String.join(" ", this.plan.verses().get(r)).strip();
         if (!spoken.isEmpty()) {
+          this.ieltsWaitingTts = true;
+          this.ieltsTtsWaitStartNanos = now;
           this.questionTts.speakEnglishAsync(spoken);
         }
+        // Pre-synthesize upcoming rounds in the background so Turn 2+ starts instantly (0ms)
+        if (r == 0 && this.plan.verses().size() > 1) {
+          List<String> upcoming = new ArrayList<>();
+          for (int i = 1; i < this.plan.verses().size(); i++) {
+            String nextLine = String.join(" ", this.plan.verses().get(i)).strip();
+            if (!nextLine.isEmpty()) {
+              upcoming.add(nextLine);
+            }
+          }
+          this.questionTts.prefetchEnglishAsync(upcoming);
+        }
+      }
+      if (this.ieltsWaitingTts) {
+        double waitSec = Math.max(0.0, (now - this.ieltsTtsWaitStartNanos) / 1.0E9);
+        if (this.questionTts.isPreparing() && waitSec < 10.0) {
+          // Hold PREPARE countdown until TTS finishes synthesizing and begins speaking
+          this.ieltsPhaseStartNanos = now;
+          return;
+        }
+        this.ieltsWaitingTts = false;
+        this.ieltsPhaseStartNanos = now;
+        return;
       }
       if (elapsed >= target.prepSec()) {
         this.startIeltsSpeakPhase(now);
@@ -647,6 +673,7 @@ public final class Session {
 
   private void startIeltsSpeakPhase(long now) {
     this.questionTts.stop();
+    this.ieltsWaitingTts = false;
     this.ieltsPrep = false;
     this.ieltsPhaseStartNanos = now;
     this.ieltsCueSweetPlayed = false;
@@ -707,6 +734,10 @@ public final class Session {
 
   boolean ieltsInPrep() {
     return this.ieltsPrep;
+  }
+
+  boolean ieltsIsPreparingTts() {
+    return this.ieltsPrep && this.ieltsWaitingTts;
   }
 
   double ieltsPhaseElapsedSec() {

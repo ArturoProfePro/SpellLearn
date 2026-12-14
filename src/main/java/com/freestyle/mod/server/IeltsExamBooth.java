@@ -3,29 +3,36 @@ package com.freestyle.mod.server;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsBank;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 
 /**
- * Spawns a temporary visual IELTS Exam Desk booth in the world for other players in multiplayer
- * (and third-person view): the examinee sits on an invisible marker chair facing the mob examiner
- * across a wooden lectern desk with a floating exam status hologram. Uses pure display/marker
- * entities so no world blocks are ever modified, and auto-cleans up on exam end or restart.
+ * Spawns a detailed 3D IELTS Examination Desk scene (desk surface, legs, desk mat, exam paper, desk
+ * lamp, examiner mini-lectern, candidate wooden chair + seating marker, and floating status
+ * hologram) with a brief seating cutscene. Uses pure Display/Marker entities so no world blocks are
+ * ever modified, and registers all entities BEFORE addFreshEntity so they never get orphaned.
  */
 public final class IeltsExamBooth {
   public static final String TAG = "freestyle_exam_booth";
@@ -59,15 +66,19 @@ public final class IeltsExamBooth {
     float yaw = (float) (Math.toDegrees(Math.atan2(nz, nx)) - 90.0);
 
     ArmorStand chair = null;
-    Display.BlockDisplay desk = null;
-    Display.TextDisplay sign = null;
+    List<Entity> visuals = new ArrayList<>();
 
     try {
-      // 1. Invisible marker chair so other players see the examinee seated at the desk
+      // Cutscene framing: smoothly face the exam desk & examiner
+      if (!player.hasDisconnected()) {
+        player.connection.teleport(origin.x, origin.y, origin.z, yaw, 7.0F);
+      }
+
+      // 1. Invisible Marker ArmorStand seated precisely on the candidate's wooden chair
       if (!player.isPassenger() && !player.getAbilities().flying && player.onGround()) {
         chair = EntityType.ARMOR_STAND.create(level);
         if (chair != null) {
-          chair.setPos(origin.x, origin.y - 0.15, origin.z);
+          chair.setPos(origin.x, origin.y - 0.12, origin.z);
           chair.setYRot(yaw);
           chair.setInvisible(true);
           chair.setInvulnerable(true);
@@ -81,29 +92,196 @@ public final class IeltsExamBooth {
         }
       }
 
-      // 2. Wooden Lectern desk Display entity placed ~1.1 blocks in front of the player
-      double deskX = origin.x + nx * 1.1;
-      double deskZ = origin.z + nz * 1.1;
-      desk = EntityType.BLOCK_DISPLAY.create(level);
-      if (desk != null) {
-        desk.setPos(deskX - 0.5, origin.y, deskZ - 0.5);
-        desk.setInvulnerable(true);
-        desk.setNoGravity(true);
-        CompoundTag deskNbt = new CompoundTag();
-        desk.saveWithoutId(deskNbt);
-        deskNbt.put("block_state", NbtUtils.writeBlockState(Blocks.LECTERN.defaultBlockState()));
-        desk.load(deskNbt);
-        desk.getPersistentData().putBoolean(TAG, true);
-      }
+      // 2. Candidate's Wooden Chair (seat + backrest + side legs) behind/under the player
+      addPart(
+          visuals,
+          level,
+          origin.x,
+          origin.y,
+          origin.z,
+          yaw,
+          Blocks.SPRUCE_PLANKS.defaultBlockState(),
+          -0.31F,
+          0.36F,
+          -0.30F,
+          0.62F,
+          0.08F,
+          0.56F);
+      addPart(
+          visuals,
+          level,
+          origin.x,
+          origin.y,
+          origin.z,
+          yaw,
+          Blocks.SPRUCE_PLANKS.defaultBlockState(),
+          -0.31F,
+          0.44F,
+          -0.32F,
+          0.62F,
+          0.68F,
+          0.08F);
+      addPart(
+          visuals,
+          level,
+          origin.x,
+          origin.y,
+          origin.z,
+          yaw,
+          Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),
+          -0.29F,
+          0.0F,
+          -0.28F,
+          0.08F,
+          0.38F,
+          0.52F);
+      addPart(
+          visuals,
+          level,
+          origin.x,
+          origin.y,
+          origin.z,
+          yaw,
+          Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),
+          0.21F,
+          0.0F,
+          -0.28F,
+          0.08F,
+          0.38F,
+          0.52F);
 
-      // 3. Floating Exam Hologram above the desk visible to all players
-      sign = EntityType.TEXT_DISPLAY.create(level);
+      // 3. 3D Examination Desk (~1.05 blocks in front of candidate)
+      double deskX = origin.x + nx * 1.05;
+      double deskZ = origin.z + nz * 1.05;
+
+      // Tabletop (wide dark oak desk)
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.DARK_OAK_PLANKS.defaultBlockState(),
+          -0.92F,
+          0.72F,
+          -0.44F,
+          1.84F,
+          0.10F,
+          0.88F);
+      // Left & right solid desk legs
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),
+          -0.84F,
+          0.0F,
+          -0.36F,
+          0.12F,
+          0.72F,
+          0.72F);
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(),
+          0.72F,
+          0.0F,
+          -0.36F,
+          0.12F,
+          0.72F,
+          0.72F);
+      // Front modesty panel (faces examiner)
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.SPRUCE_PLANKS.defaultBlockState(),
+          -0.76F,
+          0.18F,
+          0.26F,
+          1.52F,
+          0.54F,
+          0.07F);
+      // Green exam desk mat
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.GREEN_CARPET.defaultBlockState(),
+          -0.55F,
+          0.82F,
+          -0.28F,
+          1.10F,
+          0.03F,
+          0.56F);
+      // White exam sheet right in front of candidate
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.WHITE_CARPET.defaultBlockState(),
+          -0.22F,
+          0.85F,
+          -0.20F,
+          0.44F,
+          0.02F,
+          0.32F);
+      // Warm desk lantern on left corner
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.LANTERN.defaultBlockState(),
+          -0.80F,
+          0.82F,
+          0.04F,
+          0.42F,
+          0.42F,
+          0.42F);
+      // Examiner mini-lectern / book stand on right corner
+      addPart(
+          visuals,
+          level,
+          deskX,
+          origin.y,
+          deskZ,
+          yaw,
+          Blocks.LECTERN.defaultBlockState(),
+          0.38F,
+          0.82F,
+          -0.02F,
+          0.44F,
+          0.44F,
+          0.44F);
+
+      // 4. Floating Exam Hologram above the desk visible to all players
+      Display.TextDisplay sign = EntityType.TEXT_DISPLAY.create(level);
       if (sign != null) {
-        sign.setPos(deskX, origin.y + 2.25, deskZ);
+        sign.setPos(deskX, origin.y + 2.15, deskZ);
         sign.setInvulnerable(true);
         sign.setNoGravity(true);
         Component text =
-            Component.literal("IELTS EXAM · " + skillLabel.toUpperCase())
+            Component.literal("IELTS EXAM DESK · " + skillLabel.toUpperCase())
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                 .append(Component.literal("\n"))
                 .append(
@@ -122,28 +300,89 @@ public final class IeltsExamBooth {
         signNbt.putByte("shadow", (byte) 1);
         sign.load(signNbt);
         sign.getPersistentData().putBoolean(TAG, true);
+        visuals.add(sign);
       }
 
-      // Register BEFORE addFreshEntity so EntityJoinLevelEvent does not treat them as orphans!
-      ACTIVE.put(player.getUUID(), new Booth(origin, chair, desk, sign));
+      // Register BEFORE addFreshEntity so EntityJoinLevelEvent never treats them as orphans!
+      ACTIVE.put(player.getUUID(), new Booth(origin, chair, List.copyOf(visuals)));
 
       if (chair != null) {
         level.addFreshEntity(chair);
         player.startRiding(chair, true);
       }
-      if (desk != null) {
-        level.addFreshEntity(desk);
+      for (Entity part : visuals) {
+        level.addFreshEntity(part);
       }
-      if (sign != null) {
-        level.addFreshEntity(sign);
-      }
+
+      // Cutscene feedback: book page sound + subtle golden particles + status message
+      level.playSound(
+          null,
+          deskX,
+          origin.y + 1.0,
+          deskZ,
+          SoundEvents.BOOK_PAGE_TURN,
+          SoundSource.PLAYERS,
+          0.85F,
+          1.0F);
+      level.sendParticles(
+          ParticleTypes.ENCHANT, deskX, origin.y + 1.15, deskZ, 18, 0.55, 0.25, 0.55, 0.05);
+      player.displayClientMessage(
+          Component.literal("[IELTS] Seated at Exam Desk · Preparing Examiner...")
+              .withStyle(ChatFormatting.GOLD),
+          true);
     } catch (Exception e) {
       FreestyleMod.LOGGER.warn("Failed spawning IELTS exam booth: {}", e.toString());
       ACTIVE.remove(player.getUUID());
       discardSafe(chair);
-      discardSafe(desk);
-      discardSafe(sign);
+      for (Entity part : visuals) {
+        discardSafe(part);
+      }
     }
+  }
+
+  private static void addPart(
+      List<Entity> out,
+      ServerLevel level,
+      double x,
+      double y,
+      double z,
+      float yaw,
+      BlockState state,
+      float tx,
+      float ty,
+      float tz,
+      float sx,
+      float sy,
+      float sz) {
+    Display.BlockDisplay d = EntityType.BLOCK_DISPLAY.create(level);
+    if (d == null) {
+      return;
+    }
+    d.setPos(x, y, z);
+    d.setYRot(yaw);
+    d.setInvulnerable(true);
+    d.setNoGravity(true);
+    CompoundTag nbt = new CompoundTag();
+    d.saveWithoutId(nbt);
+    nbt.put("block_state", NbtUtils.writeBlockState(state));
+    CompoundTag tr = new CompoundTag();
+    tr.put("translation", floatList(tx, ty, tz));
+    tr.put("scale", floatList(sx, sy, sz));
+    tr.put("left_rotation", floatList(0.0F, 0.0F, 0.0F, 1.0F));
+    tr.put("right_rotation", floatList(0.0F, 0.0F, 0.0F, 1.0F));
+    nbt.put("transformation", tr);
+    nbt.put("Rotation", floatList(yaw, 0.0F));
+    d.load(nbt);
+    d.getPersistentData().putBoolean(TAG, true);
+    out.add(d);
+  }
+
+  private static ListTag floatList(float... vals) {
+    ListTag list = new ListTag();
+    for (float v : vals) {
+      list.add(FloatTag.valueOf(v));
+    }
+    return list;
   }
 
   public static void clear(ServerPlayer player) {
@@ -162,8 +401,9 @@ public final class IeltsExamBooth {
       }
     }
     discardSafe(booth.chair);
-    discardSafe(booth.desk);
-    discardSafe(booth.sign);
+    for (Entity e : booth.visuals) {
+      discardSafe(e);
+    }
   }
 
   public static void clearById(UUID playerId) {
@@ -173,8 +413,9 @@ public final class IeltsExamBooth {
     Booth booth = ACTIVE.remove(playerId);
     if (booth != null) {
       discardSafe(booth.chair);
-      discardSafe(booth.desk);
-      discardSafe(booth.sign);
+      for (Entity e : booth.visuals) {
+        discardSafe(e);
+      }
     }
   }
 
@@ -202,10 +443,17 @@ public final class IeltsExamBooth {
     }
   }
 
-  private record Booth(
-      Vec3 origin, ArmorStand chair, Display.BlockDisplay desk, Display.TextDisplay sign) {
+  private record Booth(Vec3 origin, ArmorStand chair, List<Entity> visuals) {
     boolean contains(Entity e) {
-      return e == this.chair || e == this.desk || e == this.sign;
+      if (e == this.chair) {
+        return true;
+      }
+      for (Entity v : this.visuals) {
+        if (v == e) {
+          return true;
+        }
+      }
+      return false;
     }
   }
 }

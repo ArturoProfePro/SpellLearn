@@ -25,11 +25,12 @@ public final class IeltsTtsPlayer {
   private static final int KOKORO_RATE = 24000;
   private static final String KOKORO_UK_VOICE = "bm_george";
   private static final Object KOKORO_LOCK = new Object();
+  private static final Map<String, byte[]> GLOBAL_CACHE = new ConcurrentHashMap<>();
   private static Process kokoroProc;
   private static OutputStream kokoroIn;
   private static DataInputStream kokoroOut;
-  private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
   private volatile boolean stopped;
+  private volatile boolean preparing;
   private volatile Process activeProc;
   private volatile SourceDataLine activeLine;
   private volatile Thread activeThread;
@@ -176,18 +177,52 @@ public final class IeltsTtsPlayer {
         || Files.isExecutable(Path.of("/usr/bin/flite"));
   }
 
+  public boolean isPreparing() {
+    return this.preparing && !this.stopped;
+  }
+
+  /** Pre-synthesizes upcoming IELTS Speaking rounds in the background so Turn 2+ starts in 0ms. */
+  public void prefetchEnglishAsync(java.util.List<String> texts) {
+    if (texts == null || texts.isEmpty()) {
+      return;
+    }
+    Path kokoroPy = resolveKokoroPython();
+    if (kokoroPy == null) {
+      return;
+    }
+    Thread t =
+        new Thread(
+            () -> {
+              for (String raw : texts) {
+                if (raw == null || raw.isBlank()) {
+                  continue;
+                }
+                String clean = raw.replaceAll("\\s+", " ").strip();
+                this.synthesizeKokoroRaw(kokoroPy, KOKORO_UK_VOICE, clean, true);
+              }
+            },
+            "IELTS-Kokoro-Prefetch");
+    t.setDaemon(true);
+    t.start();
+  }
+
   public synchronized void speakEnglishAsync(String text) {
     this.stop();
     if (text == null || text.isBlank()) {
       return;
     }
     this.stopped = false;
+    this.preparing = true;
     String clean = text.replaceAll("\\s+", " ").strip();
     Thread t =
         new Thread(
             () -> {
-              if (!this.stopped) {
-                this.speakText(clean, "en_GB-alan-medium.onnx", true);
+              try {
+                if (!this.stopped) {
+                  this.speakText(clean, "en_GB-alan-medium.onnx", true);
+                }
+              } finally {
+                this.preparing = false;
               }
             },
             "IELTS-Examiner-TTS");
@@ -237,6 +272,7 @@ public final class IeltsTtsPlayer {
 
   public synchronized void stop() {
     this.stopped = true;
+    this.preparing = false;
     Process p = this.activeProc;
     this.activeProc = null;
     if (p != null) {
@@ -260,14 +296,16 @@ public final class IeltsTtsPlayer {
 
   private void speakText(String text, String voiceFile, boolean allowFliteFallback) {
     if (text == null || text.isBlank() || this.stopped) {
+      this.preparing = false;
       return;
     }
     // Prefer Kokoro-82M neural UK examiner voice for English prompts/fixes
     if (allowFliteFallback) {
       Path kokoroPy = resolveKokoroPython();
       if (kokoroPy != null) {
-        byte[] pcm = this.synthesizeKokoroRaw(kokoroPy, KOKORO_UK_VOICE, text);
+        byte[] pcm = this.synthesizeKokoroRaw(kokoroPy, KOKORO_UK_VOICE, text, false);
         if (pcm.length > 0 && !this.stopped) {
+          this.preparing = false;
           this.playRawPcm(pcm, KOKORO_RATE);
           return;
         }
@@ -278,25 +316,31 @@ public final class IeltsTtsPlayer {
     if (piper != null && model != null) {
       byte[] pcm = this.synthesizePiperRaw(piper, model, text);
       if (pcm.length > 0 && !this.stopped) {
+        this.preparing = false;
         this.playRawPcm(pcm, PIPER_RATE);
         return;
       }
     }
+    this.preparing = false;
     if (allowFliteFallback && Files.isExecutable(Path.of("/usr/bin/flite")) && !this.stopped) {
       this.speakFlite(text);
     }
   }
 
-  private byte[] synthesizeKokoroRaw(Path kokoroPy, String voice, String text) {
+  private byte[] synthesizeKokoroRaw(Path kokoroPy, String voice, String text, boolean isPrefetch) {
     String clean = text.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').strip();
     String key = "kokoro:" + voice + ":" + clean;
-    byte[] cached = this.cache.get(key);
+    byte[] cached = GLOBAL_CACHE.get(key);
     if (cached != null) {
       return cached;
     }
     synchronized (KOKORO_LOCK) {
-      if (this.stopped) {
+      if (!isPrefetch && this.stopped) {
         return new byte[0];
+      }
+      byte[] recheck = GLOBAL_CACHE.get(key);
+      if (recheck != null) {
+        return recheck;
       }
       if (!ensureKokoroDaemon(kokoroPy)) {
         return new byte[0];
@@ -311,7 +355,10 @@ public final class IeltsTtsPlayer {
         }
         byte[] raw = new byte[len];
         kokoroOut.readFully(raw);
-        this.cache.put(key, raw);
+        if (GLOBAL_CACHE.size() > 80) {
+          GLOBAL_CACHE.clear();
+        }
+        GLOBAL_CACHE.put(key, raw);
         return raw;
       } catch (Exception e) {
         FreestyleMod.LOGGER.warn("Kokoro-82M daemon error, resetting: {}", e.toString());
@@ -323,7 +370,7 @@ public final class IeltsTtsPlayer {
 
   private byte[] synthesizePiperRaw(Path piperBin, Path modelPath, String text) {
     String key = modelPath.getFileName() + ":" + text;
-    byte[] cached = this.cache.get(key);
+    byte[] cached = GLOBAL_CACHE.get(key);
     if (cached != null) {
       return cached;
     }
@@ -340,7 +387,7 @@ public final class IeltsTtsPlayer {
       byte[] raw = proc.getInputStream().readAllBytes();
       proc.waitFor(8L, TimeUnit.SECONDS);
       if (raw.length > 0) {
-        this.cache.put(key, raw);
+        GLOBAL_CACHE.put(key, raw);
       }
       return raw;
     } catch (Exception e) {
