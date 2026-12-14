@@ -7,6 +7,7 @@ import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsOfflineBank;
 import com.freestyle.mod.battle.IeltsStuckState;
 import com.freestyle.mod.battle.IeltsTask1Chart;
+import com.freestyle.mod.battle.IeltsWritingPacing;
 import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
 import java.util.List;
@@ -226,24 +227,22 @@ public final class IeltsWritingScreen extends Screen {
     return this.prompt != null && "task1".equalsIgnoreCase(this.prompt.task().strip());
   }
 
+  private IeltsWritingPacing.Rule pacingRule() {
+    return IeltsWritingPacing.forExam(this.tier, this.isTask1(), this.sprintMode);
+  }
+
   private int wordGoal() {
-    if (this.isTask1()) {
-      return this.sprintMode ? 75 : 150;
-    }
-    return this.sprintMode ? 100 : 250;
+    return this.pacingRule().minWords();
   }
 
   private String modeLabel() {
-    if (this.isTask1()) {
-      return this.sprintMode ? "T1 Sprint (>=75w)" : "T1 Full (>=150w)";
-    }
-    return this.sprintMode ? "T2 Sprint (>=100w)" : "T2 Full (>=250w)";
+    return this.pacingRule().modeLabel();
   }
 
   private void submitEssay() {
     String essay = this.editor.getValue().strip();
     int wc = IeltsGrader.countWords(essay);
-    if (wc < 15) {
+    if (wc < this.pacingRule().submitMinWords()) {
       return;
     }
     this.savedDraft = essay;
@@ -558,6 +557,14 @@ public final class IeltsWritingScreen extends Screen {
     for (FormattedCharSequence line : this.font.split(Component.literal(topicHdr), textW)) {
       if (y >= top - 12 && y <= scrollBot + 4) {
         g.drawString(this.font, line, x, y, 0xFF66E3FF, false);
+      }
+      y += 10;
+    }
+    IeltsWritingPacing.Rule rule = this.pacingRule();
+    for (FormattedCharSequence line :
+        this.font.split(Component.literal("Goal: " + rule.instruction()), textW)) {
+      if (y >= top - 12 && y <= scrollBot + 4) {
+        g.drawString(this.font, line, x, y, 0xFFFFD86B, false);
       }
       y += 10;
     }

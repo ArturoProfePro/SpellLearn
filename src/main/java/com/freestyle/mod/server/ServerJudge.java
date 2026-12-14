@@ -139,8 +139,14 @@ public final class ServerJudge {
       }
     } else if (action.equals("plan")) {
       BattleManager.showDailyPlan(p);
-    } else if (action.equals("mistakes")) {
-      BattleManager.showMistakeStats(p);
+    } else if (action.equals("mistakes") || action.startsWith("mistakes ")) {
+      String target = action.length() > 8 ? action.substring(8).strip() : "";
+      BattleManager.showMistakeStats(p, target);
+    } else if (action.equals("history") || action.startsWith("history ")) {
+      String target = action.length() > 7 ? action.substring(7).strip() : "";
+      BattleManager.showExamHistory(p, target);
+    } else if (action.equals("monitor")) {
+      BattleManager.showMultiplayerMonitor(p);
     } else if (action.equals("reset") || action.equals("unstick")) {
       BattleManager.resetPlayer(p);
     } else if (action.startsWith("ielts")) {

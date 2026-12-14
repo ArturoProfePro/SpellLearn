@@ -2,6 +2,7 @@ package com.freestyle.mod.client;
 
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.audio.BeatPlayer;
+import com.freestyle.mod.audio.IeltsTtsPlayer;
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.BeatInfo;
 import com.freestyle.mod.battle.IeltsBank;
@@ -110,6 +111,8 @@ public final class Session {
   public String rivalTranscript = "";
   private byte[] lastSentPcm;
   boolean awaitingReview;
+  private final IeltsTtsPlayer questionTts = new IeltsTtsPlayer();
+  private int spokenIeltsRound = -1;
 
   private Session(
       Session.Mode mode,
@@ -548,6 +551,9 @@ public final class Session {
       stopCurrent(false);
     } else if (this.phase == Session.Phase.PLAY) {
       this.logTurn(beatPos);
+      if (IeltsBank.isIelts(this.plan)) {
+        this.tickIeltsQuestionTts(beatPos);
+      }
       if (!this.ai) {
         if (this.sim >= 0.0) {
           this.simulate(beatPos);
@@ -581,6 +587,27 @@ public final class Session {
           ClientBattle.report(this.plan.id(), this.finalAccuracy, this.mobAccuracy);
         }
       }
+    }
+  }
+
+  private void tickIeltsQuestionTts(double beatPos) {
+    int bpl = this.beat.beatsPerLine();
+    int totalRounds = Math.max(1, this.plan.rounds());
+    int r = 0;
+    for (int i = 0; i < totalRounds; i++) {
+      if (beatPos >= this.plan.roundStart(i, bpl)) {
+        r = i;
+      }
+    }
+    boolean prep = beatPos < this.plan.playerStart(r, bpl);
+    if (prep && r != this.spokenIeltsRound && r < this.plan.verses().size()) {
+      this.spokenIeltsRound = r;
+      String spoken = String.join(" ", this.plan.verses().get(r)).strip();
+      if (!spoken.isEmpty()) {
+        this.questionTts.speakEnglishAsync(spoken);
+      }
+    } else if (!prep) {
+      this.questionTts.stop();
     }
   }
 
@@ -1256,6 +1283,7 @@ public final class Session {
 
   private void close() {
     this.alive = false;
+    this.questionTts.stop();
     if (this.micThread != null) {
       try {
         this.micThread.join(1500L);

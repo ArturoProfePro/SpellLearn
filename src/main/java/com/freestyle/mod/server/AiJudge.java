@@ -6,6 +6,7 @@ import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.IeltsBank;
 import com.freestyle.mod.battle.IeltsGrader;
 import com.freestyle.mod.battle.IeltsMistake;
+import com.freestyle.mod.battle.IeltsWritingPacing;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.battle.Verses;
 import com.google.gson.JsonArray;
@@ -1408,26 +1409,10 @@ public final class AiJudge {
     String targetBand = IeltsBank.formatBand(targetScore);
     boolean isTask1 =
         taskType != null && taskType.strip().toLowerCase(Locale.ROOT).startsWith("task1");
-    String practiceLabel =
-        isTask1
-            ? (sprintMode
-                ? "Task 1 Overview + Key Trend Sprint (>=75 words ok)"
-                : "Full Academic Task 1 Report (>=150 words)")
-            : (sprintMode
-                ? "Timed Intro + 1 Body Sprint (>=100 words ok)"
-                : "Full Task 2 Essay (>=250 words)");
-    String lengthRule =
-        isTask1
-            ? (sprintMode
-                ? "Do NOT penalize short word count if >=75 words.\n"
-                : "Under 140 words must penalize TA.\n")
-            : (sprintMode
-                ? "Do NOT penalize short word count if >=100 words.\n"
-                : "Under 230 words must penalize TR.\n");
-    String taCriterion =
-        isTask1
-            ? "1. TA (Task Achievement): clear Overview + accurate numbers/steps from DATA + comparisons ('while/whereas/surpassing'); flag 'firstly/secondly/moreover' in Task 1. "
-            : "1. TR (Task Response): covers both views + clear opinion. ";
+    IeltsWritingPacing.Rule rule = IeltsWritingPacing.forExam(tier, isTask1, sprintMode);
+    String practiceLabel = rule.aiPracticeLabel();
+    String lengthRule = rule.aiLengthRule();
+    String taCriterion = rule.aiTaskFocus();
     StringBuilder sb = new StringBuilder();
     sb.append("You are a strict official IELTS Writing Examiner.\n")
         .append("Task Type: ")

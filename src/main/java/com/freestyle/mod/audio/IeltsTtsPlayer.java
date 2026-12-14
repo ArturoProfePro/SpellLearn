@@ -74,6 +74,26 @@ public final class IeltsTtsPlayer {
     return resolvePiperBin() != null || Files.isExecutable(Path.of("/usr/bin/flite"));
   }
 
+  public synchronized void speakEnglishAsync(String text) {
+    this.stop();
+    if (text == null || text.isBlank()) {
+      return;
+    }
+    this.stopped = false;
+    String clean = text.replaceAll("\\s+", " ").strip();
+    Thread t =
+        new Thread(
+            () -> {
+              if (!this.stopped) {
+                this.speakText(clean, "en_GB-alan-medium.onnx", true);
+              }
+            },
+            "IELTS-Examiner-TTS");
+    t.setDaemon(true);
+    this.activeThread = t;
+    t.start();
+  }
+
   public synchronized void speakCorrectionAsync(IeltsMistake mistake, Runnable onDone) {
     this.stop();
     if (mistake == null) {

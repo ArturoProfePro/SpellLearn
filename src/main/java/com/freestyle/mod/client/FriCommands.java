@@ -56,7 +56,20 @@ public final class FriCommands {
     root.then(Commands.literal("listening").executes(c -> words("ielts listening")));
     root.then(Commands.literal("writing").executes(c -> words("ielts writing")));
     root.then(Commands.literal("plan").executes(c -> words("plan")));
-    root.then(Commands.literal("mistakes").executes(c -> words("mistakes")));
+    root.then(
+        Commands.literal("mistakes")
+            .executes(c -> words("mistakes"))
+            .then(
+                Commands.argument("player", StringArgumentType.word())
+                    .executes(
+                        c -> words("mistakes " + StringArgumentType.getString(c, "player")))));
+    root.then(
+        Commands.literal("history")
+            .executes(c -> words("history"))
+            .then(
+                Commands.argument("player", StringArgumentType.word())
+                    .executes(c -> words("history " + StringArgumentType.getString(c, "player")))));
+    root.then(Commands.literal("monitor").executes(c -> words("monitor")));
     root.then(Commands.literal("reset").executes(c -> resetAll()));
     root.then(Commands.literal("api").executes(c -> api()));
     root.then(

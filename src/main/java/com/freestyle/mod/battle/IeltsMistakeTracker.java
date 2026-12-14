@@ -11,6 +11,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -53,7 +54,17 @@ public final class IeltsMistakeTracker {
 
   public static synchronized IeltsMistakeTracker.Snapshot recordSession(
       String skill, String topic, int bandScore, List<IeltsMistake> mistakes) {
-    State state = loadState();
+    return recordSession(null, "", skill, topic, bandScore, mistakes);
+  }
+
+  public static synchronized IeltsMistakeTracker.Snapshot recordSession(
+      String playerKey,
+      String playerName,
+      String skill,
+      String topic,
+      int bandScore,
+      List<IeltsMistake> mistakes) {
+    State state = loadState(playerKey);
     String nowStamp =
         LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     String todayIso = LocalDate.now().toString();
@@ -119,12 +130,116 @@ public final class IeltsMistakeTracker {
       state.sessions.remove(state.sessions.size() - 1);
     }
 
-    saveState(state);
+    saveState(playerKey, playerName, state);
     return toSnapshot(state);
   }
 
   public static synchronized IeltsMistakeTracker.Snapshot reloadAndSnapshot() {
-    return toSnapshot(loadState());
+    return reloadAndSnapshot(null);
+  }
+
+  public static synchronized IeltsMistakeTracker.Snapshot reloadAndSnapshot(String playerKey) {
+    return toSnapshot(loadState(playerKey));
+  }
+
+  public static synchronized void recordExamHistory(
+      String playerKey,
+      String playerName,
+      String skill,
+      String topic,
+      int bandScore,
+      int targetScore,
+      boolean passed,
+      String mobName) {
+    try {
+      Path file = historyFile(playerKey);
+      Files.createDirectories(file.getParent());
+      JsonObject row = new JsonObject();
+      row.addProperty(
+          "timestamp",
+          LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+      row.addProperty("player", playerName == null ? "" : playerName);
+      row.addProperty("skill", skill == null ? "" : skill);
+      row.addProperty("topic", topic == null ? "" : topic);
+      row.addProperty("band", bandScore);
+      row.addProperty("target", targetScore);
+      row.addProperty("passed", passed);
+      row.addProperty("mob", mobName == null ? "" : mobName);
+      Files.writeString(
+          file,
+          row + "\n",
+          StandardCharsets.UTF_8,
+          StandardOpenOption.CREATE,
+          StandardOpenOption.APPEND);
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Failed recording IELTS exam history: {}", e.toString());
+    }
+  }
+
+  public static synchronized List<ExamHistoryEntry> recentHistory(String playerKey, int limit) {
+    Path file = historyFile(playerKey);
+    if (!Files.isRegularFile(file)) {
+      return List.of();
+    }
+    List<ExamHistoryEntry> out = new ArrayList<>();
+    try {
+      List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+      int cap = Math.max(1, limit);
+      for (int i = lines.size() - 1; i >= 0 && out.size() < cap; i--) {
+        String raw = lines.get(i).strip();
+        if (raw.isEmpty()) {
+          continue;
+        }
+        try {
+          JsonObject o = JsonParser.parseString(raw).getAsJsonObject();
+          out.add(
+              new ExamHistoryEntry(
+                  str(o, "timestamp"),
+                  str(o, "player"),
+                  str(o, "skill"),
+                  str(o, "topic"),
+                  num(o, "band", 0),
+                  num(o, "target", 60),
+                  o.has("passed") && o.get("passed").getAsBoolean(),
+                  str(o, "mob")));
+        } catch (Exception ignored) {
+        }
+      }
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Failed reading IELTS exam history: {}", e.toString());
+    }
+    return List.copyOf(out);
+  }
+
+  private static String safeKey(String playerKey) {
+    if (playerKey == null || playerKey.isBlank()) {
+      return "";
+    }
+    return playerKey.strip().replaceAll("[^a-zA-Z0-9._-]", "_");
+  }
+
+  private static Path jsonFile(String playerKey) {
+    String key = safeKey(playerKey);
+    if (key.isEmpty()) {
+      return analyticsDir().resolve(JSON_FILE);
+    }
+    return analyticsDir().resolve("players").resolve(key + ".json");
+  }
+
+  private static Path summaryFile(String playerKey) {
+    String key = safeKey(playerKey);
+    if (key.isEmpty()) {
+      return analyticsDir().resolve(SUMMARY_FILE);
+    }
+    return analyticsDir().resolve("players").resolve(key + "_summary.md");
+  }
+
+  private static Path historyFile(String playerKey) {
+    String key = safeKey(playerKey);
+    if (key.isEmpty()) {
+      return analyticsDir().resolve("history.jsonl");
+    }
+    return analyticsDir().resolve("players").resolve(key + "_history.jsonl");
   }
 
   private static Snapshot toSnapshot(State state) {
@@ -191,9 +306,9 @@ public final class IeltsMistakeTracker {
     };
   }
 
-  private static State loadState() {
+  private static State loadState(String playerKey) {
     State st = new State();
-    Path file = analyticsDir().resolve(JSON_FILE);
+    Path file = jsonFile(playerKey);
     if (!Files.isRegularFile(file)) {
       return st;
     }
@@ -262,10 +377,10 @@ public final class IeltsMistakeTracker {
     return st;
   }
 
-  private static void saveState(State st) {
+  private static void saveState(String playerKey, String playerName, State st) {
     try {
-      Path dir = analyticsDir();
-      Files.createDirectories(dir);
+      Path jFile = jsonFile(playerKey);
+      Files.createDirectories(jFile.getParent());
 
       JsonObject root = new JsonObject();
       root.addProperty("totalSessions", st.totalSessions);
@@ -311,11 +426,15 @@ public final class IeltsMistakeTracker {
         sessArr.add(so);
       }
       root.add("sessions", sessArr);
-      Files.writeString(dir.resolve(JSON_FILE), GSON.toJson(root) + "\n", StandardCharsets.UTF_8);
+      Files.writeString(jFile, GSON.toJson(root) + "\n", StandardCharsets.UTF_8);
 
       Snapshot snap = toSnapshot(st);
       StringBuilder md = new StringBuilder();
-      md.append("# IELTS Systematic Mistake Analytics\n\n");
+      md.append("# IELTS Systematic Mistake Analytics");
+      if (playerName != null && !playerName.isBlank()) {
+        md.append(" — ").append(playerName);
+      }
+      md.append("\n\n");
       md.append("- **Total Sessions:** ").append(snap.totalSessions()).append("\n");
       md.append("- **Total Mistakes Logged:** ").append(snap.totalMistakes()).append("\n\n");
       md.append("## Top Systematic Errors (for Targeted Drills)\n\n");
@@ -348,7 +467,7 @@ public final class IeltsMistakeTracker {
       for (String d : snap.recommendedDrills()) {
         md.append("- ").append(d).append("\n");
       }
-      Files.writeString(dir.resolve(SUMMARY_FILE), md.toString(), StandardCharsets.UTF_8);
+      Files.writeString(summaryFile(playerKey), md.toString(), StandardCharsets.UTF_8);
     } catch (Exception e) {
       FreestyleMod.LOGGER.warn("Failed saving IELTS mistake analytics: {}", e.toString());
     }
@@ -387,6 +506,16 @@ public final class IeltsMistakeTracker {
       int bandScore,
       int mistakeCount,
       List<String> categories) {}
+
+  public record ExamHistoryEntry(
+      String timestamp,
+      String player,
+      String skill,
+      String topic,
+      int bandScore,
+      int targetScore,
+      boolean passed,
+      String mobName) {}
 
   public record Snapshot(
       int totalSessions,
