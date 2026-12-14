@@ -62,6 +62,8 @@ public final class LearningClient {
     Minecraft mc = Minecraft.getInstance();
     if (mc.screen instanceof SpellCastScreen screen && screen.track().equals(feedback.track())) {
       screen.onFeedback(feedback);
+    } else if (feedback.example() != null && !feedback.example().isBlank()) {
+      Notices.add(Component.literal("Example: " + feedback.example().strip()), GREY, 4);
     }
   }
 

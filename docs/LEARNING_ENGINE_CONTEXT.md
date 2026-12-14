@@ -121,6 +121,9 @@ net     -> api/core records + Forge networking
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
+- immediate feedback показывает `message` (без дублирования expected, если оно уже в message)
+  и `Example: ...` под кнопками; для voice/hotkey (вне SpellCastScreen) пример добавляется
+  отдельным Notice `Example: ...`;
 - `TheoryScreen`: ветки с prerequisites, `↑/↓` — темы, `C` — Mark done/Reopen (server-authoritative),
   `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
   (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
@@ -275,6 +278,8 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    German grammar больше не даёт Vosk warnings; реальный voice recall проверен end-to-end через
    PipeWire loopback (`learn_sink.monitor` + piper TTS «environment»): Vosk распознал слово,
    сервер ответил `Correct: environment. +2 charges · Prospector's Chant cast`, HUD показал 5 charges
+   и Notice `Example: We must protect the environment.`; typed recall показывает `Example: I receive
+   a letter every week.` под кнопками после неверного `recieve` (live-скриншот),
    и следующее слово; live-проверены все action-спеллы: `Prospector's Chant` (recall),
    `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (10 mobs,
    role/threat/power, кнопка Close). Для повторного прогона voice:

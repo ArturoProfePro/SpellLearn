@@ -14,6 +14,7 @@ public final class SpellCastScreen extends Screen {
   private EditBox input;
   private Button submit;
   private String status = "";
+  private String example = "";
   private int statusColor = 0xFF9FB0D6;
   private boolean awaiting;
 
@@ -65,6 +66,7 @@ public final class SpellCastScreen extends Screen {
     if (answer.isEmpty()) {
       this.status = "Type the word first.";
       this.statusColor = 0xFFFFD24A;
+      this.example = "";
       return;
     }
     LearningNet.TrackView current = LearningClient.view(this.track);
@@ -77,6 +79,7 @@ public final class SpellCastScreen extends Screen {
     this.awaiting = true;
     this.input.setEditable(false);
     this.status = "Checking...";
+    this.example = "";
     this.statusColor = 0xFF9FB0D6;
     if (this.submit != null) {
       this.submit.active = false;
@@ -97,11 +100,11 @@ public final class SpellCastScreen extends Screen {
     if (this.submit != null) {
       this.submit.active = true;
     }
-    this.status =
-        feedback.message()
-            + (feedback.expected() == null || feedback.expected().isBlank()
-                ? ""
-                : "  →  " + feedback.expected());
+    String expected = feedback.expected() == null ? "" : feedback.expected();
+    String message = feedback.message() == null ? "" : feedback.message();
+    boolean showExpected = !expected.isBlank() && !message.contains(expected);
+    this.status = message + (showExpected ? "  →  " + expected : "");
+    this.example = feedback.example() == null ? "" : feedback.example().strip();
     this.statusColor = feedback.success() ? 0xFF55FF55 : 0xFFFF5555;
   }
 
@@ -149,9 +152,30 @@ public final class SpellCastScreen extends Screen {
         cx,
         y + 48,
         0xFF9FB0D6);
+    int statusY = y + 72;
     if (!this.status.isBlank()) {
-      g.drawCenteredString(this.font, this.status, cx, y + 72, this.statusColor);
+      statusY =
+          drawCenteredWrapped(
+              g, this.status, cx, statusY, this.statusColor, Math.max(120, this.width - 40));
+    }
+    if (!this.example.isBlank()) {
+      drawCenteredWrapped(
+          g,
+          "Example: " + this.example,
+          cx,
+          Math.max(statusY + 2, this.height / 2 + 52),
+          0xFF9FB0D6,
+          Math.max(120, this.width - 40));
     }
     super.render(g, mouseX, mouseY, partialTick);
+  }
+
+  private int drawCenteredWrapped(
+      GuiGraphics g, String text, int cx, int y, int color, int maxWidth) {
+    for (var line : this.font.split(Component.literal(text), maxWidth)) {
+      g.drawCenteredString(this.font, line, cx, y, color);
+      y += 10;
+    }
+    return y;
   }
 }
