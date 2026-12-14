@@ -66,6 +66,21 @@ public final class TheoryScreen extends Screen {
   }
 
   @Override
+  public boolean keyPressed(int key, int scan, int mods) {
+    if (key == 80 && !this.nodes.isEmpty()) {
+      LearningClient.openCastScreen();
+      return true;
+    }
+    if ((key == 264 || key == 265) && !this.nodes.isEmpty()) {
+      int direction = key == 264 ? 1 : -1;
+      this.selected = Math.floorMod(this.selected + direction, this.nodes.size());
+      this.init();
+      return true;
+    }
+    return super.keyPressed(key, scan, mods);
+  }
+
+  @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
     g.drawCenteredString(
