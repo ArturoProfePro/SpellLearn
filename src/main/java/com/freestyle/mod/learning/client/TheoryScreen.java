@@ -56,6 +56,10 @@ public final class TheoryScreen extends Screen {
               .build());
     }
     this.addRenderableWidget(
+        Button.builder(Component.literal("Practice"), b -> LearningClient.openCastScreen())
+            .bounds(110, this.height - 34, 90, 20)
+            .build());
+    this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
             .bounds(20, this.height - 34, 80, 20)
             .build());
