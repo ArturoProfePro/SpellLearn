@@ -280,10 +280,12 @@ public final class LearningService {
     List<IeltsMistakeImport.Entry> allEntries = IeltsMistakeImport.entries(snapshot);
     List<IeltsMistake> mistakes =
         IeltsMistakeImport.mistakes(
-            IeltsMistakeImport.unseen(allEntries, profile.ieltsExampleCounts));
+            IeltsMistakeImport.unseenForSnapshot(
+                snapshot, profile.ieltsExampleCounts, profile.ieltsCategoryCounts));
     List<String> ids = IeltsWordBridge.fromMistakes(mistakes, pack);
     profile.lastIeltsSessions = snapshot.totalSessions();
     profile.ieltsExampleCounts = IeltsMistakeImport.counts(allEntries);
+    profile.ieltsCategoryCounts = IeltsMistakeImport.categoryCounts(snapshot);
     if (ids.isEmpty()) {
       this.save(player, profile);
       if (!silent) {
@@ -318,6 +320,7 @@ public final class LearningService {
         IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
     profile.lastIeltsSessions = snapshot.totalSessions();
     profile.ieltsExampleCounts = IeltsMistakeImport.counts(IeltsMistakeImport.entries(snapshot));
+    profile.ieltsCategoryCounts = IeltsMistakeImport.categoryCounts(snapshot);
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(

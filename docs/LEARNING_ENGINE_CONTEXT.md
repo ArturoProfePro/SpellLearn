@@ -199,6 +199,9 @@ net     -> api/core records + Forge networking
   переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
 - `TheoryProgress.recommendedIndex`: первая незавершённая разблокированная нода, иначе первая
   незавершённая, иначе 0/-1 для пустого списка;
+- `ieltsCategoryCounts`: категория с 12 одинаковыми examples и `totalCount` 12→13 даёт delta 1
+  даже когда fingerprint-counts не меняются; первый импорт без истории категорий не дублирует
+  examples; неизменный total не синтезирует лишних; поле сохраняется/мигрирует в профиле;
 - integration-тест `IeltsRefineEndToEndTest`: реальный `IeltsMistake.detectOfflineWritingMistakes` →
   `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
   `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
@@ -207,7 +210,10 @@ net     -> api/core records + Forge networking
   IELTS-ошибки в word priority;
 - `IeltsMistakeImport` строит fingerprint counts по immutable полям example (category/date/skill/
   quote/fix/reason) и отдаёт только unseen delta; повторный пример из той же сессии отличается
-  count-ом, старые examples при новой сессии не переимпортируются;
+  count-ом, старые examples при новой сессии не переимпортируются; `ieltsCategoryCounts` хранит
+  lifetime `CategoryStat.totalCount` и ловит повтор, когда recentExamples уже насыщены лимитом 12
+  (`unseenForSnapshot` синтезирует newest example категории, если total вырос сильнее, чем видны
+  новые fingerprints);
 - grammar-паттерны: категория ошибки (`PASSIVE_MISSING_BE`, `SV_AGREEMENT`, `LINKING_COHESION`,
   `GERUND_INFINITIVE`, `WORD_CHOICE`, `TASK_ACHIEVEMENT` и др.) маппится на слова с
   `errorCategories`, результат дедуплицируется с text-матчами; алиасы вроде `SV` нормализуются;
@@ -229,7 +235,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **192/192 passed, 0 failed** (48 suites).
+Тесты: **195/195 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -245,9 +251,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 
 1. **IELTS Refine adapter**: `/learn sync` + авто-импорт при входе/раз в минуту импортируют ошибки
    в English words; text-матчи, grammar-категории и session-aware delta работают (live-проверено
-   в debug-мире). Осталось: delta для случая, когда 12 одинаковых examples вытесняют друг друга
-   (fingerprint-count эвристика не видит повтор сверх лимита), и прогон на реальных
-   Writing/Speaking сессиях с голосом/судьёй.
+   в debug-мире); edge-case saturated recentExamples (12 одинаковых) закрыт через lifetime
+   `CategoryStat.totalCount` и покрыт тестами. Осталось: прогон на реальных Writing/Speaking
+   сессиях с голосом/судьёй.
 2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.

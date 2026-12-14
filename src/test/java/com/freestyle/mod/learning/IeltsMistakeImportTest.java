@@ -24,8 +24,13 @@ class IeltsMistakeImportTest {
 
   private static IeltsMistakeTracker.CategoryStat category(
       String category, IeltsMistakeTracker.Example... examples) {
+    return categoryCount(category, examples.length, examples);
+  }
+
+  private static IeltsMistakeTracker.CategoryStat categoryCount(
+      String category, int totalCount, IeltsMistakeTracker.Example... examples) {
     return new IeltsMistakeTracker.CategoryStat(
-        category, examples.length, examples.length, 0, 0, "2026-12-15", List.of(examples));
+        category, totalCount, totalCount, 0, 0, "2026-12-15", List.of(examples));
   }
 
   private static IeltsMistakeTracker.Example example(
@@ -145,11 +150,67 @@ class IeltsMistakeImportTest {
   }
 
   @Test
+  void saturatedRecentListStillCatchesANewRepeatViaCategoryTotal() {
+    IeltsMistakeTracker.Example ex =
+        example("2026-12-15", "people thinks", "people think", "согласование");
+    List<IeltsMistakeTracker.Example> twelve = java.util.Collections.nCopies(12, ex);
+    IeltsMistakeTracker.Snapshot oldSnapshot =
+        snapshot(
+            categoryCount("SV_AGREEMENT", 12, twelve.toArray(new IeltsMistakeTracker.Example[0])));
+    List<IeltsMistakeImport.Entry> oldEntries = IeltsMistakeImport.entries(oldSnapshot);
+    Map<String, Integer> oldExampleCounts = IeltsMistakeImport.counts(oldEntries);
+    Map<String, Integer> oldCategoryCounts = IeltsMistakeImport.categoryCounts(oldSnapshot);
+    assertEquals(12, oldExampleCounts.get(oldEntries.get(0).fingerprint()));
+    assertEquals(12, oldCategoryCounts.get("SV_AGREEMENT"));
+
+    IeltsMistakeTracker.Snapshot newSnapshot =
+        snapshot(
+            categoryCount("SV_AGREEMENT", 13, twelve.toArray(new IeltsMistakeTracker.Example[0])));
+    assertTrue(
+        IeltsMistakeImport.unseen(IeltsMistakeImport.entries(newSnapshot), oldExampleCounts)
+            .isEmpty(),
+        "fingerprints alone cannot see the repeat after the 12-example cap");
+
+    List<IeltsMistakeImport.Entry> delta =
+        IeltsMistakeImport.unseenForSnapshot(newSnapshot, oldExampleCounts, oldCategoryCounts);
+    assertEquals(1, delta.size());
+    var en = LearningCatalog.loadDefault().pack("en");
+    List<String> ids = IeltsWordBridge.fromMistakes(IeltsMistakeImport.mistakes(delta), en);
+    assertTrue(ids.contains("en-27"));
+    assertTrue(ids.contains("en-28"));
+  }
+
+  @Test
+  void firstImportWithNoCategoryHistoryDoesNotDuplicateExamples() {
+    IeltsMistakeTracker.Example ex =
+        example("2026-12-15", "people thinks", "people think", "согласование");
+    IeltsMistakeTracker.Snapshot snap = snapshot(categoryCount("SV_AGREEMENT", 20, ex));
+    List<IeltsMistakeImport.Entry> delta =
+        IeltsMistakeImport.unseenForSnapshot(snap, Map.of(), Map.of());
+    assertEquals(1, delta.size());
+    assertEquals(20, IeltsMistakeImport.categoryCounts(snap).get("SV_AGREEMENT"));
+  }
+
+  @Test
+  void unchangedCategoryTotalDoesNotSynthesizeExtraExamples() {
+    IeltsMistakeTracker.Example ex =
+        example("2026-12-15", "people thinks", "people think", "согласование");
+    IeltsMistakeTracker.Snapshot snap = snapshot(categoryCount("SV_AGREEMENT", 5, ex));
+    List<IeltsMistakeImport.Entry> entries = IeltsMistakeImport.entries(snap);
+    assertTrue(
+        IeltsMistakeImport.unseenForSnapshot(
+                snap, IeltsMistakeImport.counts(entries), IeltsMistakeImport.categoryCounts(snap))
+            .isEmpty());
+  }
+
+  @Test
   void nullAndEmptySnapshotsAreSafe() {
     assertTrue(IeltsMistakeImport.entries(null).isEmpty());
     assertTrue(IeltsMistakeImport.entries(snapshot()).isEmpty());
     assertTrue(IeltsMistakeImport.counts(null).isEmpty());
+    assertTrue(IeltsMistakeImport.categoryCounts(null).isEmpty());
     assertTrue(IeltsMistakeImport.unseen(null, Map.of("a", 1)).isEmpty());
+    assertTrue(IeltsMistakeImport.unseenForSnapshot(null, Map.of(), Map.of()).isEmpty());
     assertTrue(IeltsMistakeImport.mistakes(null).isEmpty());
   }
 }

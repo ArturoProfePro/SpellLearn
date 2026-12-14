@@ -92,6 +92,77 @@ public final class IeltsMistakeImport {
     return List.copyOf(out);
   }
 
+  /** Lifetime category mistake totals from the tracker snapshot; used to detect capped repeats. */
+  public static Map<String, Integer> categoryCounts(IeltsMistakeTracker.Snapshot snapshot) {
+    Map<String, Integer> out = new HashMap<>();
+    if (snapshot == null || snapshot.topCategories() == null) {
+      return out;
+    }
+    for (IeltsMistakeTracker.CategoryStat category : snapshot.topCategories()) {
+      if (category == null) {
+        continue;
+      }
+      String key = IeltsMistake.normalizeCategory(category.category());
+      out.merge(key, Math.max(0, category.totalCount()), Integer::sum);
+    }
+    return out;
+  }
+
+  /**
+   * Session-aware delta that also catches a repeat after the tracker's 12-example recent list is
+   * saturated. Fingerprint counts determine exact new examples; category totals reveal when more
+   * mistakes happened in a category than the capped list can show, in which case the newest example
+   * of that category is added again so targeted words still get priority.
+   */
+  public static List<Entry> unseenForSnapshot(
+      IeltsMistakeTracker.Snapshot snapshot,
+      Map<String, Integer> previousExampleCounts,
+      Map<String, Integer> previousCategoryCounts) {
+    List<Entry> all = entries(snapshot);
+    List<Entry> base = unseen(all, previousExampleCounts);
+    if (snapshot == null || snapshot.topCategories() == null || previousCategoryCounts == null) {
+      return base;
+    }
+
+    Map<String, Integer> unseenPerCategory = new HashMap<>();
+    for (Entry entry : base) {
+      unseenPerCategory.merge(entry.mistake().category(), 1, Integer::sum);
+    }
+
+    List<Entry> out = new ArrayList<>(base);
+    for (IeltsMistakeTracker.CategoryStat category : snapshot.topCategories()) {
+      if (category == null || category.recentExamples() == null) {
+        continue;
+      }
+      String key = IeltsMistake.normalizeCategory(category.category());
+      Integer previousTotal = previousCategoryCounts.get(key);
+      if (previousTotal == null || previousTotal < 0) {
+        continue;
+      }
+      int delta = category.totalCount() - previousTotal;
+      if (delta <= unseenPerCategory.getOrDefault(key, 0)) {
+        continue;
+      }
+      String categoryFingerprint = null;
+      for (Entry entry : all) {
+        if (entry.mistake().category().equals(key)) {
+          categoryFingerprint = entry.fingerprint();
+          break;
+        }
+      }
+      if (categoryFingerprint == null) {
+        continue;
+      }
+      for (Entry entry : all) {
+        if (entry.fingerprint().equals(categoryFingerprint)) {
+          out.add(entry);
+          break;
+        }
+      }
+    }
+    return List.copyOf(out);
+  }
+
   public static List<IeltsMistake> mistakes(List<Entry> entries) {
     if (entries == null || entries.isEmpty()) {
       return List.of();

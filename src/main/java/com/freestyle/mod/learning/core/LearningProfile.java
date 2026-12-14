@@ -12,6 +12,7 @@ public final class LearningProfile {
   public boolean debug;
   public int lastIeltsSessions;
   public Map<String, Integer> ieltsExampleCounts = new HashMap<>();
+  public Map<String, Integer> ieltsCategoryCounts = new HashMap<>();
   public java.util.Set<String> programTracks = new java.util.HashSet<>();
   public Map<String, TrackState> tracks = new HashMap<>();
 
@@ -23,6 +24,7 @@ public final class LearningProfile {
     this.tracks.clear();
     this.lastIeltsSessions = 0;
     this.ieltsExampleCounts.clear();
+    this.ieltsCategoryCounts.clear();
   }
 
   public void ensure() {
@@ -34,6 +36,9 @@ public final class LearningProfile {
     }
     if (this.ieltsExampleCounts == null) {
       this.ieltsExampleCounts = new HashMap<>();
+    }
+    if (this.ieltsCategoryCounts == null) {
+      this.ieltsCategoryCounts = new HashMap<>();
     }
     if (this.programTracks == null) {
       this.programTracks = new java.util.HashSet<>();
