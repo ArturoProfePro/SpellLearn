@@ -270,11 +270,12 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
-внутри есть `assets/freestyle/learning/packs.json` и все learning-классы.
+внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (10 нод) и все learning-классы
+(`LearningProgram`, `TheoryProgress`, `LearningService`, `SpellCastScreen` и т.д.).
 
-Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-адаптера дошёл до
-`Done (3.565s)! For help, type "help"` без ошибок learning-слоя; процесс убит таймаутом
-(exit 124 — ожидаемо).
+Dedicated server smoke test: `timeout 90s ./gradlew runServer` после всех learning-изменений
+дошёл до `Done (3.437s)! For help, type "help"` без ошибок learning-слоя; процесс убит
+таймаутом (exit 124 — ожидаемо).
 
 ---
 
