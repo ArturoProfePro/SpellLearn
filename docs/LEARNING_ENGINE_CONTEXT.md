@@ -68,7 +68,8 @@ net     -> api/core records + Forge networking
 - `ExerciseTypeRegistry` — регистрация типов с защитой от дублей;
 - `SpellDefinition` + `SpellCatalog` — стабильный каталог action-заклинаний;
 - `MobRole` / `ThreatGrade` / `MobGrade` / `MobGradeService`;
-- `DefaultMobGrades` — MVP-таблица ролей/силы без Minecraft;
+- `DefaultMobGrades` + `MobGradeCatalog` — таблица ролей/силы и read-only Mob Codex
+  (dragon/warden/wither/elder guardian/iron golem/blaze/enderman/...);
 - `LearningStore` + `InMemoryLearningStore` — граница хранения (в core, не в api).
 
 ### 2.2 Core
@@ -145,6 +146,7 @@ net     -> api/core records + Forge networking
 - `InMemoryLearningStore` изолирует игроков;
 - `DefaultMobGrades` разделяет роль и силу: blaze/enderman — key, warden/wither/elder guardian — boss,
   iron golem — strong, chicken — ambient;
+- `MobGradeCatalog` содержит ровно 10 известных записей и не создаёт новых сущностей;
 - `ExerciseTypeRegistry` запрещает дубли и делегирует evaluate;
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
