@@ -36,10 +36,22 @@ public final class LearningScreen extends Screen {
                     LearningClient.sendSetTrack(track);
                     this.rebuild();
                   })
-              .bounds(20, y, Math.min(300, this.width - 40), 20)
+              .bounds(20, y, Math.min(280, this.width - 170), 20)
               .build());
       y += 24;
     }
+
+    String program = currentProgram(views);
+    String nextProgram = nextProgram(program);
+    this.addRenderableWidget(
+        Button.builder(
+                Component.literal("Program: " + program),
+                b -> {
+                  LearningClient.sendSetProgram(nextProgram);
+                  this.rebuild();
+                })
+            .bounds(this.width - 140, 34, 120, 20)
+            .build());
 
     int btnY = this.height - 58;
     this.addRenderableWidget(
@@ -72,8 +84,30 @@ public final class LearningScreen extends Screen {
             .build());
   }
 
+  public void refresh() {
+    this.init();
+  }
+
   private void rebuild() {
     this.init();
+  }
+
+  private static String currentProgram(List<LearningNet.TrackView> views) {
+    if (views.size() >= 2) {
+      return "both";
+    }
+    if (views.size() == 1) {
+      return views.get(0).track();
+    }
+    return "both";
+  }
+
+  private static String nextProgram(String current) {
+    return switch (current) {
+      case "both" -> "en";
+      case "en" -> "de";
+      default -> "both";
+    };
   }
 
   @Override

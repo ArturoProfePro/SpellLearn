@@ -120,6 +120,8 @@ net     -> api/core records + Forge networking
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
+- `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу циклит программу
+  (`both → en → de → both`), экран авто-обновляется после server Sync;
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - immediate feedback показывает `message` (без дублирования expected, если оно уже в message)
@@ -286,12 +288,12 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    a letter every week.` под кнопками после неверного `recieve` (live-скриншот),
    и следующее слово; live-проверены все action-спеллы: `Prospector's Chant` (recall),
    `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (10 mobs,
-   role/threat/power, кнопка Close). Для повторного прогона voice:
+   role/threat/power, кнопка Close) и Codex Program button (`both/en/de`). Для повторного прогона voice:
    `pactl load-module module-null-sink sink_name=learn_sink`,
    `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
    `paplay --device=learn_sink`.
-8. **Program UI**: назначение пока командой `/learn program`; отдельный экран выбора программы
-   не делался.
+8. **Program UI**: в Learning Codex есть кнопка-цикл `Program: both|en|de`; live-проверено
+   `Program: both → en → de → both`, список треков и active track обновляются после sync.
 9. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---

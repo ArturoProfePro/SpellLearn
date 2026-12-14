@@ -53,6 +53,9 @@ public final class LearningClient {
     activeTrack = sync.activeTrack();
     debug = sync.debug();
     Minecraft mc = Minecraft.getInstance();
+    if (mc.screen instanceof LearningScreen screen) {
+      screen.refresh();
+    }
     if (mc.screen instanceof TheoryScreen screen) {
       screen.refresh();
     }
