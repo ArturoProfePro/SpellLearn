@@ -87,8 +87,10 @@ net     -> api/core records + Forge networking
 
 ### 2.4 Server
 
-- `LearningService` — login/sync/attempt/cast/set-track; профиль в
+- `LearningService` — login/sync/attempt/cast/set-track/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID;
+- `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
+  (без Minecraft imports, не гейтит practice);
 - `SpellEffects` — реализация `dash`, `haste`, `prospect`;
 - баттлы/IELTS не изменяются.
 
@@ -97,9 +99,10 @@ net     -> api/core records + Forge networking
 Отдельный канал `freestyle:learning`, version `1`:
 
 - S2C `Sync` / `Feedback`;
-- C2S `Attempt` / `Cast` / `SetTrack`.
+- C2S `Attempt` / `Cast` / `SetTrack` / `TheoryProgress` / `Stats` / `Reset`.
 
-`TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`.
+`TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`,
+`theoryDone` (ids завершённых theory-нод для quest book).
 
 ### 2.6 Client
 
@@ -111,7 +114,10 @@ net     -> api/core records + Forge networking
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
-- `LearningScreen`, `SpellCastScreen`;
+- `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
+- `TheoryScreen`: ветки с prerequisites, `↑/↓` — темы, `C` — Mark done/Reopen (server-authoritative),
+  `P`/кнопка Practice — typed recall; closed/locked тема показывает, что закончить первым,
+  Practice не блокируется теорией;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback;
 - voice recall: existing Vosk, grammar = words of current pack, ~3.5s;
@@ -128,8 +134,11 @@ net     -> api/core records + Forge networking
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - `spell` ∈ `dash`, `haste`, `prospect`.
 
-Дополнительно `theory.json` содержит базовые немецкие theory-ноды: артикли, падежи, порядок слов,
-регулярность. Это минимальный quest-book/ACQUIRE-слой; английский theory не навязывает.
+Дополнительно `theory.json` содержит 8 немецких theory-нод с ветками:
+артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
+плюс союзы после порядка слов. У нод есть `prerequisites`; progress хранится в
+`TrackState.theoryDone` и профиле. Это quest-book/ACQUIRE-слой; английский theory не навязывает,
+а теория не гейтит practice/спеллы.
 
 ---
 
@@ -151,8 +160,11 @@ net     -> api/core records + Forge networking
 - `ExerciseTypeRegistry` запрещает дубли и делегирует evaluate;
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
-- `LearningNet.TrackView`/`Feedback` проходят round-trip через `FriendlyByteBuf`;
-- German theory загружается, не пустая; English theory пустая (не навязываем);
+- `LearningNet.TrackView`/`Feedback`/`TheoryProgress` проходят round-trip через `FriendlyByteBuf`;
+- German theory загружается (8 нод), prerequisites существуют, граф ацикличен, ветки есть;
+- `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
+  stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
+- профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
 - `IeltsWordBridge` находит `enviroment` → `environment` и импортирует IELTS-ошибки в word priority;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` хранится в профиле;
@@ -169,7 +181,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **162/162 passed, 0 failed** (43 suites), проверено с `--rerun-tasks`.
+Тесты: **168/168 passed, 0 failed** (44 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -186,14 +198,17 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 1. **IELTS Refine adapter**: базовый `/learn sync` уже импортирует ошибки в English words;
    осталось автоматически вызывать его после Writing/Speaking и учитывать грамматические паттерны,
    а не только слова.
-2. **German theory/quest book**: базовые theory-ноды уже есть; нужны ветки, prerequisites и guided practice.
+2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress и Practice
+   уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
 4. **MobGrade integration**: `DefaultMobGrades` есть в API, но UI/каталог/сложность ещё не используют.
 5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.
 6. **Полный Gradle multi-module split** не делался; сейчас модульность через пакеты/контракты
    и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
    Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
-7. **Полный live UI runClient** не проверен; нужен визуальный прогон.
+7. **Live UI runClient** частично проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
+   ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked).
+   Полные сценарии IELTS Refine/voice в живой игре ещё стоит прогнать отдельно.
 8. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---

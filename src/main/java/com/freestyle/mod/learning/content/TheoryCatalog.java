@@ -48,6 +48,7 @@ public final class TheoryCatalog {
           JsonObject node = ne.getAsJsonObject();
           List<String> paragraphs = strings(node, "paragraphs");
           List<String> examples = strings(node, "examples");
+          List<String> prerequisites = strings(node, "prerequisites");
           nodes.add(
               new TheoryNode(
                   node.get("id").getAsString(),
@@ -55,7 +56,8 @@ public final class TheoryCatalog {
                   node.get("title").getAsString(),
                   node.has("summary") ? node.get("summary").getAsString() : "",
                   paragraphs,
-                  examples));
+                  examples,
+                  prerequisites));
         }
         out.put(trackId, List.copyOf(nodes));
       }
@@ -79,6 +81,15 @@ public final class TheoryCatalog {
 
   public List<TheoryNode> forTrack(String track) {
     return this.byTrack.getOrDefault(track, List.of());
+  }
+
+  public TheoryNode find(String track, String nodeId) {
+    for (TheoryNode node : this.forTrack(track)) {
+      if (node.id().equals(nodeId)) {
+        return node;
+      }
+    }
+    return null;
   }
 
   public boolean isEmpty() {

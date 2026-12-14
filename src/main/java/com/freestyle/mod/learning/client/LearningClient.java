@@ -46,6 +46,10 @@ public final class LearningClient {
     }
     activeTrack = sync.activeTrack();
     debug = sync.debug();
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.screen instanceof TheoryScreen screen) {
+      screen.refresh();
+    }
   }
 
   public static void onFeedback(LearningNet.Feedback feedback) {
@@ -275,6 +279,10 @@ public final class LearningClient {
 
   public static void resetProgress() {
     LearningNet.toServer(new LearningNet.Reset());
+  }
+
+  public static void sendTheoryProgress(String track, String nodeId, boolean completed) {
+    LearningNet.toServer(new LearningNet.TheoryProgress(track, nodeId, completed));
   }
 
   public static LearningNet.TrackView activeView() {

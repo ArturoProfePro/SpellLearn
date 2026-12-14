@@ -1,8 +1,13 @@
 package com.freestyle.mod.learning.client;
 
+import com.freestyle.mod.client.Notices;
 import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.content.TheoryCatalog;
+import com.freestyle.mod.learning.core.TheoryProgress;
+import com.freestyle.mod.learning.net.LearningNet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,6 +18,8 @@ public final class TheoryScreen extends Screen {
   private static final TheoryCatalog CATALOG = TheoryCatalog.loadDefault();
   private static final int GOLD = 0xFFFFD24A;
   private static final int GREY = 0xFF9FB0D6;
+  private static final int GREEN = 0xFF55FF55;
+  private static final int RED = 0xFFFF5555;
 
   private final String track;
   private List<TheoryNode> nodes;
@@ -24,9 +31,18 @@ public final class TheoryScreen extends Screen {
     this.nodes = CATALOG.forTrack(track);
   }
 
+  public void refresh() {
+    this.init();
+  }
+
   @Override
   public boolean isPauseScreen() {
     return false;
+  }
+
+  private Set<String> doneSet() {
+    LearningNet.TrackView view = LearningClient.view(this.track);
+    return view == null ? Set.of() : new HashSet<>(view.theoryDone());
   }
 
   @Override
@@ -42,12 +58,16 @@ public final class TheoryScreen extends Screen {
       return;
     }
     this.selected = Math.max(0, Math.min(this.selected, this.nodes.size() - 1));
+    Set<String> done = this.doneSet();
     for (int i = 0; i < this.nodes.size(); i++) {
       final int index = i;
       TheoryNode node = this.nodes.get(i);
+      boolean isDone = TheoryProgress.isDone(node, done);
+      boolean unlocked = TheoryProgress.isUnlocked(node, done);
+      String prefix = (i == this.selected ? "▶ " : "") + (isDone ? "✓ " : (unlocked ? "" : "· "));
       this.addRenderableWidget(
           Button.builder(
-                  Component.literal((i == this.selected ? "▶ " : "") + node.title()),
+                  Component.literal(prefix + node.title()),
                   b -> {
                     this.selected = index;
                     this.init();
@@ -55,9 +75,18 @@ public final class TheoryScreen extends Screen {
               .bounds(x, y + i * 22, 250, 20)
               .build());
     }
+    TheoryNode node = this.nodes.get(this.selected);
+    boolean isDone = TheoryProgress.isDone(node, done);
+    boolean unlocked = TheoryProgress.isUnlocked(node, done);
+    Button progress =
+        Button.builder(Component.literal(isDone ? "Reopen" : "Mark done"), b -> this.toggle(node))
+            .bounds(110, this.height - 34, 100, 20)
+            .build();
+    progress.active = isDone || unlocked;
+    this.addRenderableWidget(progress);
     this.addRenderableWidget(
         Button.builder(Component.literal("Practice"), b -> LearningClient.openCastScreen())
-            .bounds(110, this.height - 34, 90, 20)
+            .bounds(220, this.height - 34, 90, 20)
             .build());
     this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
@@ -65,10 +94,27 @@ public final class TheoryScreen extends Screen {
             .build());
   }
 
+  private void toggle(TheoryNode node) {
+    Set<String> done = this.doneSet();
+    boolean isDone = TheoryProgress.isDone(node, done);
+    if (!isDone && !TheoryProgress.isUnlocked(node, done)) {
+      Notices.add(
+          Component.literal("[Learning] Theory locked. Finish prerequisite themes first."),
+          GOLD,
+          4);
+      return;
+    }
+    LearningClient.sendTheoryProgress(this.track, node.id(), !isDone);
+  }
+
   @Override
   public boolean keyPressed(int key, int scan, int mods) {
     if (key == 80 && !this.nodes.isEmpty()) {
       LearningClient.openCastScreen();
+      return true;
+    }
+    if (key == 67 && !this.nodes.isEmpty()) {
+      this.toggle(this.nodes.get(this.selected));
       return true;
     }
     if ((key == 264 || key == 265) && !this.nodes.isEmpty()) {
@@ -90,13 +136,34 @@ public final class TheoryScreen extends Screen {
       super.render(g, mouseX, mouseY, partialTick);
       return;
     }
+    g.drawCenteredString(
+        this.font, "↑↓ theme · C done/reopen · P practice · ESC close", this.width / 2, 28, GREY);
 
+    Set<String> done = this.doneSet();
     TheoryNode node = this.nodes.get(this.selected);
     int x = 290;
     int y = 48;
     int width = Math.max(180, this.width - x - 20);
     g.drawString(this.font, node.title(), x, y, 0xFFE6EAFF, true);
-    y += 16;
+    y += 14;
+    boolean isDone = TheoryProgress.isDone(node, done);
+    boolean unlocked = TheoryProgress.isUnlocked(node, done);
+    String status = isDone ? "DONE" : (unlocked ? "AVAILABLE" : "LOCKED");
+    g.drawString(
+        this.font, "STATUS: " + status, x, y, isDone ? GREEN : (unlocked ? GOLD : RED), false);
+    y += 12;
+    if (!isDone && !unlocked) {
+      for (var line :
+          this.font.split(
+              Component.literal(
+                  "Finish first: "
+                      + String.join(", ", TheoryProgress.missingPrerequisites(node, done))),
+              width)) {
+        g.drawString(this.font, line, x, y, RED, false);
+        y += 10;
+      }
+      y += 3;
+    }
     if (!node.summary().isBlank()) {
       for (var line : this.font.split(Component.literal(node.summary()), width)) {
         g.drawString(this.font, line, x, y, 0xFF66E3FF, false);

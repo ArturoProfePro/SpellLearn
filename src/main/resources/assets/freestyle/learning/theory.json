@@ -22,6 +22,7 @@
           "id": "de-faelle",
           "title": "Падежи: Nominativ / Akkusativ / Dativ",
           "summary": "Падеж показывает роль слова в предложении.",
+          "prerequisites": ["de-artikel"],
           "paragraphs": [
             "Nominativ — кто/что делает: Der Mann liest.",
             "Akkusativ — кого/что: Ich sehe den Mann.",
@@ -35,9 +36,27 @@
           ]
         },
         {
+          "id": "de-praepositionen",
+          "title": "Предлоги: Dativ, Akkusativ, Wechsel",
+          "summary": "Предлог диктует падеж, а для Wechselpräpositionen важен вопрос wo/wohin.",
+          "prerequisites": ["de-faelle"],
+          "paragraphs": [
+            "Всегда Dativ: mit, nach, aus, zu, von, bei — Ich fahre mit dem Bus.",
+            "Всегда Akkusativ: durch, für, gegen, ohne, um — Das Geschenk ist für den Freund.",
+            "Wechselpräpositionen (in, an, auf, über, unter, vor, hinter, neben, zwischen): wo? → Dativ, wohin? → Akkusativ.",
+            "Сравни: Ich bin in der Schule (wo?). Ich gehe in die Schule (wohin?)."
+          ],
+          "examples": [
+            "Ich fahre mit dem Fahrrad.",
+            "Wir warten auf den Bus.",
+            "Das Buch liegt auf dem Tisch."
+          ]
+        },
+        {
           "id": "de-wortstellung",
           "title": "Порядок слов: глагол на втором месте",
           "summary": "В простом немецком предложении спрягаемый глагол стоит на втором месте.",
+          "prerequisites": ["de-artikel"],
           "paragraphs": [
             "В утвердительном предложении глагол занимает вторую позицию: Ich lerne Deutsch.",
             "Если предложение начинается с обстоятельства, подлежащее уходит после глагола: Heute lerne ich Deutsch.",
@@ -53,6 +72,7 @@
           "id": "de-verben",
           "title": "Глаголы: lernen, üben, üben, üben",
           "summary": "Регулярность важнее одного длинного урока.",
+          "prerequisites": ["de-wortstellung"],
           "paragraphs": [
             "Учи слово в контексте: не просто «lernen = учиться», а целая фраза.",
             "Повторяй вслух и пиши: Ich lerne Deutsch. Wir üben Grammatik.",
@@ -62,6 +82,57 @@
             "Ich lerne Deutsch.",
             "Wir üben jeden Abend.",
             "Er lernt schnell."
+          ]
+        },
+        {
+          "id": "de-modalverben",
+          "title": "Модальные глаголы: können, müssen, wollen",
+          "summary": "Модальный глагол занимает второе место, а инфинитив уходит в конец.",
+          "prerequisites": ["de-verben"],
+          "paragraphs": [
+            "können (мочь), müssen (быть должным), wollen (хотеть), dürfen (сметь), sollen (следовать), mögen (нравиться).",
+            "Спряжение в единственном числе часто меняет гласную: ich kann, du kannst, er kann; ich muss, du musst, er muss.",
+            "В предложении модальный глагол стоит на втором месте, смысловой глагол — в инфинитиве в конце: Ich muss heute Deutsch üben.",
+            "В вопросе модальный глагол выходит на первое место: Kannst du mir helfen?"
+          ],
+          "examples": [
+            "Ich kann gut schwimmen.",
+            "Wir müssen noch lernen.",
+            "Willst du einen Kaffee?"
+          ]
+        },
+        {
+          "id": "de-perfekt",
+          "title": "Perfekt: прошедшее время в разговоре",
+          "summary": "Perfekt = haben/sein во втором месте + Partizip II в конце.",
+          "prerequisites": ["de-verben"],
+          "paragraphs": [
+            "Для большинства глаголов используется haben: Ich habe gelernt. Er hat gearbeitet.",
+            "Глаголы движения и изменения состояния чаще берут sein: Ich bin gegangen. Sie ist angekommen.",
+            "Partizip II регулярных глаголов: ge- + основа + -t (machen → gemacht); нерегулярных: ge- + основа + -en (sprechen → gesprochen).",
+            "Важно: приставка ge- исчезает у глаголов с отделяемыми/неотделяемыми приставками: einkaufen → eingekauft, verstehen → verstanden."
+          ],
+          "examples": [
+            "Ich habe heute Deutsch gelernt.",
+            "Wir sind gestern ins Kino gegangen.",
+            "Hast du das Buch gelesen?"
+          ]
+        },
+        {
+          "id": "de-konnektoren",
+          "title": "Союзы: und, aber, weil, dass",
+          "summary": "Союз определяет, куда попадает спрягаемый глагол.",
+          "prerequisites": ["de-wortstellung"],
+          "paragraphs": [
+            "und, aber, oder, denn соединяют равноправные части, порядок слов не меняется: Ich lerne Deutsch, aber ich übe noch wenig.",
+            "weil и dass отправляют спрягаемый глагол в конец: Ich lerne viel, weil ich die Prüfung bestehen will.",
+            "После dass глагол тоже в конце: Ich denke, dass Deutsch schwer aber interessant ist.",
+            "В придаточном предложении перед глаголом в конце может стоять отрицание nicht: Ich weiß, dass er heute nicht kommt."
+          ],
+          "examples": [
+            "Ich mag Tee, aber Kaffee trinke ich nicht.",
+            "Er sagt, dass er müde ist.",
+            "Wir bleiben zu Hause, weil es regnet."
           ]
         }
       ]

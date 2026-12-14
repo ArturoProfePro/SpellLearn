@@ -99,6 +99,7 @@ class LearningCoreTest {
     state.charges = 4;
     state.wordId = "de-01";
     state.day = 99L;
+    state.theoryDone.add("de-artikel");
     WordStat stat = state.stat("de-01");
     stat.wrong = 2;
     stat.streak = 1;
@@ -112,5 +113,17 @@ class LearningCoreTest {
     assertEquals("de-01", decoded.track("de").wordId);
     assertEquals(2, decoded.track("de").stat("de-01").wrong);
     assertEquals(1, decoded.track("de").stat("de-01").streak);
+    assertTrue(decoded.track("de").theoryDone.contains("de-artikel"));
+  }
+
+  @Test
+  void profileCodecMigratesOldProfileWithoutTheorySet() {
+    LearningProfile decoded =
+        LearningProfileCodec.decode(
+            "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,\"words\":{}}}}");
+    assertEquals("de", decoded.activeTrack);
+    assertEquals(4, decoded.track("de").charges);
+    assertNotNull(decoded.track("de").theoryDone);
+    assertTrue(decoded.track("de").theoryDone.isEmpty());
   }
 }

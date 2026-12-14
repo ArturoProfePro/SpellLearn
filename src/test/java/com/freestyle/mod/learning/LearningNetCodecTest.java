@@ -12,7 +12,14 @@ class LearningNetCodecTest {
   void trackViewRoundTripsThroughMinecraftBuffer() {
     LearningNet.TrackView view =
         new LearningNet.TrackView(
-            "en", "English", "en", "en-01", "окружающая среда", "prospect", 4);
+            "de",
+            "Deutsch",
+            "de",
+            "de-01",
+            "яблоко",
+            "haste",
+            4,
+            java.util.List.of("de-artikel", "de-faelle"));
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
     view.write(buf);
     LearningNet.TrackView decoded = LearningNet.TrackView.read(buf);
@@ -24,6 +31,7 @@ class LearningNetCodecTest {
     assertEquals(view.prompt(), decoded.prompt());
     assertEquals(view.spell(), decoded.spell());
     assertEquals(view.charges(), decoded.charges());
+    assertEquals(java.util.List.of("de-artikel", "de-faelle"), decoded.theoryDone());
   }
 
   @Test
@@ -79,6 +87,14 @@ class LearningNetCodecTest {
     FriendlyByteBuf resetBuf = new FriendlyByteBuf(Unpooled.buffer());
     reset.write(resetBuf);
     assertEquals(true, LearningNet.Reset.read(resetBuf) != null);
+
+    LearningNet.TheoryProgress theory = new LearningNet.TheoryProgress("de", "de-artikel", true);
+    FriendlyByteBuf theoryBuf = new FriendlyByteBuf(Unpooled.buffer());
+    theory.write(theoryBuf);
+    LearningNet.TheoryProgress decodedTheory = LearningNet.TheoryProgress.read(theoryBuf);
+    assertEquals("de", decodedTheory.track());
+    assertEquals("de-artikel", decodedTheory.nodeId());
+    assertEquals(true, decodedTheory.completed());
   }
 
   @Test

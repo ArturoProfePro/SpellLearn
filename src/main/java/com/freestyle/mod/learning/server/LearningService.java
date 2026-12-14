@@ -6,14 +6,17 @@ import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.learning.adapter.ielts.IeltsWordBridge;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
+import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.content.TheoryCatalog;
 import com.freestyle.mod.learning.core.AnswerNormalizer;
 import com.freestyle.mod.learning.core.IeltsImportPolicy;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.LearningRules;
 import com.freestyle.mod.learning.core.LearningStats;
+import com.freestyle.mod.learning.core.TheoryProgress;
 import com.freestyle.mod.learning.core.TrackState;
 import com.freestyle.mod.learning.core.WordPlanner;
 import com.freestyle.mod.learning.core.WordStat;
@@ -48,6 +51,7 @@ public final class LearningService {
   private static final String TAG = "freestyle_learning";
 
   private final LearningCatalog catalog = LearningCatalog.loadDefault();
+  private final TheoryCatalog theory = TheoryCatalog.loadDefault();
   private final SpellCatalog spells = new SpellCatalog();
   private final Map<UUID, LearningProfile> cache = new HashMap<>();
 
@@ -245,12 +249,21 @@ public final class LearningService {
     TrackState state = profile.track(profile.activeTrack);
     WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
     LearningStats stats = LearningStats.of(pack, state, day);
+    List<TheoryNode> theoryNodes = this.theory.forTrack(pack.id());
+    String theorySummary =
+        theoryNodes.isEmpty()
+            ? ""
+            : " · theory "
+                + TheoryProgress.completedCount(theoryNodes, state.theoryDone)
+                + "/"
+                + theoryNodes.size();
     String message =
         pack.id().toUpperCase(java.util.Locale.ROOT)
             + " · "
             + stats.compact()
             + " · charges "
             + state.charges
+            + theorySummary
             + (current == null ? "" : " · current: " + current.prompt());
     this.feedback(
         player,
@@ -263,6 +276,98 @@ public final class LearningService {
             state.charges,
             false,
             current == null ? "" : current.spell()));
+  }
+
+  public void onTheoryProgress(ServerPlayer player, LearningNet.TheoryProgress packet) {
+    LearningProfile profile = this.profile(player);
+    TheoryNode node = this.theory.find(packet.track(), packet.nodeId());
+    if (node == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown theory node.", 0, false, ""));
+      return;
+    }
+    TrackState state = profile.track(packet.track());
+    if (packet.completed()) {
+      List<String> missing = TheoryProgress.missingPrerequisites(node, state.theoryDone);
+      if (!missing.isEmpty()) {
+        List<String> titles = new ArrayList<>();
+        for (String id : missing) {
+          TheoryNode prerequisite = this.theory.find(packet.track(), id);
+          titles.add(prerequisite == null ? id : prerequisite.title());
+        }
+        this.feedback(
+            player,
+            new LearningNet.Feedback(
+                packet.track(),
+                false,
+                "",
+                "",
+                "Theory locked. Finish first: " + String.join(", ", titles),
+                state.charges,
+                false,
+                ""));
+        return;
+      }
+      if (!state.theoryDone.add(node.id())) {
+        this.feedback(
+            player,
+            new LearningNet.Feedback(
+                packet.track(),
+                true,
+                "",
+                "",
+                "Theory already completed: " + node.title(),
+                state.charges,
+                false,
+                ""));
+        return;
+      }
+      this.save(player, profile);
+      this.sync(player);
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              true,
+              "",
+              "",
+              "Theory completed: " + node.title(),
+              state.charges,
+              false,
+              ""));
+      return;
+    }
+
+    if (!TheoryProgress.removeWithDependents(
+        this.theory.forTrack(packet.track()), state.theoryDone, node.id())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              true,
+              "",
+              "",
+              "Theory is not marked done: " + node.title(),
+              state.charges,
+              false,
+              ""));
+      return;
+    }
+    this.save(player, profile);
+    this.sync(player);
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            packet.track(),
+            true,
+            "",
+            "",
+            "Theory reopened: " + node.title(),
+            state.charges,
+            false,
+            ""));
   }
 
   public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {
@@ -455,7 +560,8 @@ public final class LearningService {
               word.id(),
               word.prompt(),
               word.spell(),
-              state.charges));
+              state.charges,
+              List.copyOf(state.theoryDone)));
       if (pack.id().equals(profile.activeTrack)) {
         activeFound = true;
       }

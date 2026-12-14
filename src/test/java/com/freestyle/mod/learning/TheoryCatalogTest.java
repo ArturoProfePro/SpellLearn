@@ -1,11 +1,18 @@
 package com.freestyle.mod.learning;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.content.TheoryCatalog;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class TheoryCatalogTest {
@@ -13,14 +20,60 @@ class TheoryCatalogTest {
   void germanTheoryLoadsWithContent() {
     TheoryCatalog catalog = TheoryCatalog.loadDefault();
     List<TheoryNode> nodes = catalog.forTrack("de");
-    assertTrue(nodes.size() >= 4);
+    assertTrue(nodes.size() >= 8);
     for (TheoryNode node : nodes) {
       assertFalse(node.id().isBlank());
       assertFalse(node.title().isBlank());
       assertFalse(node.summary().isBlank());
       assertFalse(node.paragraphs().isEmpty());
       assertFalse(node.examples().isEmpty());
+      assertNotNull(node.prerequisites());
     }
+  }
+
+  @Test
+  void germanTheoryHasBranchesAndValidAcyclicPrerequisites() {
+    TheoryCatalog catalog = TheoryCatalog.loadDefault();
+    List<TheoryNode> nodes = catalog.forTrack("de");
+    Map<String, TheoryNode> byId = new HashMap<>();
+    for (TheoryNode node : nodes) {
+      assertNull(byId.put(node.id(), node), "duplicate theory id " + node.id());
+    }
+
+    for (TheoryNode node : nodes) {
+      for (String prerequisite : node.prerequisites()) {
+        assertTrue(
+            byId.containsKey(prerequisite),
+            node.id() + " has unknown prerequisite " + prerequisite);
+        assertFalse(prerequisite.equals(node.id()), node.id() + " depends on itself");
+      }
+    }
+    for (TheoryNode node : nodes) {
+      assertAcyclic(node, byId, new HashSet<>(), new HashSet<>());
+    }
+
+    TheoryNode artikel = catalog.find("de", "de-artikel");
+    assertNotNull(artikel);
+    assertTrue(artikel.prerequisites().isEmpty());
+    assertTrue(byId.get("de-faelle").prerequisites().contains("de-artikel"));
+    assertTrue(byId.get("de-wortstellung").prerequisites().contains("de-artikel"));
+    assertTrue(byId.get("de-praepositionen").prerequisites().contains("de-faelle"));
+    assertTrue(byId.get("de-verben").prerequisites().contains("de-wortstellung"));
+    assertNull(catalog.find("de", "missing-node"));
+  }
+
+  private static void assertAcyclic(
+      TheoryNode node, Map<String, TheoryNode> byId, Set<String> visiting, Set<String> visited) {
+    if (visited.contains(node.id())) {
+      return;
+    }
+    assertTrue(visiting.add(node.id()), "cycle at " + node.id());
+    for (String prerequisite : node.prerequisites()) {
+      assertAcyclic(byId.get(prerequisite), byId, visiting, visited);
+    }
+    visiting.remove(node.id());
+    visited.add(node.id());
+    assertEquals(byId.get(node.id()).id(), node.id());
   }
 
   @Test

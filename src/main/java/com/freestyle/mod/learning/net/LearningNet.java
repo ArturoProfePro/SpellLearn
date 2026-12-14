@@ -88,6 +88,12 @@ public final class LearningNet {
         .decoder(Reset::read)
         .consumerMainThread(Reset::handle)
         .add();
+    CHANNEL
+        .messageBuilder(TheoryProgress.class, 10, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(TheoryProgress::write)
+        .decoder(TheoryProgress::read)
+        .consumerMainThread(TheoryProgress::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -109,7 +115,23 @@ public final class LearningNet {
       String wordId,
       String prompt,
       String spell,
-      int charges) {
+      int charges,
+      List<String> theoryDone) {
+    public TrackView {
+      theoryDone = theoryDone == null ? List.of() : List.copyOf(theoryDone);
+    }
+
+    public TrackView(
+        String track,
+        String title,
+        String language,
+        String wordId,
+        String prompt,
+        String spell,
+        int charges) {
+      this(track, title, language, wordId, prompt, spell, charges, List.of());
+    }
+
     public void write(FriendlyByteBuf buf) {
       buf.writeUtf(this.track, 8);
       buf.writeUtf(this.title, 64);
@@ -118,6 +140,7 @@ public final class LearningNet {
       buf.writeUtf(this.prompt, 128);
       buf.writeUtf(this.spell, 16);
       buf.writeVarInt(this.charges);
+      buf.writeCollection(this.theoryDone, FriendlyByteBuf::writeUtf);
     }
 
     public static TrackView read(FriendlyByteBuf buf) {
@@ -128,7 +151,8 @@ public final class LearningNet {
           buf.readUtf(32),
           buf.readUtf(128),
           buf.readUtf(16),
-          buf.readVarInt());
+          buf.readVarInt(),
+          buf.readList(b -> b.readUtf(64)));
     }
   }
 
@@ -312,6 +336,25 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onReset(sender);
+      }
+    }
+  }
+
+  public record TheoryProgress(String track, String nodeId, boolean completed) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeUtf(this.nodeId, 64);
+      buf.writeBoolean(this.completed);
+    }
+
+    public static TheoryProgress read(FriendlyByteBuf buf) {
+      return new TheoryProgress(buf.readUtf(8), buf.readUtf(64), buf.readBoolean());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onTheoryProgress(sender, this);
       }
     }
   }
