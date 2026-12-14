@@ -86,8 +86,7 @@ public final class SpellCastScreen extends Screen {
 
   public void onFeedback(LearningNet.Feedback feedback) {
     this.awaiting = false;
-    this.view =
-        LearningClient.view(this.track) != null ? LearningClient.view(this.track) : this.view;
+    this.refreshView();
     if (this.input != null) {
       this.input.setEditable(true);
       this.input.setFocused(true);
@@ -104,6 +103,18 @@ public final class SpellCastScreen extends Screen {
                 ? ""
                 : "  →  " + feedback.expected());
     this.statusColor = feedback.success() ? 0xFF55FF55 : 0xFFFF5555;
+  }
+
+  /** Called after a fresh Sync arrives so the prompt and charges reflect the new server state. */
+  public void onSync() {
+    this.refreshView();
+  }
+
+  private void refreshView() {
+    LearningNet.TrackView current = LearningClient.view(this.track);
+    if (current != null) {
+      this.view = current;
+    }
   }
 
   @Override

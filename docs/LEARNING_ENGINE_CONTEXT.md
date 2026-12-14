@@ -116,6 +116,8 @@ net     -> api/core records + Forge networking
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
+- `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
+  `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - `TheoryScreen`: ветки с prerequisites, `↑/↓` — темы, `C` — Mark done/Reopen (server-authoritative),
   `P`/кнопка Practice — typed recall; closed/locked тема показывает, что закончить первым,
   Practice не блокируется теорией;
@@ -123,6 +125,9 @@ net     -> api/core records + Forge networking
 - typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
   `environment` → `Correct: environment. +2 charges · Prospector's Chant cast` (charges 2→4);
+  цепочка `environment → receive → necessary → business` прошла, `receive` дал `Haste Rune cast`,
+  `necessary` — `action on cooldown`, `business` — `Prospector's Chant cast`; следующий prompt
+  `отдельный` = `Word Dash`, HUD 5 charges / DEBUG;
 - voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
 - voice не оценивает spelling — это отдельное правило.
@@ -245,7 +250,10 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    German grammar больше не даёт Vosk warnings; реальный voice recall проверен end-to-end через
    PipeWire loopback (`learn_sink.monitor` + piper TTS «environment»): Vosk распознал слово,
    сервер ответил `Correct: environment. +2 charges · Prospector's Chant cast`, HUD показал 5 charges
-   и следующее слово. Для повторного прогона: `pactl load-module module-null-sink sink_name=learn_sink`,
+   и следующее слово; live-проверены все action-спеллы: `Prospector's Chant` (recall),
+   `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (10 mobs,
+   role/threat/power, кнопка Close). Для повторного прогона voice:
+   `pactl load-module module-null-sink sink_name=learn_sink`,
    `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
    `paplay --device=learn_sink`.
 8. **Notes/loot/cases/website/SQLite** — отложено.

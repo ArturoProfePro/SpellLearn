@@ -50,6 +50,9 @@ public final class LearningClient {
     if (mc.screen instanceof TheoryScreen screen) {
       screen.refresh();
     }
+    if (mc.screen instanceof SpellCastScreen screen) {
+      screen.onSync();
+    }
   }
 
   public static void onFeedback(LearningNet.Feedback feedback) {
