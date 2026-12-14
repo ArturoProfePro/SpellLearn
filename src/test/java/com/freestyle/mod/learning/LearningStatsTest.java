@@ -34,6 +34,11 @@ class LearningStatsTest {
     assertEquals(pack.words().size() - 3, stats.fresh());
     assertEquals(1, stats.due());
     assertEquals(1, stats.mastered(), "past errors do not block mastery after 3-streak");
+    assertEquals(1, stats.inProgress());
+    assertEquals(
+        stats.total(),
+        stats.fresh() + stats.due() + stats.mastered() + stats.inProgress(),
+        "every word must be in exactly one bucket");
   }
 
   @Test
@@ -48,5 +53,25 @@ class LearningStatsTest {
     LearningStats stats = LearningStats.of(pack, state, 20);
     assertEquals(0, stats.mastered());
     assertEquals(0, stats.due());
+    assertEquals(1, stats.inProgress());
+    assertEquals(
+        stats.total(), stats.fresh() + stats.due() + stats.mastered() + stats.inProgress());
+  }
+
+  @Test
+  void compactMentionsInProgressOnlyWhenPresent() {
+    LearningPack pack = LearningCatalog.loadDefault().pack("en");
+    TrackState empty = new TrackState();
+    LearningStats freshOnly = LearningStats.of(pack, empty, 20);
+    assertEquals(0, freshOnly.inProgress());
+    org.junit.jupiter.api.Assertions.assertFalse(freshOnly.compact().contains("in-progress"));
+
+    WordStat stat = empty.stat(pack.words().get(0).id());
+    stat.correct = 1;
+    stat.streak = 1;
+    stat.nextDay = 30;
+    LearningStats scheduled = LearningStats.of(pack, empty, 20);
+    assertEquals(1, scheduled.inProgress());
+    org.junit.jupiter.api.Assertions.assertTrue(scheduled.compact().contains("in-progress 1"));
   }
 }
