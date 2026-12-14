@@ -83,10 +83,12 @@ class LearningCoreTest {
   void profileResetClearsTracksAndImportMarker() {
     LearningProfile profile = new LearningProfile();
     profile.lastIeltsSessions = 9;
+    profile.ieltsExampleCounts.put("abc", 2);
     profile.track("en").charges = 5;
     profile.resetProgress();
     assertTrue(profile.tracks.isEmpty());
     assertEquals(0, profile.lastIeltsSessions);
+    assertTrue(profile.ieltsExampleCounts.isEmpty());
     assertEquals(3, profile.track("en").charges);
   }
 
@@ -95,6 +97,7 @@ class LearningCoreTest {
     LearningProfile profile = new LearningProfile();
     profile.activeTrack = "de";
     profile.lastIeltsSessions = 7;
+    profile.ieltsExampleCounts.put("fp-1", 3);
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -114,6 +117,7 @@ class LearningCoreTest {
     assertEquals(2, decoded.track("de").stat("de-01").wrong);
     assertEquals(1, decoded.track("de").stat("de-01").streak);
     assertTrue(decoded.track("de").theoryDone.contains("de-artikel"));
+    assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
   }
 
   @Test
@@ -125,5 +129,7 @@ class LearningCoreTest {
     assertEquals(4, decoded.track("de").charges);
     assertNotNull(decoded.track("de").theoryDone);
     assertTrue(decoded.track("de").theoryDone.isEmpty());
+    assertNotNull(decoded.ieltsExampleCounts);
+    assertTrue(decoded.ieltsExampleCounts.isEmpty());
   }
 }

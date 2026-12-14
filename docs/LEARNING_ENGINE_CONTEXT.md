@@ -74,7 +74,8 @@ net     -> api/core records + Forge networking
 
 ### 2.2 Core
 
-- `LearningProfile` / `TrackState` / `WordStat`;
+- `LearningProfile` / `TrackState` / `WordStat` (`ieltsExampleCounts` — fingerprint counts
+  импортированных IELTS-примеров для session-aware delta);
 - `LearningProfileCodec` — JSON-кодек профиля;
 - `AnswerNormalizer` — NFC/lower/trim/whitespace;
 - `WordPlanner` — ежедневный выбор слова с приоритетом ошибок;
@@ -172,13 +173,18 @@ net     -> api/core records + Forge networking
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
 - `IeltsWordBridge` находит `enviroment` → `environment`, `sociaty` → `society` и импортирует
   IELTS-ошибки в word priority;
+- `IeltsMistakeImport` строит fingerprint counts по immutable полям example (category/date/skill/
+  quote/fix/reason) и отдаёт только unseen delta; повторный пример из той же сессии отличается
+  count-ом, старые examples при новой сессии не переимпортируются;
 - grammar-паттерны: категория ошибки (`PASSIVE_MISSING_BE`, `SV_AGREEMENT`, `LINKING_COHESION`,
   `GERUND_INFINITIVE`, `WORD_CHOICE`, `TASK_ACHIEVEMENT` и др.) маппится на слова с
   `errorCategories`, результат дедуплицируется с text-матчами; алиасы вроде `SV` нормализуются;
 - теги `errorCategories` в контенте канонические (UPPER_SNAKE) и только из известного набора;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
-- повторный login/тик не дублирует импорт: `lastIeltsSessions` хранится в профиле;
-  тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом.
+- повторный login/тик не дублирует импорт: `lastIeltsSessions` + `ieltsExampleCounts` хранятся в
+  профиле; тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом;
+- после `/learn reset` counts текущего snapshot сохраняются, поэтому старые examples не
+  импортируются заново, а новые mistakes следующей сессии импортируются только как delta.
 
 ---
 
@@ -191,7 +197,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **173/173 passed, 0 failed** (44 suites).
+Тесты: **180/180 passed, 0 failed** (45 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -206,10 +212,10 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 ## 6. Что НЕ сделано / следующие шаги
 
 1. **IELTS Refine adapter**: `/learn sync` + авто-импорт при входе/раз в минуту импортируют ошибки
-   в English words; text-матчи и grammar-категории через `errorCategories` работают. Осталось:
-   не переимпортировать старые examples из `topCategories` при новой сессии (нужен session-aware
-   delta или отметка импортированных примеров) и прогнать end-to-end на реальных Writing/Speaking
-   сессиях.
+   в English words; text-матчи, grammar-категории и session-aware delta работают (live-проверено
+   в debug-мире). Осталось: delta для случая, когда 12 одинаковых examples вытесняют друг друга
+   (fingerprint-count эвристика не видит повтор сверх лимита), и прогон на реальных
+   Writing/Speaking сессиях с голосом/судьёй.
 2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
@@ -220,7 +226,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
 7. **Live UI runClient** частично проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
    ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked),
-   `/learn stats` с `theory 1/8` после отметки темы. Полные сценарии IELTS Refine/voice в живой игре
+   `/learn stats` с `theory 1/8` после отметки темы; IELTS auto-import на login, `/learn sync`
+   delta (1 новый word вместо reimport старых), clean session без новых mistakes и stats
+   `EN · total 30 · new 28 · due 2`. Полные сценарии voice/реальных Writing/Speaking сессий
    ещё стоит прогнать отдельно.
 8. **Notes/loot/cases/website/SQLite** — отложено.
 

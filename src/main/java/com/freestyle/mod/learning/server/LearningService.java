@@ -3,6 +3,7 @@ package com.freestyle.mod.learning.server;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
+import com.freestyle.mod.learning.adapter.ielts.IeltsMistakeImport;
 import com.freestyle.mod.learning.adapter.ielts.IeltsWordBridge;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
@@ -188,21 +189,19 @@ public final class LearningService {
       return;
     }
 
-    List<IeltsMistake> mistakes = new ArrayList<>();
-    for (IeltsMistakeTracker.CategoryStat category : snapshot.topCategories()) {
-      for (IeltsMistakeTracker.Example example : category.recentExamples()) {
-        mistakes.add(
-            new IeltsMistake(
-                category.category(), example.quote(), example.fix(), example.reasonRu(), 0.0F));
-      }
-    }
+    List<IeltsMistakeImport.Entry> allEntries = IeltsMistakeImport.entries(snapshot);
+    List<IeltsMistake> mistakes =
+        IeltsMistakeImport.mistakes(
+            IeltsMistakeImport.unseen(allEntries, profile.ieltsExampleCounts));
     List<String> ids = IeltsWordBridge.fromMistakes(mistakes, pack);
     profile.lastIeltsSessions = snapshot.totalSessions();
+    profile.ieltsExampleCounts = IeltsMistakeImport.counts(allEntries);
     if (ids.isEmpty()) {
       this.save(player, profile);
       if (!silent) {
         player.displayClientMessage(
-            Component.literal("[Learning] No IELTS mistakes mapped to English words yet."), false);
+            Component.literal("[Learning] No new IELTS mistakes mapped to English words yet."),
+            false);
       }
       return;
     }
@@ -227,8 +226,10 @@ public final class LearningService {
     LearningProfile profile = this.profile(player);
     profile.resetProgress();
     // Do not immediately re-import mistakes that existed before the reset.
-    profile.lastIeltsSessions =
-        IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString()).totalSessions();
+    IeltsMistakeTracker.Snapshot snapshot =
+        IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
+    profile.lastIeltsSessions = snapshot.totalSessions();
+    profile.ieltsExampleCounts = IeltsMistakeImport.counts(IeltsMistakeImport.entries(snapshot));
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(

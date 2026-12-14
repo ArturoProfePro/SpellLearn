@@ -11,6 +11,7 @@ public final class LearningProfile {
   public String activeTrack = "en";
   public boolean debug;
   public int lastIeltsSessions;
+  public Map<String, Integer> ieltsExampleCounts = new HashMap<>();
   public Map<String, TrackState> tracks = new HashMap<>();
 
   public TrackState track(String id) {
@@ -20,6 +21,7 @@ public final class LearningProfile {
   public void resetProgress() {
     this.tracks.clear();
     this.lastIeltsSessions = 0;
+    this.ieltsExampleCounts.clear();
   }
 
   public void ensure() {
@@ -28,6 +30,9 @@ public final class LearningProfile {
     }
     if (this.tracks == null) {
       this.tracks = new HashMap<>();
+    }
+    if (this.ieltsExampleCounts == null) {
+      this.ieltsExampleCounts = new HashMap<>();
     }
     for (TrackState state : this.tracks.values()) {
       if (state.words == null) {
