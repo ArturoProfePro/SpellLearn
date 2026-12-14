@@ -186,6 +186,13 @@ public final class BattleManager {
           }
         } else if (busy(player.getUUID())) {
           busyHint(player);
+        } else if (BY_MOB.containsKey(mob.getUUID())
+            || EXAM_MOBS.containsKey(mob.getUUID())
+            || GAUNTLET_MOBS.containsKey(mob.getUUID())) {
+          player.displayClientMessage(
+              Component.literal("[IELTS] This mob is currently examining another player!")
+                  .withStyle(ChatFormatting.YELLOW),
+              true);
         }
       }
     }
@@ -406,6 +413,7 @@ public final class BattleManager {
     BattleManager.BossGauntlet g = BOSS_GAUNTLETS.remove(e.getEntity().getUUID());
     releaseGauntletMob(g);
     IeltsExamBooth.clearById(e.getEntity().getUUID());
+    ANCHOR.remove(e.getEntity().getUUID());
     RECENT_MOB_SKILLS.remove(e.getEntity().getUUID());
     LAST_PLAYER_SKILL.remove(e.getEntity().getUUID());
     BUSY_NOTICE.remove(e.getEntity().getUUID());
@@ -2433,11 +2441,20 @@ public final class BattleManager {
   }
 
   public static void onIeltsExamResult(ServerPlayer player, Net.IeltsExamResult res) {
+    BattleManager.ActiveExam current = ACTIVE_EXAMS.get(player.getUUID());
+    if (current == null || current.examId != res.examId()) {
+      FreestyleMod.LOGGER.info(
+          "Ignoring stale IELTS result examId={} currentId={} player={} aborted={}",
+          new Object[] {
+            res.examId(),
+            current == null ? -1 : current.examId,
+            player.getName().getString(),
+            res.aborted()
+          });
+      return;
+    }
     BattleManager.ActiveExam ex = ACTIVE_EXAMS.remove(player.getUUID());
     if (ex == null) {
-      FreestyleMod.LOGGER.info(
-          "Ignoring stale IELTS result examId={} player={} aborted={}",
-          new Object[] {res.examId(), player.getName().getString(), res.aborted()});
       return;
     }
     releaseExamMob(ex);

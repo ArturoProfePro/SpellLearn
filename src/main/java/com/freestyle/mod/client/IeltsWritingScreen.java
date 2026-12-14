@@ -275,8 +275,21 @@ public final class IeltsWritingScreen extends Screen {
     boolean passed = band >= this.targetScore;
     List<IeltsMistake> offlineMistakes =
         IeltsMistake.detectOfflineWritingMistakes(essay, this.isTask1());
+    String pKey =
+        this.minecraft != null && this.minecraft.player != null
+            ? this.minecraft.player.getUUID().toString()
+            : null;
+    String pName =
+        this.minecraft != null && this.minecraft.player != null
+            ? this.minecraft.player.getName().getString()
+            : "";
     IeltsMistakeTracker.recordSession(
-        "writing", this.prompt.task() + " " + this.prompt.questionType(), band, offlineMistakes);
+        pKey,
+        pName,
+        "writing",
+        this.prompt.task() + " " + this.prompt.questionType(),
+        band,
+        offlineMistakes);
     String criteria = "Offline Estimate · " + words + " words · " + warns.size() + " Big-6 flags";
     String fix = warns.isEmpty() ? "Clean Big-6 check!" : warns.get(0);
     String ru = "Засчитано локально (оффлайн-проверка).";
@@ -307,7 +320,11 @@ public final class IeltsWritingScreen extends Screen {
     this.showAnnotatedDiff = true;
     this.promptScroll = 0;
     this.rightScroll = 0;
-    this.mistakeStats = IeltsMistakeTracker.reloadAndSnapshot();
+    String pKey =
+        this.minecraft != null && this.minecraft.player != null
+            ? this.minecraft.player.getUUID().toString()
+            : null;
+    this.mistakeStats = IeltsMistakeTracker.reloadAndSnapshot(pKey);
     if (this.editor != null) {
       this.savedDraft = this.editor.getValue();
       this.editor.visible = false;

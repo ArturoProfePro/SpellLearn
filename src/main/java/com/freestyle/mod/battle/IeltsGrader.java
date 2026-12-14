@@ -39,20 +39,27 @@ public final class IeltsGrader {
     String[] parts = officialAnswer.split("\\s*/\\s*|\\s+OR\\s+");
     for (String rawAlt : parts) {
       String alt = normalize(rawAlt);
-      if (alt.equals(u)) {
+      if (equalsAllowingLeadingThe(alt, u)) {
         return true;
       }
       // Handle optional parenthetical tokens: "(the) park" -> matches "the park" or "park"
       if (rawAlt.contains("(")) {
         String withoutParens = normalize(rawAlt.replaceAll("\\([^)]*\\)", " "));
         String withParensContent = normalize(rawAlt.replace("(", "").replace(")", ""));
-        if ((!withoutParens.isEmpty() && withoutParens.equals(u))
-            || (!withParensContent.isEmpty() && withParensContent.equals(u))) {
+        if ((!withoutParens.isEmpty() && equalsAllowingLeadingThe(withoutParens, u))
+            || (!withParensContent.isEmpty() && equalsAllowingLeadingThe(withParensContent, u))) {
           return true;
         }
       }
     }
     return false;
+  }
+
+  private static boolean equalsAllowingLeadingThe(String a, String b) {
+    if (a.isEmpty() || b.isEmpty()) {
+      return false;
+    }
+    return a.equals(b) || ("the " + a).equals(b) || ("the " + b).equals(a);
   }
 
   static String normalize(String s) {

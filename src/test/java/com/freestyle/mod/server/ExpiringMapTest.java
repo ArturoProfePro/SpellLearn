@@ -2,10 +2,12 @@ package com.freestyle.mod.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class ExpiringMapTest {
@@ -95,5 +97,26 @@ class ExpiringMapTest {
     map.clear();
     assertEquals(0, map.size());
     assertTrue(map.values().isEmpty());
+  }
+
+  @Test
+  void concurrentMultiPlayerLeasesExpireAndRefreshIndependently() {
+    ExpiringMap<UUID, String> exams = new ExpiringMap<>();
+    UUID artur = UUID.randomUUID();
+    UUID friend = UUID.randomUUID();
+
+    exams.put(artur, "exam#1:Writing", 100L, 600L);
+    exams.put(friend, "exam#2:Reading", 300L, 600L);
+
+    List<ExpiringMap.Expired<UUID, String>> expiredAt700 = exams.removeExpired(700L);
+    assertEquals(1, expiredAt700.size());
+    assertEquals(artur, expiredAt700.get(0).key());
+    assertNull(exams.get(artur));
+    assertNotNull(exams.get(friend));
+    assertEquals("exam#2:Reading", exams.get(friend));
+
+    exams.put(friend, "exam#3:Speaking", 800L, 600L);
+    assertTrue(exams.removeExpired(950L).isEmpty());
+    assertEquals("exam#3:Speaking", exams.get(friend));
   }
 }

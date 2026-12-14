@@ -211,11 +211,15 @@ public final class IeltsMistakeTracker {
     return List.copyOf(out);
   }
 
-  private static String safeKey(String playerKey) {
+  static String safeKey(String playerKey) {
     if (playerKey == null || playerKey.isBlank()) {
       return "";
     }
-    return playerKey.strip().replaceAll("[^a-zA-Z0-9._-]", "_");
+    String cleaned = playerKey.strip().replaceAll("[^a-zA-Z0-9_-]", "_");
+    while (cleaned.startsWith("_") && cleaned.length() > 1) {
+      cleaned = cleaned.substring(1);
+    }
+    return cleaned.isEmpty() ? "unknown" : cleaned;
   }
 
   private static Path jsonFile(String playerKey) {
