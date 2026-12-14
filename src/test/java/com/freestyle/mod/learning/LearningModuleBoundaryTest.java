@@ -62,6 +62,13 @@ class LearningModuleBoundaryTest {
   }
 
   @Test
+  void legacyBattleManagerDoesNotDependOnLearningCode() throws IOException {
+    Path battle = Path.of("src/main/java/com/freestyle/mod/server/BattleManager.java");
+    String source = Files.readString(battle, StandardCharsets.UTF_8);
+    assertFalse(source.contains("import com.freestyle.mod.learning"), battle.toString());
+  }
+
+  @Test
   void contentDependsOnlyOnApiAndLibraries() throws IOException {
     for (Path file : javaFiles(SOURCE.resolve("content"))) {
       String source = Files.readString(file, StandardCharsets.UTF_8);
