@@ -77,12 +77,49 @@ public final class LearningScreen extends Screen {
   }
 
   @Override
+  public boolean keyPressed(int key, int scan, int mods) {
+    if (key == 258 || key == 264 || key == 265) {
+      List<LearningNet.TrackView> views = LearningClient.views();
+      if (views.size() > 1) {
+        int current = 0;
+        for (int i = 0; i < views.size(); i++) {
+          if (views.get(i).track().equals(LearningClient.activeTrack())) {
+            current = i;
+            break;
+          }
+        }
+        int direction = key == 264 ? 1 : (key == 265 ? -1 : 1);
+        int next = Math.floorMod(current + direction, views.size());
+        LearningClient.sendSetTrack(views.get(next).track());
+      }
+      return true;
+    }
+    if (key == 83) {
+      LearningClient.requestStats();
+      return true;
+    }
+    if (key == 77) {
+      LearningClient.openMobCodex();
+      return true;
+    }
+    if (key == 84) {
+      LearningClient.openTheory();
+      return true;
+    }
+    if (key == 80) {
+      LearningClient.openCastScreen();
+      return true;
+    }
+    return super.keyPressed(key, scan, mods);
+  }
+
+  @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
     g.drawCenteredString(this.font, "LEARNING CODEX", this.width / 2, 12, GOLD);
     g.drawCenteredString(
         this.font,
-        "R = quick cast · V = voice recall · /learn = this screen",
+        "Tab/↑↓ track · P practice · S stats · M mobs · T theory · ESC close",
         this.width / 2,
         24,
         GREY);
