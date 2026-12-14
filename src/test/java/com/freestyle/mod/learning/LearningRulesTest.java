@@ -89,4 +89,14 @@ class LearningRulesTest {
     assertEquals(0L, LearningRules.cooldownRemainingMs(state, 9_000L));
     assertEquals(0L, LearningRules.cooldownRemainingMs(null, 0L));
   }
+
+  @Test
+  void dailyRefreshOnlyWhenStateBelongsToAnOlderDay() {
+    TrackState fresh = new TrackState();
+    assertFalse(LearningRules.needsDailyRefresh(fresh, 100L));
+    fresh.day = 100L;
+    assertFalse(LearningRules.needsDailyRefresh(fresh, 100L));
+    assertTrue(LearningRules.needsDailyRefresh(fresh, 101L));
+    assertFalse(LearningRules.needsDailyRefresh(null, 101L));
+  }
 }

@@ -48,6 +48,10 @@ public final class LearningRules {
     return Math.max(0L, state.cooldownUntilMs - nowMs);
   }
 
+  public static boolean needsDailyRefresh(TrackState state, long today) {
+    return state != null && state.day != Long.MIN_VALUE && state.day != today;
+  }
+
   /**
    * Atomically starts a paid quick cast. Returns false without spending a charge or touching the
    * existing cooldown when the player cannot cast yet.

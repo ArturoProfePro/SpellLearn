@@ -89,13 +89,31 @@ public final class LearningService {
     if (event.phase != Phase.END || event.getServer() == null) {
       return;
     }
-    // Once a minute, import new IELTS sessions without requiring a relog.
+    // Once a minute, import new IELTS sessions and roll daily words over without requiring a relog.
     if (event.getServer().getTickCount() % 1200 != 0) {
       return;
     }
+    long today = LocalDate.now().toEpochDay();
     for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
       this.importIeltsMistakes(player, true);
+      LearningProfile profile = this.profile(player);
+      if (this.hasStaleDailyWord(profile, today)) {
+        this.sync(player);
+      }
     }
+  }
+
+  private boolean hasStaleDailyWord(LearningProfile profile, long today) {
+    for (LearningPack pack : this.catalog.packs()) {
+      if (!LearningProgram.allows(profile.programTracks, pack.id())) {
+        continue;
+      }
+      TrackState state = profile.tracks.get(pack.id());
+      if (LearningRules.needsDailyRefresh(state, today)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @SubscribeEvent

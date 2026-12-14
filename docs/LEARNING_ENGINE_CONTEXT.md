@@ -93,6 +93,9 @@ net     -> api/core records + Forge networking
 
 - `/learn stats`: если planner изменил дневное слово/день, состояние сохраняется и sync-ится;
   при активном cooldown строка показывает `· cooldown Ns` (live: `charges 2 · cooldown 5s`);
+- дневной rollover: раз в 1200 тиков сервер проверяет `LearningRules.needsDailyRefresh` для
+  назначенных треков и делает sync, если `TrackState.day` устарел (HUD/Codex получают новое
+  слово без relog); покрыто тестом;
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
   и реально удаляет профиль из cache (раньше `save` возвращал его обратно); onStopping
@@ -273,7 +276,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **200/200 passed, 0 failed** (48 suites).
+Тесты: **201/201 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
