@@ -126,7 +126,7 @@ public final class SpellCastScreen extends Screen {
       this.submit();
       return true;
     }
-    if (key == 259 && this.input != null && !this.awaiting) {
+    if (key == 259 && this.input != null && !this.awaiting && Screen.hasControlDown()) {
       this.input.setValue("");
       return true;
     }

@@ -127,7 +127,8 @@ net     -> api/core records + Forge networking
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - immediate feedback показывает `message` (без дублирования expected, если оно уже в message)
   и `Example: ...` под кнопками; для voice/hotkey (вне SpellCastScreen) пример добавляется
-  отдельным Notice `Example: ...`;
+  отдельным Notice `Example: ...`; обычный Backspace удаляет один символ, Ctrl+Backspace очищает
+  поле (live: `enviromentx` → Backspace → `Not quite`, Ctrl+Backspace → `environment` → `Correct`);
 - `TheoryScreen`: ветки с prerequisites, `↑/↓` — темы, `C` — Mark done/Reopen (server-authoritative),
   `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
   (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
