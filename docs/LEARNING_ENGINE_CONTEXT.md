@@ -270,8 +270,11 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 1. **IELTS Refine adapter**: `/learn sync` + авто-импорт при входе/раз в минуту импортируют ошибки
    в English words; text-матчи, grammar-категории и session-aware delta работают (live-проверено
    в debug-мире); edge-case saturated recentExamples (12 одинаковых) закрыт через lifetime
-   `CategoryStat.totalCount` и покрыт тестами. Осталось: прогон на реальных Writing/Speaking
-   сессиях с голосом/судьёй.
+   `CategoryStat.totalCount` и покрыт тестами; реальный legacy Writing practice exam live-проверен:
+   `/ielts exam writing` → Task 1 Table → Submit Essay → offline judge → `IeltsMistakeTracker`
+   (6 mistakes, 5 категорий: SV_AGREEMENT×2, GERUND_INFINITIVE, ARTICLE_A_AN, PASSIVE_MISSING_BE,
+   SPELLING) → `/learn sync` импортировал 8 words, stats `EN · total 30 · new 22 · due 8`.
+   Осталось: аналогичный live-прогон Speaking с голосом/судьёй.
 2. **German theory/quest book**: 10 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
@@ -302,7 +305,11 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
    `paplay --device=learn_sink`. Live-проверена NBT-персистентность после полного Save & Quit →
    повторного входа: сохранились `Program: de`, `charges 2`, `theory 1/10`; `/learn en` отклонён,
-   Codex показывает только Deutsch с `Program: de`.
+   Codex показывает только Deutsch с `Program: de`. Live реальный Writing exam: экран
+   `IELTS WRITING · vs Practice Mode`, Task 1 Table, Submit Essay → `Saved essay copy:
+   config/ielts-essays/...` → analytics JSON session=1, mistakes=6 → `/learn sync`:
+   `[Learning] IELTS mistakes imported: 8 word(s).` и
+   `EN · total 30 · new 22 · due 8 · charges 3`.
 8. **Program UI**: в Learning Codex есть кнопка-цикл `Program: both|en|de`; live-проверено
    `Program: both → en → de → both`, список треков и active track обновляются после sync.
 9. **Notes/loot/cases/website/SQLite** — отложено.
