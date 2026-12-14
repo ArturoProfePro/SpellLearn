@@ -41,10 +41,9 @@ public final class MobGradeScreen extends Screen {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
     g.drawCenteredString(this.font, "MOB CODEX · ROLE & THREAT", this.width / 2, 14, GOLD);
     g.drawString(this.font, "id", 20, 34, GREY, false);
-    g.drawString(this.font, "role", 220, 34, GREY, false);
-    g.drawString(this.font, "threat", 330, 34, GREY, false);
-    g.drawString(this.font, "power", 400, 34, GREY, false);
-    g.drawString(this.font, "why", 455, 34, GREY, false);
+    g.drawString(this.font, "role", 150, 34, GREY, false);
+    g.drawString(this.font, "threat", 280, 34, GREY, false);
+    g.drawString(this.font, "power", 335, 34, GREY, false);
 
     List<MobGrade> grades = MobGradeCatalog.knownGrades(GRADES);
     int y = 48;
@@ -52,15 +51,12 @@ public final class MobGradeScreen extends Screen {
       int color = color(grade.threat());
       String id = grade.mobId().replace("minecraft:", "");
       g.drawString(this.font, id, 20, y, 0xFFE6EAFF, false);
-      g.drawString(this.font, role(grade.role()), 220, y, color, false);
-      g.drawString(this.font, grade.threat().name(), 330, y, color, true);
-      g.drawString(this.font, Integer.toString(grade.powerScore()), 400, y, color, false);
-      String why = String.join(" · ", grade.reasons());
-      if (why.length() > 48) {
-        why = why.substring(0, 46) + "...";
-      }
-      g.drawString(this.font, why, 455, y, GREY, false);
-      y += 17;
+      g.drawString(this.font, role(grade.role()), 150, y, color, false);
+      g.drawString(this.font, grade.threat().name(), 280, y, color, true);
+      g.drawString(this.font, Integer.toString(grade.powerScore()), 335, y, color, false);
+      String why = clip(String.join(" · ", grade.reasons()), this.width - 90);
+      g.drawString(this.font, why, 80, y + 10, GREY, false);
+      y += 26;
     }
     super.render(g, mouseX, mouseY, partialTick);
   }
@@ -77,5 +73,17 @@ public final class MobGradeScreen extends Screen {
       case C -> 0xFF9FB0D6;
       case D -> 0xFF77DD77;
     };
+  }
+
+  private String clip(String text, int maxWidth) {
+    if (this.font.width(text) <= maxWidth) {
+      return text;
+    }
+    String suffix = "...";
+    int end = text.length();
+    while (end > 1 && this.font.width(text.substring(0, end) + suffix) > maxWidth) {
+      end--;
+    }
+    return text.substring(0, end) + suffix;
   }
 }
