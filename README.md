@@ -106,7 +106,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (168 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (173 теста).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -140,6 +140,8 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn theory` — немецкий theory/quest book: 8 тем с ветками/prerequisites, persisted прогресс,
   `C` — отметить/переоткрыть тему, кнопка Practice; (`↑/↓` — темы, `P` — practice);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
+  грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
+  подтягивают целевые слова через `errorCategories`;
 - `/learn mobs` — Mob Codex с ролями и threat-грейдами;
 - `/learn stats` — сводка mastery/review по активному треку;
 - `/learn reset` — сброс learning-прогресса (debug);
@@ -148,7 +150,8 @@ reference/                 — исходный refmap и служебные ф�
 - `V` — голосовое вспоминание слова;
 - `K` — открыть Learning Codex.
 
-Контент: `src/main/resources/assets/freestyle/learning/packs.json` (английский и немецкий).
+Контент: `src/main/resources/assets/freestyle/learning/packs.json` (30 английских слов с
+grammar-тегами и 20 немецких).
 Заряды: 0..5, quick cast тратит 1, успешный recall даёт +2. Action-спеллы: `Word Dash`,
 `Haste Rune`, `Prospector's Chant`. Подробная архитектура и текущий статус —
 `docs/LEARNING_ENGINE_CONTEXT.md`.

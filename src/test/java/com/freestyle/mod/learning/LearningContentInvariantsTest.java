@@ -79,4 +79,35 @@ class LearningContentInvariantsTest {
   void trackStartsWithThreeCharges() {
     assertEquals(3, new TrackState().charges);
   }
+
+  @Test
+  void errorCategoryTagsAreCanonicalAndKnown() {
+    Set<String> known =
+        Set.of(
+            "PASSIVE_MISSING_BE",
+            "SV_AGREEMENT",
+            "ARTICLE_A_AN",
+            "SPELLING",
+            "TENSE_ASPECT",
+            "GERUND_INFINITIVE",
+            "WORD_CHOICE",
+            "LINKING_COHESION",
+            "TASK_ACHIEVEMENT",
+            "PRONUNCIATION",
+            "WORD_STRESS",
+            "FLUENCY_PAUSE",
+            "OTHER");
+    LearningPack en = LearningCatalog.loadDefault().pack("en");
+    assertNotNull(en);
+    int tagged = 0;
+    for (WordEntry word : en.words()) {
+      for (String category : word.errorCategories()) {
+        tagged++;
+        assertTrue(known.contains(category), word.id() + " has unknown category " + category);
+        assertEquals(category.toUpperCase(java.util.Locale.ROOT), category);
+      }
+    }
+    assertTrue(tagged >= 10, "English pack should link grammar categories to words");
+    assertEquals(30, en.words().size());
+  }
 }

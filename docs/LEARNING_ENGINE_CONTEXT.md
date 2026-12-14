@@ -129,10 +129,15 @@ net     -> api/core records + Forge networking
 
 `src/main/resources/assets/freestyle/learning/packs.json`:
 
-- `en` — 20 английских слов;
+- `en` — 30 английских слов;
 - `de` — 20 немецких слов;
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
-- `spell` ∈ `dash`, `haste`, `prospect`.
+- опционально `errorCategories` — нормализованные IELTS-категории для grammar-pattern adapter:
+  `ARTICLE_A_AN`, `WORD_CHOICE`, `LINKING_COHESION`, `GERUND_INFINITIVE`, `PASSIVE_MISSING_BE`,
+  `SV_AGREEMENT`, `TENSE_ASPECT`, `SPELLING`, `TASK_ACHIEVEMENT`;
+- `spell` ∈ `dash`, `haste`, `prospect`;
+- новые английские слова закрывают грамматические ошибки: `society`, `although`, `however`,
+  `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`.
 
 Дополнительно `theory.json` содержит 8 немецких theory-нод с ветками:
 артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
@@ -165,7 +170,12 @@ net     -> api/core records + Forge networking
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
-- `IeltsWordBridge` находит `enviroment` → `environment` и импортирует IELTS-ошибки в word priority;
+- `IeltsWordBridge` находит `enviroment` → `environment`, `sociaty` → `society` и импортирует
+  IELTS-ошибки в word priority;
+- grammar-паттерны: категория ошибки (`PASSIVE_MISSING_BE`, `SV_AGREEMENT`, `LINKING_COHESION`,
+  `GERUND_INFINITIVE`, `WORD_CHOICE`, `TASK_ACHIEVEMENT` и др.) маппится на слова с
+  `errorCategories`, результат дедуплицируется с text-матчами; алиасы вроде `SV` нормализуются;
+- теги `errorCategories` в контенте канонические (UPPER_SNAKE) и только из известного набора;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` хранится в профиле;
   тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом.
@@ -181,7 +191,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **168/168 passed, 0 failed** (44 suites).
+Тесты: **173/173 passed, 0 failed** (44 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -195,9 +205,11 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
 
 ## 6. Что НЕ сделано / следующие шаги
 
-1. **IELTS Refine adapter**: базовый `/learn sync` уже импортирует ошибки в English words;
-   осталось автоматически вызывать его после Writing/Speaking и учитывать грамматические паттерны,
-   а не только слова.
+1. **IELTS Refine adapter**: `/learn sync` + авто-импорт при входе/раз в минуту импортируют ошибки
+   в English words; text-матчи и grammar-категории через `errorCategories` работают. Осталось:
+   не переимпортировать старые examples из `topCategories` при новой сессии (нужен session-aware
+   delta или отметка импортированных примеров) и прогнать end-to-end на реальных Writing/Speaking
+   сессиях.
 2. **German theory/quest book**: 8 theory-нод, ветки/prerequisites, persisted progress и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: сейчас оба трека видны всем, активный переключается `/learn en|de`.
@@ -207,8 +219,9 @@ Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-
    и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
    Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
 7. **Live UI runClient** частично проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
-   ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked).
-   Полные сценарии IELTS Refine/voice в живой игре ещё стоит прогнать отдельно.
+   ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked),
+   `/learn stats` с `theory 1/8` после отметки темы. Полные сценарии IELTS Refine/voice в живой игре
+   ещё стоит прогнать отдельно.
 8. **Notes/loot/cases/website/SQLite** — отложено.
 
 ---

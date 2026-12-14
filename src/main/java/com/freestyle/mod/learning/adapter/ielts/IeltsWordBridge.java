@@ -22,15 +22,33 @@ public final class IeltsWordBridge {
       return List.of();
     }
     StringBuilder text = new StringBuilder();
+    Set<String> categories = new LinkedHashSet<>();
     for (IeltsMistake mistake : mistakes) {
       if (mistake == null) {
         continue;
       }
+      categories.add(IeltsMistake.normalizeCategory(mistake.category()));
       text.append(' ').append(mistake.quote());
       text.append(' ').append(mistake.fix());
       text.append(' ').append(mistake.reasonRu());
     }
-    return fromText(text.toString(), pack);
+    Set<String> textMatches = new LinkedHashSet<>(fromText(text.toString(), pack));
+    Set<String> out = new LinkedHashSet<>();
+    for (WordEntry word : pack.words()) {
+      if (textMatches.contains(word.id()) || matchesAnyCategory(word, categories)) {
+        out.add(word.id());
+      }
+    }
+    return List.copyOf(out);
+  }
+
+  private static boolean matchesAnyCategory(WordEntry word, Set<String> categories) {
+    for (String category : categories) {
+      if (word.matchesErrorCategory(category)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static List<String> fromText(String text, LearningPack pack) {

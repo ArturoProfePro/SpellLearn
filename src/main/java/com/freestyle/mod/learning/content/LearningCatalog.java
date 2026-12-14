@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,13 +51,31 @@ public final class LearningCatalog {
             continue;
           }
           JsonObject w = we.getAsJsonObject();
+          List<String> categories = new ArrayList<>();
+          if (w.has("errorCategories") && w.get("errorCategories").isJsonArray()) {
+            for (JsonElement category : w.getAsJsonArray("errorCategories")) {
+              if (category.isJsonPrimitive()) {
+                String normalized =
+                    category
+                        .getAsString()
+                        .strip()
+                        .toUpperCase(Locale.ROOT)
+                        .replace(' ', '_')
+                        .replace('-', '_');
+                if (!normalized.isEmpty() && !categories.contains(normalized)) {
+                  categories.add(normalized);
+                }
+              }
+            }
+          }
           words.add(
               new WordEntry(
                   w.get("id").getAsString(),
                   w.get("word").getAsString(),
                   w.get("prompt").getAsString(),
                   w.has("example") ? w.get("example").getAsString() : "",
-                  w.has("spell") ? w.get("spell").getAsString() : "dash"));
+                  w.has("spell") ? w.get("spell").getAsString() : "dash",
+                  categories));
         }
         out.put(id, new LearningPack(id, title, language, words));
       }
