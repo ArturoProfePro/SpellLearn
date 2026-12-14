@@ -120,7 +120,9 @@ net     -> api/core records + Forge networking
   `P`/кнопка Practice — typed recall; closed/locked тема показывает, что закончить первым,
   Practice не блокируется теорией;
 - `LearningClient` HUD/voice;
-- typed recall: server-authoritative, immediate feedback;
+- typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
+  → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
+  `environment` → `Correct: environment. +2 charges · Prospector's Chant cast` (charges 2→4);
 - voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
 - voice не оценивает spelling — это отдельное правило.
@@ -176,6 +178,10 @@ net     -> api/core records + Forge networking
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
+- integration-тест `IeltsRefineEndToEndTest`: реальный `IeltsMistake.detectOfflineWritingMistakes` →
+  `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
+  `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
+  mistake и не возвращает старые;
 - `IeltsWordBridge` находит `enviroment` → `environment`, `sociaty` → `society` и импортирует
   IELTS-ошибки в word priority;
 - `IeltsMistakeImport` строит fingerprint counts по immutable полям example (category/date/skill/
@@ -202,7 +208,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **184/184 passed, 0 failed** (46 suites).
+Тесты: **186/186 passed, 0 failed** (47 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
