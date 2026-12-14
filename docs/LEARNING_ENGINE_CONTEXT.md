@@ -104,7 +104,7 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`,
+- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`, `/learn stats`,
   `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически при входе
   и раз в минуту;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
