@@ -109,7 +109,7 @@ net     -> api/core records + Forge networking
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
-- `R` = quick cast; `V` = voice recall;
+- `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`;
 - `LearningClient` HUD/voice;
 - typed recall: server-authoritative, immediate feedback;
