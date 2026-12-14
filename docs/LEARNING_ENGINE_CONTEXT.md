@@ -169,8 +169,8 @@ Lint: Spotless + Checkstyle прошли.
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
 внутри есть `assets/freestyle/learning/packs.json` и все learning-классы.
 
-Dedicated server smoke test: `timeout 75s ./gradlew runServer` дошёл до
-`Done (7.971s)! For help, type "help"` без ошибок learning-слоя; процесс убит таймаутом
+Dedicated server smoke test: `timeout 65s ./gradlew runServer` после IELTS-адаптера дошёл до
+`Done (3.565s)! For help, type "help"` без ошибок learning-слоя; процесс убит таймаутом
 (exit 124 — ожидаемо).
 
 ---
