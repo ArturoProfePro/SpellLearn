@@ -59,8 +59,8 @@ public final class IeltsSpeakingPacing {
   public static Target forTier(int tier) {
     int t = Math.max(1, Math.min(5, tier));
     return switch (t) {
-      case 1 -> new Target(1, "Part 1", 6, 15, 30, 65);
-      case 2 -> new Target(2, "Part 1+", 6, 20, 40, 80);
+      case 1 -> new Target(1, "Part 1", 8, 15, 30, 65);
+      case 2 -> new Target(2, "Part 1+", 8, 20, 40, 80);
       case 3 -> new Target(3, "Part 2", 12, 75, 120, 165);
       case 4 -> new Target(4, "Part 3", 8, 35, 60, 105);
       default -> new Target(5, "Part 3 Boss", 8, 40, 65, 110);

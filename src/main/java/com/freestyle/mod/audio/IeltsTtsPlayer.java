@@ -2,8 +2,11 @@ package com.freestyle.mod.audio;
 
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsMistake;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,6 +24,10 @@ public final class IeltsTtsPlayer {
   private static final int PIPER_RATE = 22050;
   private static final int KOKORO_RATE = 24000;
   private static final String KOKORO_UK_VOICE = "bm_george";
+  private static final Object KOKORO_LOCK = new Object();
+  private static Process kokoroProc;
+  private static OutputStream kokoroIn;
+  private static DataInputStream kokoroOut;
   private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
   private volatile boolean stopped;
   private volatile Process activeProc;
@@ -76,7 +83,7 @@ public final class IeltsTtsPlayer {
     String home = System.getProperty("user.home", "");
     if (!home.isBlank()) {
       Path py = Path.of(home, ".local", "share", "kokoro-tts", "venv", "bin", "python");
-      Path script = Path.of(home, ".local", "share", "kokoro-tts", "speak_raw.py");
+      Path script = Path.of(home, ".local", "share", "kokoro-tts", "kokoro_daemon.py");
       Path model = Path.of(home, ".local", "share", "kokoro-tts", "kokoro-v1.0.int8.onnx");
       Path voices = Path.of(home, ".local", "share", "kokoro-tts", "voices-v1.0.bin");
       if (Files.isExecutable(py)
@@ -87,6 +94,80 @@ public final class IeltsTtsPlayer {
       }
     }
     return null;
+  }
+
+  public static void warmupAsync() {
+    Path py = resolveKokoroPython();
+    if (py == null) {
+      return;
+    }
+    Thread t =
+        new Thread(
+            () -> {
+              synchronized (KOKORO_LOCK) {
+                ensureKokoroDaemon(py);
+              }
+            },
+            "IELTS-Kokoro-Warmup");
+    t.setDaemon(true);
+    t.start();
+  }
+
+  private static boolean ensureKokoroDaemon(Path kokoroPy) {
+    if (kokoroProc != null && kokoroProc.isAlive() && kokoroIn != null && kokoroOut != null) {
+      return true;
+    }
+    shutdownKokoroDaemon();
+    try {
+      Path script = kokoroPy.getParent().getParent().getParent().resolve("kokoro_daemon.py");
+      ProcessBuilder pb = new ProcessBuilder(kokoroPy.toString(), script.toString());
+      Process p = pb.start();
+      BufferedReader err =
+          new BufferedReader(new InputStreamReader(p.getErrorStream(), StandardCharsets.UTF_8));
+      String line;
+      boolean ready = false;
+      while ((line = err.readLine()) != null) {
+        if (line.contains("READY")) {
+          ready = true;
+          break;
+        }
+      }
+      if (!ready || !p.isAlive()) {
+        p.destroyForcibly();
+        return false;
+      }
+      Thread drain =
+          new Thread(
+              () -> {
+                try {
+                  while (err.readLine() != null) {}
+                } catch (IOException ignored) {
+                }
+              },
+              "IELTS-Kokoro-Stderr");
+      drain.setDaemon(true);
+      drain.start();
+      kokoroProc = p;
+      kokoroIn = p.getOutputStream();
+      kokoroOut = new DataInputStream(p.getInputStream());
+      Runtime.getRuntime().addShutdownHook(new Thread(IeltsTtsPlayer::shutdownKokoroDaemon));
+      FreestyleMod.LOGGER.info("Kokoro-82M persistent UK TTS daemon ready");
+      return true;
+    } catch (Exception e) {
+      FreestyleMod.LOGGER.warn("Failed starting Kokoro-82M daemon: {}", e.toString());
+      shutdownKokoroDaemon();
+      return false;
+    }
+  }
+
+  private static void shutdownKokoroDaemon() {
+    Process p = kokoroProc;
+    kokoroProc = null;
+    kokoroIn = null;
+    kokoroOut = null;
+    if (p != null) {
+      p.destroyForcibly();
+    }
   }
 
   public boolean hasLocalTts() {
@@ -207,36 +288,35 @@ public final class IeltsTtsPlayer {
   }
 
   private byte[] synthesizeKokoroRaw(Path kokoroPy, String voice, String text) {
-    String key = "kokoro:" + voice + ":" + text;
+    String clean = text.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').strip();
+    String key = "kokoro:" + voice + ":" + clean;
     byte[] cached = this.cache.get(key);
     if (cached != null) {
       return cached;
     }
-    Process proc = null;
-    try {
-      Path script = kokoroPy.getParent().getParent().getParent().resolve("speak_raw.py");
-      ProcessBuilder pb = new ProcessBuilder(kokoroPy.toString(), script.toString(), voice, "1.0");
-      proc = pb.start();
-      this.activeProc = proc;
-      try (OutputStream os = proc.getOutputStream()) {
-        os.write(text.getBytes(StandardCharsets.UTF_8));
-        os.flush();
+    synchronized (KOKORO_LOCK) {
+      if (this.stopped) {
+        return new byte[0];
       }
-      byte[] raw = proc.getInputStream().readAllBytes();
-      proc.waitFor(14L, TimeUnit.SECONDS);
-      if (raw.length > 0) {
+      if (!ensureKokoroDaemon(kokoroPy)) {
+        return new byte[0];
+      }
+      try {
+        String req = voice + "\t1.0\t" + clean + "\n";
+        kokoroIn.write(req.getBytes(StandardCharsets.UTF_8));
+        kokoroIn.flush();
+        int len = kokoroOut.readInt();
+        if (len <= 0 || len > 16_000_000) {
+          return new byte[0];
+        }
+        byte[] raw = new byte[len];
+        kokoroOut.readFully(raw);
         this.cache.put(key, raw);
-      }
-      return raw;
-    } catch (Exception e) {
-      FreestyleMod.LOGGER.warn("Kokoro-82M TTS failed, falling back to Piper: {}", e.toString());
-      return new byte[0];
-    } finally {
-      if (this.activeProc == proc) {
-        this.activeProc = null;
-      }
-      if (proc != null) {
-        proc.destroyForcibly();
+        return raw;
+      } catch (Exception e) {
+        FreestyleMod.LOGGER.warn("Kokoro-82M daemon error, resetting: {}", e.toString());
+        shutdownKokoroDaemon();
+        return new byte[0];
       }
     }
   }

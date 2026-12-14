@@ -1,5 +1,6 @@
 package com.freestyle.mod.client;
 
+import com.freestyle.mod.audio.IeltsTtsPlayer;
 import com.freestyle.mod.voice.Voice;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import java.util.Set;
@@ -162,6 +163,7 @@ public final class ClientEvents {
 
   private static void setup(FMLClientSetupEvent e) {
     ClientConfig.load();
+    IeltsTtsPlayer.warmupAsync();
     Voice.loadAsync(Minecraft.getInstance().gameDirectory.toPath(), ClientBattle.lang());
   }
 
