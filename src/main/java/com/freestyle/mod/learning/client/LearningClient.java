@@ -67,10 +67,18 @@ public final class LearningClient {
   }
 
   public static void openScreen() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
     Minecraft.getInstance().setScreen(new LearningScreen());
   }
 
   public static void openCastScreen() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
     LearningNet.TrackView view = activeView();
     if (view == null) {
       openScreen();
@@ -81,11 +89,23 @@ public final class LearningClient {
   }
 
   public static void openTheory() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
     Minecraft.getInstance().setScreen(new TheoryScreen(activeTrack));
   }
 
   public static void openMobCodex() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
     Minecraft.getInstance().setScreen(new MobGradeScreen());
+  }
+
+  private static boolean blockedByBattle() {
+    return Session.inBattle() || ClientBattle.locked();
   }
 
   public static void sendAttempt(String track, String wordId, String answer, int source) {
