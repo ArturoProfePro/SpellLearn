@@ -103,7 +103,8 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — кодекс;
-- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn voice`, `/learn cast`;
+- `/learn en|de`, `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`,
+  `/learn voice`, `/learn cast`;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
@@ -163,7 +164,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **158/158 passed, 0 failed** (40 suites), проверено с `--rerun-tasks`.
+Тесты: **159/159 passed, 0 failed** (41 suites), проверено с `--rerun-tasks`.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

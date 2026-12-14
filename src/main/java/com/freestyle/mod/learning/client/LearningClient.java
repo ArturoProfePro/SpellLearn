@@ -84,6 +84,10 @@ public final class LearningClient {
     Minecraft.getInstance().setScreen(new TheoryScreen(activeTrack));
   }
 
+  public static void openMobCodex() {
+    Minecraft.getInstance().setScreen(new MobGradeScreen());
+  }
+
   public static void sendAttempt(String track, String wordId, String answer, int source) {
     LearningNet.toServer(new LearningNet.Attempt(track, wordId, answer, source));
   }

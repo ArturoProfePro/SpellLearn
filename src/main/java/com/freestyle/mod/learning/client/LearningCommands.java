@@ -101,6 +101,13 @@ public final class LearningCommands {
                   LearningClient.syncIeltsMistakes();
                   return 1;
                 }));
+    root.then(
+        Commands.literal("mobs")
+            .executes(
+                c -> {
+                  LearningClient.openMobCodex();
+                  return 1;
+                }));
     dispatcher.register(root);
   }
 }
