@@ -56,7 +56,7 @@ public final class WordPlanner {
     if (stat.nextDay <= day) {
       score += 120L;
     }
-    if (stat.correct >= 3 && stat.wrong == 0) {
+    if (stat.streak >= 3) {
       score -= 150L;
     }
     return score;

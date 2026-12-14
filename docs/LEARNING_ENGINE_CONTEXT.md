@@ -183,6 +183,9 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - начальные заряды = 3, максимум = 5, минимум = 0;
 - успех добавляет 2 заряда, но не выше 5;
 - ошибка снимает заряд, но не ниже 0, сбрасывает streak и ставит review на следующий день;
+- mastery определяется `streak >= 3`, а не `wrong == 0`: слова с прошлыми ошибками (включая
+  IELTS-импорт) становятся mastered после трёх верных подряд; сброс streak снимает mastery;
+  `WordPlanner` даёт mastered-бонус по `streak >= 3`;
 - кулдаун истекает ровно в `cooldownUntilMs` (inclusive);
 - `LearningRules.beginCast` атомарно списывает заряд и ставит кулдаун; отклонённый каст не меняет
   заряды/кулдаун; `onCast` применяет эффект после успешного `beginCast` (иначе quick cast списывал
@@ -253,7 +256,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **198/198 passed, 0 failed** (48 suites).
+Тесты: **199/199 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

@@ -18,7 +18,7 @@ public record LearningStats(int total, int fresh, int due, int mastered) {
       WordStat stat = state.words.get(word.id());
       if (stat == null) {
         fresh++;
-      } else if (stat.correct >= 3 && stat.wrong == 0) {
+      } else if (stat.streak >= 3) {
         mastered++;
       } else if (stat.nextDay <= day) {
         due++;
