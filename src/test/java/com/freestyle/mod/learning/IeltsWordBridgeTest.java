@@ -56,6 +56,15 @@ class IeltsWordBridgeTest {
   }
 
   @Test
+  void spellingCategoryDoesNotBlanketImportWords() {
+    LearningPack en = LearningCatalog.loadDefault().pack("en");
+    assertTrue(fromCategory(en, "SPELLING").isEmpty());
+    List<String> typo = IeltsWordBridge.fromText("I wrote sociaty and rehabilitaion.", en);
+    assertTrue(typo.contains("en-21"));
+    assertTrue(typo.contains("en-31"));
+  }
+
+  @Test
   void grammarCategoriesBringTargetedWordsWithoutTextMatches() {
     LearningPack en = LearningCatalog.loadDefault().pack("en");
 

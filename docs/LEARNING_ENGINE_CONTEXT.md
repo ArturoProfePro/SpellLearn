@@ -180,7 +180,9 @@ net     -> api/core records + Forge networking
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - опционально `errorCategories` — нормализованные IELTS-категории для grammar-pattern adapter:
   `ARTICLE_A_AN`, `WORD_CHOICE`, `LINKING_COHESION`, `GERUND_INFINITIVE`, `PASSIVE_MISSING_BE`,
-  `SV_AGREEMENT`, `TENSE_ASPECT`, `SPELLING`, `TASK_ACHIEVEMENT`;
+  `SV_AGREEMENT`, `TENSE_ASPECT`, `PRONUNCIATION`, `TASK_ACHIEVEMENT`; `SPELLING` намеренно не
+  используется как blanket-тег: spelling-ошибки маппятся точечно через text/fix matching
+  (`sociaty`→society, `rehabilitaion`→rehabilitation и т.д.);
 - `spell` ∈ `dash`, `haste`, `prospect`;
 - новые английские слова закрывают грамматические ошибки и legacy typos: `society`, `although`,
   `however`, `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`,
@@ -269,6 +271,8 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `GERUND_INFINITIVE`, `WORD_CHOICE`, `TASK_ACHIEVEMENT` и др.) маппится на слова с
   `errorCategories`, результат дедуплицируется с text-матчами; алиасы вроде `SV` нормализуются;
 - теги `errorCategories` в контенте канонические (UPPER_SNAKE) и только из известного набора;
+- `SPELLING`-категория не импортирует слова blanket-ом: `fromCategory(SPELLING)` пуст, а
+  конкретные опечатки (`sociaty`, `rehabilitaion`) дают свои слова через text matcher;
 - `/learn sync` использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` + `ieltsExampleCounts` хранятся в
   профиле; тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом;
@@ -288,7 +292,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **202/202 passed, 0 failed** (48 suites).
+Тесты: **203/203 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

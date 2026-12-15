@@ -170,7 +170,6 @@
           "example": "Society benefits from better public transport.",
           "spell": "prospect",
           "errorCategories": [
-            "SPELLING",
             "ARTICLE_A_AN"
           ]
         },
@@ -271,10 +270,7 @@
           "word": "rehabilitation",
           "prompt": "реабилитация",
           "example": "Prison should focus on rehabilitation, not only punishment.",
-          "spell": "prospect",
-          "errorCategories": [
-            "SPELLING"
-          ]
+          "spell": "prospect"
         },
         {
           "id": "en-32",
@@ -283,7 +279,6 @@
           "example": "According to the chart, internet use rises with age.",
           "spell": "haste",
           "errorCategories": [
-            "SPELLING",
             "LINKING_COHESION"
           ]
         },
@@ -294,7 +289,6 @@
           "example": "In addition, education creates new opportunities.",
           "spell": "prospect",
           "errorCategories": [
-            "SPELLING",
             "LINKING_COHESION"
           ]
         },
@@ -305,7 +299,6 @@
           "example": "For instance, public transport reduces traffic.",
           "spell": "dash",
           "errorCategories": [
-            "SPELLING",
             "LINKING_COHESION"
           ]
         },
@@ -314,10 +307,7 @@
           "word": "among",
           "prompt": "среди",
           "example": "Among young people, games are the most popular activity.",
-          "spell": "haste",
-          "errorCategories": [
-            "SPELLING"
-          ]
+          "spell": "haste"
         },
         {
           "id": "en-36",
@@ -326,7 +316,6 @@
           "example": "Plastic waste is a serious threat to the ocean.",
           "spell": "dash",
           "errorCategories": [
-            "SPELLING",
             "PRONUNCIATION"
           ]
         },
