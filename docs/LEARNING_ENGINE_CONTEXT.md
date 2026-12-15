@@ -165,7 +165,9 @@ net     -> api/core records + Forge networking
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
   после ошибки загрузки модели следующий `/learn voice` повторяет `loadAsync` (без restart);
   `logout()` прерывает активный voice-thread, а callback проверяет player/connection (нет
-  attempt/notice после выхода из мира); live voice recall после фикса прошёл;
+  attempt/notice после выхода из мира); live voice recall после фикса прошёл; live-проверен
+  выход из мира (Save & Quit) во время LISTENING: после `Say the word...` — `Dev left the game`,
+  без `Voice failed` и без attempt;
   live `/learn help` и `/learn program` показывают подсказку и `Program: both`;
 - voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
   (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;
