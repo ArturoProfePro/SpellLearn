@@ -58,4 +58,21 @@ public final class LearningProgram {
     }
     return currentActive;
   }
+
+  /**
+   * The selected program is also the game mode: a player assigned only {@code de} gets the German
+   * B1→B2 exam mode instead of English IELTS; {@code en} gets IELTS. With {@code both}/unassigned
+   * tracks the active learning track picks the mode.
+   */
+  public static String examMode(Set<String> assignedTracks, String activeTrack) {
+    if (assignedTracks != null && assignedTracks.size() == 1) {
+      String only = assignedTracks.iterator().next();
+      return "de".equals(only) ? "de" : "en";
+    }
+    return "de".equals(activeTrack) ? "de" : "en";
+  }
+
+  public static String modeLabel(String mode) {
+    return "de".equals(mode) ? "DE · B1→B2" : "EN · IELTS";
+  }
 }

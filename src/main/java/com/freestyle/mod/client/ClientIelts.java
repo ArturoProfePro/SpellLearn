@@ -3,6 +3,12 @@ package com.freestyle.mod.client;
 import com.freestyle.mod.battle.IeltsDailyPlan;
 import com.freestyle.mod.battle.IeltsOfflineBank;
 import com.freestyle.mod.battle.IeltsSkill;
+import com.freestyle.mod.learning.client.DeutschListeningScreen;
+import com.freestyle.mod.learning.client.DeutschReadingScreen;
+import com.freestyle.mod.learning.client.DeutschSpeakingScreen;
+import com.freestyle.mod.learning.client.DeutschWritingScreen;
+import com.freestyle.mod.learning.content.CourseCatalog;
+import com.freestyle.mod.learning.content.DeutschExamBank;
 import com.freestyle.mod.net.Net;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +29,36 @@ public final class ClientIelts {
 
   public static void openExam(Net.IeltsOpenExam pkt) {
     Minecraft mc = Minecraft.getInstance();
+    if ("de".equals(pkt.program())) {
+      CourseCatalog.Lesson lesson = CourseCatalog.loadDefault().lesson(pkt.lessonId());
+      if (lesson == null) {
+        if (mc.player != null) {
+          mc.player.displayClientMessage(
+              Component.literal("[Deutsch] Lektion nicht gefunden: " + pkt.lessonId()), false);
+        }
+        return;
+      }
+      DeutschExamBank.Skill deSkill = DeutschExamBank.Skill.byCode(pkt.skillCode());
+      switch (deSkill) {
+        case READING ->
+            mc.setScreen(
+                new DeutschReadingScreen(
+                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+        case LISTENING ->
+            mc.setScreen(
+                new DeutschListeningScreen(
+                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+        case WRITING ->
+            mc.setScreen(
+                new DeutschWritingScreen(
+                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+        default ->
+            mc.setScreen(
+                new DeutschSpeakingScreen(
+                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+      }
+      return;
+    }
     IeltsSkill skill = IeltsSkill.byCode(pkt.skillCode());
     switch (skill) {
       case READING -> {

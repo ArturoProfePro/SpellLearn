@@ -3,9 +3,49 @@
 > Рабочая память для продолжения после сброса контекста.
 > Ветка: `feat/modular-learning-core`
 > Дата обновления: 2026-12-15
-> Статус: модульный learning-слой + английский/немецкий + action-спеллы + spell progression,
-> reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
-> IELTS legacy-мод не переписан, но изолирован от нового слоя.
+> Статус: универсальный learning-движок + режимы EN IELTS / DE Deutsch B1→B2, динамический
+> Grimoire, интегрированные моб-экзамены, reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
+> **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
+
+## 0. Актуальное состояние (2026-12-15, после фидбэка)
+
+- **Выбор программы = режим игры.** `/learn program en|de|both` / кнопка Mode в Codex:
+  - `en` (EN · IELTS): моб-экзамены IELTS как раньше.
+  - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает немецкий экзамен
+    `Sprechen/Lesen/Hören/Schreiben` по урокам `course_de_b1_b2.json`; IELTS-экзамены, IELTS-план,
+    IELTS-setup и импорт IELTS-ошибок этому игроку не показываются. Победа засчитывает урок
+    (`courseDone`) и запускает `onTheory` + `onExam` хуки с `track=de`.
+  - `both`: доступны оба трека, режим экзамена определяет активный трек.
+  - В `LearningProgram` есть `examMode(assignedTracks, activeTrack)` и `modeLabel(mode)`.
+  - `BattleManager` роутит DE до `WorldSetup.done`/IELTS; `ActiveExam` хранит `program` +
+    `lessonId`; `Net.IeltsOpenExam` (VERSION 12) передаёт их клиенту; `ClientIelts` открывает
+    `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
+    `DeutschSpeakingScreen` из `learning/client/`.
+  - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, строит MCQ по лексике,
+    writing task/оценку, grading аудирования, percent/speaking score.
+- **Deutsch-программа интегрирована, а не отдельная вкладка.** В Codex нет кнопки `B1→B2`;
+  German-трек показывает `Programm [T]`/`/learn course` (`CourseScreen`) и прогресс
+  `Programm X/20`; `/learn theory` для DE открывает программу.
+- **R без подсказки слова.** `LearningClient.startSpellVoiceCast` не выводит список слов;
+  только `Listening...`. Привязки слов живут в Grimoire (`SkillBookScreen`, `/learn skills` /
+  `/learn grimoire`, `L` в Codex) и динамически пересобираются после ошибок, mastery, skill test
+  и импорта IELTS-ошибок (`LearningService.onAttempt` вызывает `rotateSpellWordsReport`).
+- **Мобы не делают игрока неуязвимым.** В паке `peacefulCombat = false`, `autoChallenge = false`:
+  мобы наносят обычный урон; ближний удар игрока по мобу запускает экзамен/тест; лук, магия и
+  голосовые навыки наносят обычный урон без запуска ближнего экзамена.
+- **Iron's Spells starter books.** Награды Learning Path (Copper/Iron/Gold/Diamond книги)
+  выдаются `item`-наградами FTB с NBT-контейнером заклинаний (`magic_missile`, `firebolt`,
+  `heal`, `fireball`, `shield`, `lightning_bolt` по тиру), поэтому `B` (колесо) и `U` (каст)
+  работают сразу после экипировки (`G` Curios или ПКМ в воздухе). Конфликт `B` с рюкзаком убран:
+  `sophisticatedbackpacks.open_backpack` перенесён на `;`, `simplytooltips.cycle_tab` — на `'`.
+- **IELTS offline bank очищен.** `IeltsTextSanitizer` убирает битые HTML/XML-фрагменты
+  (`ielts_listening_answer_...`, `spellcheck=`, `type="text"`), дублированные инструкции и
+  сущности; `IeltsOfflineBank` санитизирует данные при загрузке и отфильтровывает listening-экзамены
+  без `audioPath` (раньше был экран «Audio file missing (offline mode)»). Тест:
+  `IeltsTextSanitizerTest`.
+- **Контекст проекта:** `docs/PROJECT_VISION.md`, репозиторный `AGENTS.md`, skill
+  `freestyle-project` (`~/.config/opencode/skills/freestyle-project/SKILL.md` и
+  `.opencode/skills/freestyle-project/SKILL.md`).
 
 ---
 
@@ -23,9 +63,9 @@ learning/RPG слой, который:
 
 - **IELTS**: экзамен 29.12.2026, нужна практика и исправление ошибок. Скрижали/теория-гейты не нужны.
 - **Немецкий**: для друга, экзамен не скоро, нужен future ACQUIRE-режим с теорией/ветками.
-- **Моб-цикл**: сохранить. Убийство моба = существующий IELTS-тест. Новый слой не заменяет `BattleManager`.
+- **Моб-цикл**: ближний удар по мобу = экзамен/тест выбранной программы (EN IELTS / DE Deutsch). `BattleManager` сохранён и расширен роутингом программ.
 - **Новые мобы/encounter-обёртки не добавлять.**
-- **Заклинания сейчас**: только action-спеллы для активного запоминания слов.
+- **Заклинания:** action-спеллы (13 voice-only навыков) + Iron's Spells для боевой магии.
 - **Никаких notes/loot/cases/website/SQLite** на этом этапе.
 
 ---

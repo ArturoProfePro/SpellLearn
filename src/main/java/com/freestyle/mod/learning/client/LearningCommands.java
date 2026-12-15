@@ -60,6 +60,13 @@ public final class LearningCommands {
                   return 1;
                 }));
     root.then(
+        Commands.literal("grimoire")
+            .executes(
+                c -> {
+                  LearningClient.openSkillBook();
+                  return 1;
+                }));
+    root.then(
         Commands.literal("course")
             .executes(
                 c -> {

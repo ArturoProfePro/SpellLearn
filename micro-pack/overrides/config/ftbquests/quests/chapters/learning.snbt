@@ -12,7 +12,8 @@
 			description: [
 				"Дай один правильный ответ: /learn type, /learn voice (V) или кнопка Type/Voice в Codex (K).",
 				"Квест закрывается сам после первого правильного ответа в любом треке (EN или DE).",
-				"Награда: Copper Spell Book — книга заклинаний Iron's Spells, чтобы сразу начать колдовать."
+				"Награда: Flimsy Journal (Copper Spell Book) с готовыми заклинаниями Magic Missile и Firebolt.",
+				"Надень книгу в слот Spell Book (G или ПКМ в воздухе): B — колесо заклинаний, U — каст выбранного."
 			]
 			icon: "irons_spellbooks:copper_spell_book"
 			id: "6100000000000002"
@@ -24,7 +25,32 @@
 			}]
 			rewards: [{
 				id: "6300000000000002"
-				item: "irons_spellbooks:copper_spell_book"
+				item: {
+					Count: 1b
+					id: "irons_spellbooks:copper_spell_book"
+					tag: {
+						"irons_spellbooks:spell_container": {
+							data: [
+								{
+									id: "irons_spellbooks:magic_missile"
+									index: 0
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:firebolt"
+									index: 1
+									level: 1
+									locked: false
+								}
+							]
+							improved: false
+							maxSpells: 5
+							mustEquip: true
+							spellWheel: true
+						}
+					}
+				}
 				type: "item"
 			}]
 			title: "Первый правильный ответ"
@@ -36,7 +62,7 @@
 			description: [
 				"Выполни дневную норму: 8 правильных ответов за день в EN или 5 в DE.",
 				"Прогресс виден в Codex (K) и в строке дневной цели; квест закрывается автоматически.",
-				"Награда: Iron Spell Book."
+				"Награда: Ironbound Tome (Iron Spell Book) — 6 слотов, уже с Magic Missile, Firebolt и Heal."
 			]
 			icon: "irons_spellbooks:iron_spell_book"
 			id: "6100000000000007"
@@ -48,7 +74,38 @@
 			}]
 			rewards: [{
 				id: "6300000000000007"
-				item: "irons_spellbooks:iron_spell_book"
+				item: {
+					Count: 1b
+					id: "irons_spellbooks:iron_spell_book"
+					tag: {
+						"irons_spellbooks:spell_container": {
+							data: [
+								{
+									id: "irons_spellbooks:magic_missile"
+									index: 0
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:firebolt"
+									index: 1
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:heal"
+									index: 2
+									level: 1
+									locked: false
+								}
+							]
+							improved: false
+							maxSpells: 6
+							mustEquip: true
+							spellWheel: true
+						}
+					}
+				}
 				type: "item"
 			}]
 			title: "Дневная цель"
@@ -60,7 +117,7 @@
 			description: [
 				"Доведи слово до мастерства: 3 правильных ответа в разные календарные дни.",
 				"Мастерство даёт очки прогресса для новых skill-тестов и считается автоматически.",
-				"Награда: Diamond Spell Book."
+				"Награда: Enchanted Spell Book (Diamond Spell Book) — 10 слотов, уже с 6 заклинаниями."
 			]
 			icon: "irons_spellbooks:diamond_spell_book"
 			id: "6100000000000006"
@@ -72,7 +129,56 @@
 			}]
 			rewards: [{
 				id: "6300000000000006"
-				item: "irons_spellbooks:diamond_spell_book"
+				item: {
+					Count: 1b
+					id: "irons_spellbooks:diamond_spell_book"
+					tag: {
+						"irons_spellbooks:spell_container": {
+							data: [
+								{
+									id: "irons_spellbooks:magic_missile"
+									index: 0
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:firebolt"
+									index: 1
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:heal"
+									index: 2
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:fireball"
+									index: 3
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:shield"
+									index: 4
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:lightning_bolt"
+									index: 5
+									level: 1
+									locked: false
+								}
+							]
+							improved: false
+							maxSpells: 10
+							mustEquip: true
+							spellWheel: true
+						}
+					}
+				}
 				type: "item"
 			}]
 			title: "Мастерство слова"
@@ -81,9 +187,9 @@
 		},
 		{
 			description: [
-				"Открой /learn theory и заверши одну тему (немецкая теория / учебник).",
-				"Каждая завершённая тема даёт очко Pufferfish's Skills и приближает новые skill-тесты.",
-				"Эта ветка независима: английский IELTS не ждёт немецкую теорию."
+				"Deutsch-режим: открой Programm (T в Codex / /learn) и заверши урок или сдай немецкий экзамен на мобе — урок засчитается.",
+				"Для EN-режима теория не обязательна: IELTS-практика идёт отдельно.",
+				"За завершённый урок/экзамен дают очко Pufferfish's Skills в ветку de и 2× Common Ink для Scroll Forge."
 			]
 			icon: "minecraft:book"
 			id: "6100000000000003"
@@ -106,9 +212,9 @@
 		{
 			dependencies: ["6100000000000002"]
 			description: [
-				"Открой /learn skills (Skill Book): разблокируй или прокачай навык и пройди skill test его слов.",
-				"Слова-активаторы берутся из твоего словаря; сначала выучи нужные слова, затем запусти тест.",
-				"Награда: Gold Spell Book."
+				"Открой Grimoire (/learn skills): разблокируй или прокачай навык и пройди skill test его слов.",
+				"Слова-активаторы берутся из твоего словаря; сначала выучи нужные слова, затем запусти тест. Привязки слов в Гримуаре меняются от ошибок и прогресса.",
+				"Награда: Apprentice's Spell Book (Gold Spell Book) — 8 слотов, уже с 4 заклинаниями."
 			]
 			icon: "irons_spellbooks:gold_spell_book"
 			id: "6100000000000004"
@@ -120,7 +226,44 @@
 			}]
 			rewards: [{
 				id: "6300000000000004"
-				item: "irons_spellbooks:gold_spell_book"
+				item: {
+					Count: 1b
+					id: "irons_spellbooks:gold_spell_book"
+					tag: {
+						"irons_spellbooks:spell_container": {
+							data: [
+								{
+									id: "irons_spellbooks:magic_missile"
+									index: 0
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:firebolt"
+									index: 1
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:heal"
+									index: 2
+									level: 1
+									locked: false
+								}
+								{
+									id: "irons_spellbooks:fireball"
+									index: 3
+									level: 1
+									locked: false
+								}
+							]
+							improved: false
+							maxSpells: 8
+							mustEquip: true
+							spellWheel: true
+						}
+					}
+				}
 				type: "item"
 			}]
 			title: "Пройти skill test"
@@ -130,9 +273,10 @@
 		{
 			dependencies: ["6100000000000002"]
 			description: [
-				"Заверши IELTS-практику или письменную сессию (моб-экзамен/legacy IELTS).",
-				"Новые ошибки импортируются автоматически через /learn sync.",
-				"Награда: 2× Rare Ink."
+				"EN-режим: заверши IELTS-практику/экзамен на мобе или письменную сессию.",
+				"DE-режим: сдай немецкий экзамен по программе B1→B2 на мобе (Sprechen/Lesen/Hören/Schreiben).",
+				"Новые ошибки IELTS импортируются автоматически через /learn sync (только в EN-режиме).",
+				"Награда: 2× Rare Ink — для Scroll Forge."
 			]
 			icon: "minecraft:emerald"
 			id: "6100000000000005"
@@ -148,7 +292,7 @@
 				item: "irons_spellbooks:rare_ink"
 				type: "item"
 			}]
-			title: "IELTS-сессия"
+			title: "Экзамен-сессия (EN IELTS / DE Programm)"
 			x: 5.0d
 			y: 0.0d
 		}

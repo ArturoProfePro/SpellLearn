@@ -111,15 +111,23 @@ public final class IeltsOfflineBank {
       for (JsonElement el : o.getAsJsonArray("questions")) {
         if (el.isJsonObject()) {
           JsonObject q = el.getAsJsonObject();
+          List<String> options = new ArrayList<>();
+          for (String option : strList(q, "options")) {
+            options.add(IeltsTextSanitizer.clean(option));
+          }
+          String prompt = IeltsTextSanitizer.cleanPrompt(str(q, "prompt"));
+          if (prompt.isBlank()) {
+            prompt = IeltsTextSanitizer.clean(str(q, "prompt"));
+          }
           out.add(
               new IeltsOfflineBank.ExamQuestion(
                   num(q, "number", out.size() + 1),
                   str(q, "kind"),
-                  str(q, "prompt"),
-                  strList(q, "options"),
-                  str(q, "answer"),
-                  str(q, "evidence"),
-                  str(q, "explanation")));
+                  prompt,
+                  List.copyOf(options),
+                  IeltsTextSanitizer.clean(str(q, "answer")),
+                  IeltsTextSanitizer.clean(str(q, "evidence")),
+                  IeltsTextSanitizer.clean(str(q, "explanation"))));
         }
       }
     }
@@ -134,15 +142,23 @@ public final class IeltsOfflineBank {
       for (JsonElement el : arr) {
         if (el.isJsonObject()) {
           JsonObject o = el.getAsJsonObject();
+          List<String> paragraphs = new ArrayList<>();
+          for (String paragraph : strList(o, "paragraphs")) {
+            paragraphs.add(IeltsTextSanitizer.clean(paragraph));
+          }
+          List<IeltsOfflineBank.ExamQuestion> qs = questions(o);
+          if (qs.isEmpty()) {
+            continue;
+          }
           out.add(
               new IeltsOfflineBank.ReadingExam(
                   str(o, "id"),
-                  str(o, "title"),
+                  IeltsTextSanitizer.clean(str(o, "title")),
                   num(o, "part", 1),
-                  str(o, "passageTitle"),
-                  strList(o, "paragraphs"),
-                  str(o, "instructions"),
-                  questions(o)));
+                  IeltsTextSanitizer.clean(str(o, "passageTitle")),
+                  List.copyOf(paragraphs),
+                  IeltsTextSanitizer.clean(str(o, "instructions")),
+                  qs));
         }
       }
       readingCache = List.copyOf(out);
@@ -158,15 +174,23 @@ public final class IeltsOfflineBank {
       for (JsonElement el : arr) {
         if (el.isJsonObject()) {
           JsonObject o = el.getAsJsonObject();
+          String audioPath = str(o, "audioPath");
+          if (audioPath.isBlank()) {
+            continue;
+          }
+          List<IeltsOfflineBank.ExamQuestion> qs = questions(o);
+          if (qs.isEmpty()) {
+            continue;
+          }
           out.add(
               new IeltsOfflineBank.ListeningExam(
                   str(o, "id"),
-                  str(o, "title"),
+                  IeltsTextSanitizer.clean(str(o, "title")),
                   num(o, "part", 1),
-                  str(o, "audioPath"),
+                  audioPath,
                   num(o, "startTimeSec", 0),
-                  str(o, "instructions"),
-                  questions(o)));
+                  IeltsTextSanitizer.clean(str(o, "instructions")),
+                  qs));
         }
       }
       listeningCache = List.copyOf(out);
@@ -186,12 +210,12 @@ public final class IeltsOfflineBank {
               new IeltsOfflineBank.WritingExam(
                   str(o, "id"),
                   str(o, "task"),
-                  str(o, "questionType"),
-                  str(o, "topic"),
-                  str(o, "prompt"),
-                  str(o, "targetWords"),
+                  IeltsTextSanitizer.clean(str(o, "questionType")),
+                  IeltsTextSanitizer.clean(str(o, "topic")),
+                  IeltsTextSanitizer.clean(str(o, "prompt")),
+                  IeltsTextSanitizer.clean(str(o, "targetWords")),
                   num(o, "minutes", 40),
-                  str(o, "tip")));
+                  IeltsTextSanitizer.clean(str(o, "tip"))));
         }
       }
       writingCache = List.copyOf(out);

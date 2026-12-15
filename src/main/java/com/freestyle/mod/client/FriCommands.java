@@ -102,7 +102,8 @@ public final class FriCommands {
         Commands.literal("exam")
             .then(Commands.literal("reading").executes(c -> words("exam reading")))
             .then(Commands.literal("listening").executes(c -> words("exam listening")))
-            .then(Commands.literal("writing").executes(c -> words("exam writing"))));
+            .then(Commands.literal("writing").executes(c -> words("exam writing")))
+            .then(Commands.literal("speaking").executes(c -> words("exam speaking"))));
     root.then(
         Commands.literal("mic")
             .executes(c -> listMics())

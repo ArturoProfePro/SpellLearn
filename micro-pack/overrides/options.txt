@@ -7,3 +7,5 @@ key_key.irons_spellbooks.spellbook_cast:key.keyboard.u
 key_key.cataclysm.chestplate_ability:key.keyboard.i
 key_key.cataclysm.boots_ability:key.keyboard.m
 key_key.ftbquests.quests:key.keyboard.z
+key_key.sophisticatedbackpacks.open_backpack:key.keyboard.semicolon
+key_key.simplytooltips.cycle_tab:key.keyboard.apostrophe

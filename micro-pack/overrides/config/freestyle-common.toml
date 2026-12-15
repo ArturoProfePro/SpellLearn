@@ -1,7 +1,8 @@
-#Mobs deal no damage to players: they battle instead. Lava, falls and the rest stay vanilla.
-peacefulCombat = true
+#Legacy option: when true, mobs deal no damage to players. Kept false: mobs hurt normally
+#(melee, arrows, magic); a melee hit by the player still starts the program exam/test.
+peacefulCombat = false
 #A mob that targets a player closer than 6 blocks challenges them to a battle on its own.
-#Disabled in the RPG pack so nearby mobs do not force an English IELTS exam while exploring.
+#Disabled in the RPG pack so nearby mobs do not force an exam while exploring.
 autoChallenge = false
 #Allow swear words among the rhyme targets.
 mat = true

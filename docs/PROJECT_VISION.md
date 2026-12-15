@@ -1,0 +1,120 @@
+# FreestyleRPG — идея проекта и инварианты
+
+> Этот файл — главный источник смысла проекта. Читать перед любыми изменениями кода,
+> контента, квестов, UI и документации. При сбросе/сжатии контекста сначала прочитать
+> этот файл и `docs/LEARNING_ENGINE_CONTEXT.md`, затем `AGENTS.md`/skill `freestyle-project`.
+
+## Суть проекта
+
+**Универсальный движок обучения через Minecraft.** Не «мод с IELTS и отдельный курс»,
+а один движок, в который подключается учебная программа игрока:
+
+- игрок выбирает/получает **программу обучения** (`en` — IELTS English, `de` — Deutsch B1→B2
+  по программе Vlad Popov, `both` — обе программы с переключением активной);
+- **выбор программы = отдельный режим игры**, а не просто фильтр вкладок:
+  - `en`: мобы при ближнем ударе запускают IELTS-экзамен (Speaking/Reading/Listening/Writing),
+    прогресс и награды идут в English-ветку;
+  - `de`: мобы при ближнем ударе запускают **немецкий экзамен по материалам программы
+    Deutsch B1→B2** (Sprechen / Lesen / Hören / Schreiben из уроков и экзаменационных
+    разделов Vlad Popov), английский IELTS этому игроку не показывается и не навязывается;
+  - `both`: доступны оба трека, режим боя следует активному треку.
+- **Бой с мобами заменён тестом/упражнением на основе программы.** Ближний удар по мобу —
+  это запуск экзамена/упражнения; победа = моб побеждён, провал = урон/штраф. Обычные
+  выстрелы/магия/скиллы без ближнего удара наносят обычный урон. Игрок **не должен быть
+  неуязвимым**: мобы наносят обычный урон, если игрок не в экзамене и не выбрал бой-экзамен.
+- **Способности — пассивно-активное запоминание слова и его использование.** Слова учатся
+  через active recall; закреплённые за способностями слова **динамически меняются** под
+  обучение и ошибки игрока; способность применяется только голосом (`R` + произнесённое
+  слово), без показа правильного ответа на экране. Подсказка/список закреплённых слов
+  живёт в **Гримуаре** (отдельный интерфейс), а не в HUD/чате по `R`.
+- **Программа обучения интегрируется в игровой цикл**, а не живёт отдельной вкладкой «курс
+  поверх мода»: контент программы задаёт экзамены, теорию/уроки, прогресс, награды и
+  адаптацию способностей.
+
+## Что уже есть (кратко)
+
+- Forge 1.20.1 мод `Freestyle Learning` + микро-пак `FreestyleRPG` (47 jar).
+- Legacy `BattleManager`/IELTS-цикл: моб-экзамены, босс-гаунтлеты, награды/штрафы.
+- Модульный learning-слой: `PlayerPersisted.freestyle_learning`, server-authoritative,
+  EN/DE active recall, SRS, заряды 0..5, дневные цели, 13 активных навыков (R voice-cast),
+  Pufferfish's Skills интеграция, FTB Quests Learning Path + гайд по паку.
+- Deutsch B1→B2 контент Vlad Popov: 24-недельный план, 20 уроков (B1/B2/C1-мост),
+  словарь, конспекты, упражнения, 20 listening OGG, speaking-задания, extras (exam_b1,
+  exam_b2, plan, a2, appendices). Этот контент — основа немецкого режима, а не отдельная
+  «вкладка курса».
+- PvP между игроками — только ванильный (рэп-баттл в PvP удалён).
+- UI в RPG-стиле: Codex, Grimoire (Skill Grimoire), Theory/Programm, Bestiary, Word Ritual.
+
+## Инварианты (не ломать)
+
+1. **Server-authoritative**: профиль обучения и прогресс языка/программы хранятся в
+   `PlayerPersisted.freestyle_learning`; клиент не выставляет себе ответы/награды.
+2. **Никаких новых мобов/энкаунтеров**; не переписывать legacy `BattleManager` целиком без
+   необходимости; IELTS-цикл для English-режима сохраняется.
+3. **PvP только ванильный**; никакого IELTS/рэп-баттла между игроками.
+4. **Способности — voice-only на `R`**: typed recall и `V` дают заряды, но не кастуют.
+   `R` не показывает слово-триггер; слова-триггеры видны в Гримуаре и меняются от ошибок/
+   прогресса.
+5. **Награды**: FTB Quests используют native `item` rewards, не command rewards; reward
+   ledger идемпотентен и переживает `/learn reset confirm`.
+6. **Немецкий режим**: программа Deutsch B1→B2 — полноценная замена IELTS-экзамена для
+   немецкого игрока (свои задания на немецком, свой прогресс/награды); не показывать ему
+   IELTS-экзамены/план/импорт ошибок как обязательные. Английский IELTS остаётся для
+   English-программы.
+7. **Мобы не должны делать игрока неуязвимым**: `peacefulCombat` не должен silently
+   отключать весь урон мобов по умолчанию в паке; урон от обычных атак/выстрелов или
+   экзамен/штраф — не бессмертие.
+8. **Учебный контент** (EN 52 words, DE 52 words, теория DE, курс DE) проверяется тестами;
+   при изменении контента обновлять тесты и документацию.
+9. **Микро-пак лёгкий и воспроизводимый**: `micro-pack/manifest.json` + `tools/build_micro_pack.py`;
+   не тащить лишние моды; после изменений пересобрать `.mrpack`, обновить LOCKFILES и
+   синхронизировать инстансы/сервер.
+10. **Не забывать про контекст**: после крупных изменений обновлять этот файл,
+    `docs/LEARNING_ENGINE_CONTEXT.md`, `micro-pack/README.md`, `micro-pack/INSTALL.md`,
+    `README.md` и квесты FTB.
+
+## Техническая карта
+
+- `src/main/java/com/freestyle/mod/learning/` — learning engine:
+  - `core/` — `LearningProfile` (persisted), `LearningProgram` (program/mode), `SpellProgression`
+    (13 способностей, динамические привязки слов), `LearningRules`, `SpeechMatch`,
+    `CourseCatalog` (Deutsch B1→B2).
+  - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
+    (course_de_b1_b2.json + audio).
+  - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
+  - `server/SpellEffects` — эффекты 13 способностей.
+  - `client/` — `LearningScreen` (Codex), `SkillBookScreen` (Grimoire), `TheoryScreen`,
+    `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen`, `Course*`.
+  - `net/LearningNet` — отдельный Forge SimpleChannel (sync/feedback/attempt/voice cast/...).
+- Legacy IELTS/бой:
+  - `server/BattleManager` — мобы, `ActiveExam`, IELTS screen exams, босс-гаунтлеты,
+    `AttackEntityEvent` (melee -> экзамен), `LivingAttackEvent` (урон/условия).
+  - `battle/IeltsBank` (Speaking prompts), `battle/IeltsOfflineBank`
+    (Reading/Listening/Writing banks + санитизация текста), `IeltsSkill`, `IeltsGrader`.
+  - `client/ClientIelts`, `Ielts*Screen` — клиентские экраны IELTS.
+- Deutsch-режим (целевая интеграция):
+  - `DeutschExamBank` / `DeutschExam` screens (чтение/аудирование/письмо/говорение из
+    `CourseCatalog`), `BattleManager` routing по программе игрока, `Net.IeltsOpenExam`
+    с program/lesson id, награды/прогресс через `LearningService`/`courseDone`.
+- Конфиг/пак:
+  - `micro-pack/overrides/config/freestyle-common.toml` — `peacefulCombat`, `autoChallenge`,
+    `ieltsMode`, `[learningRewards]`.
+  - `micro-pack/overrides/options.txt` — клавиши (R/V/K voice, B/U Iron's Spells, G Curios,
+    O Pufferfish, Z FTB Quests; следить за конфликтами с backpack/Chat/etc).
+  - `micro-pack/overrides/config/ftbquests/quests/chapters/{learning,mod_guide}.snbt`.
+  - `micro-pack/overrides/config/puffish_skills/categories/{en,de}/`.
+- Документация:
+  - `README.md` — обзор, команды, тесты.
+  - `docs/LEARNING_ENGINE_CONTEXT.md` — подробная архитектура и текущее состояние.
+  - `docs/PROJECT_VISION.md` — этот файл (смысл проекта).
+  - `micro-pack/README.md`, `micro-pack/INSTALL.md` — состав пака, управление, установка.
+
+## Что делать после сброса контекста
+
+1. Прочитать `docs/PROJECT_VISION.md` и `docs/LEARNING_ENGINE_CONTEXT.md`.
+2. Проверить `git status`/`git log -5`, запущенные сервер/клиент, последние логи.
+3. Сверить запрос пользователя с инвариантами выше; не скатываться в «отдельная вкладка
+   курса поверх IELTS» и не оставлять игрока неуязвимым.
+4. После изменений: `JAVA_HOME=/usr/lib/jvm/java-17-temurin PATH=... ./gradlew spotlessApply test lint build`,
+   `python3 tools/build_micro_pack.py`, синхронизировать инстансы/сервер и проверить live.
+5. Обновить контекст/доки/квесты и закоммитить.

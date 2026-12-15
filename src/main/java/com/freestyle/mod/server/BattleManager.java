@@ -613,36 +613,131 @@ public final class BattleManager {
   }
 
   private static void start(ServerPlayer player, Mob mob, String by) {
-    if (!WorldSetup.done(player)) {
+    boolean deutsch = "de".equals(FreestyleMod.LEARNING.examMode(player));
+    if (!deutsch && !WorldSetup.done(player)) {
       if (by.equals("player")) {
         WorldSetup.ask(player);
       }
-    } else {
-      ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
-      int wins = wins(player, type);
-      Tier tier = Tier.forMob(type, mob instanceof Enemy);
-      int max = maxWins(tier.level);
-      if (wins >= max) {
-        scare(player, mob, type);
-      } else {
-        boolean ieltsMode = WorldSetup.ielts(player.server);
-        if (ieltsMode) {
-          IeltsSkill locked = IeltsSkill.parse(WorldSetup.ieltsSkill(player.server));
-          if (locked == null
-              && IeltsBossExam.isBossExam(type.toString(), tier.level)
-              && !BOSS_GAUNTLETS.contains(player.getUUID())) {
-            startBossGauntlet(player, mob, type, tier);
-            return;
-          }
-          IeltsSkill skill = pickIeltsSkill(player, type.toString());
-          if (skill != IeltsSkill.SPEAKING) {
-            startScreenExam(player, mob, type, tier, skill);
-            return;
-          }
-        }
-        startBattleBody(player, mob, type, tier, wins, by, ieltsMode);
+      return;
+    }
+    ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+    int wins = wins(player, type);
+    Tier tier = Tier.forMob(type, mob instanceof Enemy);
+    int max = maxWins(tier.level);
+    if (wins >= max) {
+      scare(player, mob, type);
+      return;
+    }
+    if (deutsch) {
+      startDeutschExam(player, mob, type, tier);
+      return;
+    }
+    boolean ieltsMode = WorldSetup.ielts(player.server);
+    if (ieltsMode) {
+      IeltsSkill locked = IeltsSkill.parse(WorldSetup.ieltsSkill(player.server));
+      if (locked == null
+          && IeltsBossExam.isBossExam(type.toString(), tier.level)
+          && !BOSS_GAUNTLETS.contains(player.getUUID())) {
+        startBossGauntlet(player, mob, type, tier);
+        return;
+      }
+      IeltsSkill skill = pickIeltsSkill(player, type.toString());
+      if (skill != IeltsSkill.SPEAKING) {
+        startScreenExam(player, mob, type, tier, skill);
+        return;
       }
     }
+    startBattleBody(player, mob, type, tier, wins, by, ieltsMode);
+  }
+
+  private static String deutschSkillLabel(IeltsSkill skill) {
+    if (skill == null) {
+      return "Sprechen";
+    }
+    return switch (skill) {
+      case READING -> "Lesen";
+      case LISTENING -> "Hören";
+      case WRITING -> "Schreiben";
+      default -> "Sprechen";
+    };
+  }
+
+  private static void startDeutschExam(
+      ServerPlayer player, Mob mob, ResourceLocation type, Tier tier) {
+    int examId = nextId++;
+    int targetScore = IeltsBank.targetScore(tier.level);
+    String lessonId = FreestyleMod.LEARNING.chooseDeutschLesson(player, tier.level);
+    IeltsSkill skill = IeltsSkill.forMob(type.toString(), "");
+    boolean hadNoAi = mob.isNoAi();
+    ground(mob);
+    if (!GAUNTLET_MOBS.containsKey(mob.getUUID())) {
+      mob.getPersistentData().putBoolean(HAD_NO_AI, hadNoAi);
+    }
+    mob.setNoAi(true);
+    mob.getNavigation().stop();
+    mob.setDeltaMovement(Vec3.ZERO);
+    face(mob, player);
+    forget(player);
+
+    BattleManager.ActiveExam exam =
+        new BattleManager.ActiveExam(
+            examId,
+            mob,
+            type,
+            tier.level,
+            skill,
+            targetScore,
+            hadNoAi,
+            "de",
+            lessonId == null ? "" : lessonId);
+    ACTIVE_EXAMS.put(
+        player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
+    EXAM_MOBS.put(mob.getUUID(), exam);
+    IeltsExamBooth.spawn(player, mob, deutschSkillLabel(skill), targetScore);
+    Net.toPlayer(
+        player,
+        new Net.IeltsOpenExam(
+            examId,
+            skill.code,
+            mob.getId(),
+            mob.getName().getString(),
+            tier.level,
+            targetScore,
+            "de",
+            lessonId));
+    player.sendSystemMessage(
+        Component.literal(
+                "[Deutsch · "
+                    + deutschSkillLabel(skill)
+                    + "] Gegner: "
+                    + mob.getName().getString()
+                    + " · Ziel "
+                    + targetScore
+                    + "%")
+            .withStyle(ChatFormatting.GOLD));
+  }
+
+  private static void startDeutschPracticeExam(ServerPlayer player, IeltsSkill skill) {
+    int examId = nextId++;
+    int targetScore = 60;
+    String lessonId = FreestyleMod.LEARNING.chooseDeutschLesson(player, 2);
+    BattleManager.ActiveExam exam =
+        new BattleManager.ActiveExam(
+            examId,
+            null,
+            null,
+            2,
+            skill,
+            targetScore,
+            false,
+            "de",
+            lessonId == null ? "" : lessonId);
+    ACTIVE_EXAMS.put(
+        player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
+    Net.toPlayer(
+        player,
+        new Net.IeltsOpenExam(
+            examId, skill.code, -1, "Übungsmodus", 2, targetScore, "de", lessonId));
   }
 
   private static void startBattleBody(
@@ -2391,7 +2486,8 @@ public final class BattleManager {
     forget(player);
 
     BattleManager.ActiveExam exam =
-        new BattleManager.ActiveExam(examId, mob, type, tier.level, skill, targetScore, hadNoAi);
+        new BattleManager.ActiveExam(
+            examId, mob, type, tier.level, skill, targetScore, hadNoAi, "en", "");
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     EXAM_MOBS.put(mob.getUUID(), exam);
@@ -2423,10 +2519,14 @@ public final class BattleManager {
               .withStyle(ChatFormatting.RED));
       return;
     }
+    if ("de".equals(FreestyleMod.LEARNING.examMode(player))) {
+      startDeutschPracticeExam(player, skill);
+      return;
+    }
     int examId = nextId++;
     int targetScore = 60;
     BattleManager.ActiveExam exam =
-        new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false);
+        new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false, "en", "");
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     Net.toPlayer(
@@ -2452,6 +2552,24 @@ public final class BattleManager {
     }
     releaseExamMob(ex);
     IeltsSkill skill = IeltsSkill.byCode(res.skillCode());
+    if ("de".equals(ex.program())) {
+      if (res.aborted()) {
+        releasePlayer(player);
+        if (ex.mob != null) {
+          applyCancelPenalty(player, ex.mob, ex.tier, false);
+        } else {
+          player.sendSystemMessage(
+              Component.literal("[Deutsch] Übungsprüfung abgebrochen.")
+                  .withStyle(ChatFormatting.GRAY));
+        }
+        return;
+      }
+      int score = Math.max(0, Math.min(100, res.bandScore()));
+      int target = Math.max(40, Math.min(100, res.targetScore()));
+      boolean passed = score >= target;
+      applyDeutschExamOutcome(player, ex, skill, score, target, passed, res.summary());
+      return;
+    }
     int band = IeltsBank.roundToHalfBandScore(res.bandScore());
     int target = Math.max(40, Math.min(90, res.targetScore()));
     boolean passed = band >= target;
@@ -2799,6 +2917,53 @@ public final class BattleManager {
         WINNER_CREEPERS.put(creeper.getUUID(), player.server.getTickCount() + 200L);
         creeper.ignite();
       }
+    }
+  }
+
+  private static void applyDeutschExamOutcome(
+      ServerPlayer player,
+      BattleManager.ActiveExam ex,
+      IeltsSkill skill,
+      int scorePercent,
+      int targetPercent,
+      boolean passed,
+      String summary) {
+    releasePlayer(player);
+    if (ex != null && ex.mob != null && ex.mob.isAlive()) {
+      if (passed) {
+        ex.mob.hurt(BattleDamage.shame(player, playerTitle(player)), 1000000.0F);
+        if (ex.mobType != null) {
+          countWin(player, ex.mobType, ex.mob.getName(), ex.tier);
+        }
+      } else {
+        float dmg = Math.max(2.0F, 3.0F * Math.max(1, ex.tier));
+        if (!(player instanceof FakePlayer)) {
+          player.hurt(BattleDamage.roast(ex.mob, ex.mob.getName(), playerTitle(player)), dmg);
+        }
+      }
+    }
+    String skillLabel = deutschSkillLabel(skill);
+    FreestyleMod.LEARNING.onDeutschExamResult(
+        player,
+        ex == null ? "" : ex.lessonId,
+        skillLabel,
+        scorePercent,
+        targetPercent,
+        passed,
+        summary);
+    player.sendSystemMessage(
+        Component.literal(
+                "[Deutsch · "
+                    + skillLabel
+                    + "] "
+                    + scorePercent
+                    + "% / Ziel "
+                    + targetPercent
+                    + "% — "
+                    + (passed ? "BESTANDEN!" : "NICHT BESTANDEN"))
+            .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD));
+    if (summary != null && !summary.isBlank()) {
+      player.sendSystemMessage(Component.literal("   " + summary).withStyle(ChatFormatting.GRAY));
     }
   }
 
@@ -3170,7 +3335,9 @@ public final class BattleManager {
       int tier,
       IeltsSkill skill,
       int targetScore,
-      boolean hadNoAi) {}
+      boolean hadNoAi,
+      String program,
+      String lessonId) {}
 
   private record Battle(
       BattlePlan plan,

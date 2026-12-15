@@ -11,6 +11,7 @@ import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.CourseCatalog;
 import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.LearningProgram;
 import com.freestyle.mod.learning.core.SpellProgression;
 import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
@@ -98,7 +99,7 @@ public final class LearningClient {
     if (starterSpell.isBlank() && !starterNoticeShown) {
       Notices.add(
           Component.literal(
-              "[Learning] Choose your starter spell in /learn skills (Codex → Skills)."),
+              "[Learning] Choose your starter spell in the Grimoire (/learn skills)."),
           GOLD,
           6);
       starterNoticeShown = true;
@@ -184,7 +185,17 @@ public final class LearningClient {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
     }
+    if ("de".equals(activeTrack)) {
+      // The Deutsch B1→B2 program is the German track's integrated theory/book, not a side tab.
+      Minecraft.getInstance().setScreen(new CourseScreen());
+      return;
+    }
     Minecraft.getInstance().setScreen(new TheoryScreen(activeTrack));
+  }
+
+  /** Selected program mode on the client: en = IELTS, de = German B1→B2. */
+  public static String examMode() {
+    return LearningProgram.examMode(new LinkedHashSet<>(TRACKS.keySet()), activeTrack);
   }
 
   public static void openMobCodex() {
@@ -333,7 +344,6 @@ public final class LearningClient {
     }
     Map<String, String> bindings = spellBindings();
     List<String> grammar = new ArrayList<>();
-    StringBuilder listing = new StringBuilder();
     for (String spellId : SpellProgression.SPELL_IDS) {
       if (spellLevel(spellId) <= 0) {
         continue;
@@ -345,15 +355,11 @@ public final class LearningClient {
       }
       grammar.add(word.word());
       grammar.addAll(word.accept());
-      if (listing.length() > 0) {
-        listing.append(" · ");
-      }
-      listing.append(shortSpellName(spellId)).append(": ").append(word.word());
     }
     if (grammar.isEmpty()) {
       Notices.add(
           Component.literal(
-              "[Learning] No unlocked skill words yet. Choose a starter in /learn skills."),
+              "[Learning] No unlocked skill words yet. Open the Grimoire (/learn skills) to choose a starter."),
           GOLD,
           4);
       return;
@@ -361,16 +367,8 @@ public final class LearningClient {
     if (!ensureVoiceReady(mc, pack.language())) {
       return;
     }
-    String prompt = "Voice cast — say: " + listing;
-    if (prompt.length() <= 160) {
-      actionBar(prompt);
-    } else {
-      actionBar("Voice cast — say a bound skill word (full list in chat).");
-      if (mc.player != null) {
-        mc.player.displayClientMessage(
-            Component.literal("[Learning] Voice skills: " + listing), false);
-      }
-    }
+    // Deliberately do not reveal bound skill words on R: active recall lives in the Grimoire.
+    actionBar("Listening...");
     startListening(pack.language(), grammar, result -> sendVoiceCast(view.track(), result));
   }
 
@@ -606,12 +604,12 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] V voice recall · R voice skill cast · K codex · /learn skills = Skill Book"),
+            "[Learning] V voice recall · R voice skill cast · K codex · /learn skills = Grimoire"),
         GOLD,
         8);
     Notices.add(
         Component.literal(
-            "[Learning] /learn course = Deutsch B1→B2 · listening · speaking · type | voice | skills | theory | stats | mobs | reset"),
+            "[Learning] /learn program en|de|both · de = Deutsch B1→B2 mode · /learn skills = Grimoire · theories · stats · mobs · reset"),
         GREY,
         8);
   }
@@ -622,7 +620,9 @@ public final class LearningClient {
         views.size() >= 2 ? "both" : (views.size() == 1 ? views.get(0).track() : "both");
     Notices.add(
         Component.literal(
-            "[Learning] Program: " + program + " — use /learn program en|de|both or Codex button"),
+            "[Learning] Program: "
+                + program
+                + " — en = IELTS, de = Deutsch B1→B2 mode; /learn program en|de|both or Codex [G]"),
         GOLD,
         5);
   }

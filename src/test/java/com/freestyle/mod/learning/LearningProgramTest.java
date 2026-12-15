@@ -42,6 +42,17 @@ class LearningProgramTest {
   }
 
   @Test
+  void programChoiceIsAlsoTheExamMode() {
+    assertEquals("en", LearningProgram.examMode(Set.of(), "en"));
+    assertEquals("de", LearningProgram.examMode(Set.of(), "de"));
+    assertEquals("en", LearningProgram.examMode(Set.of("en"), "de"));
+    assertEquals("de", LearningProgram.examMode(Set.of("de"), "en"));
+    assertEquals("de", LearningProgram.examMode(Set.of("en", "de"), "de"));
+    assertEquals("EN · IELTS", LearningProgram.modeLabel("en"));
+    assertEquals("DE · B1→B2", LearningProgram.modeLabel("de"));
+  }
+
+  @Test
   void resolveActiveKeepsAllowedTrackOrFallsBackToFirstAssignedTrack() {
     List<String> ordered = List.of("en", "de");
     assertEquals("de", LearningProgram.resolveActive(Set.of(), "de", ordered));

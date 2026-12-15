@@ -11,6 +11,7 @@ import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.CourseCatalog;
+import com.freestyle.mod.learning.content.DeutschExamBank;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.content.TheoryCatalog;
 import com.freestyle.mod.learning.core.AnswerNormalizer;
@@ -136,6 +137,76 @@ public final class LearningService {
     this.cache.clear();
   }
 
+  /** Selected program/mode for this player: {@code en} (IELTS) or {@code de} (Deutsch B1→B2). */
+  public String examMode(ServerPlayer player) {
+    LearningProfile profile = this.profile(player);
+    return LearningProgram.examMode(profile.programTracks, profile.activeTrack);
+  }
+
+  /** Chosen German lesson for the next exam in the player's selected tier. */
+  public String chooseDeutschLesson(ServerPlayer player, int tier) {
+    LearningProfile profile = this.profile(player);
+    long seed =
+        player.getUUID().getLeastSignificantBits()
+            ^ ((long) player.server.getTickCount() << 21)
+            ^ (long) tier * 0x9E3779B97F4A7C15L
+            ^ (long) (profile.courseDone == null ? 0 : profile.courseDone.hashCode());
+    return DeutschExamBank.pickLessonId(this.course, profile.courseDone, tier, seed);
+  }
+
+  /** Called by the German exam mode when a player finishes a Deutsch lesson exam. */
+  public void onDeutschExamResult(
+      ServerPlayer player,
+      String lessonId,
+      String skillLabel,
+      int scorePercent,
+      int targetPercent,
+      boolean passed,
+      String summary) {
+    if (player == null) {
+      return;
+    }
+    LearningProfile profile = this.profile(player);
+    FreestyleMod.LOGGER.info(
+        "Deutsch exam player={} lesson={} skill={} score={} target={} passed={} summary={}",
+        new Object[] {
+          player.getName().getString(),
+          lessonId,
+          skillLabel,
+          scorePercent,
+          targetPercent,
+          passed,
+          summary == null ? "" : summary
+        });
+    if (!passed) {
+      return;
+    }
+    boolean firstLesson = false;
+    boolean firstExam = false;
+    if (lessonId != null && !lessonId.isBlank()) {
+      if (profile.courseDone.add(lessonId)) {
+        firstLesson = profile.rewardLedger.add("course:de:" + lessonId);
+      }
+      firstExam = profile.rewardLedger.add("exam:de:" + lessonId);
+    }
+    this.save(player, profile);
+    this.sync(player);
+    if (firstLesson) {
+      this.runRewards(
+          player, Config.REWARD_THEORY_COMMANDS.get(), Map.of("track", "de", "node", lessonId));
+    }
+    if (firstExam) {
+      this.runRewards(
+          player,
+          Config.REWARD_EXAM_COMMANDS.get(),
+          Map.of(
+              "track", "de",
+              "sessions", "1",
+              "exam_points", "2",
+              "mistakes", "0"));
+    }
+  }
+
   public void onSetProgram(ServerPlayer player, LearningNet.SetProgram packet) {
     LearningProfile profile = this.profile(player);
     Optional<Set<String>> parsed = LearningProgram.parse(packet.program(), this.knownTracks());
@@ -172,7 +243,11 @@ public final class LearningService {
     this.save(player, profile);
     this.sync(player);
     String programMessage =
-        "[Learning] Program: " + LearningProgram.describe(profile.programTracks);
+        "[Learning] Program: "
+            + LearningProgram.describe(profile.programTracks)
+            + " · Mode: "
+            + LearningProgram.modeLabel(
+                LearningProgram.examMode(profile.programTracks, profile.activeTrack));
     if (cancelledTrial) {
       programMessage += " · active skill test cancelled";
     }
@@ -237,7 +312,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Skill test in progress. Finish it or cancel it in /learn skills.",
+              "Skill test in progress. Finish it or cancel it in the Grimoire (/learn skills).",
               stateCharges(profile, profile.activeTrack),
               false,
               profile.trialSpell));
@@ -336,7 +411,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Spell is locked. Unlock it first in /learn skills.",
+              "Spell is locked. Unlock it first in the Grimoire (/learn skills).",
               stateCharges(profile, profile.activeTrack),
               false,
               packet.spellId()));
@@ -444,7 +519,7 @@ public final class LearningService {
                   + profile.trialSuccesses
                   + "/"
                   + profile.trialRequired
-                  + ". Finish it or cancel in /learn skills."),
+                  + ". Finish it or cancel in the Grimoire (/learn skills)."),
           false);
       return;
     }
@@ -510,7 +585,7 @@ public final class LearningService {
                 + SpellProgression.rankName(target)
                 + " — recall "
                 + required
-                + " activator word(s). Cancel in /learn skills."),
+                + " activator word(s). Cancel in the Grimoire (/learn skills)."),
         false);
   }
 
@@ -625,10 +700,12 @@ public final class LearningService {
     }
 
     LearningProfile profile = this.profile(player);
-    if (!LearningProgram.allows(profile.programTracks, "en")) {
+    if (!LearningProgram.allows(profile.programTracks, "en")
+        || !"en".equals(LearningProgram.examMode(profile.programTracks, profile.activeTrack))) {
       if (!silent) {
         player.displayClientMessage(
-            Component.literal("[Learning] English track is not assigned."), false);
+            Component.literal("[Learning] English IELTS is not part of the current program."),
+            false);
       }
       return;
     }
@@ -1077,6 +1154,8 @@ public final class LearningService {
     boolean firstMastery = false;
     boolean goalMet = false;
     boolean cast = false;
+    boolean masteredNow = false;
+    String grimoireReport = "";
     String message;
     String responseSpell = current.spell();
 
@@ -1085,8 +1164,9 @@ public final class LearningService {
       LearningRules.applyCorrect(state, stat, day);
       firstCorrect = profile.rewardLedger.add("recall:" + packet.track());
       boolean nowMastered = stat.streak >= 3;
+      masteredNow = !wasMastered && nowMastered;
       String masterySuffix = "";
-      if (!wasMastered && nowMastered) {
+      if (masteredNow) {
         boolean firstMasteryFlag = !stat.masteryRewarded;
         stat.masteryRewarded = true;
         firstMastery = profile.rewardLedger.add("mastery:" + packet.track() + ":" + current.id());
@@ -1116,6 +1196,11 @@ public final class LearningService {
       }
       message = "Not quite. Correct answer: " + current.word();
     }
+    if (!success || masteredNow) {
+      long salt = 41L + stat.wrong * 3L + stat.correct;
+      grimoireReport =
+          this.rotateSpellWordsReport(profile, pack, state, player.getUUID(), day, salt);
+    }
 
     this.save(player, profile);
     this.feedback(
@@ -1130,6 +1215,10 @@ public final class LearningService {
             cast,
             responseSpell));
     this.sync(player);
+    if (!grimoireReport.isBlank()) {
+      player.displayClientMessage(
+          Component.literal("[Learning] Grimoire updated from your mistakes and progress."), false);
+    }
     if (firstCorrect) {
       this.runRewards(
           player,
@@ -1324,7 +1413,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "No bound spell word recognized. Press R to see your spell words.",
+              "No bound spell word recognized. Open the Grimoire to check bound words.",
               state.charges,
               false,
               ""));
@@ -1462,7 +1551,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Choose a starter spell in /learn skills first.",
+              "Choose a starter spell in the Grimoire first.",
               state.charges,
               false,
               ""));
@@ -1679,6 +1768,10 @@ public final class LearningService {
     TrackState state = profile.track(trackId);
     long day = LocalDate.now().toEpochDay();
     int mastered = LearningStats.of(pack, state, day).mastered();
+    if ("de".equals(trackId)) {
+      int lessons = profile.courseDone == null ? 0 : profile.courseDone.size();
+      return lessons + mastered / 4;
+    }
     List<TheoryNode> nodes = this.theory.forTrack(trackId);
     if (nodes.isEmpty()) {
       int ielts = "en".equals(trackId) ? Math.max(0, profile.ieltsSessionsEarned) : 0;

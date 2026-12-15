@@ -32,8 +32,8 @@ public final class Config {
     Builder b = new Builder();
     PEACEFUL_COMBAT =
         b.comment(
-                "Mobs deal no damage to players: they battle instead. Lava, falls and the rest stay vanilla.")
-            .define("peacefulCombat", true);
+                "Legacy option: when true, mobs deal no damage to players. Keep false so mobs hurt normally; melee attacks still start exams.")
+            .define("peacefulCombat", false);
     AUTO_CHALLENGE =
         b.comment(
                 "A mob that targets a player closer than 6 blocks challenges them to a battle on its own.")

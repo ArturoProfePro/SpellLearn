@@ -201,12 +201,13 @@ public final class WorldSetup {
   @SubscribeEvent
   public static void onLogin(PlayerLoggedInEvent e) {
     if (e.getEntity() instanceof ServerPlayer p) {
+      boolean deutsch = "de".equals(com.freestyle.mod.FreestyleMod.LEARNING.examMode(p));
       migrate(p);
-      if (ielts(p.server) && !done(p)) {
+      if (!deutsch && ielts(p.server) && !done(p)) {
         autoCompleteIeltsSetup(p);
       }
       send(p);
-      if (ielts(p.server)) {
+      if (!deutsch && ielts(p.server)) {
         BattleManager.showDailyPlan(p);
       }
     }
@@ -256,10 +257,12 @@ public final class WorldSetup {
 
   static void send(ServerPlayer p) {
     CompoundTag t = tag(p);
+    boolean deutsch = "de".equals(com.freestyle.mod.FreestyleMod.LEARNING.examMode(p));
+    // The English IELTS setup/alias screen is not part of the Deutsch program mode.
     Net.toPlayer(
         p,
         new Net.SetupState(
-            t.getBoolean("done"),
+            t.getBoolean("done") || deutsch,
             t.getString("alias"),
             judge(p.server),
             Loyalty.get(p),

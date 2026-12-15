@@ -92,11 +92,13 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 | Learning Codex (`freestyle`) | `K` |
 | Pufferfish's Skills | `O` |
 | Type recall / voice recall / voice spell cast | `/learn type`, `V`, `R` (в debug `R` — debug cast) |
-| Skill Grimoire (13 навыков, выбор стартового) | `/learn skills` |
-| Kurs Deutsch B1 → B2 (программа Vlad Popov) | `/learn course` / `/learn kurs`, `C` в Codex |
-| Hören-тренажёр (аудио + вопросы + транскрипт/ответы) | `/learn listening`, кнопка `Hören` в курсе |
-| Sprechen-тренажёр (Vosk-проверка + запись голоса) | `/learn speaking`, кнопка `Sprechen` в курсе |
-| Iron's spell wheel / cast spellbook | `B` / `U` |
+| Grimoire (13 навыков, динамические слова-активаторы, skill test) | `/learn skills` / `/learn grimoire`, `L` в Codex |
+| Deutsch-режим B1 → B2 (программа Vlad Popov, интегрирован в трек) | `Mode: DE · B1→B2` (`G` в Codex) / `/learn program de`; читалка — `Programm [T]` или `/learn course` |
+| Hören-тренажёр (аудио + вопросы + транскрипт/ответы) | `/learn listening`, кнопка `Hören` в программе |
+| Sprechen-тренажёр (Vosk-проверка + запись голоса) | `/learn speaking`, кнопка `Sprechen` в программе |
+| Iron's spell wheel / cast spellbook | `B` / `U` (книги из квестов уже с заклинаниями; надеть — `G` Curios или ПКМ в воздухе) |
+| Curios (слот книги заклинаний) | `G` |
+| Sophisticated Backpacks: открыть рюкзак | `;` (перенесено с `B`, чтобы не конфликтовать с колесом Iron's Spells) |
 | Cataclysm chestplate / boots ability | `I` / `M` |
 | FTB Quests book | `Z` (или `/ftbquests open_book`) |
 | JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — голосовой каст заклинания, `U` — каст Iron's Spells) |
@@ -127,17 +129,23 @@ onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests cha
 переосвоение слова не даёт бесконечных очков):
 
 1. **Первый правильный ответ** (один раз на трек) → квест «Первый правильный ответ» и
-   **Copper Spell Book** — стартовая книга Iron's Spells уже через минуту игры.
+   **Flimsy Journal / Copper Spell Book** с готовыми Magic Missile и Firebolt.
 2. **Дневная цель**: 8 верных recall для EN или 5 для DE → +1 очко, полное восстановление
-   зарядов, рост дневной серии (`streak`) и квест «Дневная цель» с **Iron Spell Book**.
-3. **Теория** (`/learn theory`): сначала отработай guided-слово клавишей `P`, затем `C` →
-   +1 очко в `de` и квест «Завершить тему теории» (2× Common Ink).
+   зарядов, рост дневной серии (`streak`) и квест «Дневная цель» с **Ironbound Tome / Iron Spell Book**
+   (уже с Magic Missile, Firebolt, Heal).
+3. **Deutsch-режим**: выбери `Mode: DE · B1→B2` (`G` в Codex / `/learn program de`); кнопка
+   `Programm [T]` / `/learn course` открывает 20 уроков, план, Hören/Sprechen. Победа в немецком
+   моб-экзамене засчитывает урок, даёт +1 очко в `de` и закрывает квест «Завершить тему теории»
+   (2× Common Ink). В EN-режиме теория не обязательна.
 4. **Mastery слова** = 3 верных ответа в **разные календарные дни** (интервалы 1 → 3 → 6 → 9 → 12 →
-   14 дней): +1 очко в ветку языка (`en`/`de`) и квест «Мастерство слова» с **Diamond Spell Book**.
-5. **Skill test навыка** (`/learn skills` → тест слов-активаторов) → +1 очко в ветку + 1 очко в
-   `irons_skills:magic1` и квест «Пройти skill test» с **Gold Spell Book**.
-6. **Новый IELTS-сеанс** (exam/writing/practice, импорт ошибок) → +2 очка за каждый новый сеанс
-   (`{exam_points}` = `sessions × 2`) и квест «IELTS-сессия» (2× Rare Ink).
+   14 дней): +1 очко в ветку языка (`en`/`de`) и квест «Мастерство слова» с
+   **Enchanted Spell Book / Diamond Spell Book** (10 слотов, 6 заклинаний).
+5. **Skill test навыка** (`/learn skills` / Grimoire → тест слов-активаторов) → +1 очко в ветку
+   + 1 очко в `irons_skills:magic1` и квест «Пройти skill test» с **Apprentice's Spell Book /
+   Gold Spell Book** (8 слотов, 4 заклинания).
+6. **Экзамен-сессия**: в EN-режиме — новый IELTS-сеанс (exam/writing/practice, импорт ошибок),
+   в DE-режиме — сданный немецкий экзамен на мобе → +2 очка за новый сеанс и квест
+   «Экзамен-сессия» (2× Rare Ink).
 
 ### Прогрессия 13 навыков (без дедлока EN)
 
@@ -147,24 +155,21 @@ onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests cha
   (молния по цели), `Veil Phrase` (невидимость), `Lumen Idiom` (ночное зрение),
   `Power Prefix` (сила), `Tide Sentence` (подводное дыхание + дельфинья грация).
 - **EN (IELTS, practice-first, без теории):** progress = `mastered_words / 3 + imported IELTS sessions`.
-- **DE (ACQUIRE, теория + слова):** progress = `completed_theory_nodes + mastered_words / 4`.
+- **DE (Deutsch B1→B2):** progress = `completed_lessons (courseDone) + mastered_words / 4`.
 - **Стоимость тестов:** unlock стоит `2 + (unlocked-1)/3` (2–5 progress); ранги Lv2 — 4, Lv3 — 6.
   Skill test требует 2 / 3 / 4 слова-активатора (в каждом паке по 4 слова на навык), слова
   ротируются между попытками; ошибка сбрасывает прогресс теста и переключает на другой
   активатор; тест можно отменить в `/learn skills` или он отменится при смене трека.
-- **Voice-only skill words:** у каждого навыка в треке есть одно закреплённое слово
+- **Voice-only skill words:** у каждого навыка в треке есть одно динамическое слово-активатор
   (`TrackState.spellBindings`), приоритет — слова из твоих ошибок (`wrong > 0`), иначе самые
-  слабые/невиденные; у навыков есть предпочитаемые слоты сложности Easy/Medium/Hard. После
-  успешного skill test (или отмены теста) и после импорта ошибок IELTS все 13 привязок
-  пересобираются и стараются не повторять прошлое слово; в чат приходит отчёт вида
-  `Spell words changed: Word Dash: threat → separate [Easy]; ...`.
-- **Как вызвать навык:** нажми `R` — над хотбаром появится список закреплённых слов **открытых**
-  навыков (`Dash: threat · Haste: exacerbate · ...`), произнеси нужное слово; если открытых
-  навыков много, полный список дублируется в чат. Сервер проверит произношение, спишет 1 заряд,
-  поставит кулдаун и применит эффект с учётом уровня и сложности слова. `V` — обычное голосовое
+  слабые/невиденные; у навыков есть предпочитаемые слоты сложности Easy/Medium/Hard. Привязки
+  пересобираются после ошибки/mastery, после skill test и импорта ошибок IELTS; полный список
+  и изменения смотри в **Grimoire** (`/learn skills` или `L` в Codex).
+- **Как вызвать навык:** нажми `R` — показывается только «Listening...», **без подсказки слова**.
+  Произнеси закреплённое слово по памяти; сервер проверит произношение, спишет 1 заряд, поставит
+  кулдаун и применит эффект с учётом уровня и сложности слова. `V` — обычное голосовое
   вспоминание слова, typed recall — обычный ввод; **оба просто дают +2 заряда и не кастуют**.
-  В `/learn debug on` по `R` остаётся debug cast экипированного навыка. Постоянная плашка HUD
-  слева сверху убрана — подсказки показываются над хотбаром и в чате.
+  В `/learn debug on` по `R` остаётся debug cast экипированного навыка.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
   **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
   копированием ответа с экрана; досрочный бонусный повтор не приближает mastery
@@ -187,25 +192,25 @@ onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests cha
 первый правильный ответ и дневная цель закрывают квесты с Copper/Iron Spell Book; постоянная
 HUD-плашка слева сверху убрана.
 
-## Курс Deutsch B1 → B2 (программа Vlad Popov)
+## Deutsch-режим B1 → B2 (программа Vlad Popov)
 
-В мод встроена программа `content/Deutsch-B1-B2-Plan.md` (24 недели, 20 уроков по пяти
-учебникам, вводный тест A2, пробные экзамены B1/B2, приложения A–F). Она доступна в игре:
+Программа `content/Deutsch-B1-B2-Plan.md` (24 недели, 20 уроков по пяти учебникам, вводный
+тест A2, пробные экзамены B1/B2, приложения A–F) **интегрирована в немецкий режим**, а не
+является отдельной вкладкой поверх мода:
 
-- **Codex (K) → `B1→B2`** (или `C`) / `/learn course` / `/learn kurs` — RPG-читалка курса:
-  слева 20 уроков и 5 справочных разделов (план, A2, экзамены B1/B2, приложения), справа
-  конспект урока и вкладка словаря (≈450 слов с переводом и примерами), отметка «урок пройден».
-- **Hören**: у каждого урока свой немецкий диалог/репортаж, озвученный Piper TTS и вшитый в
-  jar (`course/audio/*.ogg`, 20 файлов, ~5.7 МБ). Плеер: Play/Pause, -10s, Restart; вопросы
-  урока, переключатели транскрипта и ответов (из ключей программы). `/learn listening`
-  открывает первый незавершённый урок.
-- **Sprechen**: задания урока (из раздела E. Sprechen, а для уроков 8–18 добавлены собственные
-  монологи/диалоги/дискуссии), фразы для произношения, проверка речи через Vosk `de`
-  (совпадение слов в процентах) и запись монолога с микрофона до 60 секунд с прослушиванием.
-  `/learn speaking` открывает первый незавершённый урок.
-- Прогресс хранится в `LearningProfile.courseDone` и синкается пакетом `CourseProgress`
-  (id 18); завершение урока один раз запускает `onTheory`-хук (очко `de` в Pufferfish's Skills
-  и квест теории). Контент генерируется из `content/Deutsch-B1-B2-Plan.md` скриптом
+- **Mode: DE · B1→B2** (`/learn program de` или кнопка Mode в Codex) — у игрока только
+  немецкий трек; ближний удар по мобу запускает **немецкий экзамен** по программе:
+  `Sprechen` (Vosk `de` + фразы урока), `Lesen` (вопросы по лексике урока), `Hören` (вшитое
+  OGG-аудио урока + вопросы) или `Schreiben` (текст по теме/целям/словарю урока). Английский
+  IELTS-экзамен, IELTS-план и импорт IELTS-ошибок этому игроку не показываются.
+- **Programm [T]** в Codex (или `/learn course` / `/learn kurs`) — читалка немецкой программы:
+  20 уроков, план на 24 недели, словарь (≈450 слов), экзамены, приложения, отметка урока;
+  `Hören` и `Sprechen`-тренажёры (`/learn listening`, `/learn speaking`) — для первого
+  незавершённого урока. Отдельной кнопки `B1→B2` в Codex больше нет.
+- Победа в немецком моб-экзамене засчитывает урок в `LearningProfile.courseDone`, один раз
+  запускает `onTheory`-хук (очко `de` в Pufferfish's Skills + квест теории) и `onExam`-хук
+  (очко `de` + квест «Экзамен-сессия»); англ. IELTS-аналитика не затрагивается.
+- Контент генерируется из `content/Deutsch-B1-B2-Plan.md` скриптом
   `tools/generate_deutsch_course.py` (JSON + `--audio` для OGG).
 
 ## Деревья Pufferfish's Skills
@@ -225,10 +230,10 @@ HUD-плашка слева сверху убрана.
 - Контент: EN — 52 слова (включая IELTS Task 1/2 лексику: fluctuate, plummet, surge, mitigate,
   detrimental, disparity и др.), DE — 52 слова/фразы (артикли, падежи, предлоги, Perfekt,
   модальные, союзы, Komparativ, отделяемые приставки + новая лексика для 13 навыков).
-- В `config/freestyle-common.toml` пака `autoChallenge = false`: мобы рядом не навязывают
-  английский IELTS-экзамен, особенно важно для немецкого трека; `peacefulCombat = true` можно
-  переключить в `false` для более опасных данжей (но помни: прямой удар по мобу всё равно
-  запускает legacy-баттл Freestyle, для боя используй Iron's Spells и лук).
+- В `config/freestyle-common.toml` пака `autoChallenge = false` (мобы сами экзамен не
+  навязывают; экзамен запускает твой ближний удар) и `peacefulCombat = false` (мобы наносят
+  обычный урон — игрок не неуязвим). Лук, Iron's Spells и голосовые навыки наносят обычный
+  урон без запуска экзамена.
 
 Точки можно тратить в окне Pufferfish's Skills (клавиша `O`). Дерево `irons_skills`
 (Magic I/II, Primary/Secondary School) из Dynamic Skill Trees качается опытом за касты Iron's
@@ -239,13 +244,12 @@ Spells; при желании его тоже можно питать от уч�
 
 Квест-бук лежит в `config/ftbquests/quests/` и состоит из двух глав:
 
-- **Learning Path** (`learning.snbt`, 6 квестов-вех): первый правильный ответ → Copper Spell
-  Book, дневная цель → Iron Spell Book, мастерство слова (3 дня) → Diamond Spell Book,
-  теория → 2× Common Ink, skill test → Gold Spell Book, IELTS-сессия → 2× Rare Ink; немецкая
-  теория независима. Квесты имеют тип `custom` (галочку нельзя поставить вручную) и закрываются
-  хуками `ftbquests change_progress`; награды — штатные `item`-награды FTB Quests (иконка +
-  название предмета, автовыдача `default_autoclaim_rewards: "enabled"`). Книги реально получить
-  уже в первые минуты: Copper — за первый ответ, Iron — за дневную норму (8 EN / 5 DE).
+- **Learning Path** (`learning.snbt`, 6 квестов-вех): первый ответ → Flimsy Journal (Copper
+  Spell Book) с Magic Missile и Firebolt, дневная цель → Ironbound Tome (Iron Spell Book) с 3
+  заклинаниями, мастерство (3 дня) → Enchanted Spell Book (Diamond Spell Book) с 6 заклинаниями,
+  теория/урок Deutsch → 2× Common Ink, skill test → Apprentice's Spell Book (Gold Spell Book)
+  с 4 заклинаниями, экзамен EN IELTS / DE Programm → 2× Rare Ink. Квесты `custom` закрываются
+  хуками; награды — штатные `item`-награды (в т.ч. с NBT-заклинаниями для книг).
 - **Гайд по паку** (`mod_guide.snbt`, 20 обучающих квестов на русском): три колонки-ветки —
   интерфейс/QoL (JEI, JER/JEP, Jade, Mouse Tweaks/AppleSkin, Crafting Tweaks/Polymorph,
   Controlling/Searchables, Embeddium/FerriteCore/ModernFix), учёба и RPG (Pufferfish's Skills,

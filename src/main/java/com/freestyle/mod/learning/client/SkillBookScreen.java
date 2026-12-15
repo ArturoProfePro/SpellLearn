@@ -29,7 +29,7 @@ public final class SkillBookScreen extends Screen {
   private int cardH;
 
   public SkillBookScreen() {
-    super(Component.literal("Skill Book"));
+    super(Component.literal("Skill Grimoire"));
   }
 
   @Override
@@ -290,7 +290,8 @@ public final class SkillBookScreen extends Screen {
             + "/"
             + SPELLS.size()
             + " skills · Progress "
-            + LearningClient.progressPoints(),
+            + LearningClient.progressPoints()
+            + " · binds adapt to mistakes/mastery",
         x + 36,
         27,
         LearningUi.MUTED,
@@ -299,7 +300,7 @@ public final class SkillBookScreen extends Screen {
     String info =
         starter.isBlank()
             ? "Choose ONE free starter skill"
-            : "Starter: " + LearningClient.spellName(starter) + " · R + voice word casts";
+            : "Starter: " + LearningClient.spellName(starter) + " · R + remembered word casts";
     int iw = LearningUi.badgeWidth(this.font, info);
     LearningUi.badge(
         g,
@@ -384,7 +385,8 @@ public final class SkillBookScreen extends Screen {
         LearningUi.divider(g, x + 10, dividerY, w - 20, LearningUi.BORDER_DIM);
       }
       int voiceY = dividerY + 7;
-      g.drawString(this.font, "VOICE ACTIVATOR", x + 12, voiceY, LearningUi.GOLD_DARK, false);
+      g.drawString(
+          this.font, "DYNAMIC VOICE ACTIVATOR", x + 12, voiceY, LearningUi.GOLD_DARK, false);
       String voiceLine;
       int voiceColor;
       if (boundWord == null) {
@@ -396,7 +398,7 @@ public final class SkillBookScreen extends Screen {
                 + "  ["
                 + WordDifficulty.label(difficulty)
                 + "]"
-                + (unlocked ? "  · press R + say it" : "");
+                + (unlocked ? "  · press R and speak it" : "");
         voiceColor = LearningUi.difficultyColor(difficulty);
       }
       int voiceMax = w - 24;

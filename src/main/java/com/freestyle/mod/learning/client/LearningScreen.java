@@ -73,25 +73,15 @@ public final class LearningScreen extends Screen {
         LearningUi.RpgButton.of(
             this.margin,
             footerY,
-            120,
+            166,
             20,
-            "Program: " + program.toUpperCase(java.util.Locale.ROOT),
+            "Mode: " + modeLabel(program) + " [G]",
             b -> {
               LearningClient.sendSetProgram(nextProgram);
               this.rebuild();
             },
             LearningUi.GOLD,
             "minecraft:compass"));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            this.margin + 126,
-            footerY,
-            64,
-            20,
-            "B1→B2",
-            b -> LearningClient.openCourse(),
-            LearningUi.PURPLE,
-            null));
 
     int bw = 78;
     int gap = 6;
@@ -158,7 +148,7 @@ public final class LearningScreen extends Screen {
             secondRowY,
             btnW,
             btnH,
-            "Skill Book [L]",
+            "Grimoire [L]",
             b -> LearningClient.openSkillBook(),
             LearningUi.GOLD,
             "irons_spellbooks:copper_spell_book"));
@@ -168,7 +158,7 @@ public final class LearningScreen extends Screen {
             secondRowY,
             btnW,
             btnH,
-            "Theory [T]",
+            "de".equals(LearningClient.activeTrack()) ? "Programm [T]" : "Theory [T]",
             b -> LearningClient.openTheory(),
             LearningUi.PURPLE,
             "minecraft:book"));
@@ -197,6 +187,14 @@ public final class LearningScreen extends Screen {
       case "both" -> "en";
       case "en" -> "de";
       default -> "both";
+    };
+  }
+
+  private static String modeLabel(String program) {
+    return switch (program) {
+      case "en" -> "EN · IELTS";
+      case "de" -> "DE · B1→B2";
+      default -> "BOTH";
     };
   }
 
@@ -232,10 +230,6 @@ public final class LearningScreen extends Screen {
     }
     if (key == 76) {
       LearningClient.openSkillBook();
-      return true;
-    }
-    if (key == 67) {
-      LearningClient.openCourse();
       return true;
     }
     if (key == 80) {
@@ -391,7 +385,9 @@ public final class LearningScreen extends Screen {
       String line =
           "Mastered " + view.mastered() + "/" + view.totalWords() + " · Due " + view.due();
       List<TheoryNode> nodes = THEORY.forTrack(view.track());
-      if (!nodes.isEmpty()) {
+      if ("de".equals(view.track())) {
+        line += " · Programm " + LearningClient.courseDone().size() + "/20";
+      } else if (!nodes.isEmpty()) {
         Set<String> done = new HashSet<>(view.theoryDone());
         line += " · Theory " + TheoryProgress.completedCount(nodes, done) + "/" + nodes.size();
       }
@@ -400,7 +396,7 @@ public final class LearningScreen extends Screen {
       }
       this.drawScaled(g, line, x + 10, y + 65, w - 20, LearningUi.MUTED, false);
     }
-    String tip = "R — voice skill cast · L — Grimoire · C — B1→B2 Kurs";
+    String tip = "R — voice skill cast (word in Grimoire) · L — Grimoire · T — Programm";
     this.drawScaled(
         g,
         tip,
@@ -504,7 +500,9 @@ public final class LearningScreen extends Screen {
     LearningUi.progressBar(g, rightCol, barsY + 12, colW, 7, masteredPct, accent);
     String dueLine = "Due: " + view.due();
     List<TheoryNode> theoryNodes = THEORY.forTrack(view.track());
-    if (!theoryNodes.isEmpty()) {
+    if ("de".equals(view.track())) {
+      dueLine += " · Programm: " + LearningClient.courseDone().size() + "/20";
+    } else if (!theoryNodes.isEmpty()) {
       Set<String> theoryDone = new HashSet<>(view.theoryDone());
       dueLine +=
           " · Theory: "
@@ -539,7 +537,7 @@ public final class LearningScreen extends Screen {
         LearningUi.badge(g, this.font, boxX, pointsY + 20, trial, LearningUi.PURPLE);
       }
     }
-    String hint = "P type · V voice · L skills · T theory";
+    String hint = "P type · V voice · L Grimoire · T theory/program";
     this.drawScaled(g, hint, boxX, this.rightY + this.rightH - 96, boxW, LearningUi.MUTED, false);
   }
 

@@ -128,11 +128,12 @@ public final class ServerJudge {
   public static void onCommand(ServerPlayer p, String action) {
     if (action.startsWith("exam ")) {
       IeltsSkill sk = IeltsSkill.parse(action.substring(5).strip());
-      if (sk != null && sk != IeltsSkill.SPEAKING) {
+      boolean deutsch = "de".equals(com.freestyle.mod.FreestyleMod.LEARNING.examMode(p));
+      if (sk != null && (sk != IeltsSkill.SPEAKING || deutsch)) {
         BattleManager.openPracticeExam(p, sk);
       } else {
         p.sendSystemMessage(
-            Component.literal("Usage: /ielts exam reading|listening|writing")
+            Component.literal("Usage: /ielts exam reading|listening|writing|speaking (DE)")
                 .withStyle(ChatFormatting.YELLOW));
       }
     } else if (action.equals("plan")) {
