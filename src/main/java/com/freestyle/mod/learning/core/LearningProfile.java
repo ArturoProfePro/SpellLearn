@@ -14,6 +14,12 @@ public final class LearningProfile {
   public Map<String, Integer> ieltsExampleCounts = new HashMap<>();
   public Map<String, Integer> ieltsCategoryCounts = new HashMap<>();
   public java.util.Set<String> programTracks = new java.util.HashSet<>();
+  public String starterSpell = "";
+  public Map<String, Integer> spellLevels = new HashMap<>();
+  public String trialTrack = "";
+  public String trialSpell = "";
+  public int trialSuccesses;
+  public int trialRequired;
   public Map<String, TrackState> tracks = new HashMap<>();
 
   public TrackState track(String id) {
@@ -25,6 +31,20 @@ public final class LearningProfile {
     this.lastIeltsSessions = 0;
     this.ieltsExampleCounts.clear();
     this.ieltsCategoryCounts.clear();
+    this.starterSpell = "";
+    this.spellLevels.clear();
+    this.clearTrial();
+  }
+
+  public int spellLevel(String spellId) {
+    return spellId == null ? 0 : this.spellLevels.getOrDefault(spellId, 0);
+  }
+
+  public void clearTrial() {
+    this.trialTrack = "";
+    this.trialSpell = "";
+    this.trialSuccesses = 0;
+    this.trialRequired = 0;
   }
 
   public void ensure() {
@@ -42,6 +62,18 @@ public final class LearningProfile {
     }
     if (this.programTracks == null) {
       this.programTracks = new java.util.HashSet<>();
+    }
+    if (this.starterSpell == null) {
+      this.starterSpell = "";
+    }
+    if (this.spellLevels == null) {
+      this.spellLevels = new HashMap<>();
+    }
+    if (this.trialTrack == null) {
+      this.trialTrack = "";
+    }
+    if (this.trialSpell == null) {
+      this.trialSpell = "";
     }
     for (TrackState state : this.tracks.values()) {
       if (state.words == null) {

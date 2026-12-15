@@ -139,12 +139,19 @@ public final class SpellCastScreen extends Screen {
     int cx = this.width / 2;
     int y = this.height / 2 - 100;
     g.drawCenteredString(this.font, "SPELL RECALL", cx, y, 0xFFFFD24A);
-    g.drawCenteredString(
-        this.font,
-        this.track.toUpperCase() + " · " + LearningClient.spellName(this.view.spell()),
-        cx,
-        y + 14,
-        0xFF9FB0D6);
+    int spellLevel = LearningClient.spellLevel(this.view.spell());
+    boolean trialForSpell =
+        LearningClient.isTrialActive()
+            && this.track.equals(LearningClient.trialTrack())
+            && this.view.spell().equals(LearningClient.trialSpell());
+    String spellLine =
+        this.track.toUpperCase()
+            + " · "
+            + LearningClient.spellName(this.view.spell())
+            + (trialForSpell
+                ? " · SKILL TEST"
+                : (spellLevel > 0 ? " · Lv " + spellLevel : " · locked"));
+    g.drawCenteredString(this.font, spellLine, cx, y + 14, 0xFF9FB0D6);
     g.drawCenteredString(this.font, "Word for: " + this.view.prompt(), cx, y + 34, 0xFFE6EAFF);
     long cooldown = LearningClient.isDebug() ? 0L : LearningClient.cooldownRemainingMs(this.track);
     String chargesLine =
@@ -153,10 +160,24 @@ public final class SpellCastScreen extends Screen {
             + (cooldown > 0 ? "  ·  cooldown " + ((cooldown + 999L) / 1000L) + "s" : "")
             + "  ·  type the word and press Enter";
     g.drawCenteredString(this.font, chargesLine, cx, y + 48, 0xFF9FB0D6);
-    java.util.List<String> focus = LearningClient.wordCategories(this.track, this.view.wordId());
-    if (!focus.isEmpty()) {
+    if (LearningClient.isTrialActive() && this.track.equals(LearningClient.trialTrack())) {
       g.drawCenteredString(
-          this.font, "IELTS focus: " + String.join(", ", focus), cx, y + 59, 0xFF66E3FF);
+          this.font,
+          "SKILL TEST: "
+              + LearningClient.trialSuccesses()
+              + "/"
+              + LearningClient.trialRequired()
+              + " · "
+              + LearningClient.spellName(LearningClient.trialSpell()),
+          cx,
+          y + 59,
+          0xFFFFD24A);
+    } else {
+      java.util.List<String> focus = LearningClient.wordCategories(this.track, this.view.wordId());
+      if (!focus.isEmpty()) {
+        g.drawCenteredString(
+            this.font, "IELTS focus: " + String.join(", ", focus), cx, y + 59, 0xFF66E3FF);
+      }
     }
     int statusY = y + 72;
     if (!this.status.isBlank()) {

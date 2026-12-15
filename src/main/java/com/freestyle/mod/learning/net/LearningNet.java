@@ -106,6 +106,18 @@ public final class LearningNet {
         .decoder(Practice::read)
         .consumerMainThread(Practice::handle)
         .add();
+    CHANNEL
+        .messageBuilder(ChooseSpell.class, 13, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(ChooseSpell::write)
+        .decoder(ChooseSpell::read)
+        .consumerMainThread(ChooseSpell::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(StartSkillTest.class, 14, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(StartSkillTest::write)
+        .decoder(StartSkillTest::read)
+        .consumerMainThread(StartSkillTest::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -184,15 +196,65 @@ public final class LearningNet {
     }
   }
 
-  public record Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
+  public record Sync(
+      List<TrackView> tracks,
+      String activeTrack,
+      boolean debug,
+      java.util.Map<String, Integer> spellLevels,
+      String starterSpell,
+      int theoryPoints,
+      String trialTrack,
+      String trialSpell,
+      int trialSuccesses,
+      int trialRequired) {
+    public Sync {
+      spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
+      starterSpell = starterSpell == null ? "" : starterSpell;
+      trialTrack = trialTrack == null ? "" : trialTrack;
+      trialSpell = trialSpell == null ? "" : trialSpell;
+    }
+
+    public Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
+      this(tracks, activeTrack, debug, java.util.Map.of(), "", 0, "", "", 0, 0);
+    }
+
     public void write(FriendlyByteBuf buf) {
       buf.writeCollection(this.tracks, (b, t) -> t.write(b));
       buf.writeUtf(this.activeTrack, 8);
       buf.writeBoolean(this.debug);
+      buf.writeVarInt(this.spellLevels.size());
+      for (var entry : this.spellLevels.entrySet()) {
+        buf.writeUtf(entry.getKey(), 16);
+        buf.writeVarInt(entry.getValue());
+      }
+      buf.writeUtf(this.starterSpell, 16);
+      buf.writeVarInt(this.theoryPoints);
+      buf.writeUtf(this.trialTrack, 8);
+      buf.writeUtf(this.trialSpell, 16);
+      buf.writeVarInt(this.trialSuccesses);
+      buf.writeVarInt(this.trialRequired);
     }
 
     public static Sync read(FriendlyByteBuf buf) {
-      return new Sync(buf.readList(TrackView::read), buf.readUtf(8), buf.readBoolean());
+      List<TrackView> tracks = buf.readList(TrackView::read);
+      String active = buf.readUtf(8);
+      boolean debug = buf.readBoolean();
+      int levelsSize = buf.readVarInt();
+      java.util.Map<String, Integer> levels = new java.util.LinkedHashMap<>();
+      for (int i = 0; i < levelsSize; i++) {
+        levels.put(buf.readUtf(16), buf.readVarInt());
+      }
+      return new Sync(
+          tracks,
+          active,
+          debug,
+          levels,
+          buf.readUtf(16),
+          buf.readVarInt(),
+          buf.readUtf(8),
+          buf.readUtf(16),
+          buf.readVarInt(),
+          buf.readVarInt());
     }
 
     void handle(Supplier<Context> ctx) {
@@ -418,6 +480,40 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onPractice(sender, this);
+      }
+    }
+  }
+
+  public record ChooseSpell(String spellId) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
+    }
+
+    public static ChooseSpell read(FriendlyByteBuf buf) {
+      return new ChooseSpell(buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onChooseSpell(sender, this);
+      }
+    }
+  }
+
+  public record StartSkillTest(String spellId) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
+    }
+
+    public static StartSkillTest read(FriendlyByteBuf buf) {
+      return new StartSkillTest(buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onStartSkillTest(sender, this);
       }
     }
   }

@@ -31,11 +31,19 @@ public final class LearningClient {
 
   private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
   private static final Map<String, Long> COOLDOWN_UNTIL = new LinkedHashMap<>();
+  private static final Map<String, Integer> SPELL_LEVELS = new LinkedHashMap<>();
   private static String activeTrack = "en";
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
   private static volatile boolean listening;
   private static volatile Thread voiceThread;
+  private static String starterSpell = "";
+  private static int theoryPoints;
+  private static String trialTrack = "";
+  private static String trialSpell = "";
+  private static int trialSuccesses;
+  private static int trialRequired;
+  private static boolean starterNoticeShown;
 
   private LearningClient() {}
 
@@ -53,8 +61,29 @@ public final class LearningClient {
     }
     activeTrack = sync.activeTrack();
     debug = sync.debug();
+    SPELL_LEVELS.clear();
+    if (sync.spellLevels() != null) {
+      SPELL_LEVELS.putAll(sync.spellLevels());
+    }
+    starterSpell = sync.starterSpell() == null ? "" : sync.starterSpell();
+    theoryPoints = sync.theoryPoints();
+    trialTrack = sync.trialTrack() == null ? "" : sync.trialTrack();
+    trialSpell = sync.trialSpell() == null ? "" : sync.trialSpell();
+    trialSuccesses = sync.trialSuccesses();
+    trialRequired = sync.trialRequired();
     Minecraft mc = Minecraft.getInstance();
+    if (starterSpell.isBlank() && !starterNoticeShown) {
+      Notices.add(
+          Component.literal(
+              "[Learning] Choose your starter spell in /learn skills (Codex → Skills)."),
+          GOLD,
+          6);
+      starterNoticeShown = true;
+    }
     if (mc.screen instanceof LearningScreen screen) {
+      screen.refresh();
+    }
+    if (mc.screen instanceof SkillBookScreen screen) {
       screen.refresh();
     }
     if (mc.screen instanceof TheoryScreen screen) {
@@ -84,6 +113,14 @@ public final class LearningClient {
     debug = false;
     lastFeedback = null;
     listening = false;
+    SPELL_LEVELS.clear();
+    starterSpell = "";
+    theoryPoints = 0;
+    trialTrack = "";
+    trialSpell = "";
+    trialSuccesses = 0;
+    trialRequired = 0;
+    starterNoticeShown = false;
     Thread activeVoice = voiceThread;
     voiceThread = null;
     if (activeVoice != null) {
@@ -127,6 +164,32 @@ public final class LearningClient {
       return;
     }
     Minecraft.getInstance().setScreen(new MobGradeScreen());
+  }
+
+  public static void openSkillBook() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    Minecraft.getInstance().setScreen(new SkillBookScreen());
+  }
+
+  public static void sendChooseSpell(String spellId) {
+    LearningNet.toServer(new LearningNet.ChooseSpell(spellId));
+  }
+
+  public static void startSkillTest(String spellId) {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      openScreen();
+      return;
+    }
+    LearningNet.toServer(new LearningNet.StartSkillTest(spellId));
+    Minecraft.getInstance().setScreen(new SpellCastScreen(view));
   }
 
   private static boolean blockedByBattle() {
@@ -361,12 +424,12 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] R cast · V voice · K codex · screens: Type recall / Theory / Mobs / Program"),
+            "[Learning] R cast · V voice · K codex · screens: Type recall / Skills / Theory / Mobs"),
         GOLD,
         8);
     Notices.add(
         Component.literal(
-            "[Learning] /learn en|de|program|type|voice|theory|stats|sync|mobs|reset"),
+            "[Learning] /learn en|de|program|type|voice|skills|theory|stats|sync|mobs|reset"),
         GREY,
         8);
   }
@@ -408,6 +471,38 @@ public final class LearningClient {
 
   public static boolean isDebug() {
     return debug;
+  }
+
+  public static int spellLevel(String spellId) {
+    return spellId == null ? 0 : SPELL_LEVELS.getOrDefault(spellId, 0);
+  }
+
+  public static String starterSpell() {
+    return starterSpell;
+  }
+
+  public static int theoryPoints() {
+    return theoryPoints;
+  }
+
+  public static String trialSpell() {
+    return trialSpell;
+  }
+
+  public static String trialTrack() {
+    return trialTrack;
+  }
+
+  public static int trialSuccesses() {
+    return trialSuccesses;
+  }
+
+  public static int trialRequired() {
+    return trialRequired;
+  }
+
+  public static boolean isTrialActive() {
+    return trialSpell != null && !trialSpell.isBlank();
   }
 
   public static long cooldownRemainingMs(String track) {
@@ -454,12 +549,16 @@ public final class LearningClient {
     String prompt = "Say: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
     long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
-    String hint =
-        debug
-            ? "[R] debug cast · [V] voice · [K] codex"
-            : cooldown > 0
-                ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · [K] codex"
-                : "[R] cast · [V] voice · [K] codex";
+    String hint;
+    if (starterSpell.isBlank()) {
+      hint = "Choose starter: /learn skills";
+    } else if (debug) {
+      hint = "[R] debug cast · [V] voice · [K] codex";
+    } else if (cooldown > 0) {
+      hint = "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · [K] codex";
+    } else {
+      hint = "[R] cast · [V] voice · [K] codex";
+    }
     g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
     if (listening()) {
       g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);

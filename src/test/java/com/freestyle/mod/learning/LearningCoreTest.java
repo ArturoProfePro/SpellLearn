@@ -123,6 +123,12 @@ class LearningCoreTest {
     profile.ieltsExampleCounts.put("abc", 2);
     profile.ieltsCategoryCounts.put("SPELLING", 4);
     profile.programTracks.add("de");
+    profile.starterSpell = "dash";
+    profile.spellLevels.put("dash", 2);
+    profile.trialTrack = "de";
+    profile.trialSpell = "dash";
+    profile.trialSuccesses = 1;
+    profile.trialRequired = 3;
     profile.track("en").charges = 5;
     profile.resetProgress();
     assertTrue(profile.tracks.isEmpty());
@@ -130,6 +136,10 @@ class LearningCoreTest {
     assertTrue(profile.ieltsExampleCounts.isEmpty());
     assertTrue(profile.ieltsCategoryCounts.isEmpty());
     assertTrue(profile.programTracks.contains("de"), "program assignment survives progress reset");
+    assertEquals("", profile.starterSpell);
+    assertTrue(profile.spellLevels.isEmpty());
+    assertEquals("", profile.trialSpell);
+    assertEquals(0, profile.trialRequired);
     assertEquals(3, profile.track("en").charges);
   }
 
@@ -141,6 +151,12 @@ class LearningCoreTest {
     profile.ieltsExampleCounts.put("fp-1", 3);
     profile.ieltsCategoryCounts.put("SPELLING", 5);
     profile.programTracks.add("en");
+    profile.starterSpell = "haste";
+    profile.spellLevels.put("haste", 2);
+    profile.trialTrack = "de";
+    profile.trialSpell = "prospect";
+    profile.trialSuccesses = 2;
+    profile.trialRequired = 3;
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -163,6 +179,12 @@ class LearningCoreTest {
     assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
     assertEquals(5, decoded.ieltsCategoryCounts.get("SPELLING"));
     assertTrue(decoded.programTracks.contains("en"));
+    assertEquals("haste", decoded.starterSpell);
+    assertEquals(2, decoded.spellLevel("haste"));
+    assertEquals("de", decoded.trialTrack);
+    assertEquals("prospect", decoded.trialSpell);
+    assertEquals(2, decoded.trialSuccesses);
+    assertEquals(3, decoded.trialRequired);
   }
 
   @Test
@@ -180,5 +202,10 @@ class LearningCoreTest {
     assertTrue(decoded.ieltsCategoryCounts.isEmpty());
     assertNotNull(decoded.programTracks);
     assertTrue(decoded.programTracks.isEmpty());
+    assertEquals("", decoded.starterSpell);
+    assertNotNull(decoded.spellLevels);
+    assertTrue(decoded.spellLevels.isEmpty());
+    assertEquals("", decoded.trialTrack);
+    assertEquals("", decoded.trialSpell);
   }
 }

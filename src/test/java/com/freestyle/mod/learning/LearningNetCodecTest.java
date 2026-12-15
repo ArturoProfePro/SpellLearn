@@ -43,7 +43,18 @@ class LearningNetCodecTest {
             "en", "English", "en", "en-01", "окружающая среда", "prospect", 4);
     LearningNet.TrackView de =
         new LearningNet.TrackView("de", "Deutsch", "de", "de-01", "яблоко", "haste", 2);
-    LearningNet.Sync sync = new LearningNet.Sync(java.util.List.of(en, de), "de", true);
+    LearningNet.Sync sync =
+        new LearningNet.Sync(
+            java.util.List.of(en, de),
+            "de",
+            true,
+            java.util.Map.of("haste", 2),
+            "haste",
+            5,
+            "de",
+            "prospect",
+            1,
+            3);
     FriendlyByteBuf syncBuf = new FriendlyByteBuf(Unpooled.buffer());
     sync.write(syncBuf);
     LearningNet.Sync decodedSync = LearningNet.Sync.read(syncBuf);
@@ -51,6 +62,13 @@ class LearningNetCodecTest {
     assertEquals(2, decodedSync.tracks().size());
     assertEquals("en-01", decodedSync.tracks().get(0).wordId());
     assertEquals(true, decodedSync.debug());
+    assertEquals(2, decodedSync.spellLevels().get("haste"));
+    assertEquals("haste", decodedSync.starterSpell());
+    assertEquals(5, decodedSync.theoryPoints());
+    assertEquals("de", decodedSync.trialTrack());
+    assertEquals("prospect", decodedSync.trialSpell());
+    assertEquals(1, decodedSync.trialSuccesses());
+    assertEquals(3, decodedSync.trialRequired());
 
     LearningNet.Attempt attempt = new LearningNet.Attempt("en", "en-01", "environment", 1);
     FriendlyByteBuf attemptBuf = new FriendlyByteBuf(Unpooled.buffer());
@@ -109,6 +127,16 @@ class LearningNetCodecTest {
     LearningNet.Practice decodedPractice = LearningNet.Practice.read(practiceBuf);
     assertEquals("de", decodedPractice.track());
     assertEquals("de-07", decodedPractice.wordId());
+
+    LearningNet.ChooseSpell choose = new LearningNet.ChooseSpell("prospect");
+    FriendlyByteBuf chooseBuf = new FriendlyByteBuf(Unpooled.buffer());
+    choose.write(chooseBuf);
+    assertEquals("prospect", LearningNet.ChooseSpell.read(chooseBuf).spellId());
+
+    LearningNet.StartSkillTest test = new LearningNet.StartSkillTest("dash");
+    FriendlyByteBuf testBuf = new FriendlyByteBuf(Unpooled.buffer());
+    test.write(testBuf);
+    assertEquals("dash", LearningNet.StartSkillTest.read(testBuf).spellId());
   }
 
   @Test

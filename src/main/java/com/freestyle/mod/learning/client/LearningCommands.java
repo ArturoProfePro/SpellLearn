@@ -53,6 +53,13 @@ public final class LearningCommands {
                   return 1;
                 }));
     root.then(
+        Commands.literal("skills")
+            .executes(
+                c -> {
+                  LearningClient.openSkillBook();
+                  return 1;
+                }));
+    root.then(
         Commands.literal("en")
             .executes(
                 c -> {

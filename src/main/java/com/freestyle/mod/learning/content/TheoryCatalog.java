@@ -88,6 +88,10 @@ public final class TheoryCatalog {
     return this.byTrack.getOrDefault(track, List.of());
   }
 
+  public java.util.Set<String> trackIds() {
+    return this.byTrack.keySet();
+  }
+
   public TheoryNode find(String track, String nodeId) {
     for (TheoryNode node : this.forTrack(track)) {
       if (node.id().equals(nodeId)) {

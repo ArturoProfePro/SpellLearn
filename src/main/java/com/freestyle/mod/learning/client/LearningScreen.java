@@ -77,6 +77,10 @@ public final class LearningScreen extends Screen {
             .bounds(350, btnY, 76, 20)
             .build());
     this.addRenderableWidget(
+        Button.builder(Component.literal("Skills"), b -> LearningClient.openSkillBook())
+            .bounds(20, this.height - 30, 76, 20)
+            .build());
+    this.addRenderableWidget(
         Button.builder(Component.literal("Stats"), b -> LearningClient.requestStats())
             .bounds(this.width - 276, this.height - 30, 76, 20)
             .build());
@@ -146,6 +150,10 @@ public final class LearningScreen extends Screen {
       LearningClient.openTheory();
       return true;
     }
+    if (key == 76) {
+      LearningClient.openSkillBook();
+      return true;
+    }
     if (key == 80) {
       LearningClient.openCastScreen();
       return true;
@@ -164,7 +172,7 @@ public final class LearningScreen extends Screen {
     g.drawCenteredString(this.font, "LEARNING CODEX", this.width / 2, 12, GOLD);
     g.drawCenteredString(
         this.font,
-        "↑↓ track · P practice · S stats · M mobs · T theory · G program · ESC",
+        "↑↓ track · P practice · L skills · T theory · S/M/G · ESC",
         this.width / 2,
         24,
         GREY);
