@@ -106,8 +106,14 @@ Sophisticated Backpacks, Comforts. Точный список, ссылки, кл
   модам и QoL-механикам пака;
 - Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
 - прогрессия спеллов: EN — `mastered/3 + IELTS sessions`, DE — `theory + mastered/4`;
-  `R` кастует экипированный спелл (в `/learn skills` есть `Equip`), авто-каст берёт слово-тег или
-  equipped, Dash не авто-кастится при typed-вводе и даёт Slow Falling;
+  каждый активный спелл закреплён за одним словом (`TrackState.spellBindings`): Dash выбирает
+  Easy-слово, Haste — Medium, Prospect — Hard. Каст срабатывает **только при верном голосовом
+  recall (V)** закреплённого слова: typed recall не кастует, `R` открывает Spell Book (в debug
+  `R` всё ещё делает debug cast). Верный ответ даёт +2 заряда, успешный голосовой каст тратит
+  1 заряд. Слова-привязки собираются в первую очередь из ошибок (`wrong > 0`), а после каждого
+  skill test / его отмены и импорта ошибок IELTS все три спелла пересобираются на новые слова;
+  сложность слова слегка усиливает эффект (Dash velocity, Haste длительность, Prospect радиус),
+  Dash даёт 2с Slow Falling;
 - дневные цели: EN 8 верных recall, DE 5 → бонусное очко, полное восстановление зарядов и
   дневная серия; ошибка показывает ответ и сразу меняет слово (без фарма зарядов);
 - пересобрать пак и `.mrpack`: `python3 tools/build_micro_pack.py`
@@ -146,7 +152,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (224 теста).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (226 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -185,13 +191,14 @@ reference/                 — исходный refmap и служебные ф�
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
 - `/learn skills` — Skill Book: один бесплатный стартовый спелл, прокачка за progress
   (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test из
-  **уже виденных** слов-активаторов; кнопки `Equip`/`Cancel test`, прогресс и дневная серия видны
-  в HUD/Codex; тест переживает смену дня/входа; `/learn stats` показывает теорию, сегодняшнюю
-  цель и streak; при наличии `ieltsExamDate` в конфиге HUD/Codex показывают `D-N` до экзамена;
+  **уже виденных** слов-активаторов; в карточках видны голосовое слово-привязка и его сложность
+  (`Easy`/`Medium`/`Hard`), кнопка `Cancel test`, прогресс и дневная серия видны в HUD/Codex;
+  тест переживает смену дня/входа; `/learn stats` показывает теорию, сегодняшнюю цель и streak;
+  при наличии `ieltsExamDate` в конфиге HUD/Codex показывают `D-N` до экзамена;
 - ответы принимают `accept`-альтернативы (`according to`, `for instance`, `ich habe gelernt` и
   т.д.), игнорируют хвостовую пунктуацию/кавычки; немецкие существительные требуют артикль
   (`der Apfel`, `das Haus`, ...);
-- `/learn cast` — быстрый каст активного спелла (или `R`);
+- `/learn cast` — открыть Spell Book с голосовыми привязками спеллов (или `R`; в debug — debug cast);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
   импорт session-aware: старые examples не переимпортируются, только новые/повторные mistakes;
   грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
@@ -203,8 +210,9 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn voice` — голосовое вспоминание (Vosk; grammar нормализуется в lowercase, EN/DE;
   не проверяет spelling, только слово/произношение; многословные фразы склеиваются, при низком
   `conf < 0.65` ответ не отправляется и заряд не штрафуется);
-- `R` — быстрый каст action-спелла, если есть заряды;
-- `V` — голосовое вспоминание слова;
+- `R` — открыть Spell Book (в debug-режиме — debug cast экипированного спелла);
+- `V` — голосовое вспоминание слова; если это слово закреплено за активным спеллом, верный ответ
+  кастует спелл (typed-ввод не кастует);
 - `K` — открыть Learning Codex (внутри `L` — Skill Book, `T` — теория, `G` — программа);
 - `L` в Codex — Skill Book; награды за вехи настраиваются в `config/freestyle-common.toml`;
 - `O` — Pufferfish's Skills в микро-паке, `Z` — FTB Quests, `R`/`U`/`A` — JEI
@@ -214,9 +222,9 @@ reference/                 — исходный refmap и служебные ф�
 Контент: `src/main/resources/assets/freestyle/learning/packs.json` (51 английское слово с
 grammar-тегами и IELTS Task 1/2 лексикой + 38 немецких слов/фраз с артиклями, падежами,
 предлогами, Perfekt и модальными конструкциями).
-Заряды: 0..5, quick cast тратит 1, успешный recall даёт +2. Action-спеллы: `Word Dash`,
-`Haste Rune`, `Prospector's Chant`. Подробная архитектура и текущий статус —
-`docs/LEARNING_ENGINE_CONTEXT.md`.
+Заряды: 0..5, успешный recall даёт +2, успешный голосовой каст тратит 1. Action-спеллы:
+`Word Dash`, `Haste Rune`, `Prospector's Chant` — voice-only и привязаны к словам-ошибкам.
+Подробная архитектура и текущий статус — `docs/LEARNING_ENGINE_CONTEXT.md`.
 
 Для отладки есть отдельный dev-клиент и копия мира:
 

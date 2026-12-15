@@ -89,12 +89,12 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 |---|---|
 | Learning Codex (`freestyle`) | `K` |
 | Pufferfish's Skills | `O` |
-| Type recall / quick cast / voice recall | `/learn type`, `R`, `V` |
+| Type recall / Spell Book / voice recall-cast | `/learn type`, `R`, `V` (в debug `R` — debug cast) |
 | Skills Book (выбор стартового спелла) | `/learn skills` |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
 | FTB Quests book | `Z` (или `/ftbquests open_book`) |
-| JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — quick cast, `U` — каст Iron's Spells) |
+| JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — Spell Book, `U` — каст Iron's Spells) |
 
 ## Как связана учёба и RPG
 
@@ -141,11 +141,18 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
   Skill test требует 2 / 3 / 4 слова-активатора, слова ротируются между попытками; ошибка
   сбрасывает прогресс теста и переключает на другой активатор; тест можно отменить в
   `/learn skills` или он отменится при смене трека.
-- **Equipped spell:** `R` всегда кастует выбранный («экипированный») спелл; выбор бесплатного
-  стартового спелла автоматически экипирует его; в `/learn skills` есть кнопка `Equip`.
-  Верный recall даёт +2 заряда и авто-каст: слово-тег, если его спелл открыт, иначе — equipped.
-  `Word Dash` не авто-кастится при typed-вводе (чтобы не улететь с открытым GUI), но срабатывает
-  при voice recall; сам Dash даёт 2с Slow Falling.
+- **Voice-only spell words:** у каждого спелла в треке есть одно закреплённое слово
+  (`TrackState.spellBindings`). `Word Dash` берёт слово сложности Easy, `Haste Rune` — Medium,
+  `Prospector's Chant` — Hard. Слова выбираются в первую очередь из твоих ошибок (`wrong > 0`),
+  а если ошибок в пуле спелла ещё нет — из самых слабых/невиденных слов. После каждого
+  skill test (и его отмены) и после импорта ошибок IELTS все три привязки пересобираются заново
+  и стараются не повторять прошлое слово.
+- **Каст только голосом:** верный **typed** recall не кастует спелл (он покажет подсказку
+  `voice-only: press V`). Чтобы кастовать, нажми `V` на слове-привязке и произнеси его: верный
+  voice recall тратит 1 заряд (после начисления +2) и кастует привязанный спелл с учётом его
+  сложности. `R` в обычном режиме открывает Spell Book с привязками (в `/learn debug on` —
+  debug cast). Сложность слова слегка усиливает эффект: Dash velocity, длительность Haste и
+  радиус Prospect; Dash даёт 2с Slow Falling.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
   **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
   копированием ответа с экрана; досрочный бонусный повтор не приближает mastery
@@ -163,8 +170,10 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
 корректно синхронизирует их на клиент; завершение темы теории начислило
 `puffish_skills points add ArturoPro de 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
-автоматически закрыла соответствующий квест; выбор стартового спелла экипирует его и
-показывает в HUD `[R] Dash Lv1 ready`.
+автоматически закрыла соответствующий квест; выбор стартового спелла открывает его, а Spell
+Book показывает голосовое слово-привязку и сложность (live: Dash → «угроза» [Easy],
+Haste → «усугублять» [Medium], Prospect → «окружающая среда» [Hard]); кнопка Quick cast в
+Codex заменена на Spell Book.
 
 ## Деревья Pufferfish's Skills
 

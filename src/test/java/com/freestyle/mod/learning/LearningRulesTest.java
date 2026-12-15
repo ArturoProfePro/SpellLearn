@@ -71,6 +71,7 @@ class LearningRulesTest {
     assertEquals(1, stat.wrong);
     assertEquals(0, stat.streak);
     assertEquals(201L, stat.nextDay);
+    assertEquals(200L, stat.lastWrongDay);
   }
 
   @Test

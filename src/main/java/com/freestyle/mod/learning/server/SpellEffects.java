@@ -1,6 +1,7 @@
 package com.freestyle.mod.learning.server;
 
 import com.freestyle.mod.learning.core.SpellProgression;
+import com.freestyle.mod.learning.core.WordDifficulty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -17,23 +18,28 @@ final class SpellEffects {
   private SpellEffects() {}
 
   static void cast(ServerPlayer player, String spell, int level) {
+    cast(player, spell, level, WordDifficulty.EASY);
+  }
+
+  static void cast(ServerPlayer player, String spell, int level, int difficulty) {
     if (spell == null) {
       return;
     }
     int rank = SpellProgression.clampLevel(level);
+    int tier = WordDifficulty.clamp(difficulty);
     switch (spell) {
-      case "dash" -> dash(player, rank);
-      case "haste" -> haste(player, rank);
-      case "prospect" -> prospect(player, rank);
+      case "dash" -> dash(player, rank, tier);
+      case "haste" -> haste(player, rank, tier);
+      case "prospect" -> prospect(player, rank, tier);
       default -> {
         // Unknown spell ids simply do nothing; content remains forward-compatible.
       }
     }
   }
 
-  private static void dash(ServerPlayer player, int level) {
+  private static void dash(ServerPlayer player, int level, int difficulty) {
     Vec3 look = player.getLookAngle();
-    double speed = SpellProgression.dashVelocity(level);
+    double speed = SpellProgression.dashVelocity(level, difficulty);
     player.setDeltaMovement(
         look.x * speed, Math.max(0.12, player.getDeltaMovement().y), look.z * speed);
     player.hurtMarked = true;
@@ -61,11 +67,11 @@ final class SpellEffects {
             0.1);
   }
 
-  private static void haste(ServerPlayer player, int level) {
+  private static void haste(ServerPlayer player, int level, int difficulty) {
     player.addEffect(
         new MobEffectInstance(
             MobEffects.DIG_SPEED,
-            20 * SpellProgression.hasteSeconds(level),
+            20 * SpellProgression.hasteSeconds(level, difficulty),
             SpellProgression.hasteAmplifier(level) - 1));
     player
         .serverLevel()
@@ -78,10 +84,10 @@ final class SpellEffects {
             1.35F);
   }
 
-  private static void prospect(ServerPlayer player, int rank) {
+  private static void prospect(ServerPlayer player, int rank, int difficulty) {
     ServerLevel level = player.serverLevel();
     BlockPos center = player.blockPosition();
-    int radius = SpellProgression.prospectRadius(rank);
+    int radius = SpellProgression.prospectRadius(rank, difficulty);
     int count = 0;
     BlockPos nearest = null;
     BlockPos nearestRare = null;

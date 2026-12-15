@@ -4,6 +4,7 @@ import com.freestyle.mod.learning.api.SpellDefinition;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.core.SpellProgression;
+import com.freestyle.mod.learning.core.WordDifficulty;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
@@ -38,8 +39,8 @@ public final class SkillBookScreen extends Screen {
   }
 
   private int cardHeight() {
-    int available = Math.max(150, this.height - TOP - BOTTOM_RESERVED);
-    return Math.max(72, Math.min(116, (available - CARD_GAP * 2) / 3));
+    int available = Math.max(180, this.height - TOP - BOTTOM_RESERVED);
+    return Math.max(60, Math.min(116, (available - CARD_GAP * 2) / 3));
   }
 
   private int cardY(int index) {
@@ -50,10 +51,8 @@ public final class SkillBookScreen extends Screen {
   protected void init() {
     this.clearWidgets();
     boolean starterChosen = !LearningClient.starterSpell().isBlank();
-    String equipped = LearningClient.equippedSpell();
     int progress = LearningClient.progressPoints();
     int unlockedCount = unlockedSpells(starterChosen);
-    int cardH = cardHeight();
     for (int i = 0; i < SPELLS.size(); i++) {
       SpellDefinition spell = SPELLS.get(i);
       int cardY = cardY(i);
@@ -100,18 +99,6 @@ public final class SkillBookScreen extends Screen {
               .build();
       action.active = active;
       this.addRenderableWidget(action);
-
-      if (starterChosen && level > 0 && cardH >= 74) {
-        boolean isEquipped = spell.id().equals(equipped);
-        Button equip =
-            Button.builder(
-                    Component.literal(isEquipped ? "Equipped" : "Equip"),
-                    b -> LearningClient.sendEquipSpell(spell.id()))
-                .bounds(this.width - 138, cardY + 36, 108, 20)
-                .build();
-        equip.active = !isEquipped;
-        this.addRenderableWidget(equip);
-      }
     }
     if (LearningClient.isTrialActive()) {
       this.addRenderableWidget(
@@ -154,14 +141,12 @@ public final class SkillBookScreen extends Screen {
     }
     g.drawCenteredString(this.font, title, this.width / 2, 8, GOLD);
     String starter = LearningClient.starterSpell();
-    String equipped = LearningClient.equippedSpell();
     String subtitle =
         starter.isBlank()
-            ? "Pick ONE free starter spell. Progress + skill tests unlock and upgrade."
+            ? "Pick ONE free starter spell. Spells cast by voice (V) on a bound word."
             : "Starter: "
                 + LearningClient.spellName(starter)
-                + " · Equipped: "
-                + LearningClient.spellName(equipped);
+                + " · Voice-only spells rotate after tests";
     g.drawCenteredString(this.font, subtitle, this.width / 2, 20, GREY);
 
     String track = LearningClient.activeTrack();
@@ -182,7 +167,6 @@ public final class SkillBookScreen extends Screen {
           spell.displayName()
               + (unlocked ? " · Lv " + level : " · LOCKED")
               + (spell.id().equals(starter) ? " · starter" : "")
-              + (spell.id().equals(equipped) ? " · equipped" : "")
               + (trialHere
                   ? " · TEST "
                       + LearningClient.trialSuccesses()
@@ -191,6 +175,9 @@ public final class SkillBookScreen extends Screen {
                   : "");
       g.drawString(this.font, titleLine, 30, cardY + 6, unlocked ? GREEN : GOLD, false);
       g.drawString(this.font, spell.description(), 30, cardY + 16, GREY, false);
+
+      WordEntry boundWord = LearningClient.boundWord(track, spell.id());
+      int difficulty = LearningClient.boundDifficulty(boundWord, spell.id());
 
       String requirement;
       int reqColor;
@@ -219,28 +206,26 @@ public final class SkillBookScreen extends Screen {
       int previewLevel = unlocked ? level : 1;
       g.drawString(
           this.font,
-          (unlocked ? "Effect: " : "At Lv1: ") + effectSummary(spell, previewLevel),
+          (unlocked ? "Effect: " : "At Lv1: ") + effectSummary(spell, previewLevel, difficulty),
           30,
           cardY + 36,
           CYAN,
           false);
 
-      int activatorCount = 0;
-      if (pack != null) {
-        List<WordEntry> words = SpellProgression.activators(pack.words(), spell.id());
-        activatorCount = words.size();
+      String voiceLine;
+      if (boundWord == null) {
+        voiceLine = "Voice: not bound yet";
+      } else {
+        voiceLine =
+            "Voice: «"
+                + boundWord.prompt()
+                + "» ["
+                + WordDifficulty.label(difficulty)
+                + "] — say it with V";
       }
-      String activatorLine =
-          activatorCount > 0
-              ? "Activators: "
-                  + activatorCount
-                  + " words in "
-                  + track.toUpperCase(Locale.ROOT)
-                  + " pack — recall them in the test"
-              : "Activators: none in active pack";
       int textWidth = Math.max(120, this.width - 30 - 128);
       int y = cardY + 48;
-      for (var line : this.font.split(Component.literal(activatorLine), textWidth)) {
+      for (var line : this.font.split(Component.literal(voiceLine), textWidth)) {
         if (y > cardY + cardH - 10) {
           g.drawString(this.font, "...", 30, y, RED, false);
           break;
@@ -259,11 +244,11 @@ public final class SkillBookScreen extends Screen {
     super.render(g, mouseX, mouseY, partialTick);
   }
 
-  private static String effectSummary(SpellDefinition spell, int level) {
+  private static String effectSummary(SpellDefinition spell, int level, int difficulty) {
     int cooldown = SpellProgression.cooldownMs(spell.cooldownMs(), level) / 1000;
     return switch (spell.id()) {
       case "dash" ->
-          String.format(Locale.ROOT, "dash x%.2f", SpellProgression.dashVelocity(level))
+          String.format(Locale.ROOT, "dash x%.2f", SpellProgression.dashVelocity(level, difficulty))
               + " · cooldown "
               + cooldown
               + "s";
@@ -271,13 +256,13 @@ public final class SkillBookScreen extends Screen {
           "Haste "
               + SpellProgression.hasteAmplifier(level)
               + " · "
-              + SpellProgression.hasteSeconds(level)
+              + SpellProgression.hasteSeconds(level, difficulty)
               + "s · cooldown "
               + cooldown
               + "s";
       case "prospect" ->
           "radius "
-              + SpellProgression.prospectRadius(level)
+              + SpellProgression.prospectRadius(level, difficulty)
               + " blocks · cooldown "
               + cooldown
               + "s";

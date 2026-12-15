@@ -1,8 +1,14 @@
 package com.freestyle.mod.learning.core;
 
+import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.WordEntry;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Pure skill-tree rules for the three action spells.
@@ -14,6 +20,7 @@ import java.util.List;
 public final class SpellProgression {
   public static final int MAX_LEVEL = 3;
   public static final int STARTER_LEVEL = 1;
+  public static final List<String> SPELL_IDS = List.of("dash", "haste", "prospect");
 
   private static final int[] PROGRESS_REQUIRED = {0, 2, 6, 10};
   private static final int[] TRIAL_REQUIRED = {0, 2, 3, 4};
@@ -55,22 +62,124 @@ public final class SpellProgression {
     return progressPoints >= progressRequired(currentLevel, unlockedSpells);
   }
 
-  /**
-   * Chooses which spell a correct recall may auto-cast. Voice recall safely auto-casts Word Dash
-   * because the player sees the world; typed recall skips Dash so the player can close the recall
-   * screen and aim manually.
-   */
-  public static String autoCastSpell(
-      String tagSpell, int tagLevel, String equippedSpell, int equippedLevel, boolean allowDash) {
-    if (tagSpell != null && tagLevel > 0 && (allowDash || !"dash".equals(tagSpell))) {
-      return tagSpell;
+  /** Returns the spell bound to a word, or an empty string if this word casts nothing. */
+  public static String boundSpellForWord(Map<String, String> bindings, String wordId) {
+    if (bindings == null || wordId == null || wordId.isBlank()) {
+      return "";
     }
-    if (equippedSpell != null
-        && equippedLevel > 0
-        && (allowDash || !"dash".equals(equippedSpell))) {
-      return equippedSpell;
+    for (Map.Entry<String, String> entry : bindings.entrySet()) {
+      if (wordId.equals(entry.getValue())) {
+        return entry.getKey();
+      }
     }
     return "";
+  }
+
+  /** Resolves the word currently bound to a spell in the given track. */
+  public static WordEntry boundWord(LearningPack pack, TrackState state, String spellId) {
+    if (pack == null || state == null || spellId == null) {
+      return null;
+    }
+    Map<String, String> bindings = state.spellBindings;
+    if (bindings == null) {
+      return null;
+    }
+    String wordId = bindings.get(spellId);
+    return wordId == null || wordId.isBlank() ? null : pack.word(wordId);
+  }
+
+  public static int boundDifficulty(LearningPack pack, TrackState state, String spellId) {
+    WordEntry word = boundWord(pack, state, spellId);
+    return word == null ? WordDifficulty.targetForSpell(spellId) : WordDifficulty.of(word);
+  }
+
+  /**
+   * Rebuilds the whole active spell set from one word per spell.
+   *
+   * <p>Mistake words ({@code wrong > 0}) are always preferred. Each spell targets its own
+   * difficulty slot (Dash = Easy, Haste = Medium, Prospect = Hard), prefers a word different from
+   * the previous binding whenever the pool allows it, and falls back to the weakest unseen/due word
+   * when there are no mistakes yet.
+   */
+  public static Map<String, String> chooseBindings(
+      LearningPack pack, TrackState state, Map<String, String> previous, long seed) {
+    Map<String, String> out = new LinkedHashMap<>();
+    if (pack == null) {
+      return out;
+    }
+    Set<String> used = new HashSet<>();
+    for (String spellId : SPELL_IDS) {
+      List<WordEntry> pool = activators(pack.words(), spellId);
+      if (pool.isEmpty()) {
+        continue;
+      }
+      List<WordEntry> fresh = new ArrayList<>();
+      for (WordEntry word : pool) {
+        if (!used.contains(word.id())) {
+          fresh.add(word);
+        }
+      }
+      if (fresh.isEmpty()) {
+        fresh.addAll(pool);
+      }
+      String prevId = previous == null ? "" : previous.getOrDefault(spellId, "");
+      if (fresh.size() > 1) {
+        List<WordEntry> withoutPrev = new ArrayList<>();
+        for (WordEntry word : fresh) {
+          if (!word.id().equals(prevId)) {
+            withoutPrev.add(word);
+          }
+        }
+        if (!withoutPrev.isEmpty()) {
+          fresh = withoutPrev;
+        }
+      }
+      List<WordEntry> mistakes = new ArrayList<>();
+      if (state != null && state.words != null) {
+        for (WordEntry word : fresh) {
+          WordStat stat = state.words.get(word.id());
+          if (stat != null && stat.wrong > 0) {
+            mistakes.add(word);
+          }
+        }
+      }
+      List<WordEntry> candidates = mistakes.isEmpty() ? fresh : mistakes;
+      int target = WordDifficulty.targetForSpell(spellId);
+      Comparator<WordEntry> order =
+          Comparator.comparingInt((WordEntry word) -> Math.abs(WordDifficulty.of(word) - target))
+              .thenComparing(
+                  Comparator.comparingInt(
+                          (WordEntry word) -> stat(state, word).map(s -> s.wrong).orElse(0))
+                      .reversed())
+              .thenComparing(
+                  Comparator.comparingLong(
+                          (WordEntry word) ->
+                              stat(state, word).map(s -> s.lastWrongDay).orElse(Long.MIN_VALUE))
+                      .reversed())
+              .thenComparingInt(word -> stat(state, word).map(s -> s.streak).orElse(0))
+              .thenComparingInt(word -> stat(state, word).map(s -> s.correct).orElse(0))
+              .thenComparingLong(word -> tie(seed, spellId, word.id()));
+      candidates.sort(order);
+      WordEntry pick = candidates.get(0);
+      out.put(spellId, pick.id());
+      used.add(pick.id());
+    }
+    return out;
+  }
+
+  private static java.util.Optional<WordStat> stat(TrackState state, WordEntry word) {
+    if (state == null || state.words == null || word == null) {
+      return java.util.Optional.empty();
+    }
+    return java.util.Optional.ofNullable(state.words.get(word.id()));
+  }
+
+  private static long tie(long seed, String spellId, String wordId) {
+    long h = seed ^ ((long) spellId.hashCode() << 32) ^ (long) wordId.hashCode();
+    h ^= h >>> 33;
+    h *= 0xff51afd7ed558ccdL;
+    h ^= h >>> 33;
+    return h;
   }
 
   public static int cooldownMs(int baseCooldownMs, int level) {
@@ -79,11 +188,21 @@ public final class SpellProgression {
   }
 
   public static double dashVelocity(int level) {
-    return 1.15 + 0.25 * (clampLevel(level) - 1);
+    return dashVelocity(level, WordDifficulty.EASY);
+  }
+
+  public static double dashVelocity(int level, int difficulty) {
+    int extra = WordDifficulty.clamp(difficulty) - 1;
+    return 1.15 + 0.25 * (clampLevel(level) - 1) + 0.06 * extra;
   }
 
   public static int hasteSeconds(int level) {
-    return 15 + 10 * (clampLevel(level) - 1);
+    return hasteSeconds(level, WordDifficulty.EASY);
+  }
+
+  public static int hasteSeconds(int level, int difficulty) {
+    int extra = WordDifficulty.clamp(difficulty) - 1;
+    return 15 + 10 * (clampLevel(level) - 1) + 3 * extra;
   }
 
   public static int hasteAmplifier(int level) {
@@ -92,7 +211,12 @@ public final class SpellProgression {
   }
 
   public static int prospectRadius(int level) {
-    return 12 + 4 * (clampLevel(level) - 1);
+    return prospectRadius(level, WordDifficulty.EASY);
+  }
+
+  public static int prospectRadius(int level, int difficulty) {
+    int extra = WordDifficulty.clamp(difficulty) - 1;
+    return 12 + 4 * (clampLevel(level) - 1) + 2 * extra;
   }
 
   public static String rankName(int level) {

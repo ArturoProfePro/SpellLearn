@@ -277,7 +277,7 @@
   "freestyle.premium.how_text": "Need a premium key to record a video or a stream? Write on Telegram to @off_vkm_owner. If we see fit, we will give you a key.",
   "freestyle.premium.copy": "Copy the handle",
   "freestyle.premium.copied": "Handle copied.",
-  "key.freestyle.spell_cast": "Quick Cast",
-  "key.freestyle.spell_voice": "Voice Recall",
+  "key.freestyle.spell_cast": "Spell Book (voice spells)",
+  "key.freestyle.spell_voice": "Voice Recall / Cast",
   "key.freestyle.learn": "Learning Codex"
 }

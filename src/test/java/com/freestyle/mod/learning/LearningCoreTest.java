@@ -288,6 +288,9 @@ class LearningCoreTest {
     state.day = 99L;
     state.theoryDone.add("de-artikel");
     state.theoryRewarded.add("de-artikel");
+    state.spellBindings.put("dash", "de-09");
+    state.spellBindings.put("haste", "de-01");
+    state.spellBindings.put("prospect", "de-02");
     WordStat stat = state.stat("de-01");
     stat.wrong = 2;
     stat.streak = 1;
@@ -317,6 +320,9 @@ class LearningCoreTest {
     assertEquals(2, decoded.trialSuccesses);
     assertEquals(3, decoded.trialRequired);
     assertTrue(decoded.rewardLedger.contains("skill:dash:2"));
+    assertEquals("de-09", decoded.track("de").spellBindings.get("dash"));
+    assertEquals("de-01", decoded.track("de").spellBindings.get("haste"));
+    assertEquals("de-02", decoded.track("de").spellBindings.get("prospect"));
   }
 
   @Test
@@ -330,6 +336,8 @@ class LearningCoreTest {
     assertTrue(decoded.track("de").theoryDone.isEmpty());
     assertNotNull(decoded.track("de").theoryRewarded);
     assertTrue(decoded.track("de").theoryRewarded.isEmpty());
+    assertNotNull(decoded.track("de").spellBindings);
+    assertTrue(decoded.track("de").spellBindings.isEmpty());
     assertNotNull(decoded.ieltsExampleCounts);
     assertTrue(decoded.ieltsExampleCounts.isEmpty());
     assertNotNull(decoded.ieltsCategoryCounts);

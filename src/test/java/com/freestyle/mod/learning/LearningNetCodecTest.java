@@ -67,7 +67,8 @@ class LearningNetCodecTest {
             "de",
             "prospect",
             1,
-            3);
+            3,
+            java.util.Map.of("dash", "de-09", "haste", "de-01", "prospect", "de-02"));
     FriendlyByteBuf syncBuf = new FriendlyByteBuf(Unpooled.buffer());
     sync.write(syncBuf);
     LearningNet.Sync decodedSync = LearningNet.Sync.read(syncBuf);
@@ -83,6 +84,9 @@ class LearningNetCodecTest {
     assertEquals("prospect", decodedSync.trialSpell());
     assertEquals(1, decodedSync.trialSuccesses());
     assertEquals(3, decodedSync.trialRequired());
+    assertEquals("de-09", decodedSync.spellBindings().get("dash"));
+    assertEquals("de-01", decodedSync.spellBindings().get("haste"));
+    assertEquals("de-02", decodedSync.spellBindings().get("prospect"));
 
     LearningNet.Attempt attempt = new LearningNet.Attempt("en", "en-01", "environment", 1);
     FriendlyByteBuf attemptBuf = new FriendlyByteBuf(Unpooled.buffer());

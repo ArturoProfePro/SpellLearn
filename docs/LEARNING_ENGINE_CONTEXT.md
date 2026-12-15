@@ -85,8 +85,11 @@ net     -> api/core records + Forge networking
   только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек);
 - `SpellProgression` — уровни спеллов 1..3: прогресс-пороги (первый locked-спелл 2, второй 4,
   Lv2 6, Lv3 10), `trialRequired` (активаторов 2/3/4), scaling `dashVelocity`/`hasteSeconds`/
-  `prospectRadius`, cooldown reduction, ротация активаторов, `autoCastSpell` (tag → equipped,
-  typed Dash пропускается);
+  `prospectRadius` (плюс overload с difficulty), cooldown reduction, ротация активаторов;
+  `boundSpellForWord`, `chooseBindings` (одно слово на спелл из пула его spell-тега, приоритет
+  ошибкам `wrong > 0`, слоты сложности Dash=Easy/Haste=Medium/Prospect=Hard, ротация от
+  предыдущей привязки), `boundWord`/`boundDifficulty`; `WordDifficulty` оценивает слово по
+  длине и числу слов (Easy/Medium/Hard);
 - `LearningRewards` — pure-логика хука наград: подстановка плейсхолдеров
   `{player}`, `{uuid}`, `{track}`, `{word}`, `{word_text}`, `{spell}`, `{level}`, `{node}`,
   `{sessions}`, `{exam_points}`, `{mistakes}`, `{streak}`, `{daily_goal}`, разбиение
@@ -115,16 +118,26 @@ net     -> api/core records + Forge networking
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
 - `SpellEffects` — реализация `dash`, `haste`, `prospect` с учётом уровня спелла;
-- Spell progression: стартовый спелл выбирается один раз (`ChooseSpell`) и экипируется
-  (`equippedSpell`); `R` (`Cast`) всегда кастует экипированный открытый спелл, `EquipSpell`
-  меняет его из Skill Book; `progressPoints(track)` = `mastered/3 + ieltsSessionsEarned` для EN
-  (без теории, practice-first) и `completedTheory + mastered/4` для DE; пороги `2/4/6/10`
-  (`progressRequired`), skill test (`StartSkillTest`) из `trialRequired` `2/3/4` активаторов с
-  ротацией старта; ошибка сбрасывает прогресс и переключает на другой активатор; тест можно
-  отменить (`CancelSkillTest`) или он отменяется при смене трека; при повторном старте того же
-  теста прогресс сохраняется; уровни скейлят эффект и cooldown; авто-каст при верном recall
-  выбирает открытый слово-тег, иначе equipped; typed Dash не авто-кастится (сообщение «ready —
-  press R»), voice может; Dash даёт 2с Slow Falling;
+- Spell progression: стартовый спелл выбирается один раз (`ChooseSpell`); `progressPoints(track)`
+  = `mastered/3 + ieltsSessionsEarned` для EN (без теории, practice-first) и
+  `completedTheory + mastered/4` для DE; пороги `2/4/6/10` (`progressRequired`), skill test
+  (`StartSkillTest`) из `trialRequired` `2/3/4` активаторов с ротацией старта; ошибка сбрасывает
+  прогресс и переключает на другой активатор; тест можно отменить (`CancelSkillTest`) или он
+  отменяется при смене трека; при повторном старте того же теста прогресс сохраняется; уровни
+  скейлят эффект и cooldown;
+- Active spells voice-only (live: Spell Book показал Dash → «угроза» [Easy], Haste →
+  «усугублять» [Medium], Prospect → «окружающая среда» [Hard], HUD — `[V] voice recall ·
+  [K] spells` для несвязанного слова): в `TrackState.spellBindings` у каждого трека одна привязка
+  `spellId -> wordId`; каст срабатывает **только при верном голосовом recall** (`source == 1`)
+  закреплённого слова через `castAction` (cooldown + списание 1 заряда; +2 заряда начисляются
+  заранее). Typed recall не кастует и подсказывает `voice-only: press V`. При касте учитывается
+  сложность закреплённого слова (`WordDifficulty`): Dash velocity, Haste длительность, Prospect
+  радиус; Dash даёт 2с Slow Falling. `ensureSpellBindings` инициализирует/валидирует привязки в
+  `sync`/`onAttempt`; `rotateSpellWords` пересобирает все три привязки после каждого trial-ответа
+  skill test, отмены теста и импорта IELTS-ошибок (сначала ошибки, потом слабые слова; слоты
+  сложности Easy/Medium/Hard; предыдущее слово исключается, если есть альтернатива). `R` и
+  `/learn cast` в обычном режиме открывают Spell Book, в debug (`Cast`) кастуют экипированный
+  спелл с учётом сложности;
 - SRS/мастерство: `WordPlanner` учитывает `nextDay` (не повторяет future-слова в тот же день),
   приоритет: due ошибки > due повторение > due mastered > fresh; при ошибке слово сразу меняется
   на другое (`chooseExcluding`), чтобы нельзя было скопировать ответ; `streak` растёт не чаще
@@ -146,9 +159,10 @@ net     -> api/core records + Forge networking
 - C2S `Attempt` / `Cast` / `SetTrack` / `SetProgram` / `TheoryProgress` / `Stats` / `Reset` /
   `ChooseSpell` (id 13) / `StartSkillTest` (id 14) / `Practice` / `Arena` / `SetDebug` etc.;
 - `Sync` несёт `spellLevels`, `starterSpell`, `equippedSpell`, `progressPoints`, `trialTrack`,
-  `trialSpell`, `trialSuccesses`, `trialRequired`; `TrackView` также содержит `totalWords`,
-  `mastered`, `due`, `dailyCorrect`, `dailyGoal`, `dayStreak`; есть 3-арг compat-конструктор;
-  пакеты `CancelSkillTest` (id 15) и `EquipSpell` (id 16) проходят codec-тесты.
+  `trialSpell`, `trialSuccesses`, `trialRequired`, `spellBindings` (активный трек: spell -> word);
+  `TrackView` также содержит `totalWords`, `mastered`, `due`, `dailyCorrect`, `dailyGoal`,
+  `dayStreak`; есть 3-арг и 11-арг compat-конструкторы; пакеты `CancelSkillTest` (id 15) и
+  `EquipSpell` (id 16) проходят codec-тесты.
 
 `TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`,
 `theoryDone` (ids завершённых theory-нод для quest book), `cooldownRemainingMs` (клиент считает
@@ -169,12 +183,13 @@ net     -> api/core records + Forge networking
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
   включение debug и `/learn arena` требуют OP на dedicated server (в singleplayer доступно),
   выключение debug разрешено всегда;
-- `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
+- `R` = Spell Book (в debug — debug cast); `V` = voice recall/cast; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`, `SkillBookScreen`;
 - `SkillBookScreen`: адаптивная высота карточек (помещается на 640×360), 3 спелла с
-  уровнем/эффектом/cooldown, счётчик активаторов без спойлера слов, кнопка `Choose starter` /
-  `Unlock test` / `Test LvN` / `Progress X/Y`, кнопка `Equip`, `Cancel test`, подсказка формул
-  progress; в `SpellCastScreen` показывается `SKILL TEST` и `R: <equipped>`;
+  уровнем/эффектом/cooldown, кнопка `Choose starter` / `Unlock test` / `Test LvN` /
+  `Progress X/Y`, `Cancel test`; в карточке показываются голосовое слово-привязка (prompt, без
+  ответа) и сложность `Easy`/`Medium`/`Hard`; в `SpellCastScreen` показывается `SKILL TEST`
+  или привязка текущего слова и что typed-ответ не кастует;
 - `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу и клавиша `G` циклат
   программу (`both → en → de → both`), экран авто-обновляется после server Sync; в строке трека
   с theory показывается прогресс `theory 0/12` (live-скриншот Codex);
@@ -194,9 +209,9 @@ net     -> api/core records + Forge networking
   `0/12`, 12 кнопок без наложений (включая `Вопросы: W-слова...` и `Сравнение: Komparativ...`),
   title-wrap `Падежи` на 2 строки, `STATUS: LOCKED`, guided practice `друг (der)`; ранее проверены
   Adjektiv (`de-artikel, de-faelle`, guided `быстрый`) и guided practice `друг (der)`;
-- `LearningClient` HUD/voice; HUD показывает `[R] cast · [V] voice · [K] codex` (в debug —
-  `[R] debug cast`, в cooldown — `Cooldown Ns`), а длинный head/prompt/hint обрезается по ширине
-  панели;
+- `LearningClient` HUD/voice; HUD показывает `[V] <Spell> LvN [Difficulty] ready/CD` для текущего
+  слова-привязки (иначе `[V] voice recall · [K] spells`, в debug — `[R] debug cast`), а длинный
+  head/prompt/hint обрезается по ширине панели;
 - typed recall: server-authoritative, immediate feedback; SpellCastScreen показывает
   `IELTS focus: ARTICLE_A_AN` (и др. `errorCategories` текущего слова), live-скриншот;
   live-проверено: неверный `enviroment`
@@ -320,12 +335,13 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   in-progress 1` → ещё 2 correct → `new 29 · due 0 · mastered 1` без `in-progress`, current
   переключился на свежее слово;
 - кулдаун истекает ровно в `cooldownUntilMs` (inclusive);
-- `LearningRules.beginCast` атомарно списывает заряд и ставит кулдаун; отклонённый каст не меняет
-  заряды/кулдаун; `onCast` применяет эффект после успешного `beginCast` (иначе quick cast списывал
-  заряд, но не кастовал); `cooldownRemainingMs` clamped ≥0 и проходит в `TrackView` (codec test);
-- HUD в cooldown показывает `Cooldown Ns · [V] voice · /learn`, feedback каста пишет
-  `cast. -1 charge · cooldown 7s`, повторный каст — `Spell is on cooldown (Ns).`; live-проверено
-  cast → cooldown 7s → blocked 7s → cast после истечения;
+- `LearningRules.beginCast` (unit-правило) атомарно списывает заряд и ставит кулдаун; в обычном
+  flow `castAction` вызывается из voice-only recall: проверяет cooldown, списывает 1 заряд,
+  применяет эффект с учётом сложности слова и ставит кулдаун; `onCast` в normal возвращает
+  подсказку voice-only, в debug кастует equipped; `cooldownRemainingMs` clamped ≥0 и проходит в
+  `TrackView` (codec test);
+- HUD показывает привязку текущего слова (`[V] <Spell> LvN [Difficulty] ready/CD`), в debug —
+  `[R] debug cast`; feedback каста пишет `cast (-1 charge)` и учитывает сложность;
 - debug-режим: HUD показывает `[R] debug cast`, клиент не блокирует каст при 0 зарядах и не
   показывает cooldown; live-проверено: 3 платных каста (charges 3→0) → `/learn debug on` →
   `Debug cast: Prospector's Chant` (без списывания заряда);
@@ -368,8 +384,10 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `accept` проверяется через `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
   `IELTS`-импорт не сбрасывает streak уже mastered слов; daily goal срабатывает один раз в день
   и строит `dayStreak`;
-- `SpellProgression`: пороги progress `2/4/6/10`, `autoCastSpell` (tag → equipped, typed Dash
-  skip), ротация активаторов; `EquipSpell`/`CancelSkillTest` codec round-trip;
+- `SpellProgression`: пороги progress `2/4/6/10`, `WordDifficulty` (Easy/Medium/Hard),
+  `chooseBindings` (одно слово на спелл, приоритет ошибкам, слоты сложности, ротация от
+  предыдущего слова), `boundSpellForWord`, scaling difficulty; `Sync.spellBindings` codec
+  round-trip; `EquipSpell`/`CancelSkillTest` codec round-trip;
 - контент: EN 51 слово, DE 38 слов/фраз; все 12 DE theory `practiceWordId` существуют; English
   theory пустая (practice-first, без теории-гейта);
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
@@ -423,7 +441,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **224/224 passed, 0 failed** (50 suites).
+Тесты: **226/226 passed, 0 failed** (50 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -496,7 +514,10 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 - **Spelling только typed input**, не STT: voice attempt (`source=1`) сравнивается через
   `AnswerNormalizer.matchesSpoken` (fold umlauts `ü→u`, `ß→ss`), typed остаётся строгим
   `AnswerNormalizer.matches`;
-- **Quick cast** тратит заряд, **recall** даёт +2 и может сразу кастовать action.
+- **Voice-only active spells**: у каждого спелла одно закреплённое слово; верный voice recall
+  этого слова тратит 1 заряд и кастует спелл, typed recall не кастует; `R` открывает Spell Book
+  (debug — cast). Слова пересобираются из ошибок после skill test / IELTS-импорта и различаются
+  по сложности (Dash=Easy, Haste=Medium, Prospect=Hard).
 - **Кулдаун 7 секунд**, действия utility-only.
 - **Не трогать `BattleManager`** и IELTS-экраны без отдельного решения.
 - **No new mobs/encounters**.

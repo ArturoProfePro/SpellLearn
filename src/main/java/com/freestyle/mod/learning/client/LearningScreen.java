@@ -69,7 +69,7 @@ public final class LearningScreen extends Screen {
             .bounds(130, btnY, 104, 20)
             .build());
     this.addRenderableWidget(
-        Button.builder(Component.literal("Quick cast"), b -> LearningClient.quickCast())
+        Button.builder(Component.literal("Spell Book"), b -> LearningClient.openSkillBook())
             .bounds(240, btnY, 104, 20)
             .build());
     this.addRenderableWidget(
@@ -190,13 +190,14 @@ public final class LearningScreen extends Screen {
     for (LearningNet.TrackView view : LearningClient.views()) {
       boolean active = view.track().equals(LearningClient.activeTrack());
       int color = active ? 0xFF55FF55 : 0xFFE6EAFF;
+      String bound = LearningClient.boundSpellForWord(view.track(), view.wordId());
       String title =
           (active ? "▶ " : "  ")
               + view.title()
               + "  ·  "
               + view.charges()
-              + " charges  ·  "
-              + LearningClient.spellName(view.spell());
+              + " charges"
+              + (bound.isBlank() ? "" : "  ·  voice: " + LearningClient.shortSpellName(bound));
       g.drawString(this.font, title, 20, y, color, false);
       String secondLine = "    Say: " + view.prompt() + "   [" + view.track() + "]";
       if (view.dailyGoal() > 0) {

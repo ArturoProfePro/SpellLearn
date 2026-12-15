@@ -109,6 +109,9 @@ public final class LearningProfile {
       if (state.wordId == null) {
         state.wordId = "";
       }
+      if (state.spellBindings == null) {
+        state.spellBindings = new HashMap<>();
+      }
       if (state.theoryDone == null) {
         state.theoryDone = new java.util.HashSet<>();
       }

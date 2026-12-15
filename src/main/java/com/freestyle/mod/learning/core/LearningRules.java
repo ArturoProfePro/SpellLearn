@@ -55,6 +55,7 @@ public final class LearningRules {
     stat.streak = 0;
     stat.lastStreakDay = Long.MIN_VALUE;
     stat.lastDay = day;
+    stat.lastWrongDay = day;
     stat.nextDay = day + 1L;
   }
 

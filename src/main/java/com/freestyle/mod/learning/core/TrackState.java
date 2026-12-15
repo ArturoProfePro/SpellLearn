@@ -16,6 +16,7 @@ public final class TrackState {
   public int dayStreak;
   public long lastGoalMetDay = Long.MIN_VALUE;
   public Map<String, WordStat> words = new HashMap<>();
+  public Map<String, String> spellBindings = new HashMap<>();
   public Set<String> theoryDone = new HashSet<>();
   public Set<String> theoryRewarded = new HashSet<>();
 

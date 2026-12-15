@@ -303,13 +303,43 @@ public final class LearningNet {
       String trialTrack,
       String trialSpell,
       int trialSuccesses,
-      int trialRequired) {
+      int trialRequired,
+      java.util.Map<String, String> spellBindings) {
     public Sync {
       spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
       starterSpell = starterSpell == null ? "" : starterSpell;
       equippedSpell = equippedSpell == null ? "" : equippedSpell;
       trialTrack = trialTrack == null ? "" : trialTrack;
       trialSpell = trialSpell == null ? "" : trialSpell;
+      spellBindings =
+          spellBindings == null ? java.util.Map.of() : java.util.Map.copyOf(spellBindings);
+    }
+
+    public Sync(
+        List<TrackView> tracks,
+        String activeTrack,
+        boolean debug,
+        java.util.Map<String, Integer> spellLevels,
+        String starterSpell,
+        String equippedSpell,
+        int progressPoints,
+        String trialTrack,
+        String trialSpell,
+        int trialSuccesses,
+        int trialRequired) {
+      this(
+          tracks,
+          activeTrack,
+          debug,
+          spellLevels,
+          starterSpell,
+          equippedSpell,
+          progressPoints,
+          trialTrack,
+          trialSpell,
+          trialSuccesses,
+          trialRequired,
+          java.util.Map.of());
     }
 
     public Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
@@ -332,6 +362,11 @@ public final class LearningNet {
       buf.writeUtf(this.trialSpell, 16);
       buf.writeVarInt(this.trialSuccesses);
       buf.writeVarInt(this.trialRequired);
+      buf.writeVarInt(this.spellBindings.size());
+      for (var entry : this.spellBindings.entrySet()) {
+        buf.writeUtf(entry.getKey(), 16);
+        buf.writeUtf(entry.getValue(), 32);
+      }
     }
 
     public static Sync read(FriendlyByteBuf buf) {
@@ -343,18 +378,31 @@ public final class LearningNet {
       for (int i = 0; i < levelsSize; i++) {
         levels.put(buf.readUtf(16), buf.readVarInt());
       }
+      String starter = buf.readUtf(16);
+      String equipped = buf.readUtf(16);
+      int progress = buf.readVarInt();
+      String trialTrack = buf.readUtf(8);
+      String trialSpell = buf.readUtf(16);
+      int trialSuccesses = buf.readVarInt();
+      int trialRequired = buf.readVarInt();
+      int bindingsSize = buf.readVarInt();
+      java.util.Map<String, String> bindings = new java.util.LinkedHashMap<>();
+      for (int i = 0; i < bindingsSize; i++) {
+        bindings.put(buf.readUtf(16), buf.readUtf(32));
+      }
       return new Sync(
           tracks,
           active,
           debug,
           levels,
-          buf.readUtf(16),
-          buf.readUtf(16),
-          buf.readVarInt(),
-          buf.readUtf(8),
-          buf.readUtf(16),
-          buf.readVarInt(),
-          buf.readVarInt());
+          starter,
+          equipped,
+          progress,
+          trialTrack,
+          trialSpell,
+          trialSuccesses,
+          trialRequired,
+          bindings);
     }
 
     void handle(Supplier<Context> ctx) {

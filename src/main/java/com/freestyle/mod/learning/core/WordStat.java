@@ -7,6 +7,7 @@ public final class WordStat {
   public int streak;
   public long lastDay = Long.MIN_VALUE;
   public long lastCorrectDay = Long.MIN_VALUE;
+  public long lastWrongDay = Long.MIN_VALUE;
   public long lastStreakDay = Long.MIN_VALUE;
   public long nextDay = Long.MIN_VALUE;
   public boolean masteryRewarded;

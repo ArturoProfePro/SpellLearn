@@ -8,7 +8,9 @@ import com.freestyle.mod.client.Notices;
 import com.freestyle.mod.client.Session;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
+import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
 import com.freestyle.mod.voice.Mic;
 import com.freestyle.mod.voice.Voice;
@@ -35,6 +37,7 @@ public final class LearningClient {
   private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
   private static final Map<String, Long> COOLDOWN_UNTIL = new LinkedHashMap<>();
   private static final Map<String, Integer> SPELL_LEVELS = new LinkedHashMap<>();
+  private static final Map<String, String> SPELL_BINDINGS = new LinkedHashMap<>();
   private static String activeTrack = "en";
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
@@ -73,6 +76,10 @@ public final class LearningClient {
     equippedSpell = sync.equippedSpell() == null ? "" : sync.equippedSpell();
     if (equippedSpell.isBlank()) {
       equippedSpell = starterSpell;
+    }
+    SPELL_BINDINGS.clear();
+    if (sync.spellBindings() != null) {
+      SPELL_BINDINGS.putAll(sync.spellBindings());
     }
     progressPoints = sync.progressPoints();
     trialTrack = sync.trialTrack() == null ? "" : sync.trialTrack();
@@ -122,6 +129,7 @@ public final class LearningClient {
     lastFeedback = null;
     listening = false;
     SPELL_LEVELS.clear();
+    SPELL_BINDINGS.clear();
     starterSpell = "";
     equippedSpell = "";
     progressPoints = 0;
@@ -218,20 +226,22 @@ public final class LearningClient {
   }
 
   public static void quickCast() {
-    Minecraft mc = Minecraft.getInstance();
     if (Session.inBattle() || ClientBattle.locked()) {
       Notices.add(Component.literal("[Learning] Spells are disabled during a battle."), GREY, 3);
+      return;
+    }
+    if (!debug) {
+      Notices.add(
+          Component.literal(
+              "[Learning] Spells are voice-only: press V and say the bound word. Opening Spell Book."),
+          GOLD,
+          5);
+      openSkillBook();
       return;
     }
     LearningNet.TrackView view = activeView();
     if (view == null) {
       openScreen();
-      return;
-    }
-    if (!debug && view.charges() <= 0) {
-      Notices.add(
-          Component.literal("[Learning] No charges. Recall the daily word instead."), GOLD, 4);
-      openCastScreen();
       return;
     }
     LearningNet.toServer(new LearningNet.Cast(view.track()));
@@ -455,7 +465,7 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] R cast · V voice · K codex · screens: Type recall / Skills / Theory / Mobs"),
+            "[Learning] V voice cast · R spell book · K codex · screens: Type recall / Spells / Theory / Mobs"),
         GOLD,
         8);
     Notices.add(
@@ -522,6 +532,47 @@ public final class LearningClient {
 
   public static String equippedSpell() {
     return equippedSpell == null || equippedSpell.isBlank() ? starterSpell : equippedSpell;
+  }
+
+  /** Voice-word bindings for the active track: spell id -> bound word id. */
+  public static Map<String, String> spellBindings() {
+    return Map.copyOf(SPELL_BINDINGS);
+  }
+
+  public static String boundSpellForWord(String track, String wordId) {
+    if (track == null || wordId == null || !track.equals(activeTrack)) {
+      return "";
+    }
+    for (Map.Entry<String, String> entry : SPELL_BINDINGS.entrySet()) {
+      if (wordId.equals(entry.getValue())) {
+        return entry.getKey();
+      }
+    }
+    return "";
+  }
+
+  public static WordEntry boundWord(String track, String spellId) {
+    if (track == null || spellId == null || !track.equals(activeTrack)) {
+      return null;
+    }
+    String wordId = SPELL_BINDINGS.get(spellId);
+    if (wordId == null || wordId.isBlank()) {
+      return null;
+    }
+    LearningPack pack = CATALOG.pack(track);
+    return pack == null ? null : pack.word(wordId);
+  }
+
+  public static WordEntry wordEntry(String track, String wordId) {
+    if (track == null || wordId == null) {
+      return null;
+    }
+    LearningPack pack = CATALOG.pack(track);
+    return pack == null ? null : pack.word(wordId);
+  }
+
+  public static int boundDifficulty(WordEntry word, String spellId) {
+    return word == null ? WordDifficulty.targetForSpell(spellId) : WordDifficulty.of(word);
   }
 
   public static int progressPoints() {
@@ -627,25 +678,36 @@ public final class LearningClient {
     String prompt = "Word: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
     long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
+    String bound = boundSpellForWord(view.track(), view.wordId());
     String hint;
+    int hintColor = cooldown > 0 ? GOLD : GREY;
     if (starterSpell.isBlank()) {
       hint = "Choose starter: /learn skills";
     } else if (debug) {
       hint = "[R] debug cast · [V] voice · [K] codex";
-    } else {
-      String equipped = equippedSpell();
-      int equippedLevel = Math.max(1, spellLevel(equipped));
-      String state = cooldown > 0 ? "CD " + ((cooldown + 999L) / 1000L) + "s" : "ready";
+    } else if (!bound.isBlank()) {
+      WordEntry boundWord = wordEntry(view.track(), view.wordId());
+      int boundLevel = spellLevel(bound);
+      int difficulty = boundDifficulty(boundWord, bound);
+      String state =
+          boundLevel <= 0
+              ? "locked"
+              : (cooldown > 0 ? "CD " + ((cooldown + 999L) / 1000L) + "s" : "ready");
       hint =
-          "[R] "
-              + shortSpellName(equipped)
-              + " Lv"
-              + equippedLevel
-              + " "
-              + state
-              + " · [V] voice · [K] codex";
+          "[V] "
+              + shortSpellName(bound)
+              + (boundLevel > 0 ? " Lv" + boundLevel : "")
+              + " ["
+              + WordDifficulty.label(difficulty)
+              + "] "
+              + state;
+      if (boundLevel > 0 && cooldown <= 0) {
+        hintColor = GREY;
+      }
+    } else {
+      hint = "[V] voice recall · [K] spells";
     }
-    g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
+    g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, hintColor, false);
     int extraY = y + 43;
     if (trialHere) {
       String trial =
