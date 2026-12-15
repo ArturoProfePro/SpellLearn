@@ -1,8 +1,6 @@
-#Legacy option: when true, mobs deal no damage to players. Kept false: mobs hurt normally
-#(melee, arrows, magic); a melee hit by the player still starts the program exam/test.
+#Legacy option: when true, mobs deal no damage to players. Keep false so mobs hurt normally; melee attacks still start exams.
 peacefulCombat = false
 #A mob that targets a player closer than 6 blocks challenges them to a battle on its own.
-#Disabled in the RPG pack so nearby mobs do not force an exam while exploring.
 autoChallenge = false
 #Allow swear words among the rhyme targets.
 mat = true
@@ -16,7 +14,7 @@ loyaltyEnabled = true
 #Chance that a mob uses a loyalty line (respect / low / bottom) instead of its own intro or win line.
 #Range: 0.0 ~ 1.0
 loyaltyLineChance = 0.6
-#Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.
+#Legacy option, kept for config compatibility: English program always uses IELTS exams.
 ieltsMode = true
 #Optional IELTS exam date (YYYY-MM-DD) shown as a D-N countdown in HUD/Codex.
 ieltsExamDate = "2026-12-29"
@@ -41,3 +39,4 @@ ieltsExamDate = "2026-12-29"
 	#Server commands run once per day when the daily recall goal is reached.
 	#Placeholders: {player} {uuid} {track} {streak} {daily_goal}
 	onDailyGoal = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000007"]
+

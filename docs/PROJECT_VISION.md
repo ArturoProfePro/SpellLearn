@@ -43,7 +43,12 @@
   exam_b2, plan, a2, appendices). Этот контент — основа немецкого режима, а не отдельная
   «вкладка курса».
 - PvP между игроками — только ванильный (рэп-баттл в PvP удалён).
-- UI в RPG-стиле: Codex, Grimoire (Skill Grimoire), Theory/Programm, Bestiary, Word Ritual.
+- **Система фристайла/рэп-баттла вычеркнута из игрового цикла.** English-режим всегда использует
+  IELTS-экзамены, немецкий — Deutsch-экзамены; старые градусы `-20°/-60°`, PIG, OFFLINE-полоса,
+  Loyalty и куплеты-«баттлы» не показываются. История экзаменов (`J`) показывает реальные
+  результаты: IELTS Band / немецкий процент, PASS/FAIL, навык, тему/заметку, моба/экзаменатора и дату.
+- UI в RPG-стиле: Codex, Grimoire (Skill Grimoire), Theory/Programm, Bestiary, Word Ritual, чистая
+  история экзаменов, настройки ИИ.
 
 ## Инварианты (не ломать)
 
@@ -56,7 +61,7 @@
    `R` не показывает слово-триггер; слова-триггеры видны в Гримуаре и меняются от ошибок/
    прогресса.
 5. **Награды**: FTB Quests используют native `item` rewards, не command rewards; reward
-   ledger идемпотентен и переживает `/learn reset confirm`.
+   ledger идемпотентен и переживает сброс прогресса (кнопка `Reset` в кодексе, подтверждение вторым кликом).
 6. **Немецкий режим**: программа Deutsch B1→B2 — полноценная замена IELTS-экзамена для
    немецкого игрока (свои задания на немецком, свой прогресс/награды); не показывать ему
    IELTS-экзамены/план/импорт ошибок как обязательные. Английский IELTS остаётся для
@@ -72,6 +77,13 @@
 10. **Не забывать про контекст**: после крупных изменений обновлять этот файл,
     `docs/LEARNING_ENGINE_CONTEXT.md`, `micro-pack/README.md`, `micro-pack/INSTALL.md`,
     `README.md` и квесты FTB.
+11. **Минимум команд — всё в меню `K`**: единственная команда `/learn` открывает кодекс
+    обучения; `/fri`, `/ielts`, `/voice` и дерево подкоманд `/learn ...` удалены. Все действия
+    доступны клавишами/кнопками кодекса и экранов.
+12. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
+    экране создания мира, кодексе (`H`) и Mods → Freestyle → Config; экран настроек сохраняет
+    ключи/модель/прокси/микрофон и перезагружает конфиг судьи сразу (в singleplayer — без
+    необходимости создавать мир).
 
 ## Техническая карта
 
@@ -83,9 +95,17 @@
     (course_de_b1_b2.json + audio).
   - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
   - `server/SpellEffects` — эффекты 13 способностей.
+  - `battle/IeltsMistakeTracker` — история экзаменов с `program` (`en`/`de`), серверная запись
+    IELTS и Deutsch результатов.
   - `client/` — `LearningScreen` (Codex), `SkillBookScreen` (Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen`, `Course*`.
-  - `net/LearningNet` — отдельный Forge SimpleChannel (sync/feedback/attempt/voice cast/...).
+  - `net/LearningNet` — отдельный Forge SimpleChannel (sync/feedback/attempt/voice cast/
+    exam history request-response/...).
+  - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного
+    `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без freestyle-очков);
+    старый `BattleLog`/`TabletScreen` удалены.
+  - `client/ApiScreen` — настройки ИИ/микрофона (доступны из меню, создания мира, `H` в кодексе
+    и Forge Mods Config).
 - Legacy IELTS/бой:
   - `server/BattleManager` — мобы, `ActiveExam`, IELTS screen exams, босс-гаунтлеты,
     `AttackEntityEvent` (melee -> экзамен), `LivingAttackEvent` (урон/условия).

@@ -151,6 +151,20 @@ public final class IeltsMistakeTracker {
       int targetScore,
       boolean passed,
       String mobName) {
+    recordExamHistory(
+        playerKey, playerName, skill, topic, bandScore, targetScore, passed, mobName, "en");
+  }
+
+  public static synchronized void recordExamHistory(
+      String playerKey,
+      String playerName,
+      String skill,
+      String topic,
+      int bandScore,
+      int targetScore,
+      boolean passed,
+      String mobName,
+      String program) {
     try {
       Path file = historyFile(playerKey);
       Files.createDirectories(file.getParent());
@@ -159,6 +173,7 @@ public final class IeltsMistakeTracker {
           "timestamp",
           LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
       row.addProperty("player", playerName == null ? "" : playerName);
+      row.addProperty("program", program == null || program.isBlank() ? "en" : program);
       row.addProperty("skill", skill == null ? "" : skill);
       row.addProperty("topic", topic == null ? "" : topic);
       row.addProperty("band", bandScore);
@@ -172,7 +187,7 @@ public final class IeltsMistakeTracker {
           StandardOpenOption.CREATE,
           StandardOpenOption.APPEND);
     } catch (Exception e) {
-      FreestyleMod.LOGGER.warn("Failed recording IELTS exam history: {}", e.toString());
+      FreestyleMod.LOGGER.warn("Failed recording exam history: {}", e.toString());
     }
   }
 
@@ -192,6 +207,7 @@ public final class IeltsMistakeTracker {
         }
         try {
           JsonObject o = JsonParser.parseString(raw).getAsJsonObject();
+          String program = str(o, "program");
           out.add(
               new ExamHistoryEntry(
                   str(o, "timestamp"),
@@ -201,7 +217,8 @@ public final class IeltsMistakeTracker {
                   num(o, "band", 0),
                   num(o, "target", 60),
                   o.has("passed") && o.get("passed").getAsBoolean(),
-                  str(o, "mob")));
+                  str(o, "mob"),
+                  program.isBlank() ? "en" : program));
         } catch (Exception ignored) {
         }
       }
@@ -519,7 +536,20 @@ public final class IeltsMistakeTracker {
       int bandScore,
       int targetScore,
       boolean passed,
-      String mobName) {}
+      String mobName,
+      String program) {
+    public ExamHistoryEntry(
+        String timestamp,
+        String player,
+        String skill,
+        String topic,
+        int bandScore,
+        int targetScore,
+        boolean passed,
+        String mobName) {
+      this(timestamp, player, skill, topic, bandScore, targetScore, passed, mobName, "en");
+    }
+  }
 
   public record Snapshot(
       int totalSessions,

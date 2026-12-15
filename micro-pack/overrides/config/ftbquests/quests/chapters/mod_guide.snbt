@@ -13,7 +13,7 @@
 				"Это учебная RPG-сборка: учишь английский и немецкий → получаешь очки Pufferfish's Skills и награды FTB Quests → открываешь магию Iron's Spells и становишься сильнее.",
 				"",
 				"Клавиши: Z — этот квест-бук, O — дерево навыков, K — Learning Codex, R — голосовой каст навыка по слову из Grimoire (слово не подсказывается), B — колесо заклинаний Iron's Spells, U — каст из книги.",
-				"Учёба: /learn type — печатать, /learn voice — говорить (V), /learn theory — немецкая теория, /learn skills — Grimoire из 13 навыков, стартовый навык и skill test.",
+				"Учёба в Codex (K): P — печатать, V — говорить, T — теория/программа, L — Grimoire из 13 навыков, стартовый навык и skill test. AI Settings — кнопка в главном меню/меню паузы/при создании мира или H в кодексе.",
 				"В главе Learning Path 6 квестов: они закрываются сами, когда ты учишься. Книги заклинаний из наград уже приходят с готовыми заклинаниями; первый ответ даёт Flimsy Journal (Copper Spell Book) с Magic Missile и Firebolt.",
 				"",
 				"Чтобы поиграть с другом по сети без сервера: Esc → Open to LAN → Start LAN World. Мод e4mc покажет в чате публичный адрес — друг вводит его в Multiplayer → Direct Connection (у друга должна быть эта же сборка).",
@@ -203,11 +203,11 @@
 			dependencies: ["7100000000000108"]
 			description: [
 				"K — Learning Codex в RPG-стиле: треки, дневная цель, заряды, Grimoire, программа/теория и бестиарий.",
-				"/learn program en|de|both (или кнопка Mode в Codex) — выбор режима: EN = IELTS-экзамены, DE = Deutsch B1→B2 с немецкими заданиями по программе Vlad Popov; в DE-режиме IELTS тебе не нужен. В режиме both бой идёт по активному треку.",
-				"/learn type — печатать ответ; /learn voice или V — голосовое вспоминание слова; /learn skills или Grimoire [L] — 13 навыков (Dash, Haste, Prospect, Heal, Shield, Ember, Frost, Leap, Thunder, Veil, Lumen, Strength, Tide), стартовый навык, skill test и динамические слова-активаторы.",
+				"Кнопка Mode в Codex (G) — выбор режима: EN = IELTS-экзамены, DE = Deutsch B1→B2 с немецкими заданиями по программе Vlad Popov; в DE-режиме IELTS тебе не нужен. В режиме both бой идёт по активному треку.",
+				"P в Codex — печатать ответ; V — голосовое вспоминание слова; Grimoire [L] — 13 навыков (Dash, Haste, Prospect, Heal, Shield, Ember, Frost, Leap, Thunder, Veil, Lumen, Strength, Tide), стартовый навык, skill test и динамические слова-активаторы.",
 				"Ошибка сразу показывает правильный ответ и меняет слово; верный ответ даёт +2 заряда.",
 				"Каждый открытый навык закреплён за одним словом: нажми R и произнеси слово по памяти — подсказка не выводится. Привязки слов динамически меняются от твоих ошибок и прогресса, смотри их в Grimoire. Typed recall и V не кастуют — только голос.",
-				"Deutsch B1→B2 интегрирован в немецкий режим: выбери Mode: DE · B1→B2, затем кнопка Programm [T] или /learn course открывает 20 уроков, план на 24 недели, словарь, экзамены и тренажёры Hören/Sprechen (/learn listening, /learn speaking). На мобе ближний удар запускает немецкий экзамен Lesen/Hören/Schreiben/Sprechen по уроку; победа засчитывает урок, даёт прогресс и награды. Прогресс уроков сохраняется.",
+				"Deutsch B1→B2 интегрирован в немецкий режим: выбери Mode: DE · B1→B2 (G в Codex), затем кнопка Programm [T] открывает 20 уроков, план на 24 недели, словарь, экзамены и тренажёры Hören/Sprechen (кнопки в программе). На мобе ближний удар запускает немецкий экзамен Lesen/Hören/Schreiben/Sprechen по уроку; победа засчитывает урок, даёт прогресс и награды. Прогресс уроков сохраняется.",
 				"Награды Pufferfish's Skills и FTB Quests настраиваются в config/freestyle-common.toml."
 			]
 			icon: "minecraft:writable_book"

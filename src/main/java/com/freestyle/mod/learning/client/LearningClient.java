@@ -56,6 +56,7 @@ public final class LearningClient {
   private static int trialSuccesses;
   private static int trialRequired;
   private static boolean starterNoticeShown;
+  private static List<LearningNet.ExamRecord> examHistory = List.of();
 
   private LearningClient() {}
 
@@ -99,7 +100,7 @@ public final class LearningClient {
     if (starterSpell.isBlank() && !starterNoticeShown) {
       Notices.add(
           Component.literal(
-              "[Learning] Choose your starter spell in the Grimoire (/learn skills)."),
+              "[Learning] Choose your starter spell in the Grimoire (L in the K Codex)."),
           GOLD,
           6);
       starterNoticeShown = true;
@@ -151,6 +152,7 @@ public final class LearningClient {
     trialRequired = 0;
     COURSE_DONE.clear();
     starterNoticeShown = false;
+    examHistory = List.of();
     Thread activeVoice = voiceThread;
     voiceThread = null;
     if (activeVoice != null) {
@@ -359,7 +361,7 @@ public final class LearningClient {
     if (grammar.isEmpty()) {
       Notices.add(
           Component.literal(
-              "[Learning] No unlocked skill words yet. Open the Grimoire (/learn skills) to choose a starter."),
+              "[Learning] No unlocked skill words yet. Open the Grimoire (L in the K Codex) to choose a starter."),
           GOLD,
           4);
       return;
@@ -601,16 +603,27 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.Stats());
   }
 
+  public static void requestExamHistory() {
+    LearningNet.toServer(new LearningNet.ExamHistoryRequest());
+  }
+
+  public static void onExamHistory(LearningNet.ExamHistoryResponse response) {
+    examHistory = response.records();
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.screen instanceof com.freestyle.mod.client.ExamHistoryScreen screen) {
+      screen.refresh();
+    }
+  }
+
+  public static List<LearningNet.ExamRecord> examHistory() {
+    return examHistory;
+  }
+
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] V voice recall · R voice skill cast · K codex · /learn skills = Grimoire"),
+            "[Learning] K codex · V voice recall · R voice skill cast · L Grimoire · J exam history · H AI settings"),
         GOLD,
-        8);
-    Notices.add(
-        Component.literal(
-            "[Learning] /learn program en|de|both · de = Deutsch B1→B2 mode · /learn skills = Grimoire · theories · stats · mobs · reset"),
-        GREY,
         8);
   }
 
@@ -622,7 +635,7 @@ public final class LearningClient {
         Component.literal(
             "[Learning] Program: "
                 + program
-                + " — en = IELTS, de = Deutsch B1→B2 mode; /learn program en|de|both or Codex [G]"),
+                + " — en = IELTS, de = Deutsch B1→B2 mode; press G in the Codex to switch."),
         GOLD,
         5);
   }
@@ -634,7 +647,7 @@ public final class LearningClient {
   public static void resetConfirmHint() {
     Notices.add(
         Component.literal(
-            "[Learning] Reset erases words, spells and theory. Type /learn reset confirm to continue."),
+            "[Learning] Reset erases words, spells and theory. Click Reset in the Codex again to confirm."),
         GOLD,
         8);
   }

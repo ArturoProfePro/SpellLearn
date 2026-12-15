@@ -28,6 +28,11 @@ First read these files in `<PROJECT_ROOT>`:
 - Keep PvP vanilla; no rap battle in PvP. No new mobs/encounters. Server-authoritative learning
   profile in `PlayerPersisted.freestyle_learning`. FTB rewards are native item rewards and
   idempotent via rewardLedger.
+- Old rap-battle/freestyle scoring is removed from player surfaces: exam history (`J`)
+  shows only real IELTS Band / Deutsch percent results, never degrees, PIG, OFFLINE, Loyalty.
+- Single command `/learn` opens the K Codex; `/fri`, `/ielts`, `/voice` and subcommand trees
+  are gone. All actions live in the Codex/keys. AI settings (`ApiScreen`) are reachable from
+  the main menu, pause menu, world creation screen, Codex `H`, and Forge Mods config.
 
 ## Practical workflow
 

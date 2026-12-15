@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "2";
+  private static final String VERSION = "3";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -142,6 +142,22 @@ public final class LearningNet {
         .decoder(CourseProgress::read)
         .consumerMainThread(CourseProgress::handle)
         .add();
+    CHANNEL
+        .messageBuilder(ExamHistoryRequest.class, 19, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(ExamHistoryRequest::write)
+        .decoder(ExamHistoryRequest::read)
+        .consumerMainThread(ExamHistoryRequest::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(ExamHistoryResponse.class, 20, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(ExamHistoryResponse::write)
+        .decoder(ExamHistoryResponse::read)
+        .consumerMainThread(ExamHistoryResponse::handle)
+        .add();
+  }
+
+  public static void sendExamHistory(ServerPlayer player, ExamHistoryResponse msg) {
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -785,6 +801,93 @@ public final class LearningNet {
       if (sender != null) {
         FreestyleMod.LEARNING.onCourseProgress(sender, this);
       }
+    }
+  }
+
+  /** One completed exam result: IELTS band or Deutsch percent, never a rap-battle score. */
+  public record ExamRecord(
+      String timestamp,
+      String player,
+      String program,
+      String skill,
+      String topic,
+      int score,
+      int target,
+      boolean passed,
+      String mobName) {
+    public ExamRecord {
+      timestamp = clip(timestamp, 19);
+      player = clip(player, 64);
+      program = clip(program == null || program.isBlank() ? "en" : program, 8);
+      skill = clip(skill, 32);
+      topic = clip(topic, 200);
+      mobName = clip(mobName, 64);
+    }
+
+    private static String clip(String value, int max) {
+      if (value == null) {
+        return "";
+      }
+      String clean = value.strip();
+      return clean.length() <= max ? clean : clean.substring(0, max);
+    }
+
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.timestamp, 32);
+      buf.writeUtf(this.player, 64);
+      buf.writeUtf(this.program, 8);
+      buf.writeUtf(this.skill, 32);
+      buf.writeUtf(this.topic, 200);
+      buf.writeVarInt(this.score);
+      buf.writeVarInt(this.target);
+      buf.writeBoolean(this.passed);
+      buf.writeUtf(this.mobName, 64);
+    }
+
+    public static ExamRecord read(FriendlyByteBuf buf) {
+      return new ExamRecord(
+          buf.readUtf(32),
+          buf.readUtf(64),
+          buf.readUtf(8),
+          buf.readUtf(32),
+          buf.readUtf(200),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readBoolean(),
+          buf.readUtf(64));
+    }
+  }
+
+  public record ExamHistoryRequest() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static ExamHistoryRequest read(FriendlyByteBuf buf) {
+      return new ExamHistoryRequest();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onExamHistory(sender);
+      }
+    }
+  }
+
+  public record ExamHistoryResponse(List<ExamRecord> records) {
+    public ExamHistoryResponse {
+      records = records == null ? List.of() : List.copyOf(records);
+    }
+
+    public void write(FriendlyByteBuf buf) {
+      buf.writeCollection(this.records, (b, r) -> r.write(b));
+    }
+
+    public static ExamHistoryResponse read(FriendlyByteBuf buf) {
+      return new ExamHistoryResponse(buf.readList(ExamRecord::read));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onExamHistory(this));
     }
   }
 }

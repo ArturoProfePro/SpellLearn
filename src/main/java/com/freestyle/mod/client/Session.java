@@ -967,7 +967,6 @@ public final class Session {
     this.phase = Session.Phase.RESULT;
     this.phaseSince = System.nanoTime();
     BattleFx.result(this);
-    BattleLog.record(this);
   }
 
   void finishIelts(int outcome, float accuracy, float mobAccuracy, String mobLine) {
@@ -977,7 +976,6 @@ public final class Session {
     this.finalAccuracy = accuracy;
     this.mobAccuracy = mobAccuracy;
     this.judgeFailed = outcome == 3;
-    BattleLog.record(this);
     if (outcome == 3) {
       Notices.add(
           Component.literal("[IELTS] Examiner did not respond — exam cancelled."), 16766554);
@@ -1095,7 +1093,6 @@ public final class Session {
     this.won = false;
     this.phase = Session.Phase.RESULT;
     this.phaseSince = System.nanoTime();
-    BattleLog.record(this);
   }
 
   long resultNanos() {
@@ -1476,7 +1473,7 @@ public final class Session {
       say(
           Component.translatableWithFallback(
                   "freestyle.report.mean",
-                  "Средняя ошибка: %s мс (плюс = поздно). Если всегда в одну сторону — /fri calibrate",
+                  "Средняя ошибка: %s мс (плюс = поздно).",
                   new Object[] {ms(errSum / hits)})
               .withStyle(ChatFormatting.GRAY));
     }

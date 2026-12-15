@@ -49,8 +49,8 @@ public final class ApiScreen extends Screen {
   private int run;
   private boolean checking;
 
-  ApiScreen(Screen parent) {
-    super(Component.translatableWithFallback("freestyle.api.title", "Настройки IELTS Mod"));
+  public ApiScreen(Screen parent) {
+    super(Component.translatableWithFallback("freestyle.api.title", "Freestyle · AI Settings"));
     this.parent = parent;
   }
 
@@ -88,6 +88,15 @@ public final class ApiScreen extends Screen {
             16,
             Component.translatableWithFallback("freestyle.help.title", "Помощь"),
             b -> this.minecraft.setScreen(new HelpScreen(this)),
+            () -> false));
+    this.addRenderableWidget(
+        new SetupScreen.Plate(
+            left + 52,
+            this.top - 3,
+            60,
+            16,
+            Component.translatableWithFallback("freestyle.mic.title", "Микрофон"),
+            b -> this.minecraft.setScreen(new MicScreen(this)),
             () -> false));
     this.addRenderableWidget(
         new SetupScreen.Plate(
@@ -219,6 +228,8 @@ public final class ApiScreen extends Screen {
   static void reload(Minecraft minecraft, Runnable after) {
     IntegratedServer server = minecraft.getSingleplayerServer();
     if (server == null) {
+      // Still on the title screen or creating a world: reload the client-side judge config too.
+      JudgeConfig.load();
       after.run();
     } else {
       server.execute(

@@ -180,7 +180,7 @@ public final class JudgeConfig {
     return "accurate".equals(mode) ? Math.max(60, timeoutS) : Math.max(45, timeoutFastS);
   }
 
-  static void load() {
+  public static void load() {
     boolean server = dedicated();
     Path file =
         FMLPaths.CONFIGDIR

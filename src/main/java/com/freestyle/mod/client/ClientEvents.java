@@ -9,8 +9,13 @@ import java.util.Set;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.player.Input;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
@@ -25,6 +30,7 @@ import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderHighlightEvent;
 import net.minecraftforge.client.event.RenderLivingEvent.Post;
 import net.minecraftforge.client.event.RenderLivingEvent.Pre;
+import net.minecraftforge.client.event.ScreenEvent.Init;
 import net.minecraftforge.client.event.ScreenEvent.Opening;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.settings.KeyConflictContext;
@@ -37,7 +43,7 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class ClientEvents {
-  public static final KeyMapping TABLET =
+  public static final KeyMapping EXAM_HISTORY =
       new KeyMapping(
           "key.freestyle.tablet",
           KeyConflictContext.IN_GAME,
@@ -113,6 +119,7 @@ public final class ClientEvents {
     modBus.addListener(ClientEvents::overlays);
     modBus.addListener(ClientEvents::keys);
     MinecraftForge.EVENT_BUS.addListener(ClientEvents::commands);
+    MinecraftForge.EVENT_BUS.addListener(ClientEvents::screenInit);
     MinecraftForge.EVENT_BUS.addListener(ClientEvents::tick);
     MinecraftForge.EVENT_BUS.addListener(ClientEvents::logout);
     MinecraftForge.EVENT_BUS.addListener(ClientEvents::chat);
@@ -178,7 +185,7 @@ public final class ClientEvents {
   }
 
   private static void keys(RegisterKeyMappingsEvent e) {
-    e.register(TABLET);
+    e.register(EXAM_HISTORY);
     e.register(DUO_YES);
     e.register(DUO_NO);
     e.register(SPEAK_DONE);
@@ -203,8 +210,24 @@ public final class ClientEvents {
   }
 
   private static void commands(RegisterClientCommandsEvent e) {
-    FriCommands.register(e.getDispatcher());
     LearningCommands.register(e.getDispatcher());
+  }
+
+  /** Put an AI settings button on the title screen, pause menu and world creation screen. */
+  private static void screenInit(Init.Post e) {
+    Screen screen = e.getScreen();
+    if (!(screen instanceof TitleScreen)
+        && !(screen instanceof PauseScreen)
+        && !(screen instanceof CreateWorldScreen)) {
+      return;
+    }
+    Button button =
+        Button.builder(
+                Component.translatableWithFallback("freestyle.settings.open", "AI Settings"),
+                b -> Minecraft.getInstance().setScreen(new ApiScreen(screen)))
+            .bounds(Math.max(8, screen.width - 124), 8, 116, 20)
+            .build();
+    e.addListener(button);
   }
 
   private static void tick(ClientTickEvent e) {
@@ -214,8 +237,8 @@ public final class ClientEvents {
       BattleFx.tick();
       Spectator.tick();
 
-      while (TABLET.consumeClick()) {
-        TabletScreen.open();
+      while (EXAM_HISTORY.consumeClick()) {
+        ExamHistoryScreen.open();
       }
 
       while (SPEAK_DONE.consumeClick()) {
@@ -286,6 +309,5 @@ public final class ClientEvents {
     MobBubbles.clear();
     BattlePlates.clear();
     Notices.clear();
-    BattleLog.forget();
   }
 }

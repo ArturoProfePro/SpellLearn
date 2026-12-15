@@ -1,6 +1,5 @@
 package com.freestyle.mod.server;
 
-import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.client.RapNames;
 import com.freestyle.mod.net.Net;
@@ -29,15 +28,9 @@ public final class WorldSetup {
     return data(server).easy;
   }
 
+  /** English program always uses IELTS exams; the legacy rap-battle mode is removed. */
   public static boolean ielts(MinecraftServer server) {
-    WorldSetup.WorldData d = data(server);
-    if (d.ieltsMode == 1) {
-      return true;
-    }
-    if (d.ieltsMode == 2) {
-      return false;
-    }
-    return Boolean.TRUE.equals(Config.IELTS_MODE.get());
+    return true;
   }
 
   public static String ieltsSkill(MinecraftServer server) {
@@ -72,9 +65,6 @@ public final class WorldSetup {
         d.ieltsMode = 1;
         d.ieltsSkill = clean;
         d.setDirty();
-      } else if (clean.equals("off") || clean.equals("rap") || clean.equals("false")) {
-        d.ieltsMode = 2;
-        d.setDirty();
       }
       FreestyleMod.LOGGER.info(
           "IELTS mode ieltsMode={} skill={} active={} by={}",
@@ -84,14 +74,10 @@ public final class WorldSetup {
           p.getName().getString());
     }
 
-    boolean on = ielts(p.server);
     String skillLabel = ieltsSkill(p.server).toUpperCase(java.util.Locale.ROOT);
     p.sendSystemMessage(
-        Component.literal(
-                on
-                    ? "IELTS Mode: ON (Skill=" + skillLabel + ", Target Band 5.5-7.5)"
-                    : "IELTS Mode: OFF (Classic Rap Battle)")
-            .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+        Component.literal("IELTS Mode: ON (Skill=" + skillLabel + ", Target Band 5.5-7.5)")
+            .withStyle(ChatFormatting.GREEN));
   }
 
   static void words(ServerPlayer p, String arg) {

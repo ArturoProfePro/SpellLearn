@@ -240,7 +240,7 @@ public final class BattleManager {
     BUSY_NOTICE.put(player.getUUID(), tick + 80L);
     player.displayClientMessage(
         Component.translatableWithFallback(
-                "freestyle.busy.reset", "Занят: идёт баттл/экзамен. Если завис — /ielts reset")
+                "freestyle.busy.reset", "Занят: идёт экзамен. Подожди или перезайди, если завис.")
             .withStyle(ChatFormatting.GRAY),
         true);
   }
@@ -437,7 +437,9 @@ public final class BattleManager {
     }
   }
 
-  /** Clears every battle/exam/gauntlet lease for a player. Used by /ielts reset and death. */
+  /**
+   * Clears every battle/exam/gauntlet lease for a player. Used on death and stale-state cleanup.
+   */
   public static void resetPlayer(ServerPlayer p) {
     resetPlayer(p, true);
   }
@@ -1860,7 +1862,8 @@ public final class BattleManager {
               band,
               IeltsBank.targetScore(b.tier.level),
               true,
-              mob.getName().getString());
+              mob.getName().getString(),
+              "en");
         }
       }
 
@@ -1918,8 +1921,9 @@ public final class BattleManager {
               IeltsBank.partLabel(b.tier.level),
               band,
               IeltsBank.targetScore(b.tier.level),
-              true,
-              mob.getName().getString());
+              false,
+              mob.getName().getString(),
+              "en");
         }
       }
 
@@ -2244,8 +2248,7 @@ public final class BattleManager {
       } else {
         sender.sendSystemMessage(
             Component.translatableWithFallback(
-                    "freestyle.progress.set_usage",
-                    "Только для оператора: /fri progress set <моб> <число побед>")
+                    "freestyle.progress.set_usage", "Только для оператора.")
                 .withStyle(ChatFormatting.RED));
       }
     } else if (action.equals("reset")) {
@@ -2943,14 +2946,19 @@ public final class BattleManager {
       }
     }
     String skillLabel = deutschSkillLabel(skill);
-    FreestyleMod.LEARNING.onDeutschExamResult(
-        player,
-        ex == null ? "" : ex.lessonId,
+    String lessonId = ex == null ? "" : ex.lessonId;
+    IeltsMistakeTracker.recordExamHistory(
+        player.getUUID().toString(),
+        player.getName().getString(),
         skillLabel,
+        lessonId == null ? "" : lessonId,
         scorePercent,
         targetPercent,
         passed,
-        summary);
+        ex != null && ex.mob != null ? ex.mob.getName().getString() : "Übungsmodus",
+        "de");
+    FreestyleMod.LEARNING.onDeutschExamResult(
+        player, lessonId, skillLabel, scorePercent, targetPercent, passed, summary);
     player.sendSystemMessage(
         Component.literal(
                 "[Deutsch · "
@@ -3142,7 +3150,7 @@ public final class BattleManager {
         Component.literal(
                 "   MC Quest: "
                     + IeltsDailyPlan.formatProgress(plan, counts)
-                    + (done ? " ✓ DONE" : " (Mode: " + mode + " · /ielts plan)"))
+                    + (done ? " ✓ DONE" : " (Mode: " + mode + ")"))
             .withStyle(done ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
     if (!plan.siteNote().isBlank()) {
       player.sendSystemMessage(

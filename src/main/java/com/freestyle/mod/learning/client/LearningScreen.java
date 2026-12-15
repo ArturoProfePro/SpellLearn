@@ -1,5 +1,6 @@
 package com.freestyle.mod.learning.client;
 
+import com.freestyle.mod.client.ApiScreen;
 import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.content.TheoryCatalog;
 import com.freestyle.mod.learning.core.LearningRules;
@@ -8,6 +9,7 @@ import com.freestyle.mod.learning.net.LearningNet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -32,6 +34,7 @@ public final class LearningScreen extends Screen {
   private int rightY;
   private int rightW;
   private int rightH;
+  private boolean resetArmed;
 
   public LearningScreen() {
     super(Component.literal("Learning Codex"));
@@ -83,11 +86,22 @@ public final class LearningScreen extends Screen {
             LearningUi.GOLD,
             "minecraft:compass"));
 
-    int bw = 78;
     int gap = 6;
+    int bw = Math.max(44, Math.min(78, (this.width - 2 * this.margin - 166 - gap * 4) / 4));
     int closeX = this.width - this.margin - bw;
     int mobsX = closeX - bw - gap;
     int statsX = mobsX - bw - gap;
+    int aiX = statsX - bw - gap;
+    this.addRenderableWidget(
+        LearningUi.RpgButton.of(
+            aiX,
+            footerY,
+            bw,
+            20,
+            "AI [H]",
+            b -> Minecraft.getInstance().setScreen(new ApiScreen(this)),
+            LearningUi.GOLD,
+            null));
     this.addRenderableWidget(
         LearningUi.RpgButton.of(
             statsX,
@@ -111,6 +125,27 @@ public final class LearningScreen extends Screen {
     this.addRenderableWidget(
         LearningUi.RpgButton.of(
             closeX, footerY, bw, 20, "Close [ESC]", b -> this.onClose(), LearningUi.RED, null));
+
+    int resetW = 76;
+    this.addRenderableWidget(
+        LearningUi.RpgButton.of(
+            this.leftX + this.leftW - 10 - resetW,
+            this.leftY + 5,
+            resetW,
+            16,
+            this.resetArmed ? "Confirm reset?" : "Reset",
+            b -> {
+              if (!this.resetArmed) {
+                this.resetArmed = true;
+                this.rebuild();
+              } else {
+                this.resetArmed = false;
+                LearningClient.resetProgress();
+                this.rebuild();
+              }
+            },
+            LearningUi.RED,
+            null));
 
     if (LearningClient.activeView() == null) {
       return;
@@ -243,6 +278,10 @@ public final class LearningScreen extends Screen {
     if (key == 71) {
       List<LearningNet.TrackView> views = LearningClient.views();
       LearningClient.sendSetProgram(nextProgram(currentProgram(views)));
+      return true;
+    }
+    if (key == 72) {
+      Minecraft.getInstance().setScreen(new ApiScreen(this));
       return true;
     }
     return super.keyPressed(key, scan, mods);
@@ -396,7 +435,7 @@ public final class LearningScreen extends Screen {
       }
       this.drawScaled(g, line, x + 10, y + 65, w - 20, LearningUi.MUTED, false);
     }
-    String tip = "R — voice skill cast (word in Grimoire) · L — Grimoire · T — Programm";
+    String tip = "R — voice skill cast (word in Grimoire) · L — Grimoire · J — history";
     this.drawScaled(
         g,
         tip,
@@ -537,7 +576,7 @@ public final class LearningScreen extends Screen {
         LearningUi.badge(g, this.font, boxX, pointsY + 20, trial, LearningUi.PURPLE);
       }
     }
-    String hint = "P type · V voice · L Grimoire · T theory/program";
+    String hint = "P type · V voice · L Grimoire · T theory/program · H AI · J history";
     this.drawScaled(g, hint, boxX, this.rightY + this.rightH - 96, boxW, LearningUi.MUTED, false);
   }
 

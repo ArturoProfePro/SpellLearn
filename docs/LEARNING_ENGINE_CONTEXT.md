@@ -7,9 +7,26 @@
 > Grimoire, интегрированные моб-экзамены, reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
 
-## 0. Актуальное состояние (2026-12-15, после фидбэка)
+## 0. Актуальное состояние (2026-12-15, после фидбэка: без фристайла, команд и AI-настройки)
 
-- **Выбор программы = режим игры.** `/learn program en|de|both` / кнопка Mode в Codex:
+- **Система фристайла/рэп-баттла вычеркнута из игры.** English-программа всегда идёт через
+  IELTS (`WorldSetup.ielts()` = true), немецкая — через Deutsch-программу. Старые `BattleLog`,
+  `TabletScreen`, градусы `-20°/-60°`, PIG, OFFLINE-полоса, Loyalty и куплеты-«баттлы» больше
+  не показываются и не пишутся. Клавиша `J` открывает новый `ExamHistoryScreen`: серверный
+  `LearningService.onExamHistory` отдаёт `IeltsMistakeTracker.recentHistory` (IELTS Band и
+  Deutsch percent, PASS/FAIL, навык, тема/заметка, моб/экзаменатор, дата). `ExamRecord` +
+  `ExamHistoryRequest/Response` добавлены в `LearningNet` (version 3). Deutsch-результаты тоже
+  пишутся в историю с `program=de`; старые записи без поля читаются как `en`.
+- **Команды сведены к одной.** Удалены `FriCommands` (`/fri`, `/ielts`, `/voice`) и всё дерево
+  подкоманд `/learn ...`; `LearningCommands` регистрирует только `/learn`, который открывает
+  Codex (то же, что `K`). Все действия — кнопками/клавишами: Mode `G`, Type `P`, Voice `V`,
+  Grimoire `L`, Theory/Programm `T`, Mobs `M`, Stats `S`, AI `H`, история `J`, Reset (два клика).
+- **AI настраивается до/вне мира.** `ApiScreen` открывается кнопкой `AI Settings` в главном
+  меню (`TitleScreen`), меню паузы (`PauseScreen`), при создании мира (`CreateWorldScreen`)
+  через `ScreenEvent.Init.Post`, а также из Codex по `H` и Mods → Freestyle → Config. В
+  `ApiScreen` есть кнопка микрофона; сохранение вызывает `JudgeConfig.load()` сразу, даже когда
+  мир ещё не создан, поэтому «Проверить» работает из меню/создания мира.
+- **Выбор программы = режим игры.** Кнопка `Mode` в Codex (`G`):
   - `en` (EN · IELTS): моб-экзамены IELTS как раньше.
   - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает немецкий экзамен
     `Sprechen/Lesen/Hören/Schreiben` по урокам `course_de_b1_b2.json`; IELTS-экзамены, IELTS-план,
@@ -24,11 +41,10 @@
   - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, строит MCQ по лексике,
     writing task/оценку, grading аудирования, percent/speaking score.
 - **Deutsch-программа интегрирована, а не отдельная вкладка.** В Codex нет кнопки `B1→B2`;
-  German-трек показывает `Programm [T]`/`/learn course` (`CourseScreen`) и прогресс
-  `Programm X/20`; `/learn theory` для DE открывает программу.
+  German-трек показывает `Programm [T]` (`CourseScreen`) и прогресс `Programm X/20`;
+  `Theory/Programm [T]` для DE открывает программу.
 - **R без подсказки слова.** `LearningClient.startSpellVoiceCast` не выводит список слов;
-  только `Listening...`. Привязки слов живут в Grimoire (`SkillBookScreen`, `/learn skills` /
-  `/learn grimoire`, `L` в Codex) и динамически пересобираются после ошибок, mastery, skill test
+  только `Listening...`. Привязки слов живут в Grimoire (`SkillBookScreen`, `L` в Codex) и динамически пересобираются после ошибок, mastery, skill test
   и импорта IELTS-ошибок (`LearningService.onAttempt` вызывает `rotateSpellWordsReport`).
 - **Мобы не делают игрока неуязвимым.** В паке `peacefulCombat = false`, `autoChallenge = false`:
   мобы наносят обычный урон; ближний удар игрока по мобу запускает экзамен/тест; лук, магия и
@@ -85,7 +101,7 @@ com.freestyle.mod.learning
   net/       отдельный Forge SimpleChannel
   server/    Minecraft-адаптер: ServerPlayer, NBT, эффекты
   client/    экраны, HUD, Vosk/voice, key handling
-  debug      run-debug world + /learn arena + /learn debug on
+  debug      run-debug world (отладка через кодекс)
 ```
 
 Правило зависимостей:
@@ -146,7 +162,7 @@ net     -> api/core records + Forge networking
 
 ### 2.4 Server
 
-- `/learn stats`: если planner изменил дневное слово/день, состояние сохраняется и sync-ится;
+- `Stats` в кодексе: если planner изменил дневное слово/день, состояние сохраняется и sync-ится;
   при активном cooldown строка показывает `· cooldown Ns` (live: `charges 2 · cooldown 5s`);
 - дневной rollover: раз в 1200 тиков сервер проверяет `LearningRules.needsDailyRefresh` для
   назначенных треков и делает sync, если `TrackState.day` устарел (HUD/Codex получают новое
@@ -203,7 +219,7 @@ net     -> api/core records + Forge networking
 
 ### 2.5 Net
 
-Отдельный канал `freestyle:learning`, version `1`:
+Отдельный канал `freestyle:learning`, version `3` (добавлены exam history packets):
 
 - S2C `Sync` / `Feedback`;
 - C2S `Attempt` / `Cast` (debug) / `VoiceCast` (id 17, track + распознанное слово) / `SetTrack` /
@@ -221,21 +237,16 @@ net     -> api/core records + Forge networking
 
 ### 2.6 Client
 
-- `/learn` — кодекс;
-- `/learn en|de`, `/learn program en|de|both` (без аргумента — показать текущую), `/learn help`,
-  `/learn type`, `/learn theory`, `/learn skills`, `/learn sync`, `/learn mobs`, `/learn stats`,
-  `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически
-  при входе и раз в минуту;
-- `/learn reset` без `confirm` только показывает предупреждение; `/learn reset confirm`
-  сбрасывает прогресс, но сохраняет `rewardLedger` (журнал выданных наград);
-- `ieltsExamDate` в конфиге (`YYYY-MM-DD`) включает `D-N`-обратный отсчёт в HUD/Codex;
-- `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
-  singleplayer-владельцу мира;
-- `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
-  включение debug и `/learn arena` требуют OP на dedicated server (в singleplayer доступно),
-  выключение debug разрешено всегда;
-- `R` = голосовой каст заклинания (в debug — debug cast); `V` = voice recall (не кастует);
-  `K` = Learning Codex, `/learn skills` = Spell Book;
+- `/learn` — единственная команда: открывает Codex (`K`); подкоманд нет;
+- `Mode [G]` в Codex переключает программу `en|de|both`; трек переключается кликом/стрелками;
+- `Stats [S]`, `Mobs [M]`, `AI [H]`, `Type [P]`, `Voice [V]`, `Grimoire [L]`,
+  `Theory/Programm [T]`, `J` — история экзаменов; кнопка `Reset` требует второго клика
+  (`Confirm reset?`) и сохраняет `rewardLedger`;
+- новые IELTS-сессии импортируются автоматически при входе и раз в минуту (в DE-режиме импорт
+  IELTS отключён);
+- `ieltsExamDate` в конфиге (`YYYY-MM-DD`) включает `D-N`-обратный отсчёт в Codex (EN);
+- `R` = голосовой каст заклинания (в debug-профиле — debug cast); `V` = voice recall (не кастует);
+  `K` = Learning Codex, `L` = Spell Grimoire;
 - RPG-интерфейс: общий `LearningUi` (тёмные панели с бронзовой рамкой, орнаменты, бейджи,
   прогресс-бары, кристаллы зарядов, иконки предметов, `RpgButton`) + `LearningUi.RpgButton`;
 - `LearningScreen` (Codex): рамка-заголовок с D-N, левая панель треков-карточек (заряды,
@@ -286,10 +297,10 @@ net     -> api/core records + Forge networking
   `Voice.joinWords` склеивает токены многословных фраз (`mit dem bus`), цикл слушает до 3.5с,
   но после первого final ждёт ещё 450мс (успевает продолжить фразу и отвечает ~1.2–1.5с);
   unit-тест на joinWords (finals + partial fallback); после ошибки загрузки модели следующий
-  `/learn voice` повторяет `loadAsync` (без restart); `logout()` прерывает активный voice-thread,
+  `V` (voice recall) повторяет `loadAsync` (без restart); `logout()` прерывает активный voice-thread,
   callback проверяет player/connection (нет attempt/notice после выхода из мира); live voice
   recall EN ранее проходил; live-проверен выход из мира во время LISTENING без attempt;
-  live `/learn help` и `/learn program` показывают подсказку и `Program: both`;
+  Codex показывает `Mode: BOTH`;
 - voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
   (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;
 
@@ -307,15 +318,14 @@ net     -> api/core records + Forge networking
   проверяет 20 уроков (8 B1 + 10 B2 + 2 C1), 24 строки плана, 5 extras, непустые listening
   вопросы/ответы/транскрипты, наличие OGG-ресурсов, speaking tasks/phrases и словарь.
 - `LearningProfile.courseDone` (Set lessonId) сохраняется в JSON-профиле, синкается в
-  `Sync.courseDone`, обновляется пакетом C2S `CourseProgress` (id 18, LearningNet version 2)
+  `Sync.courseDone`, обновляется пакетом C2S `CourseProgress` (id 18, LearningNet version 3)
   через `LearningService.onCourseProgress`; завершение урока один раз запускает
   `onTheory`-хук (`rewardLedger` ключ `course:de:<id>`), повторное открытие снимает отметку.
 - Клиент: `CourseScreen` (RPG-читалка: 20 уроков + 5 extras, конспект и словарь, отметка урока),
   `CourseListeningScreen` (`IeltsAudioPlayer` + извлечённый из jar OGG через `CourseAudio`,
   вопросы/транскрипт/ответы, Play/Pause/-10s/Restart), `CourseSpeakingScreen` (задания, фразы,
   Vosk `de` проверка через `SpeechMatch`, запись до 60 c через `Mic` и воспроизведение через
-  `IeltsSpeechPlayback`); вход из Codex (кнопка `B1→B2`, клавиша `C`) и команды
-  `/learn course|kurs|listening|speaking`.
+  `IeltsSpeechPlayback`); вход из Codex — `Programm [T]`, кнопки `Hören`/`Sprechen` в программе.
 
 ## 3. Текущий контент
 
@@ -424,7 +434,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - feedback каста пишет `Spell LvN [Difficulty] cast. -1 charge · cooldown Ns`; после ротации
   приходит чат-отчёт `Spell words changed: Word Dash: old → new [Easy]; ...`;
 - debug-режим: HUD показывает `[R] debug cast`, клиент не блокирует каст при 0 зарядах и не
-  показывает cooldown; live-проверено: 3 платных каста (charges 3→0) → `/learn debug on` →
+  показывает cooldown; live-проверено: 3 платных каста (charges 3→0) → debug-профиль →
   `Debug cast: Prospector's Chant` (без списывания заряда);
 - Vosk grammar нормализуется в lowercase и дедуплицируется (`Voice.normalizeGrammar`);
 - `WordPlanner` стабилен в пределах дня, предпочитает слово с ошибками, уважает `nextDay`
@@ -457,7 +467,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   due-повторения, due-mastered и fresh; `streak` растёт максимум раз в день и только когда
   `nextDay <= day` (досрочный fallback-повтор не приближает mastery); ошибка исключает текущее
   слово из следующего промпта; mastery/theory/skill/daily-goal награды одноразовые через
-  `rewardLedger`, который `/learn reset confirm` не очищает (`masteryRewarded`/`theoryRewarded`
+  `rewardLedger`, который Reset в Codex не очищает (`masteryRewarded`/`theoryRewarded`
   мигрируют в ledger идемпотентно); IELTS Grammar Drill записывает сессию даже при 0 ошибок;
   voice threshold `avg(conf) >= 0.65`; skill test стартует только при достатке виденных
   активаторов (`correct >= 1`) и переживает смену дня (`SpellProgression.keepTrialWord`);
@@ -474,7 +484,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
   отклоняет SetTrack/Attempt/Cast/Practice/TheoryProgress на неназначенный трек; `resolveActive` переключает active при
-  смене программы; назначение переживает `/learn reset` и round-trip кодека;
+  смене программы; назначение переживает Reset и round-trip кодека;
 - `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
 - German theory: у всех 12 нод `practiceWordId` существует в `de` паке; pinned guided word
   переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
@@ -503,12 +513,12 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - теги `errorCategories` в контенте канонические (UPPER_SNAKE) и только из известного набора;
 - `SPELLING`-категория не импортирует слова blanket-ом: `fromCategory(SPELLING)` пуст, а
   конкретные опечатки (`sociaty`, `rehabilitaion`) дают свои слова через text matcher;
-- `/learn sync` использует только adapter, не тянет `BattleManager` в core;
+- импорт IELTS-ошибок использует только adapter, не тянет `BattleManager` в core;
 - повторный login/тик не дублирует импорт: `lastIeltsSessions` + `ieltsExampleCounts` хранятся в
   профиле; тик проверяет новые сессии раз в 1200 тиков, а `IeltsImportPolicy` покрыт тестом;
-  live-проверено: analytics-файл создан после входа, без `/learn sync`, на tick 1200 пришло
+  live-проверено: analytics-файл создан после входа, на tick 1200 пришло
   `[Learning] IELTS mistakes imported: 1 word(s).`;
-- после `/learn reset` counts текущего snapshot сохраняются, поэтому старые examples не
+- после Reset counts текущего snapshot сохраняются, поэтому старые examples не
   импортируются заново, а новые mistakes следующей сессии импортируются только как delta.
 
 ---
@@ -538,18 +548,18 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 
 ## 6. Что НЕ сделано / следующие шаги
 
-1. **IELTS Refine adapter**: `/learn sync` + авто-импорт при входе/раз в минуту импортируют ошибки
+1. **IELTS Refine adapter**: авто-импорт при входе/раз в минуту импортирует ошибки
    в English words; text-матчи, grammar-категории и session-aware delta работают (live-проверено
    в debug-мире); edge-case saturated recentExamples (12 одинаковых) закрыт через lifetime
    `CategoryStat.totalCount` и покрыт тестами; реальный legacy Writing practice exam live-проверен:
-   `/ielts exam writing` → Task 1 Table → Submit Essay → offline judge → `IeltsMistakeTracker`
+   письменный экзамен (Writing в Codex/на мобе) → Task 1 Table → Submit Essay → offline judge → `IeltsMistakeTracker`
    (6 mistakes, 5 категорий: SV_AGREEMENT×2, GERUND_INFINITIVE, ARTICLE_A_AN, PASSIVE_MISSING_BE,
-   SPELLING) → `/learn sync` импортировал 8 words, stats `EN · total 30 · new 22 · due 8`.
+   SPELLING) → импорт обработал 8 words, stats `EN · total 30 · new 22 · due 8`.
    Осталось: аналогичный live-прогон Speaking с голосом/судьёй.
 2. **German theory/quest book**: 12 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
-3. **Program assignment per player**: `/learn program en|de|both` работает (persisted `programTracks`,
+3. **Program assignment per player**: `Mode [G]` в Codex (`en|de|both`) работает (persisted `programTracks`,
    server-side фильтрация sync/SetTrack/Attempt/Cast, auto active switch); live-проверено.
 4. **MobGrade integration**: read-only Mob Codex использует `DefaultMobGrades` + `MobGradeCatalog`
    (10 записей, role/threat/power); новые обёртки/encounters запрещены условием, дальше не расширять.
@@ -559,9 +569,9 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
    Legacy `BattleManager`/IELTS-экраны пока остаются в старом пакете и не переписаны на модули.
 7. **Live UI runClient** проверен: Codex/Stats/Theory Book/Practice/SPELL RECALL,
    ветки Theory (`STATUS LOCKED/AVAILABLE/DONE`, `C` Mark done → sync/Reopen, client-block на locked),
-   `/learn stats` с `theory 1/8` после отметки темы; IELTS auto-import на login, `/learn sync`
+   `S` (stats) с `theory 1/8` после отметки темы; IELTS auto-import на login,
    delta (1 новый word вместо reimport старых), clean session без новых mistakes и stats
-   `EN · total 30 · new 28 · due 2`; `/learn reset` сбрасывает заряды (2→3), cooldown и theory
+   `EN · total 30 · new 28 · due 2`; Reset сбрасывает заряды (2→3), cooldown и theory
    (1/8→0/8); quick cast реально кастует (`Prospector's Chant cast. -1 charge`); voice EN/DE
    загружает модель, слушает ~3.5s и завершается `I did not hear a word.` без зависания,
    German grammar больше не даёт Vosk warnings; реальный voice recall проверен end-to-end через
@@ -573,12 +583,12 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
    `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (10 mobs,
    role/threat/power, кнопка Close) и Codex Program button (`both/en/de`). Для повторного прогона voice:
    `pactl load-module module-null-sink sink_name=learn_sink`,
-   `pactl set-default-source learn_sink.monitor`, затем во время `/learn voice` проиграть WAV через
+   `pactl set-default-source learn_sink.monitor`, затем во время `V` проиграть WAV через
    `paplay --device=learn_sink`. Live-проверена NBT-персистентность после полного Save & Quit →
-   повторного входа: сохранились `Program: de`, `charges 2`, `theory 1/10`; `/learn en` отклонён,
+   повторного входа: сохранились `Mode: DE`, `charges 2`, `theory 1/10`; переключение на `en` отклонено,
    Codex показывает только Deutsch с `Program: de`. Live реальный Writing exam: экран
    `IELTS WRITING · vs Practice Mode`, Task 1 Table, Submit Essay → `Saved essay copy:
-   config/ielts-essays/...` → analytics JSON session=1, mistakes=6 → `/learn sync`:
+   config/ielts-essays/...` → analytics JSON session=1, mistakes=6 → авто-импорт:
    `[Learning] IELTS mistakes imported: 8 word(s).` и
    `EN · total 30 · new 22 · due 8 · charges 3`.
 8. **Program UI**: в Learning Codex есть кнопка-цикл `Program: both|en|de`; live-проверено
@@ -616,12 +626,8 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 Команды для визуальной проверки:
 
 ```text
-/learn arena       # площадка: пол, свет, лектерн; требует OP
-/learn debug on    # бесплатный каст action-спеллов (без зарядов/кулдауна)
-/learn debug off
-/learn theory      # кодекс теории; кнопка Practice запускает typed recall
-/learn type        # typed recall
-/learn voice       # Vosk recall
+K — Codex (трек, Mode, Type P, Voice V, Theory T, Grimoire L, Stats S, Mobs M, AI H, History J)
+/learn — открыть тот же Codex
 ```
 
 `run-debug/` добавлен в `.gitignore`; сам мир не коммитится.
@@ -629,7 +635,7 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 обычный `./gradlew runClient` остаётся на `run/`.
 
 Визуальная проверка в этой сессии: клиент запускался в `:1`, HUD показывал
-`LEARN · English — Active Recall · 3 charges / Say: окружающая среда`; `/learn arena`
+`LEARN · English — Active Recall · 3 charges / Say: окружающая среда`; debug-арена
 в singleplayer после фикса доступа тоже доступен.
 
 ## 9. Команды

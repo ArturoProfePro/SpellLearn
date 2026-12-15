@@ -212,6 +212,32 @@ class LearningNetCodecTest {
   }
 
   @Test
+  void examHistoryRoundTripsThroughMinecraftBuffer() {
+    LearningNet.ExamRecord de =
+        new LearningNet.ExamRecord(
+            "2026-12-15 10:20:30", "Artur", "de", "Lesen", "de-b1-01", 80, 60, true, "Hexe");
+    LearningNet.ExamRecord en =
+        new LearningNet.ExamRecord(
+            "2026-12-15 10:25:00", "Artur", "en", "Reading", "Passage 1", 65, 60, true, "Zombie");
+    LearningNet.ExamHistoryResponse response =
+        new LearningNet.ExamHistoryResponse(java.util.List.of(de, en));
+    FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    response.write(buf);
+    LearningNet.ExamHistoryResponse decoded = LearningNet.ExamHistoryResponse.read(buf);
+    assertEquals(2, decoded.records().size());
+    assertEquals("de", decoded.records().get(0).program());
+    assertEquals("Lesen", decoded.records().get(0).skill());
+    assertEquals(80, decoded.records().get(0).score());
+    assertEquals("en", decoded.records().get(1).program());
+    assertEquals(65, decoded.records().get(1).score());
+
+    LearningNet.ExamHistoryRequest request = new LearningNet.ExamHistoryRequest();
+    FriendlyByteBuf requestBuf = new FriendlyByteBuf(Unpooled.buffer());
+    request.write(requestBuf);
+    assertEquals(true, LearningNet.ExamHistoryRequest.read(requestBuf) != null);
+  }
+
+  @Test
   void feedbackRoundTripsThroughMinecraftBuffer() {
     LearningNet.Feedback feedback =
         new LearningNet.Feedback(

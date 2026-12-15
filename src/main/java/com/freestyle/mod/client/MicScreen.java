@@ -26,7 +26,7 @@ public final class MicScreen extends Screen {
   private float shown;
   private final Screen parent;
 
-  MicScreen(Screen parent) {
+  public MicScreen(Screen parent) {
     super(Component.translatableWithFallback("freestyle.mic.title", "Микрофон"));
     this.parent = parent;
   }

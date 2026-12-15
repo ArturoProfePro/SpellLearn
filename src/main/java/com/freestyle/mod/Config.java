@@ -57,7 +57,7 @@ public final class Config {
             .defineInRange("loyaltyLineChance", 0.6, 0.0, 1.0);
     IELTS_MODE =
         b.comment(
-                "Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.")
+                "Legacy option, kept for config compatibility: English program always uses IELTS exams.")
             .define("ieltsMode", true);
     IELTS_EXAM_DATE =
         b.comment("Optional IELTS exam date (YYYY-MM-DD) shown as a D-N countdown in HUD/Codex.")

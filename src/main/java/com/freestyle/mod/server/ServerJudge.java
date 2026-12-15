@@ -133,7 +133,7 @@ public final class ServerJudge {
         BattleManager.openPracticeExam(p, sk);
       } else {
         p.sendSystemMessage(
-            Component.literal("Usage: /ielts exam reading|listening|writing|speaking (DE)")
+            Component.literal("Practice exams open from the K Codex.")
                 .withStyle(ChatFormatting.YELLOW));
       }
     } else if (action.equals("plan")) {

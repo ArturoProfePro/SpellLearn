@@ -174,7 +174,7 @@ public final class ClientBattle {
         Notices.add(
             Component.translatableWithFallback(
                 "freestyle.mic.failed",
-                "Микрофон не открылся: %s. Выбери другой: /voice",
+                "Микрофон не открылся: %s. Выбери другой в настройках (AI Settings → Микрофон).",
                 new Object[] {e.getMessage()}),
             16738906);
         abort(plan.id(), "mic");
@@ -277,7 +277,6 @@ public final class ClientBattle {
     loyaltyTo = to;
     loyaltyAt = System.nanoTime();
     loyaltyNow = to;
-    BattleLog.loyalty(id, from, to);
     FreestyleMod.LOGGER.info("Loyalty client id={} {} -> {}", new Object[] {id, from, to});
   }
 

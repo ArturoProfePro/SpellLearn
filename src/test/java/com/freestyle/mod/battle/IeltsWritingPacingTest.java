@@ -63,6 +63,8 @@ class IeltsWritingPacingTest {
           "uuid-artur", "ArturoPro", "Reading", "Passage 1", 70, 60, true, "Zombie");
       IeltsMistakeTracker.recordExamHistory(
           "uuid-friend", "Alex", "Writing", "Task 1", 55, 60, false, "Skeleton");
+      IeltsMistakeTracker.recordExamHistory(
+          "uuid-friend", "Alex", "Lesen", "de-b1-01", 82, 60, true, "Hexe", "de");
 
       List<IeltsMistakeTracker.ExamHistoryEntry> arturHist =
           IeltsMistakeTracker.recentHistory("uuid-artur", 5);
@@ -70,10 +72,15 @@ class IeltsWritingPacingTest {
           IeltsMistakeTracker.recentHistory("uuid-friend", 5);
       assertEquals(1, arturHist.size());
       assertEquals("Zombie", arturHist.get(0).mobName());
+      assertEquals("en", arturHist.get(0).program());
       assertTrue(arturHist.get(0).passed());
 
-      assertEquals(1, friendHist.size());
-      assertEquals("Skeleton", friendHist.get(0).mobName());
+      assertEquals(2, friendHist.size());
+      assertEquals("de", friendHist.get(0).program());
+      assertEquals("Hexe", friendHist.get(0).mobName());
+      assertEquals(82, friendHist.get(0).bandScore());
+      assertEquals("Skeleton", friendHist.get(1).mobName());
+      assertEquals("en", friendHist.get(1).program());
     } finally {
       IeltsMistakeTracker.setDirectoryForTests(null);
     }

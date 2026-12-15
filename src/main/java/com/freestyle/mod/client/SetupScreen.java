@@ -31,7 +31,7 @@ public final class SetupScreen extends Screen {
   private final boolean host = ClientBattle.host();
 
   SetupScreen(String suggested) {
-    super(Component.translatableWithFallback("freestyle.setup.title", "IELTS EXAM MOD"));
+    super(Component.translatableWithFallback("freestyle.setup.title", "FREESTYLE LEARNING"));
     this.suggested = suggested;
   }
 
@@ -77,7 +77,7 @@ public final class SetupScreen extends Screen {
             this.top + 212,
             64,
             16,
-            Component.translatableWithFallback("freestyle.api.title", "Настройки IELTS Mod"),
+            Component.translatableWithFallback("freestyle.api.title", "Настройки ИИ"),
             b -> {
               this.noKey = false;
               this.minecraft.setScreen(new ApiScreen(this));
@@ -230,7 +230,7 @@ public final class SetupScreen extends Screen {
                     "Точный судья работает только с ключом Gemini (ai_key). С ключом Groq — быстрый судья.")
                 : Component.translatableWithFallback(
                     "freestyle.setup.no_key",
-                    "Для ИИ-экзаменатора нужен ключ Gemini, Groq или OpenCode: «Настройки IELTS Mod» или /ielts api.");
+                    "Для ИИ-экзаменатора нужен ключ Gemini, Groq или OpenCode: открой «AI Settings» в меню или нажми H в кодексе.");
         y = this.top + 177;
 
         for (FormattedCharSequence line : this.wrap(warn)) {

@@ -312,7 +312,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Skill test in progress. Finish it or cancel it in the Grimoire (/learn skills).",
+              "Skill test in progress. Finish it or cancel it in the Grimoire (K → L).",
               stateCharges(profile, profile.activeTrack),
               false,
               profile.trialSpell));
@@ -390,7 +390,7 @@ public final class LearningService {
         Component.literal(
             "[Learning] Starter spell: "
                 + this.spells.displayName(packet.spellId())
-                + " (Level 1). Its voice word is bound in /learn skills."),
+                + " (Level 1). Its voice word is bound in the Grimoire (K → L)."),
         false);
   }
 
@@ -411,7 +411,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Spell is locked. Unlock it first in the Grimoire (/learn skills).",
+              "Spell is locked. Unlock it first in the Grimoire (K → L).",
               stateCharges(profile, profile.activeTrack),
               false,
               packet.spellId()));
@@ -519,7 +519,7 @@ public final class LearningService {
                   + profile.trialSuccesses
                   + "/"
                   + profile.trialRequired
-                  + ". Finish it or cancel in the Grimoire (/learn skills)."),
+                  + ". Finish it or cancel in the Grimoire (K → L)."),
           false);
       return;
     }
@@ -585,7 +585,7 @@ public final class LearningService {
                 + SpellProgression.rankName(target)
                 + " — recall "
                 + required
-                + " activator word(s). Cancel in the Grimoire (/learn skills)."),
+                + " activator word(s). Cancel in the Grimoire (K → L)."),
         false);
   }
 
@@ -682,7 +682,7 @@ public final class LearningService {
     player.teleportTo(center.getX() + 0.5, floorY + 1, center.getZ() + 0.5);
     this.sync(player);
     player.displayClientMessage(
-        Component.literal("[Learning] Debug arena ready: /learn theory | type | voice"), false);
+        Component.literal("[Learning] Debug arena ready: use the K Codex"), false);
   }
 
   public void onSyncIelts(ServerPlayer player) {
@@ -794,6 +794,28 @@ public final class LearningService {
     this.sync(player);
     player.displayClientMessage(
         Component.literal("[Learning] Learning progress reset for all tracks."), false);
+  }
+
+  public void onExamHistory(ServerPlayer player) {
+    if (player == null) {
+      return;
+    }
+    List<LearningNet.ExamRecord> records = new ArrayList<>();
+    for (IeltsMistakeTracker.ExamHistoryEntry e :
+        IeltsMistakeTracker.recentHistory(player.getUUID().toString(), 60)) {
+      records.add(
+          new LearningNet.ExamRecord(
+              e.timestamp(),
+              e.player(),
+              e.program(),
+              e.skill(),
+              e.topic(),
+              e.bandScore(),
+              e.targetScore(),
+              e.passed(),
+              e.mobName()));
+    }
+    LearningNet.sendExamHistory(player, new LearningNet.ExamHistoryResponse(records));
   }
 
   public void onStats(ServerPlayer player) {
@@ -1428,7 +1450,8 @@ public final class LearningService {
               false,
               "",
               "",
-              this.spells.displayName(matchedSpell) + " is locked. Unlock it in /learn skills.",
+              this.spells.displayName(matchedSpell)
+                  + " is locked. Unlock it in the Grimoire (K → L).",
               state.charges,
               false,
               matchedSpell));
