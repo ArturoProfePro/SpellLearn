@@ -330,6 +330,18 @@ public final class LearningClient {
     return word == null ? "" : word.prompt();
   }
 
+  public static List<String> wordCategories(String track, String wordId) {
+    if (track == null || wordId == null || wordId.isBlank()) {
+      return List.of();
+    }
+    LearningPack pack = CATALOG.pack(track);
+    if (pack == null) {
+      return List.of();
+    }
+    var word = pack.word(wordId);
+    return word == null ? List.of() : word.errorCategories();
+  }
+
   public static void sendSetDebug(boolean enabled) {
     LearningNet.toServer(new LearningNet.SetDebug(enabled));
   }

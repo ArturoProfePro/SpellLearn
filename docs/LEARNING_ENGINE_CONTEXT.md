@@ -155,7 +155,9 @@ net     -> api/core records + Forge networking
 - `LearningClient` HUD/voice; HUD показывает `[R] cast · [V] voice · [K] codex` (в debug —
   `[R] debug cast`, в cooldown — `Cooldown Ns`), а длинный head/prompt/hint обрезается по ширине
   панели;
-- typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
+- typed recall: server-authoritative, immediate feedback; SpellCastScreen показывает
+  `IELTS focus: ARTICLE_A_AN` (и др. `errorCategories` текущего слова), live-скриншот;
+  live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
   `environment` → `Correct: environment. +2 charges · Prospector's Chant cast` (charges 2→4);
   цепочка `environment → receive → necessary → business` прошла, `receive` дал `Haste Rune cast`,

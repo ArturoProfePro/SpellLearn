@@ -153,6 +153,11 @@ public final class SpellCastScreen extends Screen {
             + (cooldown > 0 ? "  ·  cooldown " + ((cooldown + 999L) / 1000L) + "s" : "")
             + "  ·  type the word and press Enter";
     g.drawCenteredString(this.font, chargesLine, cx, y + 48, 0xFF9FB0D6);
+    java.util.List<String> focus = LearningClient.wordCategories(this.track, this.view.wordId());
+    if (!focus.isEmpty()) {
+      g.drawCenteredString(
+          this.font, "IELTS focus: " + String.join(", ", focus), cx, y + 59, 0xFF66E3FF);
+    }
     int statusY = y + 72;
     if (!this.status.isBlank()) {
       statusY =
