@@ -131,8 +131,8 @@ net     -> api/core records + Forge networking
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
-- `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу циклит программу
-  (`both → en → de → both`), экран авто-обновляется после server Sync;
+- `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу и клавиша `G` циклат
+  программу (`both → en → de → both`), экран авто-обновляется после server Sync;
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - immediate feedback показывает `message` (без дублирования expected, если оно уже в message)

@@ -144,6 +144,11 @@ public final class LearningScreen extends Screen {
       LearningClient.openCastScreen();
       return true;
     }
+    if (key == 71) {
+      List<LearningNet.TrackView> views = LearningClient.views();
+      LearningClient.sendSetProgram(nextProgram(currentProgram(views)));
+      return true;
+    }
     return super.keyPressed(key, scan, mods);
   }
 
@@ -153,7 +158,7 @@ public final class LearningScreen extends Screen {
     g.drawCenteredString(this.font, "LEARNING CODEX", this.width / 2, 12, GOLD);
     g.drawCenteredString(
         this.font,
-        "Tab/↑↓ track · P practice · S stats · M mobs · T theory · ESC close",
+        "↑↓ track · P practice · S stats · M mobs · T theory · G program · ESC",
         this.width / 2,
         24,
         GREY);
