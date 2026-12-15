@@ -24,8 +24,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -389,7 +387,7 @@ final class ShowHud {
 
     for (int i = 0; i < s.mobLines.size(); i++) {
       Session.MobLine m = s.mobLines.get(i);
-      int color = s.plan.isPvp() ? RHYME[(i / 4 + 2) % RHYME.length] : 16757626;
+      int color = 16757626;
       out.add(
           new ShowHud.Row(
               true,
@@ -453,51 +451,14 @@ final class ShowHud {
         7268095,
         true);
     Entity e = mc.level == null ? null : mc.level.getEntity(s.plan.mobEntity());
-    if (s.plan.isPvp()) {
-      g.fill(rx - size / 2 - 3, cy - size / 2 - 3, rx + size / 2 + 3, cy + size / 2 + 3, -26052);
-      ResourceLocation skin =
-          e instanceof AbstractClientPlayer p
-              ? p.getSkinTextureLocation()
-              : DefaultPlayerSkin.getDefaultSkin();
-      PlayerFaceRenderer.draw(g, skin, rx - size / 2, cy - size / 2, size);
-      Component rival = mobAlias(s);
-      text(
-          g,
-          font,
-          rival,
-          rx,
-          cy + size / 2 + 10,
-          Math.min(2.0F, (half - 30.0F) / Math.max(1, font.width(rival))),
-          16751164,
-          true);
-      text(
-          g,
-          font,
-          Component.literal("(").append(s.plan.mobName()).append(")"),
-          rx,
-          cy + size / 2 + 30,
-          1.2F,
-          16777215,
-          true);
-      badge(
-          g,
-          font,
-          Component.translatableWithFallback("freestyle.hud.pvp", "PVP"),
-          rx,
-          cy + size / 2 + 44,
-          1.2F,
-          1381660,
-          -26052);
-    } else {
-      if (e instanceof LivingEntity mob) {
-        int scale =
-            (int) Math.max(4.0, size * 1.2 / Math.max(mob.getBbHeight(), mob.getBbWidth() * 0.8F));
-        InventoryScreen.renderEntityInInventoryFollowsMouse(
-            g, rx, cy + size / 2 + 4, scale, -30.0F, -10.0F, mob);
-      }
-
-      versusMobLabels(g, font, s, rx, cy, size, half);
+    if (e instanceof LivingEntity mob) {
+      int scale =
+          (int) Math.max(4.0, size * 1.2 / Math.max(mob.getBbHeight(), mob.getBbWidth() * 0.8F));
+      InventoryScreen.renderEntityInInventoryFollowsMouse(
+          g, rx, cy + size / 2 + 4, scale, -30.0F, -10.0F, mob);
     }
+
+    versusMobLabels(g, font, s, rx, cy, size, half);
 
     versusCenter(g, font, s, beat, sh, in, half, cy, bpl);
   }
@@ -607,12 +568,7 @@ final class ShowHud {
     line.append(Component.literal("  VS  ").withStyle(ChatFormatting.WHITE))
         .append(mobAlias(s).copy().withStyle(st -> st.withColor(16751164)))
         .append(Component.literal("  ·  ").withStyle(ChatFormatting.GRAY))
-        .append(
-            (s.plan.isPvp()
-                    ? Component.translatableWithFallback("freestyle.hud.pvp", "PVP")
-                    : upper(BattleHud.tierName(s.plan.tier())))
-                .copy()
-                .withStyle(ChatFormatting.GRAY));
+        .append(upper(BattleHud.tierName(s.plan.tier())).copy().withStyle(ChatFormatting.GRAY));
     badge(g, font, line, sw / 2, y, 1.0F, 16777215, -233828328);
   }
 
@@ -824,10 +780,7 @@ final class ShowHud {
         } else {
           int mobDeg = Round.degrees(Mth.clamp(s.mobAccuracy, 0.0F, 1.0F));
           int meDeg = Round.degrees(s.finalAccuracy);
-          String rival =
-              s.plan.isPvp()
-                  ? mobAlias(s).getString()
-                  : s.plan.mobName().getString().toUpperCase(Locale.ROOT);
+          String rival = s.plan.mobName().getString().toUpperCase(Locale.ROOT);
           tempPlate(g, font, rival, 16751164, mobDeg, !s.won, x0 + pad, y, pw, plateH);
           tempPlate(g, font, alias(), 7268095, meDeg, s.won, x0 + w - pad - pw, y, pw, plateH);
           String sign = mobDeg > meDeg ? ">" : (mobDeg < meDeg ? "<" : "=");
@@ -1217,17 +1170,12 @@ final class ShowHud {
       flyX = x0 + 186 + 3 + 64.0F;
       flyY = curY - 14;
       ShowHud.Row now = rows.get(cur);
-      if (s.plan.isPvp() && now.mob) {
+      if (!now.mob && s.round.lines.get(now.index).partner) {
         Component tab =
             Component.translatableWithFallback(
-                "freestyle.hud.pvp_reads", "читает %s", new Object[] {mobAlias(s)});
-        tab(g, font, tab, x0 - 6, top - 6, 16777215, -8765932);
-      } else if (!now.mob && s.round.lines.get(now.index).partner) {
-        Component tab =
-            Component.translatableWithFallback(
-                "freestyle.hud.pvp_reads", "читает %s", new Object[] {s.plan.duo().partner()});
+                "freestyle.hud.partner_reads", "читает %s", new Object[] {s.plan.duo().partner()});
         tab(g, font, tab, x0 - 6, top - 6, 16777215, -13747574);
-      } else if (!s.plan.isPvp() && (now.mob || !started)) {
+      } else if (now.mob || !started) {
         String from = s.plan.shownMobLang();
         Component lang =
             from.isEmpty()
@@ -1306,7 +1254,7 @@ final class ShowHud {
     Round.Line l = s.round.lines.get(row.index);
     int cw = cellW(bpl);
     boolean partner = l.partner;
-    boolean named = !active && (s.plan.isDuo() || s.plan.isPvp());
+    boolean named = !active && s.plan.isDuo();
 
     for (int c = 0; c < bpl - 1; c++) {
       int cx = x0 + c * (cw + 3);
@@ -1691,7 +1639,7 @@ final class ShowHud {
       }
     }
 
-    if (!s.ai && !s.plan.isPvp() || resultAge(s) >= 0.0F && !noContest(s)) {
+    if (!s.ai || resultAge(s) >= 0.0F && !noContest(s)) {
       int mob = Round.degrees(Mth.clamp(s.mobAccuracy, 0.0F, 1.0F));
       int my = tubeBottom - (int) Math.round((30 - mob) / 90.0 * (tubeBottom - tubeTop));
       g.fill(fx + 2, my - 1, fx + fw - 2, my + 1, -26052);

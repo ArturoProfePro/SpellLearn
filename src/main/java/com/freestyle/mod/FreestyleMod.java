@@ -5,7 +5,6 @@ import com.freestyle.mod.learning.net.LearningNet;
 import com.freestyle.mod.learning.server.LearningService;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.server.BattleManager;
-import com.freestyle.mod.server.PvpManager;
 import com.freestyle.mod.server.ServerJudge;
 import com.freestyle.mod.server.WorldSetup;
 import net.minecraftforge.api.distmarker.Dist;
@@ -32,7 +31,6 @@ public class FreestyleMod {
     MinecraftForge.EVENT_BUS.register(LEARNING);
     MinecraftForge.EVENT_BUS.register(BattleManager.class);
     MinecraftForge.EVENT_BUS.register(WorldSetup.class);
-    MinecraftForge.EVENT_BUS.register(PvpManager.class);
     MinecraftForge.EVENT_BUS.register(ServerJudge.class);
     if (FMLEnvironment.dist == Dist.CLIENT) {
       ClientEvents.init(FMLJavaModLoadingContext.get().getModEventBus());

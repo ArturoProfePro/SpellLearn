@@ -380,13 +380,11 @@ public final class BattleFx {
       long now = System.nanoTime();
       zero = s.absoluteZero();
       blizzardUntil = now + (zero ? 9000000000L : 5000000000L);
-      if (!s.plan.isPvp()) {
-        shatterAt = now + 350000000L;
-        hiddenMob = s.plan.mobEntity();
-        hiddenFrom = shatterAt;
-        hiddenUntil = now + 10000000000L;
-        dustUntil = zero ? now + 6000000000L : 0L;
-      }
+      shatterAt = now + 350000000L;
+      hiddenMob = s.plan.mobEntity();
+      hiddenFrom = shatterAt;
+      hiddenUntil = now + 10000000000L;
+      dustUntil = zero ? now + 6000000000L : 0L;
 
       if (zero) {
         FreestyleMod.LOGGER.info(

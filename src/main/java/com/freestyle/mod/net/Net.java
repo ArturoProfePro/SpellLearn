@@ -2,7 +2,6 @@ package com.freestyle.mod.net;
 
 import com.freestyle.mod.battle.BattlePlan;
 import com.freestyle.mod.battle.IeltsMistake;
-import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.client.BattlePlates;
 import com.freestyle.mod.client.ClientBattle;
 import com.freestyle.mod.client.ClientIelts;
@@ -29,7 +28,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Net {
-  private static final String VERSION = "10";
+  private static final String VERSION = "11";
   public static final int ABORT = 0;
   public static final int WIN = 1;
   public static final int LOSE = 2;
@@ -37,7 +36,10 @@ public final class Net {
   public static final String NO_CONTEST_REASON = "nocontest";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
-          new ResourceLocation("freestyle", "battle"), () -> "10", "10"::equals, "10"::equals);
+          new ResourceLocation("freestyle", "battle"),
+          () -> VERSION,
+          VERSION::equals,
+          VERSION::equals);
   public static final int AUDIO_CHUNK = 30000;
 
   private Net() {}
@@ -132,12 +134,6 @@ public final class Net {
         .encoder(Net.BattlePlate::write)
         .decoder(Net.BattlePlate::read)
         .consumerMainThread(Net.BattlePlate::handle)
-        .add();
-    CHANNEL
-        .messageBuilder(Net.PvpEnd.class, 33, NetworkDirection.PLAY_TO_CLIENT)
-        .encoder(Net.PvpEnd::write)
-        .decoder(Net.PvpEnd::read)
-        .consumerMainThread(Net.PvpEnd::handle)
         .add();
     CHANNEL
         .messageBuilder(Net.DuoAsk.class, 40, NetworkDirection.PLAY_TO_CLIENT)
@@ -517,32 +513,6 @@ public final class Net {
       if (sender != null) {
         BattleManager.onProgress(sender, this.action, this.target);
       }
-    }
-  }
-
-  public record PvpEnd(int id, int outcome, float mine, float rival, PvpResult result) {
-    void write(FriendlyByteBuf buf) {
-      buf.writeVarInt(this.id);
-      buf.writeByte(this.outcome);
-      buf.writeFloat(this.mine);
-      buf.writeFloat(this.rival);
-      buf.writeBoolean(this.result != null);
-      if (this.result != null) {
-        this.result.write(buf);
-      }
-    }
-
-    static Net.PvpEnd read(FriendlyByteBuf buf) {
-      return new Net.PvpEnd(
-          buf.readVarInt(),
-          buf.readByte(),
-          buf.readFloat(),
-          buf.readFloat(),
-          buf.readBoolean() ? PvpResult.read(buf) : null);
-    }
-
-    void handle(Supplier<Context> ctx) {
-      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientBattle.pvpEnd(this));
     }
   }
 

@@ -66,8 +66,8 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 
 Язык баттла берётся из клиента игрока (`Options → Language`): `en`, `de`, `ru`.
 Немецкий пак лежит в `assets/freestyle/{lang,rhymes,verses}/de*`, модель Vosk —
-`vosk-model-small-de-0.15`. В PvP каждый игрок читает на своём языке. В дуо у каждого
-свой трек слов-целей; куплеты моба пока на языке хоста. Если добавляешь новый язык — смотри
+`vosk-model-small-de-0.15`. Между игроками действует обычный PvP без рэп-баттла.
+В дуо у каждого свой трек слов-целей; куплеты моба пока на языке хоста. Если добавляешь новый язык — смотри
 `Lang.of`, `Verses.fallback`, `RhymeBank.groups`, `BattleManager.progress`, `Loyalty.pool`,
 `Voice.MODELS` и `BattleManager.startDuo` (смешанный трек слов).
 
@@ -89,7 +89,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 - `battle/Verses`, `battle/Progress` — тексты куплетов и прогрессия.
 - `voice/Voice`, `voice/Mic`, `voice/LibVosk` — распознавание речи.
 - `client/Session`, `client/ClientBattle` — клиентская сессия боя.
-- `server/AiJudge`, `server/PvpJudge` — судейство.
+- `server/AiJudge` — судейство баттлов с мобами.
 
 ## Банк вопросов IELTS Speaking
 
@@ -115,8 +115,8 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
 2. **Серверный watchdog:** `ActiveExam` и `BossGauntlet` живут в `ExpiringMap`. Reading/Writing
    истекают через 70 минут, Listening — через 45, босс-экзамен — через 90. Просроченное
    состояние снимается, мобу возвращается AI, игрок освобождается.
-3. **Ручной сброс:** `/ielts reset` (или `/ielts unstick`) очищает баттл, экзамен, босс-экзамен
-   и PvP-состояние игрока. Также состояние очищается на death/respawn/смене измерения.
+3. **Ручной сброс:** `/ielts reset` (или `/ielts unstick`) очищает баттл, экзамен и
+   босс-экзамен игрока. Также состояние очищается на death/respawn/смене измерения.
 
 Тесты на эту механику: `ExpiringMapTest`, `IeltsExamTimeoutsTest`, `IeltsDailyPlanTest`,
 `IeltsSkillTest`.

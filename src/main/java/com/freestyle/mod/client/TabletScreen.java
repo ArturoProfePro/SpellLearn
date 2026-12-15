@@ -269,9 +269,7 @@ public final class TabletScreen extends Screen {
         String name = alias(e);
         g.drawString(this.font, this.clip(name, w - 16 - dw), x + 8, y + 5, 16751164, false);
         String sub =
-            e.pvp
-                ? "PVP · " + e.mobName
-                : mobName(e) + (e.challengeMax > 1 ? " " + e.challenge + "/" + e.challengeMax : "");
+            mobName(e) + (e.challengeMax > 1 ? " " + e.challenge + "/" + e.challengeMax : "");
         g.drawString(this.font, this.clip(sub, w - 12), x + 8, y + 16, 10133684, false);
       }
     }
@@ -418,11 +416,7 @@ public final class TabletScreen extends Screen {
     vs.append(Component.literal("  VS  ").withStyle(ChatFormatting.WHITE))
         .append(Component.literal(alias(e)).withStyle(s -> s.withColor(16751164)));
     this.text(vs, 16777215, 1.0F, w, false);
-    MutableComponent info =
-        e.pvp
-            ? Component.translatableWithFallback("freestyle.tablet.pvp", "Баттл игроков")
-                .append(" · " + e.mobName)
-            : BattleHud.tierName(e.tier).copy();
+    MutableComponent info = BattleHud.tierName(e.tier).copy();
     if (e.stage > 0) {
       info.append(" · ")
           .append(
@@ -443,7 +437,7 @@ public final class TabletScreen extends Screen {
             40,
             (g, x, y, ww) -> {
               int cw = (ww - 8) / 3;
-              String rival = e.pvp ? alias(e) : mobName(e).toUpperCase(Locale.ROOT);
+              String rival = mobName(e).toUpperCase(Locale.ROOT);
               this.tempPlate(
                   g,
                   Component.literal(rival),
@@ -525,53 +519,42 @@ public final class TabletScreen extends Screen {
       this.playerLine(i + 1, e.lines.get(i), e.ai, alt(e), w);
     }
 
-    if (e.pvp) {
-      this.header(
-          Component.translatableWithFallback("freestyle.tablet.rival_lines", "СТРОКИ СОПЕРНИКА"));
+    this.header(Component.translatableWithFallback("freestyle.tablet.verse", "КУПЛЕТ МОБА"));
+    List<List<String>> verses =
+        alt(e) && e.versesAlt.size() == e.verses.size() ? e.versesAlt : e.verses;
 
-      for (int i = 0; i < e.rivalLines.size(); i++) {
-        this.playerLine(i + 1, e.rivalLines.get(i), true, alt(e), w);
+    for (int r = 0; r < verses.size(); r++) {
+      if (verses.size() > 1) {
+        this.text(
+            Component.translatableWithFallback(
+                "freestyle.tablet.round", "Раунд %s", new Object[] {r + 1}),
+            10133684,
+            1.0F,
+            w,
+            false);
       }
 
-      this.gap(6);
-    } else {
-      this.header(Component.translatableWithFallback("freestyle.tablet.verse", "КУПЛЕТ МОБА"));
-      List<List<String>> verses =
-          alt(e) && e.versesAlt.size() == e.verses.size() ? e.versesAlt : e.verses;
-
-      for (int r = 0; r < verses.size(); r++) {
-        if (verses.size() > 1) {
-          this.text(
-              Component.translatableWithFallback(
-                  "freestyle.tablet.round", "Раунд %s", new Object[] {r + 1}),
-              10133684,
-              1.0F,
-              w,
-              false);
-        }
-
-        for (String l : verses.get(r)) {
-          this.text(Component.literal(l), 16769224, 1.0F, w, false);
-        }
+      for (String l : verses.get(r)) {
+        this.text(Component.literal(l), 16769224, 1.0F, w, false);
       }
-
-      if (e.loyaltyFrom != null && e.loyaltyTo != null) {
-        int from = e.loyaltyFrom;
-        int to = e.loyaltyTo;
-        this.gap(8);
-        String t = "LOYALTY " + ShowHud.signed(to - from);
-        this.rows.add(
-            new TabletScreen.Row(
-                14,
-                (g, x, y, ww) -> {
-                  int bw = this.font.width(t) + 10;
-                  g.fill(x, y, x + bw, y + 13, 0xFF000000 | ShowHud.loyaltyColor(to - from));
-                  g.drawString(this.font, t, x + 5, y + 3, 1381660, false);
-                }));
-      }
-
-      this.gap(6);
     }
+
+    if (e.loyaltyFrom != null && e.loyaltyTo != null) {
+      int from = e.loyaltyFrom;
+      int to = e.loyaltyTo;
+      this.gap(8);
+      String t = "LOYALTY " + ShowHud.signed(to - from);
+      this.rows.add(
+          new TabletScreen.Row(
+              14,
+              (g, x, y, ww) -> {
+                int bw = this.font.width(t) + 10;
+                g.fill(x, y, x + bw, y + 13, 0xFF000000 | ShowHud.loyaltyColor(to - from));
+                g.drawString(this.font, t, x + 5, y + 3, 1381660, false);
+              }));
+    }
+
+    this.gap(6);
   }
 
   private static boolean alt(BattleLog.Entry e) {
@@ -579,13 +562,10 @@ public final class TabletScreen extends Screen {
   }
 
   private static String mobName(BattleLog.Entry e) {
-    if (!e.pvp) {
-      ResourceLocation id = ResourceLocation.tryParse(e.mobType);
-      EntityType<?> type =
-          id == null ? null : (EntityType) ForgeRegistries.ENTITY_TYPES.getValue(id);
-      if (type != null && id.equals(ForgeRegistries.ENTITY_TYPES.getKey(type))) {
-        return type.getDescription().getString();
-      }
+    ResourceLocation id = ResourceLocation.tryParse(e.mobType);
+    EntityType<?> type = id == null ? null : (EntityType) ForgeRegistries.ENTITY_TYPES.getValue(id);
+    if (type != null && id.equals(ForgeRegistries.ENTITY_TYPES.getKey(type))) {
+      return type.getDescription().getString();
     }
 
     return e.mobName;
@@ -639,7 +619,7 @@ public final class TabletScreen extends Screen {
           Component.literal("  · ")
               .append(
                   Component.translatableWithFallback(
-                      "freestyle.hud.pvp_reads", "читает %s", new Object[] {l.by}))
+                      "freestyle.hud.partner_reads", "читает %s", new Object[] {l.by}))
               .withStyle(s -> s.withColor(10133684)));
     }
 

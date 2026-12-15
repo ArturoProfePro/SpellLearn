@@ -25,14 +25,11 @@ public record BattlePlan(
     List<List<String>> words,
     int loyalty,
     String lang,
-    int pvp,
     int judge,
     BattlePlan.Alt alt,
     BattlePlan.Duo duo) {
   public static final int DUO_BLOCK = 4;
   public static final int DUO_MIN_LINES = 8;
-  public static final int PVP_FIRST = 1;
-  public static final int PVP_SECOND = 2;
   public static final int JUDGE_NONE = 0;
   public static final int JUDGE_FAST = 1;
   public static final int JUDGE_ACCURATE = 2;
@@ -47,10 +44,6 @@ public record BattlePlan(
 
   public String judgeMode() {
     return this.judge == 1 ? "fast" : (this.judge == 2 ? "accurate" : "rhythm");
-  }
-
-  public boolean isPvp() {
-    return this.pvp != 0;
   }
 
   public boolean isDuo() {
@@ -97,7 +90,6 @@ public record BattlePlan(
         this.words,
         loyalty,
         this.lang,
-        this.pvp,
         this.judge,
         this.alt,
         d);
@@ -126,14 +118,9 @@ public record BattlePlan(
         words,
         loyalty,
         lang,
-        this.pvp,
         this.judge,
         alt,
         d);
-  }
-
-  public boolean playerFirst() {
-    return this.pvp == 1;
   }
 
   public int rounds() {
@@ -145,10 +132,7 @@ public record BattlePlan(
   }
 
   public int rivalLines() {
-    if (IeltsBank.isIelts(this)) {
-      return 1;
-    }
-    return this.isPvp() && !this.verses.isEmpty() ? this.verses.get(0).size() : 4;
+    return IeltsBank.isIelts(this) ? 1 : 4;
   }
 
   public int countIn(int bpl) {
@@ -160,11 +144,11 @@ public record BattlePlan(
   }
 
   public int mobStart(int round, int bpl) {
-    return this.roundStart(round, bpl) + (this.playerFirst() ? this.playerLines() * bpl : 0);
+    return this.roundStart(round, bpl);
   }
 
   public int playerStart(int round, int bpl) {
-    return this.roundStart(round, bpl) + (this.playerFirst() ? 0 : this.rivalLines() * bpl);
+    return this.roundStart(round, bpl) + this.rivalLines() * bpl;
   }
 
   public int endBeat(int bpl) {
@@ -192,7 +176,6 @@ public record BattlePlan(
     buf.writeCollection(this.words, (b, v) -> b.writeCollection(v, FriendlyByteBuf::writeUtf));
     buf.writeVarInt(this.loyalty);
     buf.writeUtf(this.lang);
-    buf.writeByte(this.pvp);
     buf.writeByte(this.judge);
     buf.writeUtf(this.alt.lang);
     buf.writeUtf(this.alt.mobAlias);
@@ -226,7 +209,6 @@ public record BattlePlan(
         buf.readList(b -> b.readList(FriendlyByteBuf::readUtf)),
         buf.readVarInt(),
         buf.readUtf(),
-        buf.readByte(),
         buf.readByte(),
         new BattlePlan.Alt(
             buf.readUtf(),

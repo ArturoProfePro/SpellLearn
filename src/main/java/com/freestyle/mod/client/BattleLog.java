@@ -69,6 +69,7 @@ public final class BattleLog {
               (List<BattleLog.Entry>)
                   GSON.fromJson(r, (new TypeToken<List<BattleLog.Entry>>() {}).getType());
           if (read != null) {
+            read.removeIf(entry -> entry.pvp);
             entries = new ArrayList<>(read);
           }
         } catch (Exception e) {
@@ -147,26 +148,6 @@ public final class BattleLog {
       } else if (s.judgeFailed) {
         e.judge = "failed";
         e.judgeError = s.judgeError;
-      }
-
-      if (s.plan.isPvp()) {
-        e.pvp = true;
-        e.loyaltyFrom = null;
-        e.loyaltyTo = null;
-        List<String> words = s.plan.verses().get(0);
-
-        for (int i = 0; i < words.size(); i++) {
-          BattleLog.Line line = new BattleLog.Line();
-          line.word = words.get(i);
-          line.wordAlt = Layer.at(s.plan.alt().verses(), 0, i, "");
-          if (i < s.rivalHeard.size()) {
-            line.said = s.rivalHeard.get(i).said();
-            line.hit = s.rivalHeard.get(i).hit() ? 1 : 0;
-            line.fit = s.rivalHeard.get(i).fit();
-          }
-
-          e.rivalLines.add(line);
-        }
       }
 
       entries.add(e);
@@ -255,8 +236,10 @@ public final class BattleLog {
     public String mobReply = "";
     public List<BattleLog.Line> lines = new ArrayList<>();
     public List<List<String>> verses = new ArrayList<>();
+
+    /** Legacy marker from removed PvP rap battles; such entries are skipped on load. */
     public boolean pvp;
-    public List<BattleLog.Line> rivalLines = new ArrayList<>();
+
     public String altLang = "";
     public String mobAliasAlt = "";
     public String commentAlt = "";

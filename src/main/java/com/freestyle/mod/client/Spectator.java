@@ -95,15 +95,9 @@ public final class Spectator {
                   });
       WATCHES.put(plan.id(), w);
       FreestyleMod.LOGGER.info(
-          "Spectate start id={} beat={} from={}s pvp={} duo={} reader=\"{}\" rows={}",
+          "Spectate start id={} beat={} from={}s duo={} reader=\"{}\" rows={}",
           new Object[] {
-            plan.id(),
-            beat.id(),
-            fmt(m.seconds()),
-            plan.isPvp(),
-            plan.isDuo(),
-            m.reader(),
-            w.rows.size()
+            plan.id(), beat.id(), fmt(m.seconds()), plan.isDuo(), m.reader(), w.rows.size()
           });
     }
   }
@@ -119,22 +113,16 @@ public final class Spectator {
         String line = verse.get(i);
         String alt = Layer.at(plan.alt().verses(), r, i, line);
         double start = plan.mobStart(r, bpl) + (double) i * bpl;
-        if (plan.isPvp()) {
-          w.rows.add(
-              new Spectator.Row(
-                  true, start, null, null, line, alt, RHYME[(i / 4 + 2) % RHYME.length], false));
-        } else {
-          w.rows.add(
-              new Spectator.Row(
-                  true,
-                  start,
-                  MobRap.of(line, bpl),
-                  MobRap.of(alt, bpl).cells(),
-                  BattleHud.lastWord(line),
-                  BattleHud.lastWord(alt),
-                  16757626,
-                  false));
-        }
+        w.rows.add(
+            new Spectator.Row(
+                true,
+                start,
+                MobRap.of(line, bpl),
+                MobRap.of(alt, bpl).cells(),
+                BattleHud.lastWord(line),
+                BattleHud.lastWord(alt),
+                16757626,
+                false));
       }
 
       List<String> words = plan.words().get(r);
@@ -202,13 +190,12 @@ public final class Spectator {
       }
 
       long at = now + 900000000L;
-      boolean pvp = w.plan.isPvp();
       float win = o == 1 ? w.mine : w.rival;
       String what;
       if (o == 3) {
         what = "nocontest";
         cue(w, at, (SoundEvent) SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F);
-      } else if ((o == 1 || pvp) && win >= 0.8998999761581421) {
+      } else if (o == 1 && win >= 0.8998999761581421) {
         boolean zero = win >= 0.9799000190734863;
         what = zero ? "zero" : "cold";
         cue(w, at, SoundEvents.PLAYER_HURT_FREEZE, 1.0F);
@@ -228,7 +215,7 @@ public final class Spectator {
           cue(w, crack, SoundEvents.AMETHYST_BLOCK_BREAK, 0.5F);
           cue(w, crack, SoundEvents.POWDER_SNOW_BREAK, 0.5F);
         }
-      } else if (o != 1 && !pvp) {
+      } else if (o != 1) {
         if (w.plan.ai() && Round.chill(w.rival) >= 0.0F) {
           what = "frozen";
           cue(w, at, SoundEvents.PLAYER_HURT_FREEZE, 0.9F);
@@ -473,7 +460,7 @@ public final class Spectator {
   static void frame() {
     if (!WATCHES.isEmpty() && !busy()) {
       for (Spectator.Watch w : WATCHES.values()) {
-        if (w.player != null && !w.plan.isPvp() && !w.over) {
+        if (w.player != null && !w.over) {
           rap(w);
         }
       }
@@ -656,7 +643,7 @@ public final class Spectator {
     int cw = (186 - (bpl - 2) * 3) / Math.max(1, bpl - 1);
     String[] cells =
         r.rap == null ? null : (alt && r.altCells != null ? r.altCells : r.rap.cells());
-    boolean named = !active && cells == null && (w.plan.isDuo() || w.plan.isPvp());
+    boolean named = !active && cells == null && w.plan.isDuo();
 
     for (int c = 0; c < bpl - 1; c++) {
       int cx = x0 + c * (cw + 3);
@@ -835,7 +822,7 @@ public final class Spectator {
       g.pose().popPose();
     }
 
-    boolean rivalKnown = !w.plan.ai() && !w.plan.isPvp() || verdict && now - w.overAt >= 900000000L;
+    boolean rivalKnown = !w.plan.ai() || verdict && now - w.overAt >= 900000000L;
     if (rivalKnown) {
       float r = verdict ? w.rival : w.plan.threshold();
       int ry = tubeBottom - Math.round(Mth.clamp(r, 0.0F, 1.0F) * (tubeBottom - tubeTop));

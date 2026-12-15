@@ -43,7 +43,6 @@ class IeltsJudgeTest {
         List.of(words),
         0,
         "en",
-        0,
         BattlePlan.JUDGE_FAST,
         BattlePlan.Alt.NONE,
         BattlePlan.Duo.NONE);

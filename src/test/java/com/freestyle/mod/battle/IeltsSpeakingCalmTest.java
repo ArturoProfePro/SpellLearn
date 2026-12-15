@@ -40,7 +40,6 @@ class IeltsSpeakingCalmTest {
             List.of(List.of("routine", "cope", "balance", "focus")),
             0,
             "en",
-            0,
             BattlePlan.JUDGE_FAST,
             BattlePlan.Alt.NONE,
             BattlePlan.Duo.NONE);

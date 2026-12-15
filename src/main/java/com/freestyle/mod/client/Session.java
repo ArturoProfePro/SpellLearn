@@ -10,7 +10,6 @@ import com.freestyle.mod.battle.IeltsFluencyAnalyzer;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
 import com.freestyle.mod.battle.IeltsSpeakingPacing;
 import com.freestyle.mod.battle.Layer;
-import com.freestyle.mod.battle.PvpResult;
 import com.freestyle.mod.battle.Round;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.server.AiJudge;
@@ -105,13 +104,8 @@ public final class Session {
   public float mobAccuracy;
   volatile long freezeAt;
   private Set<String> seenPartial = new HashSet<>();
-  private static final long PVP_RHYTHM_NANOS = 20000000000L;
-  private static final long PVP_WAIT_NANOS = 140000000000L;
   private static final long AI_WAIT_NANOS = 100000000000L;
-  private static final int PVP_AUDIO_MAX = 640000;
   private static final int AUDIO_MAX = 5760000;
-  public List<AiJudge.LineVerdict> rivalHeard = List.of();
-  public String rivalTranscript = "";
   private byte[] lastSentPcm;
   boolean awaitingReview;
   private final IeltsTtsPlayer questionTts = new IeltsTtsPlayer();
@@ -200,9 +194,9 @@ public final class Session {
                 verse.get(i),
                 mobAt,
                 voice,
-                plan.isPvp() ? null : MobRap.of(verse.get(i), bpl),
+                MobRap.of(verse.get(i), bpl),
                 alt,
-                plan.isPvp() ? null : MobRap.of(alt, bpl).cells()));
+                MobRap.of(alt, bpl).cells()));
       }
 
       List<String> words = plan.words().get(r);
@@ -382,9 +376,7 @@ public final class Session {
       if (this.won) {
         return Round.chill(this.finalAccuracy);
       } else {
-        return !this.plan.isPvp() && (!this.plan.ai() || this.verdict == null)
-            ? -1.0F
-            : Round.chill(this.mobAccuracy);
+        return (!this.plan.ai() || this.verdict == null) ? -1.0F : Round.chill(this.mobAccuracy);
       }
     } else {
       return -1.0F;
@@ -561,9 +553,7 @@ public final class Session {
     long now = System.nanoTime();
     long judgingLimit =
         this.awaitingReview ? 600_000_000_000L : (this.judging ? 100000000000L : 8000000000L);
-    if (this.plan.isPvp()) {
-      judgingLimit = !this.ai ? 20000000000L : 140000000000L;
-    } else if (this.plan.isDuo() && !this.ai) {
+    if (this.plan.isDuo() && !this.ai) {
       judgingLimit = 20000000000L;
     }
 
@@ -598,10 +588,7 @@ public final class Session {
       if (over) {
         this.phase = Session.Phase.JUDGING;
         this.phaseSince = now;
-        if (this.ai && this.plan.isPvp()) {
-          FreestyleMod.LOGGER.info("Battle client done pvp judge={}", this.plan.judgeMode());
-          this.askJudge();
-        } else if (this.ai) {
+        if (this.ai) {
           FreestyleMod.LOGGER.info("Battle client done judge={}", this.plan.judgeMode());
           this.askJudge();
         } else {
@@ -814,14 +801,8 @@ public final class Session {
     }
 
     FreestyleMod.LOGGER.info(
-        "{} sent bytes={} parts={} voiced={}s id={}",
-        new Object[] {
-          this.plan.isPvp() ? "PvP audio" : "Judge audio",
-          t.pcm.length,
-          parts,
-          String.format(Locale.ROOT, "%.1f", t.voiced),
-          id
-        });
+        "Judge audio sent bytes={} parts={} voiced={}s id={}",
+        new Object[] {t.pcm.length, parts, String.format(Locale.ROOT, "%.1f", t.voiced), id});
   }
 
   void serverVerdict(AiJudge.Verdict v, String error) {
@@ -1018,10 +999,7 @@ public final class Session {
     }
 
     this.recordingSaved = true;
-    String mode =
-        this.plan == null
-            ? "unknown"
-            : (this.plan.isPvp() ? "pvp" : (this.plan.isDuo() ? "duo" : "mob"));
+    String mode = this.plan == null ? "unknown" : (this.plan.isDuo() ? "duo" : "mob");
     String alias = ShowHud.alias();
     if (alias.isBlank()) {
       alias = Minecraft.getInstance().getUser().getName();
@@ -1085,9 +1063,8 @@ public final class Session {
       }
     }
 
-    int max = this.plan.isPvp() ? PVP_AUDIO_MAX : AUDIO_MAX;
-    if (pcm.length > max) {
-      pcm = Arrays.copyOf(pcm, max);
+    if (pcm.length > AUDIO_MAX) {
+      pcm = Arrays.copyOf(pcm, AUDIO_MAX);
     }
     pcm = Wav.normalizePcm(pcm);
     this.lastSentPcm = pcm;
@@ -1097,92 +1074,6 @@ public final class Session {
             ? this.sim * this.myLines() * this.beat.barLength()
             : (float) voicedNow / 16000.0F;
     return new Session.Take(pcm, starts, voiced);
-  }
-
-  public void showPvp(boolean won, float mine, float rival, PvpResult r) {
-    if (current == this && this.phase != Session.Phase.RESULT) {
-      this.saveRecording();
-      long wait = this.judging ? 3000L - (System.nanoTime() - this.judgeSince) / 1000000L : 0L;
-      if (r != null && wait > 0L) {
-        Minecraft mc = Minecraft.getInstance();
-        CompletableFuture.delayedExecutor(wait, TimeUnit.MILLISECONDS)
-            .execute(
-                () ->
-                    mc.execute(
-                        () -> {
-                          if (this.judging) {
-                            this.showPvp(won, mine, rival, r);
-                          }
-                        }));
-      } else if (r == null) {
-        if (this.judging) {
-          this.judging = false;
-          JudgeFx.stop();
-        }
-
-        this.showResult(won, mine, rival, "");
-      } else {
-        boolean iAmA = this.plan.playerFirst();
-        PvpResult.Side me = r.mine(iAmA);
-        PvpResult.Side them = r.rival(iAmA);
-        List<AiJudge.LineVerdict> lines = new ArrayList<>();
-
-        for (PvpResult.Line l : me.lines()) {
-          lines.add(new AiJudge.LineVerdict(l.said(), l.hit(), l.fit()));
-        }
-
-        List<AiJudge.LineVerdict> heard = new ArrayList<>();
-
-        for (PvpResult.Line l : them.lines()) {
-          heard.add(new AiJudge.LineVerdict(l.said(), l.hit(), l.fit()));
-        }
-
-        this.rivalHeard = heard;
-        this.rivalTranscript = them.transcript();
-        this.judging = false;
-        if (this.phase == Session.Phase.PLAY) {
-          this.phase = Session.Phase.JUDGING;
-        }
-
-        this.verdictAt = System.nanoTime();
-        this.phaseSince = this.verdictAt;
-        JudgeFx.verdict();
-        AiJudge.Verdict v =
-            new AiJudge.Verdict(
-                me.transcript(),
-                me.score(),
-                me.hits(),
-                them.score(),
-                r.commentFor(this.plan.lang()),
-                r.bestLine(),
-                lines,
-                me.coherence(),
-                r.commentOther(this.plan.lang()));
-        this.verdict = v;
-        this.finalAccuracy = mine;
-        this.mobAccuracy = rival;
-        this.won = won;
-        FreestyleMod.LOGGER.info(
-            "PvP verdict mine={} rival={} won={}",
-            new Object[] {
-              String.format(Locale.ROOT, "%.2f", mine),
-              String.format(Locale.ROOT, "%.2f", rival),
-              won
-            });
-        Minecraft mc = Minecraft.getInstance();
-        CompletableFuture.delayedExecutor(900L, TimeUnit.MILLISECONDS)
-            .execute(
-                () ->
-                    mc.execute(
-                        () -> {
-                          if (current == this
-                              && this.phase == Session.Phase.JUDGING
-                              && this.verdict == v) {
-                            this.showResult(won, mine, rival, "");
-                          }
-                        }));
-      }
-    }
   }
 
   public void showNoContest(String error) {
@@ -1283,7 +1174,6 @@ public final class Session {
     if (s != null
         && s.mode == Session.Mode.BATTLE
         && s.phase == Session.Phase.PLAY
-        && !s.plan.isPvp()
         && !IeltsBank.isIelts(s.plan)) {
       s.rap(s.beatPos());
     }

@@ -280,9 +280,6 @@ public final class BattleManager {
   }
 
   private static String ignoreReason(ServerPlayer p, Mob mob) {
-    if (PvpManager.busy(p.getUUID())) {
-      return "battle";
-    }
     if (ACTIVE_EXAMS.get(p.getUUID()) != null || BOSS_GAUNTLETS.get(p.getUUID()) != null) {
       return "exam";
     }
@@ -440,7 +437,7 @@ public final class BattleManager {
     }
   }
 
-  /** Clears every battle/exam/gauntlet/PvP lease for a player. Used by /ielts reset and death. */
+  /** Clears every battle/exam/gauntlet lease for a player. Used by /ielts reset and death. */
   public static void resetPlayer(ServerPlayer p) {
     resetPlayer(p, true);
   }
@@ -460,7 +457,6 @@ public final class BattleManager {
     releaseExamMob(ACTIVE_EXAMS.remove(id));
     releaseGauntletMob(BOSS_GAUNTLETS.remove(id));
     IeltsExamBooth.clear(p);
-    PvpManager.reset(id);
     PLAYER_READY.remove(id);
     HIDDEN_UNTIL.remove(id);
     BUSY_NOTICE.remove(id);
@@ -552,35 +548,33 @@ public final class BattleManager {
   }
 
   public static void onReport(ServerPlayer player, Net.Report r) {
-    if (!PvpManager.onReport(player, r)) {
-      BattleManager.Battle b = battleOf(player);
-      if (b != null && b.plan.id() == r.id()) {
-        if (r.abort().equals("forfeit")) {
-          FreestyleMod.LOGGER.info(
-              "Battle forfeit player={} mob={}{}",
-              new Object[] {
-                player.getName().getString(), b.plan.mobType(), b.team.partner != null ? " duo" : ""
-              });
-          boolean ieltsForfeit = IeltsBank.isIelts(b.plan);
-          boolean isBoss = BOSS_GAUNTLETS.get(player.getUUID()) != null;
-          finish(b, 0.0F, b.plan.threshold());
-          if (ieltsForfeit) {
-            applyForfeitDebuffs(player, b.mob, b.tier.level, isBoss);
-          }
-        } else if (r.abort().equals("nocontest")) {
-          noContest(b);
-        } else if (!r.abort().isEmpty()) {
-          abort(b, r.abort());
-        } else if (b.plan.ai()) {
-          AiJudge.Verdict v = VERDICTS.get(b.plan.id());
-          if (v != null) {
-            finish(b, v.score() / 100.0F, v.mobScore() / 100.0F);
-          }
-        } else if (b.team.partner != null) {
-          duoReport(b, player, Mth.clamp(r.accuracy(), 0.0F, 1.0F));
-        } else {
-          finish(b, Mth.clamp(r.accuracy(), 0.0F, 1.0F), r.mob());
+    BattleManager.Battle b = battleOf(player);
+    if (b != null && b.plan.id() == r.id()) {
+      if (r.abort().equals("forfeit")) {
+        FreestyleMod.LOGGER.info(
+            "Battle forfeit player={} mob={}{}",
+            new Object[] {
+              player.getName().getString(), b.plan.mobType(), b.team.partner != null ? " duo" : ""
+            });
+        boolean ieltsForfeit = IeltsBank.isIelts(b.plan);
+        boolean isBoss = BOSS_GAUNTLETS.get(player.getUUID()) != null;
+        finish(b, 0.0F, b.plan.threshold());
+        if (ieltsForfeit) {
+          applyForfeitDebuffs(player, b.mob, b.tier.level, isBoss);
         }
+      } else if (r.abort().equals("nocontest")) {
+        noContest(b);
+      } else if (!r.abort().isEmpty()) {
+        abort(b, r.abort());
+      } else if (b.plan.ai()) {
+        AiJudge.Verdict v = VERDICTS.get(b.plan.id());
+        if (v != null) {
+          finish(b, v.score() / 100.0F, v.mobScore() / 100.0F);
+        }
+      } else if (b.team.partner != null) {
+        duoReport(b, player, Mth.clamp(r.accuracy(), 0.0F, 1.0F));
+      } else {
+        finish(b, Mth.clamp(r.accuracy(), 0.0F, 1.0F), r.mob());
       }
     }
   }
@@ -813,7 +807,6 @@ public final class BattleManager {
             words,
             loyalty,
             lang,
-            0,
             BattlePlan.judgeCode(judge),
             new BattlePlan.Alt(altLang, alias.alt(), altMobLang, altVerses, altWords),
             BattlePlan.Duo.NONE);
@@ -1539,8 +1532,7 @@ public final class BattleManager {
     return BY_PLAYER.containsKey(player)
         || PARTNERS.containsKey(player)
         || ACTIVE_EXAMS.contains(player)
-        || BOSS_GAUNTLETS.contains(player)
-        || PvpManager.busy(player);
+        || BOSS_GAUNTLETS.contains(player);
   }
 
   static int newId() {

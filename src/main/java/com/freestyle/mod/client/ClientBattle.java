@@ -271,13 +271,6 @@ public final class ClientBattle {
     }
   }
 
-  public static void pvpEnd(Net.PvpEnd e) {
-    Session s = Session.current();
-    if (s != null && s.plan != null && s.plan.id() == e.id()) {
-      s.showPvp(e.outcome() == 1, e.mine(), e.rival(), e.result());
-    }
-  }
-
   public static void loyalty(int id, int from, int to) {
     loyaltyId = id;
     loyaltyFrom = from;

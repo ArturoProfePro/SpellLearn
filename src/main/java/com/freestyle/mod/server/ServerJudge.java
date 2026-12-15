@@ -73,9 +73,7 @@ public final class ServerJudge {
         FreestyleMod.LOGGER.info(
             "Judge audio received from={} bytes={} id={}",
             new Object[] {p.getName().getString(), pcm.length, a.id()});
-        if (!PvpManager.onTake(p, a.id(), t)) {
-          BattleManager.onTake(p, a.id(), t);
-        }
+        BattleManager.onTake(p, a.id(), t);
       }
     }
   }
