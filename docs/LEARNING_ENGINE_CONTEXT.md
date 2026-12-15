@@ -250,7 +250,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   отклоняет SetTrack/Attempt/Cast/Practice/TheoryProgress на неназначенный трек; `resolveActive` переключает active при
   смене программы; назначение переживает `/learn reset` и round-trip кодека;
 - `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
-- German theory: у всех 8 нод `practiceWordId` существует в `de` паке; pinned guided word
+- German theory: у всех 12 нод `practiceWordId` существует в `de` паке; pinned guided word
   переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
 - `TheoryProgress.recommendedIndex`: первая незавершённая разблокированная нода, иначе первая
   незавершённая, иначе 0/-1 для пустого списка;
@@ -300,7 +300,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
-внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (10 нод) и все learning-классы
+внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (12 нод) и все learning-классы
 (`LearningProgram`, `TheoryProgress`, `LearningService`, `SpellCastScreen` и т.д.).
 
 Dedicated server smoke test: `timeout 90s ./gradlew runServer` после всех learning-изменений
