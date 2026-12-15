@@ -10,11 +10,11 @@
 	quests: [
 		{
 			description: [
-				"Reach word mastery: answer correctly on three different days."
-				"Use /learn type or /learn voice, or fight a mob for an IELTS test."
-				"The LearningService reward hook completes this quest automatically."
+				"Дай один правильный ответ: /learn type, /learn voice (V) или кнопка Type/Voice в Codex (K).",
+				"Квест закрывается сам после первого правильного ответа в любом треке (EN или DE).",
+				"Награда: Copper Spell Book — книга заклинаний Iron's Spells, чтобы сразу начать колдовать."
 			]
-			icon: "minecraft:writable_book"
+			icon: "irons_spellbooks:copper_spell_book"
 			id: "6100000000000002"
 			tasks: [{
 				enable_button: false
@@ -27,15 +27,63 @@
 				item: "irons_spellbooks:copper_spell_book"
 				type: "item"
 			}]
-			title: "Master a word"
+			title: "Первый правильный ответ"
 			x: 0.0d
 			y: 0.0d
-		}
+		},
+		{
+			dependencies: ["6100000000000002"]
+			description: [
+				"Выполни дневную норму: 8 правильных ответов за день в EN или 5 в DE.",
+				"Прогресс виден в Codex (K) и в строке дневной цели; квест закрывается автоматически.",
+				"Награда: Iron Spell Book."
+			]
+			icon: "irons_spellbooks:iron_spell_book"
+			id: "6100000000000007"
+			tasks: [{
+				enable_button: false
+				id: "6200000000000007"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				id: "6300000000000007"
+				item: "irons_spellbooks:iron_spell_book"
+				type: "item"
+			}]
+			title: "Дневная цель"
+			x: 2.5d
+			y: 0.0d
+		},
+		{
+			dependencies: ["6100000000000002"]
+			description: [
+				"Доведи слово до мастерства: 3 правильных ответа в разные календарные дни.",
+				"Мастерство даёт очки прогресса для новых skill-тестов и считается автоматически.",
+				"Награда: Diamond Spell Book."
+			]
+			icon: "irons_spellbooks:diamond_spell_book"
+			id: "6100000000000006"
+			tasks: [{
+				enable_button: false
+				id: "6200000000000006"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				id: "6300000000000006"
+				item: "irons_spellbooks:diamond_spell_book"
+				type: "item"
+			}]
+			title: "Мастерство слова"
+			x: 0.0d
+			y: 2.0d
+		},
 		{
 			description: [
-				"Open /learn theory and complete a topic (German theory book)."
-				"Each finished theory node grants a Pufferfish's Skills point."
-				"This branch is independent: IELTS progress does not wait for German theory."
+				"Открой /learn theory и заверши одну тему (немецкая теория / учебник).",
+				"Каждая завершённая тема даёт очко Pufferfish's Skills и приближает новые skill-тесты.",
+				"Эта ветка независима: английский IELTS не ждёт немецкую теорию."
 			]
 			icon: "minecraft:book"
 			id: "6100000000000003"
@@ -51,17 +99,18 @@
 				item: "irons_spellbooks:common_ink"
 				type: "item"
 			}]
-			title: "Complete a theory topic"
-			x: 0.0d
-			y: 2.0d
+			title: "Завершить тему теории"
+			x: -2.5d
+			y: 0.0d
 		},
 		{
 			dependencies: ["6100000000000002"]
 			description: [
-				"Open /learn skills, earn progress from mastery/IELTS, and pass a skill test."
-				"Activator words come from your active vocabulary pack."
+				"Открой /learn skills (Skill Book): разблокируй или прокачай навык и пройди skill test его слов.",
+				"Слова-активаторы берутся из твоего словаря; сначала выучи нужные слова, затем запусти тест.",
+				"Награда: Gold Spell Book."
 			]
-			icon: "minecraft:enchanted_book"
+			icon: "irons_spellbooks:gold_spell_book"
 			id: "6100000000000004"
 			tasks: [{
 				enable_button: false
@@ -74,16 +123,16 @@
 				item: "irons_spellbooks:gold_spell_book"
 				type: "item"
 			}]
-			title: "Pass a spell skill test"
+			title: "Пройти skill test"
 			x: 2.5d
-			y: 0.0d
+			y: 2.0d
 		},
 		{
 			dependencies: ["6100000000000002"]
 			description: [
-				"Finish an IELTS practice exam or writing session."
-				"New mistakes are imported automatically by /learn sync."
-				"The reward hook completes this quest when new sessions arrive."
+				"Заверши IELTS-практику или письменную сессию (моб-экзамен/legacy IELTS).",
+				"Новые ошибки импортируются автоматически через /learn sync.",
+				"Награда: 2× Rare Ink."
 			]
 			icon: "minecraft:emerald"
 			id: "6100000000000005"
@@ -99,9 +148,9 @@
 				item: "irons_spellbooks:rare_ink"
 				type: "item"
 			}]
-			title: "Complete an IELTS session"
-			x: 2.5d
-			y: 2.0d
+			title: "IELTS-сессия"
+			x: 5.0d
+			y: 0.0d
 		}
 	]
 	title: "Learning Path"

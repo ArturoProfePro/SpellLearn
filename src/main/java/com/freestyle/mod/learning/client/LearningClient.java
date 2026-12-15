@@ -267,6 +267,9 @@ public final class LearningClient {
     List<String> grammar = new ArrayList<>();
     StringBuilder listing = new StringBuilder();
     for (String spellId : SpellProgression.SPELL_IDS) {
+      if (spellLevel(spellId) <= 0) {
+        continue;
+      }
       String wordId = bindings.get(spellId);
       WordEntry word = wordEntry(view.track(), wordId);
       if (word == null) {
@@ -282,7 +285,7 @@ public final class LearningClient {
     if (grammar.isEmpty()) {
       Notices.add(
           Component.literal(
-              "[Learning] No bound spell words yet. Open Spell Book (/learn skills)."),
+              "[Learning] No unlocked skill words yet. Choose a starter in /learn skills."),
           GOLD,
           4);
       return;
@@ -290,7 +293,16 @@ public final class LearningClient {
     if (!ensureVoiceReady(mc, pack.language())) {
       return;
     }
-    actionBar("Voice cast — say: " + listing);
+    String prompt = "Voice cast — say: " + listing;
+    if (prompt.length() <= 160) {
+      actionBar(prompt);
+    } else {
+      actionBar("Voice cast — say a bound skill word (full list in chat).");
+      if (mc.player != null) {
+        mc.player.displayClientMessage(
+            Component.literal("[Learning] Voice skills: " + listing), false);
+      }
+    }
     startListening(pack.language(), grammar, result -> sendVoiceCast(view.track(), result));
   }
 
@@ -526,7 +538,7 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] V voice recall · R voice spell cast · K codex · /learn skills = Spell Book"),
+            "[Learning] V voice recall · R voice skill cast · K codex · /learn skills = Skill Book"),
         GOLD,
         8);
     Notices.add(
@@ -589,6 +601,16 @@ public final class LearningClient {
 
   public static String starterSpell() {
     return starterSpell;
+  }
+
+  public static List<String> unlockedSpellIds() {
+    List<String> out = new ArrayList<>();
+    for (String spellId : SpellProgression.SPELL_IDS) {
+      if (spellLevel(spellId) > 0) {
+        out.add(spellId);
+      }
+    }
+    return out;
   }
 
   public static String equippedSpell() {
@@ -658,12 +680,22 @@ public final class LearningClient {
 
   public static String shortSpellName(String spell) {
     if (spell == null) {
-      return "Spell";
+      return "Skill";
     }
     return switch (spell) {
       case "dash" -> "Dash";
       case "haste" -> "Haste";
       case "prospect" -> "Prospect";
+      case "heal" -> "Heal";
+      case "shield" -> "Shield";
+      case "fireball" -> "Ember";
+      case "frost" -> "Frost";
+      case "leap" -> "Leap";
+      case "lightning" -> "Thunder";
+      case "veil" -> "Veil";
+      case "lumen" -> "Lumen";
+      case "strength" -> "Strength";
+      case "tide" -> "Tide";
       default -> spellName(spell);
     };
   }

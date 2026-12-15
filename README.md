@@ -83,8 +83,8 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 ```
 
 Состав: Pufferfish's Skills + Attributes (свои деревья `English — IELTS Guild` и
-`Deutsch — Lernpfad`), Iron's Spells 'n Spellbooks + Dynamic Skill Trees, FTB Quests
-(две главы: `Learning Path` и обучающая `Гайд по паку` на 20 квестов), Better Combat +
+`Deutsch — Lernpfad` по 18 узлов), Iron's Spells 'n Spellbooks + Dynamic Skill Trees, FTB Quests
+(две главы: `Learning Path` на 6 квестов и обучающая `Гайд по паку` на 20 квестов), Better Combat +
 Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm, Jade, Embeddium, FerriteCore,
 ModernFix, а также QoL-набор: JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling/Searchables,
 Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph, Crafting Tweaks,
@@ -94,7 +94,7 @@ Sophisticated Backpacks, Comforts. Точный список, ссылки, кл
 Связка учёбы и RPG:
 
 - награды задаются серверными командами в `[learningRewards]` файла `config/freestyle-common.toml`
-  (`onMastery`, `onTheory`, `onSkillTest`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
+  (`onFirstCorrect`, `onMastery`, `onTheory`, `onSkillTest`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
   `{track}`, `{word}`, `{spell}`, `{level}`, `{node}`, `{sessions}`, `{exam_points}`, `{mistakes}`,
   `{streak}`, `{daily_goal}`); награды идемпотентны, теорию нельзя прокликать без guided practice;
 - mastery слова (3 верных ответа в разные дни, только когда `nextDay <= day`) / теория /
@@ -102,19 +102,28 @@ Sophisticated Backpacks, Comforts. Точный список, ссылки, кл
   `en`/`de` + автозакрытие квеста FTB Quests (квесты типа `custom`); все награды идут через
   `rewardLedger` и не повторяются после `/learn reset confirm`;
 - FTB Quests выдаёт награды штатными `item`-наградами (иконка и название предмета, а не
-  `Command: give ...`); вторая глава `Гайд по паку` — 20 обучающих квестов с галочками по всем
-  модам и QoL-механикам пака;
-- Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
-- прогрессия спеллов: EN — `mastered/3 + IELTS sessions`, DE — `theory + mastered/4`;
-  каждый активный спелл закреплён за одним словом (`TrackState.spellBindings`): Dash выбирает
-  Easy-слово, Haste — Medium, Prospect — Hard. **Вызов спелла:** нажми `R`, произнеси
-  закреплённое слово (подсказка со словами появляется над хотбаром) — сервер проверит слово,
-  спишет 1 заряд, поставит кулдаун и применит эффект. Голосовое вспоминание `V` и typed recall
-  просто дают +2 заряда и **не кастуют** (никакого старого авто-каста). Слова-привязки
+  `Command: give ...`): первый правильный ответ → Copper Spell Book, дневная цель → Iron Spell
+  Book, теория → 2× Common Ink, skill test → Gold Spell Book, IELTS-сессия → 2× Rare Ink,
+  мастерство слова (3 дня) → Diamond Spell Book; вторая глава `Гайд по паку` — 20 обучающих
+  квестов с галочками по всем модам и QoL-механикам пака;
+- Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана,
+  лечение, урон, опыт и т.д.) — по 18 узлов на язык;
+- прогрессия 13 активных навыков (`Dash`, `Haste`, `Prospect`, `Heal`, `Shield`, `Ember`,
+  `Frost`, `Leap`, `Thunder`, `Veil`, `Lumen`, `Strength`, `Tide`): EN — `mastered/3 + IELTS
+  sessions`, DE — `theory + mastered/4`; unlock-тесты стоят 2–5 progress, ранги Lv2/Lv3 — 4/6;
+  каждый открытый навык закреплён за одним словом (`TrackState.spellBindings`) и получает
+  предпочитаемый слот сложности Easy/Medium/Hard. **Вызов навыка:** нажми `R`, произнеси
+  закреплённое слово открытого навыка (подсказка появится над хотбаром; при длинном списке —
+  в чате) — сервер проверит слово, спишет 1 заряд, поставит кулдаун и применит эффект.
+  Голосовое вспоминание `V` и typed recall просто дают +2 заряда и **не кастуют**. Слова-привязки
   собираются в первую очередь из ошибок (`wrong > 0`), а после skill test и импорта ошибок
-  IELTS все три спелла пересобираются на новые слова; в чат выводится отчёт
-  `Spell words changed: Word Dash: old → new [Easy]; ...`. Сложность слова слегка усиливает
-  эффект (Dash velocity, Haste длительность, Prospect радиус), Dash даёт 2с Slow Falling;
+  IELTS все 13 привязок пересобираются на новые слова; в чат выводится отчёт
+  `Spell words changed: Word Dash: old → new [Easy]; ...`. Сложность слова и уровень 1–3
+  усиливают эффект каждого навыка;
+- интерфейс в RPG-стиле: Codex (трек-карточки, кристаллы зарядов, дневная цель, прогресс),
+  Skill Grimoire (4 карточки на страницу, иконки, звёзды уровней, прогресс-бары тестов),
+  Theory Book (медальоны глав, статусы, прокрутка), Bestiary (threat-бейджи) и Word Ritual
+  (панель ответа с кристаллами и подсказками);
 - дневные цели: EN 8 верных recall, DE 5 → бонусное очко, полное восстановление зарядов и
   дневная серия; ошибка показывает ответ и сразу меняет слово (без фарма зарядов);
 - пересобрать пак и `.mrpack`: `python3 tools/build_micro_pack.py`
@@ -153,7 +162,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (227 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (229 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -190,12 +199,13 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn theory` — немецкий theory/quest book: 12 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
-- `/learn skills` — Skill Book: один бесплатный стартовый спелл, прокачка за progress
-  (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test из
-  **уже виденных** слов-активаторов; в карточках видны голосовое слово-привязка и его сложность
-  (`Easy`/`Medium`/`Hard`), кнопка `Cancel test`, прогресс и дневная серия видны в HUD/Codex;
-  тест переживает смену дня/входа; `/learn stats` показывает теорию, сегодняшнюю цель и streak;
-  при наличии `ieltsExamDate` в конфиге HUD/Codex показывают `D-N` до экзамена;
+- `/learn skills` — Skill Grimoire: 13 навыков, один бесплатный стартовый навык, unlock/Lv2/Lv3
+  за progress (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test
+  из **уже виденных** слов-активаторов; в карточках видны иконка, звёзды уровня, эффект,
+  голосовое слово-привязка и сложность (`Easy`/`Medium`/`Hard`), кнопки `Cancel test`/листания
+  страниц, прогресс и дневная серия видны в Codex; тест переживает смену дня/входа;
+  `/learn stats` показывает теорию, сегодняшнюю цель и streak; при наличии `ieltsExamDate`
+  в конфиге Codex показывает `D-N` до экзамена;
 - ответы принимают `accept`-альтернативы (`according to`, `for instance`, `ich habe gelernt` и
   т.д.), игнорируют хвостовую пунктуацию/кавычки; немецкие существительные требуют артикль
   (`der Apfel`, `das Haus`, ...);
@@ -220,11 +230,13 @@ reference/                 — исходный refmap и служебные ф�
   (рецепт/применение/закладка при курсоре на предмете в интерфейсе); в Theory Book текст
   скроллится колесом мыши, а `C` (Mark done) требует сначала верно отработать guided-слово через `P`.
 
-Контент: `src/main/resources/assets/freestyle/learning/packs.json` (51 английское слово с
-grammar-тегами и IELTS Task 1/2 лексикой + 38 немецких слов/фраз с артиклями, падежами,
-предлогами, Perfekt и модальными конструкциями).
-Заряды: 0..5, успешный recall даёт +2, голосовой каст (`R`) тратит 1. Action-спеллы:
-`Word Dash`, `Haste Rune`, `Prospector's Chant` — voice-only и привязаны к словам-ошибкам.
+Контент: `src/main/resources/assets/freestyle/learning/packs.json` (52 английских слова с
+grammar-тегами и IELTS Task 1/2 лексикой + 52 немецких слова/фразы с артиклями, падежами,
+предлогами, Perfekt и модальными конструкциями; по 4 слова-активатора на каждый из 13 навыков).
+Заряды: 0..5, успешный recall даёт +2, голосовой каст (`R`) тратит 1. Активные навыки:
+`Word Dash`, `Haste Rune`, `Prospector's Chant`, `Mending Word`, `Aegis Syllable`,
+`Ember Verb`, `Frost Lexeme`, `Skyward Noun`, `Thunder Clause`, `Veil Phrase`, `Lumen Idiom`,
+`Power Prefix`, `Tide Sentence` — voice-only и привязаны к словам-ошибкам.
 Постоянная HUD-плашка слева сверху убрана; подсказки голоса и каста показываются над хотбаром.
 Подробная архитектура и текущий статус — `docs/LEARNING_ENGINE_CONTEXT.md`.
 

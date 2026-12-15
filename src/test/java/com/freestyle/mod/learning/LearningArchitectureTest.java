@@ -103,6 +103,11 @@ class LearningArchitectureTest {
     assertEquals(7_000, catalog.cooldownMs("dash"));
     assertTrue(catalog.contains("haste"));
     assertTrue(catalog.contains("prospect"));
+    for (String spell : com.freestyle.mod.learning.core.SpellProgression.SPELL_IDS) {
+      assertTrue(catalog.contains(spell), spell);
+      assertFalse(catalog.displayName(spell).isBlank());
+    }
+    assertEquals(13, com.freestyle.mod.learning.core.SpellProgression.SPELL_IDS.size());
     assertFalse(catalog.contains("unknown"));
     assertEquals("Spell", catalog.displayName("unknown"));
   }

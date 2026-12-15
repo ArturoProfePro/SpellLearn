@@ -19,6 +19,7 @@ public final class Config {
   public static final DoubleValue LOYALTY_LINE_CHANCE;
   public static final BooleanValue IELTS_MODE;
   public static final ConfigValue<String> IELTS_EXAM_DATE;
+  public static final ConfigValue<List<? extends String>> REWARD_FIRST_CORRECT_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_MASTERY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_THEORY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_SKILL_TEST_COMMANDS;
@@ -62,6 +63,11 @@ public final class Config {
         b.comment("Optional IELTS exam date (YYYY-MM-DD) shown as a D-N countdown in HUD/Codex.")
             .define("ieltsExamDate", "");
     b.push("learningRewards");
+    REWARD_FIRST_CORRECT_COMMANDS =
+        b.comment(
+                "Server commands run once per track on the player's first correct recall.",
+                "Placeholders: {player} {uuid} {track} {word} {word_text} {spell} {level} {node} {sessions} {mistakes}")
+            .defineList("onFirstCorrect", List.of(), Config::isString);
     REWARD_MASTERY_COMMANDS =
         b.comment(
                 "Server commands run when a word reaches mastery (streak 3). One command per list entry or newline.",

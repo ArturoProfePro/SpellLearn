@@ -9,11 +9,13 @@ import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.SpellProgression;
 import com.freestyle.mod.learning.core.TrackState;
 import com.freestyle.mod.learning.net.LearningNet;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -108,8 +110,8 @@ class LearningContentInvariantsTest {
       }
     }
     assertTrue(tagged >= 10, "English pack should link grammar categories to words");
-    assertEquals(51, en.words().size());
-    assertEquals(38, LearningCatalog.loadDefault().pack("de").words().size());
+    assertEquals(52, en.words().size());
+    assertEquals(52, LearningCatalog.loadDefault().pack("de").words().size());
     WordEntry according = en.word("en-32");
     assertNotNull(according);
     assertTrue(according.accept().contains("according to"));
@@ -121,5 +123,20 @@ class LearningContentInvariantsTest {
     assertEquals("der Apfel", de.word("de-01").word());
     assertEquals("яблоко", de.word("de-01").prompt());
     assertTrue(de.word("de-28").accept().contains("ich habe gelernt"));
+  }
+
+  @Test
+  void everySkillHasFourActivatorWordsInBothPacks() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    assertEquals(13, SpellProgression.SPELL_IDS.size());
+    assertEquals(13, com.freestyle.mod.learning.api.SpellDefinition.builtins().size());
+    for (String track : List.of("en", "de")) {
+      LearningPack pack = catalog.pack(track);
+      assertNotNull(pack);
+      for (String spell : SpellProgression.SPELL_IDS) {
+        long count = pack.words().stream().filter(word -> spell.equals(word.spell())).count();
+        assertEquals(4L, count, track + " spell " + spell + " needs 4 activator words");
+      }
+    }
   }
 }

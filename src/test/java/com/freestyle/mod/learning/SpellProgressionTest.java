@@ -28,11 +28,14 @@ class SpellProgressionTest {
   @Test
   void requirementsGrowByRankAndUnlockedSpellCount() {
     assertEquals(2, SpellProgression.progressRequired(0, 1));
-    assertEquals(4, SpellProgression.progressRequired(0, 2));
-    assertEquals(6, SpellProgression.progressRequired(1, 1));
-    assertEquals(6, SpellProgression.progressRequired(1, 3));
-    assertEquals(10, SpellProgression.progressRequired(2, 1));
-    assertEquals(10, SpellProgression.progressRequired(2, 3));
+    assertEquals(2, SpellProgression.progressRequired(0, 2));
+    assertEquals(2, SpellProgression.progressRequired(0, 3));
+    assertEquals(3, SpellProgression.progressRequired(0, 4));
+    assertEquals(5, SpellProgression.progressRequired(0, 11));
+    assertEquals(4, SpellProgression.progressRequired(1, 1));
+    assertEquals(4, SpellProgression.progressRequired(1, 6));
+    assertEquals(6, SpellProgression.progressRequired(2, 1));
+    assertEquals(6, SpellProgression.progressRequired(2, 12));
     assertEquals(2, SpellProgression.trialRequired(1));
     assertEquals(3, SpellProgression.trialRequired(2));
     assertEquals(4, SpellProgression.trialRequired(3));
@@ -40,18 +43,20 @@ class SpellProgressionTest {
     assertEquals(2, SpellProgression.nextTargetLevel(1));
     assertEquals(3, SpellProgression.nextTargetLevel(2));
     assertEquals(3, SpellProgression.nextTargetLevel(3));
+    assertEquals(13, SpellProgression.SPELL_IDS.size());
   }
 
   @Test
   void testStartsOnlyWhenProgressEnoughAndNotMaxed() {
     assertFalse(SpellProgression.canStartTest(0, 1, 1));
     assertTrue(SpellProgression.canStartTest(0, 1, 2));
-    assertFalse(SpellProgression.canStartTest(0, 2, 3));
-    assertTrue(SpellProgression.canStartTest(0, 2, 4));
-    assertFalse(SpellProgression.canStartTest(1, 1, 5));
-    assertTrue(SpellProgression.canStartTest(1, 1, 6));
-    assertFalse(SpellProgression.canStartTest(2, 3, 9));
-    assertTrue(SpellProgression.canStartTest(2, 3, 10));
+    assertTrue(SpellProgression.canStartTest(0, 2, 2));
+    assertFalse(SpellProgression.canStartTest(0, 4, 2));
+    assertTrue(SpellProgression.canStartTest(0, 4, 3));
+    assertFalse(SpellProgression.canStartTest(1, 1, 3));
+    assertTrue(SpellProgression.canStartTest(1, 1, 4));
+    assertFalse(SpellProgression.canStartTest(2, 3, 5));
+    assertTrue(SpellProgression.canStartTest(2, 3, 6));
     assertFalse(SpellProgression.canStartTest(3, 3, 100));
   }
 
@@ -164,6 +169,31 @@ class SpellProgressionTest {
     assertEquals(16, SpellProgression.prospectRadius(1, WordDifficulty.HARD));
     assertEquals("Locked", SpellProgression.rankName(0));
     assertEquals("Level 2", SpellProgression.rankName(2));
+  }
+
+  @Test
+  void newSkillsScaleWithRankAndWordDifficulty() {
+    assertEquals(5, SpellProgression.healAmount(1, WordDifficulty.EASY));
+    assertEquals(11, SpellProgression.healAmount(3, WordDifficulty.HARD));
+    assertEquals(4, SpellProgression.shieldAmount(1, WordDifficulty.EASY));
+    assertEquals(16, SpellProgression.shieldAmount(3, WordDifficulty.HARD));
+    assertEquals(1, SpellProgression.fireballCount(1));
+    assertEquals(3, SpellProgression.fireballCount(3));
+    assertEquals(4 + 1 + 0, SpellProgression.frostRadius(1, WordDifficulty.EASY));
+    assertEquals(60 + 30, SpellProgression.frostTicks(1, WordDifficulty.EASY));
+    assertEquals(0.72 + 0.14, SpellProgression.leapVelocity(1, WordDifficulty.EASY), 0.0001);
+    assertEquals(16, SpellProgression.lightningRange(1));
+    assertEquals(6.0F, SpellProgression.lightningDamage(1, WordDifficulty.EASY), 0.0001F);
+    assertEquals(10 + 5, SpellProgression.veilSeconds(1, WordDifficulty.EASY));
+    assertEquals(60 + 30, SpellProgression.lumenSeconds(1, WordDifficulty.EASY));
+    assertEquals(1, SpellProgression.strengthAmplifier(1));
+    assertEquals(3, SpellProgression.strengthAmplifier(3));
+    assertEquals(20 + 10, SpellProgression.tideSeconds(1, WordDifficulty.EASY));
+    assertEquals(10 + 5, SpellProgression.tideGraceSeconds(1, WordDifficulty.EASY));
+    for (String spell : SpellProgression.SPELL_IDS) {
+      assertTrue(WordDifficulty.targetForSpell(spell) >= WordDifficulty.EASY);
+      assertTrue(WordDifficulty.targetForSpell(spell) <= WordDifficulty.HARD);
+    }
   }
 
   @Test

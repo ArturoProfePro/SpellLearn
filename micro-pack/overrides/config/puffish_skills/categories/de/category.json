@@ -2,7 +2,7 @@
   "unlocked_by_default": true,
   "title": "Deutsch — Lernpfad",
   "description": "Punkte durch gemeisterte Wörter, Theorie und Skill-Tests sammeln.",
-  "extra_description": "Artikel: Leben und Tempo · Fälle: Rüstung und Schaden · Verben: Bergbau, Abklingzeit und Mana",
+  "extra_description": "Artikel: Leben, Heilung und Tempo · Fälle: Rüstung, Schaden und Beweglichkeit · Verben: Bergbau, Abklingzeit, Mana und Fokus",
   "icon": {
     "type": "item",
     "data": {

@@ -982,6 +982,7 @@ public final class LearningService {
     WordStat stat = state.stat(current.id());
     stat.lastDay = day;
     boolean wasMastered = stat.streak >= 3;
+    boolean firstCorrect = false;
     boolean firstMastery = false;
     boolean goalMet = false;
     boolean cast = false;
@@ -991,6 +992,7 @@ public final class LearningService {
     if (success) {
       boolean firstCorrectToday = stat.lastCorrectDay != day;
       LearningRules.applyCorrect(state, stat, day);
+      firstCorrect = profile.rewardLedger.add("recall:" + packet.track());
       boolean nowMastered = stat.streak >= 3;
       String masterySuffix = "";
       if (!wasMastered && nowMastered) {
@@ -1037,6 +1039,16 @@ public final class LearningService {
             cast,
             responseSpell));
     this.sync(player);
+    if (firstCorrect) {
+      this.runRewards(
+          player,
+          Config.REWARD_FIRST_CORRECT_COMMANDS.get(),
+          Map.of(
+              "track", packet.track(),
+              "word", current.id(),
+              "word_text", current.word(),
+              "spell", current.spell()));
+    }
     if (firstMastery) {
       this.runRewards(
           player,

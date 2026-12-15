@@ -11,18 +11,32 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Pure skill-tree rules for the three action spells.
+ * Pure skill-tree rules for the active learning skills.
  *
- * <p>A new player picks one starter spell for free. Further unlocks/ranks require progression
+ * <p>A new player picks one starter skill for free. Further unlocks/ranks require progression
  * points (mastered words for English; theory + mastery for German) plus a passed activator-word
- * test. Levels improve the spell effect and shorten cooldown.
+ * test. Levels improve the skill effect and shorten cooldown.
  */
 public final class SpellProgression {
   public static final int MAX_LEVEL = 3;
   public static final int STARTER_LEVEL = 1;
-  public static final List<String> SPELL_IDS = List.of("dash", "haste", "prospect");
+  public static final List<String> SPELL_IDS =
+      List.of(
+          "dash",
+          "haste",
+          "prospect",
+          "heal",
+          "shield",
+          "fireball",
+          "frost",
+          "leap",
+          "lightning",
+          "veil",
+          "lumen",
+          "strength",
+          "tide");
 
-  private static final int[] PROGRESS_REQUIRED = {0, 2, 6, 10};
+  private static final int[] PROGRESS_REQUIRED = {0, 0, 4, 6};
   private static final int[] TRIAL_REQUIRED = {0, 2, 3, 4};
 
   private SpellProgression() {}
@@ -41,8 +55,9 @@ public final class SpellProgression {
   }
 
   /**
-   * Progress needed to start the next test. Unlocking a locked spell costs 2; the second locked
-   * spell costs 4 (one extra step per already unlocked spell). Rank-ups cost 6 and 10.
+   * Progress needed to start the next test. Unlocking more skills grows gently: the first three
+   * locked skills cost 2, then one extra point every three unlocked skills (cap 5 for the full
+   * roster). Rank-ups cost 4 and 6.
    */
   public static int progressRequired(int currentLevel, int unlockedSpells) {
     if (currentLevel >= MAX_LEVEL) {
@@ -50,7 +65,7 @@ public final class SpellProgression {
     }
     int target = nextTargetLevel(currentLevel);
     if (target == 1) {
-      return 2 + 2 * Math.max(0, unlockedSpells - 1);
+      return 2 + Math.min(3, Math.max(0, unlockedSpells - 1) / 3);
     }
     return PROGRESS_REQUIRED[target];
   }
@@ -217,6 +232,80 @@ public final class SpellProgression {
   public static int prospectRadius(int level, int difficulty) {
     int extra = WordDifficulty.clamp(difficulty) - 1;
     return 12 + 4 * (clampLevel(level) - 1) + 2 * extra;
+  }
+
+  // ---- Skill effect scaling (level 1..3 + bound-word difficulty) ----
+
+  private static int difficultyExtra(int difficulty) {
+    return WordDifficulty.clamp(difficulty) - 1;
+  }
+
+  public static int healAmount(int level, int difficulty) {
+    return 3 + 2 * clampLevel(level) + difficultyExtra(difficulty);
+  }
+
+  public static int shieldAmount(int level, int difficulty) {
+    return 4 * clampLevel(level) + 2 * difficultyExtra(difficulty);
+  }
+
+  public static int shieldSeconds(int level, int difficulty) {
+    return 8 + 4 * clampLevel(level) + 2 * difficultyExtra(difficulty);
+  }
+
+  public static int fireballCount(int level) {
+    return clampLevel(level);
+  }
+
+  public static double fireballVelocity(int level, int difficulty) {
+    return 1.15 + 0.18 * clampLevel(level) + 0.05 * difficultyExtra(difficulty);
+  }
+
+  public static int frostRadius(int level, int difficulty) {
+    return 4 + clampLevel(level) + difficultyExtra(difficulty);
+  }
+
+  public static int frostTicks(int level, int difficulty) {
+    return 60 + 30 * clampLevel(level) + 15 * difficultyExtra(difficulty);
+  }
+
+  public static double leapVelocity(int level, int difficulty) {
+    return 0.72 + 0.14 * clampLevel(level) + 0.05 * difficultyExtra(difficulty);
+  }
+
+  public static int lightningRange(int level) {
+    return 14 + 2 * clampLevel(level);
+  }
+
+  public static float lightningDamage(int level, int difficulty) {
+    return 4.0F + 2.0F * clampLevel(level) + difficultyExtra(difficulty);
+  }
+
+  public static double lightningRadius(int level) {
+    return 2.5 + 0.5 * clampLevel(level);
+  }
+
+  public static int veilSeconds(int level, int difficulty) {
+    return 10 + 5 * clampLevel(level) + 3 * difficultyExtra(difficulty);
+  }
+
+  public static int lumenSeconds(int level, int difficulty) {
+    return 60 + 30 * clampLevel(level) + 15 * difficultyExtra(difficulty);
+  }
+
+  public static int strengthSeconds(int level, int difficulty) {
+    return 10 + 5 * clampLevel(level) + 2 * difficultyExtra(difficulty);
+  }
+
+  public static int strengthAmplifier(int level) {
+    return clampLevel(level);
+  }
+
+  public static int tideSeconds(int level, int difficulty) {
+    return 20 + 10 * clampLevel(level) + 4 * difficultyExtra(difficulty);
+  }
+
+  public static int tideGraceSeconds(int level, int difficulty) {
+    return 10 + 5 * clampLevel(level) + 2 * difficultyExtra(difficulty);
   }
 
   public static String rankName(int level) {

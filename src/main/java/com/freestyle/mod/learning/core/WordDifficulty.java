@@ -41,15 +41,15 @@ public final class WordDifficulty {
     return EASY;
   }
 
-  /** Each spell prefers a different difficulty slot so the active spell set stays varied. */
+  /** Each skill prefers a difficulty slot so the active spell set stays varied. */
   public static int targetForSpell(String spellId) {
     if (spellId == null) {
       return MEDIUM;
     }
     return switch (spellId) {
-      case "dash" -> EASY;
-      case "haste" -> MEDIUM;
-      case "prospect" -> HARD;
+      case "dash", "heal", "leap", "veil" -> EASY;
+      case "haste", "shield", "frost", "lumen", "tide" -> MEDIUM;
+      case "prospect", "fireball", "lightning", "strength" -> HARD;
       default -> MEDIUM;
     };
   }

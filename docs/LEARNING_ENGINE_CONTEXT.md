@@ -83,13 +83,16 @@ net     -> api/core records + Forge networking
 - `LearningRules` — инварианты зарядов/кулдауна/статистики;
 - `LearningProgram` — назначение программы игрока: пустой Set = оба трека (default), иначе
   только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек);
-- `SpellProgression` — уровни спеллов 1..3: прогресс-пороги (первый locked-спелл 2, второй 4,
-  Lv2 6, Lv3 10), `trialRequired` (активаторов 2/3/4), scaling `dashVelocity`/`hasteSeconds`/
-  `prospectRadius` (плюс overload с difficulty), cooldown reduction, ротация активаторов;
-  `boundSpellForWord`, `chooseBindings` (одно слово на спелл из пула его spell-тега, приоритет
-  ошибкам `wrong > 0`, слоты сложности Dash=Easy/Haste=Medium/Prospect=Hard, ротация от
-  предыдущей привязки), `boundWord`/`boundDifficulty`; `WordDifficulty` оценивает слово по
-  длине и числу слов (Easy/Medium/Hard);
+- `SpellProgression` — 13 активных навыков (`dash`, `haste`, `prospect`, `heal`, `shield`,
+  `fireball`, `frost`, `leap`, `lightning`, `veil`, `lumen`, `strength`, `tide`), уровни 1..3:
+  unlock-порог `2 + min(3, (unlocked-1)/3)` (2–5), Lv2 4, Lv3 6; `trialRequired` (активаторов
+  2/3/4); scaling для всех навыков (dashVelocity/hasteSeconds/prospectRadius, healAmount,
+  shieldAmount/shieldSeconds, fireballCount/Velocity, frostRadius/ticks, leapVelocity,
+  lightningRange/Damage/Radius, veilSeconds, lumenSeconds, strengthSeconds/Amplifier,
+  tideSeconds/GraceSeconds), cooldown reduction, ротация активаторов; `boundSpellForWord`,
+  `chooseBindings` (одно слово на навык из пула его spell-тега, приоритет ошибкам `wrong > 0`,
+  слоты сложности Easy/Medium/Hard, ротация от предыдущей привязки), `boundWord`/
+  `boundDifficulty`; `WordDifficulty` оценивает слово по длине и числу слов;
 - `LearningRewards` — pure-логика хука наград: подстановка плейсхолдеров
   `{player}`, `{uuid}`, `{track}`, `{word}`, `{word_text}`, `{spell}`, `{level}`, `{node}`,
   `{sessions}`, `{exam_points}`, `{mistakes}`, `{streak}`, `{daily_goal}`, разбиение
@@ -117,32 +120,33 @@ net     -> api/core records + Forge networking
   `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
-- `SpellEffects` — реализация `dash`, `haste`, `prospect` с учётом уровня спелла;
-- Spell progression: стартовый спелл выбирается один раз (`ChooseSpell`); `progressPoints(track)`
+- `SpellEffects` — реализация всех 13 навыков: dash, haste, prospect, heal (лечение),
+  shield (поглощение + resistance), fireball (SmallFireball), frost (slow + frozen мобам),
+  leap (прыжок + slow falling), lightning (визуальная молния + magic-урон по мобам в радиусе),
+  veil (невидимость), lumen (night vision), strength (strength), tide (water breathing +
+  dolphins grace) с учётом уровня и сложности слова;
+- Skill progression: стартовый навык выбирается один раз (`ChooseSpell`); `progressPoints(track)`
   = `mastered/3 + ieltsSessionsEarned` для EN (без теории, practice-first) и
-  `completedTheory + mastered/4` для DE; пороги `2/4/6/10` (`progressRequired`), skill test
+  `completedTheory + mastered/4` для DE; unlock-пороги 2–5, Lv2/Lv3 — 4/6; skill test
   (`StartSkillTest`) из `trialRequired` `2/3/4` активаторов с ротацией старта; ошибка сбрасывает
   прогресс и переключает на другой активатор; тест можно отменить (`CancelSkillTest`) или он
   отменяется при смене трека; при повторном старте того же теста прогресс сохраняется; уровни
   скейлят эффект и cooldown;
-- Active spells voice-only (live: Spell Book показал Dash → threat [Easy], Haste → exacerbate
-  [Medium], Prospect → environment [Hard]): в `TrackState.spellBindings` у каждого трека одна
-  привязка `spellId -> wordId`. **Вызов:** `R` (`quickCast` → `startSpellVoiceCast`) слушает
-  микрофон с грамматикой из закреплённых слов, над хотбаром показывает `Voice cast — say:
-  Dash: ... · Haste: ... · Prospect: ...`, распознанный текст уходит пакетом `VoiceCast`
+- Active skills voice-only: в `TrackState.spellBindings` у каждого трека 13 привязок
+  `spellId -> wordId` (по 4 слова-активатора на навык в каждом паке). **Вызов:** `R`
+  (`quickCast` → `startSpellVoiceCast`) слушает микрофон с грамматикой из закреплённых слов
+  **открытых** навыков; над хотбаром показывает `Voice cast — say: ...`, а если строка длинная —
+  компактную подсказку и полный список в чат; распознанный текст уходит пакетом `VoiceCast`
   (id 17). Сервер (`onVoiceCast`) матчит его через `AnswerNormalizer.matchesAnySpoken` с
   привязанным словом, проверяет lock/charges/cooldown, списывает 1 заряд через `beginCast`,
-  применяет `SpellEffects.cast` с учётом `WordDifficulty` (Dash velocity, Haste длительность,
-  Prospect радиус; Dash даёт 2с Slow Falling) и ставит cooldown. `V` и typed recall — обычное
-  вспоминание: +2 заряда, **без авто-каста** (старое поведение убрано). `ensureSpellBindings`
-  инициализирует/валидирует привязки в `sync`/`onAttempt`/`onVoiceCast`/`onStartSkillTest`;
-  `rotateSpellWordsReport` пересобирает все три привязки после успешного skill test, отмены
-  теста и импорта IELTS-ошибок (сначала ошибки, потом слабые слова; слоты сложности
-  Easy/Medium/Hard; предыдущее слово исключается, если есть альтернатива) и возвращает отчёт
-  `Spell words changed: Word Dash: old → new [Easy]; ...` в чат. При импорте IELTS поворот
-  выполняется и при новой сессии без смапленных слов. В debug (`Cast`) по `R` остаётся debug
-  cast экипированного спелла; постоянная HUD-плашка слева сверху удалена (`ClientEvents` больше
-  не регистрирует `learning_hud`, подсказки — actionbar/чат);
+  применяет `SpellEffects.cast` с учётом уровня и `WordDifficulty` и ставит cooldown. `V` и
+  typed recall — обычное вспоминание: +2 заряда, **без авто-каста**. `ensureSpellBindings`
+  инициализирует/валидирует все 13 привязок в `sync`/`onAttempt`/`onVoiceCast`/
+  `onStartSkillTest`; `rotateSpellWordsReport` пересобирает все 13 привязок после успешного
+  skill test, отмены теста и импорта IELTS-ошибок и возвращает отчёт
+  `Spell words changed: ...` в чат. В debug (`Cast`) по `R` остаётся debug cast экипированного
+  навыка; постоянная HUD-плашка слева сверху удалена (`ClientEvents` больше не регистрирует
+  `learning_hud`, подсказки — actionbar/чат);
 - SRS/мастерство: `WordPlanner` учитывает `nextDay` (не повторяет future-слова в тот же день),
   приоритет: due ошибки > due повторение > due mastered > fresh; при ошибке слово сразу меняется
   на другое (`chooseExcluding`), чтобы нельзя было скопировать ответ; `streak` растёт не чаще
@@ -150,10 +154,11 @@ net     -> api/core records + Forge networking
 - дневные цели: EN 8 верных recall/день, DE 5; при достижении — полное восстановление зарядов,
   рост `dayStreak` и хук `onDailyGoal`;
 - reward hooks: `Config.REWARD_*_COMMANDS` (списки строк `[learningRewards]`) выполняются
-  server-side с permission 4 на `onMastery` (только один раз на слово, `masteryRewarded`),
-  `onTheory` (только один раз на ноду, `theoryRewarded`, плюс требуется верный guided-practice
-  ответ на `practiceWordId`), `onSkillTest`, `onExam` (`{exam_points} = sessions*2`),
-  `onDailyGoal`; команды логируются, ошибки не ломают learning-flow; `BattleManager` не тронут;
+  server-side с permission 4 на `onFirstCorrect` (один раз на трек, ledger `recall:<track>`),
+  `onMastery` (только один раз на слово, `masteryRewarded`), `onTheory` (только один раз на
+  ноду, `theoryRewarded`, плюс требуется верный guided-practice ответ на `practiceWordId`),
+  `onSkillTest`, `onExam` (`{exam_points} = sessions*2`), `onDailyGoal`; команды логируются,
+  ошибки не ломают learning-flow; `BattleManager` не тронут;
 - баттлы/IELTS не изменяются.
 
 ### 2.5 Net
@@ -191,15 +196,23 @@ net     -> api/core records + Forge networking
   выключение debug разрешено всегда;
 - `R` = голосовой каст заклинания (в debug — debug cast); `V` = voice recall (не кастует);
   `K` = Learning Codex, `/learn skills` = Spell Book;
-- `LearningScreen`, `SpellCastScreen`, `TheoryScreen`, `SkillBookScreen`;
-- `SkillBookScreen`: адаптивная высота карточек (помещается на 640×360), 3 спелла с
-  уровнем/эффектом/cooldown, кнопка `Choose starter` / `Unlock test` / `Test LvN` /
-  `Progress X/Y`, `Cancel test`; в карточке показываются голосовое слово-привязка (prompt, без
-  ответа) и сложность `Easy`/`Medium`/`Hard`; в `SpellCastScreen` показывается `SKILL TEST`
-  или привязка текущего слова и что typed-ответ не кастует;
-- `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу и клавиша `G` циклат
-  программу (`both → en → de → both`), экран авто-обновляется после server Sync; в строке трека
-  с theory показывается прогресс `theory 0/12` (live-скриншот Codex);
+- RPG-интерфейс: общий `LearningUi` (тёмные панели с бронзовой рамкой, орнаменты, бейджи,
+  прогресс-бары, кристаллы зарядов, иконки предметов, `RpgButton`) + `LearningUi.RpgButton`;
+- `LearningScreen` (Codex): рамка-заголовок с D-N, левая панель треков-карточек (заряды,
+  дневная цель, mastered/due/streak/theory), правая панель «Today's Trial» с крупным prompt,
+  кристаллами, барами, skill progress, trial-бейджем и 4 RPG-кнопками (Type/Voice/Skill/Theory);
+  footer: Program, Stats, Mobs, Close; авто-обновление после Sync;
+- `SkillBookScreen` (Skill Grimoire): 13 навыков, по 4 карточки на страницу (2×2), листание
+  кнопками/колесом/стрелками; карточка содержит иконку-рамку, имя, звёзды уровня, описание,
+  эффект с учётом уровня/сложности, слово-активатор, требование прогресса, прогресс-бар и
+  кнопку `Choose starter` / `Unlock test` / `Test LvN` / `Progress X/Y` / `MAX`; в шапке —
+  переключение трека, счётчик открытых навыков и trial-бейдж; `Cancel test` в футере;
+- `TheoryScreen`: RPG-книга с левой колонкой глав-медальонов (номер, ✓/▶/·/×, статус),
+  правой панелью текста со статус-бейджем, guided-практикой, скроллом и thumb-полосой;
+  кнопки Practice/Mark done/Close; `MobGradeScreen`: RPG-бестиарий с threat-бейджами,
+  полосами прокрутки, чередующимися строками и подсветкой боссов; `SpellCastScreen`:
+  центральная панель «Word Ritual / Skill Trial» с иконкой, крупным prompt, кристаллами,
+  cooldown/trial-бейджами, полем ввода и кнопками Ritual/Close;
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - immediate feedback показывает `message` (без дублирования expected, если оно уже в message)
@@ -246,21 +259,22 @@ net     -> api/core records + Forge networking
 
 `src/main/resources/assets/freestyle/learning/packs.json`:
 
-- `en` — 51 английское слово (37 базовых + 14 IELTS Task 1/2: fluctuate, plummet, surge,
-  plateau, proportion, respectively, exceed, mitigate, exacerbate, detrimental, ubiquitous,
-  disparity, viable, incentive); у неоднозначных есть `accept` (`according to`, `for instance`,
-  `though`, `happened`, `rise`, `soar`, `plunge`);
-- `de` — 38 немецких слов/фраз (20 базовых + 18 фраз на артикли/падежи/предлоги/Perfekt/
-  модальные/союзы/Komparativ/прилагательные/отделяемые приставки); существительные требуют
-  артикль (`der Apfel`, `das Haus`, ...), у фраз есть `accept` с `ich ...`/`zur Schule` и т.п.;
-  `AnswerNormalizer` снимает хвостовую пунктуацию и кавычки;
+- `en` — 52 английских слова (51 базовое/IELTS + `remedy`; включая IELTS Task 1/2: fluctuate,
+  plummet, surge, plateau, proportion, respectively, exceed, mitigate, exacerbate, detrimental,
+  ubiquitous, disparity, viable, incentive); у неоднозначных есть `accept` (`according to`,
+  `for instance`, `though`, `happened`, `rise`, `soar`, `plunge`);
+- `de` — 52 немецких слова/фразы (38 базовых + 14 новых для навыков: Heilung, Schutz, Feuer,
+  Eis, Blitz, Licht и др.); существительные требуют артикль (`der Apfel`, `das Haus`, ...),
+  у фраз есть `accept` с `ich ...`/`zur Schule` и т.п.; `AnswerNormalizer` снимает хвостовую
+  пунктуацию и кавычки;
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - опционально `errorCategories` — нормализованные IELTS-категории для grammar-pattern adapter:
   `ARTICLE_A_AN`, `WORD_CHOICE`, `LINKING_COHESION`, `GERUND_INFINITIVE`, `PASSIVE_MISSING_BE`,
   `SV_AGREEMENT`, `TENSE_ASPECT`, `PRONUNCIATION`, `TASK_ACHIEVEMENT`; `SPELLING` намеренно не
   используется как blanket-тег: spelling-ошибки маппятся точечно через text/fix matching
   (`sociaty`→society, `rehabilitaion`→rehabilitation и т.д.);
-- `spell` ∈ `dash`, `haste`, `prospect`;
+- `spell` ∈ 13 навыков (`dash`, `haste`, `prospect`, `heal`, `shield`, `fireball`, `frost`,
+  `leap`, `lightning`, `veil`, `lumen`, `strength`, `tide`) — по 4 слова на навык в каждом паке;
 - новые английские слова закрывают грамматические ошибки и legacy typos: `society`, `although`,
   `however`, `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`,
   `rehabilitation`, `according`, `addition`, `instance`, `among`, `threat`, `educate`.
@@ -280,29 +294,26 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   Minecraft `1.20.1`; Modrinth CDN + FTB maven. QoL: JEI, JER, JEP, Mouse Tweaks, AppleSkin,
   Controlling, Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph,
   Crafting Tweaks, Sophisticated Backpacks, Comforts.
-- `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: mastery/theory/skill test →
-  +1 очко `puffish_skills points add {player} {track} 1`, skill test дополнительно +1 в
-  `irons_skills:magic1`, exam → `{exam_points}` = sessions×2, daily goal → +1 очко; плюс
-  `ftbquests change_progress {player} complete <questId>`; `autoChallenge = false` (мобы не
-  навязывают IELTS-экзамен, `peacefulCombat = true` остаётся переключаемым).
+- `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: `onFirstCorrect` (квест
+  610...2), mastery/theory/skill test → +1 очко `puffish_skills points add {player} {track} 1`,
+  skill test дополнительно +1 в `irons_skills:magic1`, exam → `{exam_points}` = sessions×2,
+  daily goal → +1 очко и квест 610...7; плюс `ftbquests change_progress {player} complete
+  <questId>`; `autoChallenge = false`, `peacefulCombat = true`.
 - `micro-pack/overrides/config/puffish_skills/` — свои деревья `en` (Speaking/Writing/Reading)
-  и `de` (Artikel/Fälle/Verben) по 12 нод (стоимость 1/2/3/5 = 33 очка на дерево) с
-  Pufferfish Attributes/Iron's атрибутами; конфиг версии 3; мод грузит их без ошибок (live:
-  `Mod configuration loaded successfully!`, `irons_skills` data pack loaded, категории
-  `puffish_skills:en`/`de` видны в Skills UI).
+  и `de` (Artikel/Fälle/Verben) по 18 нод (стоимость 1/2/3/5/4/6 = 63 очка на дерево) с
+  Pufferfish Attributes/Iron's атрибутами; конфиг версии 3.
 - `micro-pack/overrides/config/ftbquests/quests/` — две главы:
-  - `Learning Path` (`learning.snbt`, 4 `custom`-квеста: mastery → spell test / IELTS session
-    и независимая German theory ветка) со штатными `item`-наградами Iron's Spells
-    (Copper/Gold Spell Book, 2× Common/Rare Ink) вместо command-наград; `type: "item"`,
-    `count` для стаков; `default_autoclaim_rewards: enabled`; id `6100000000000002..5`;
-  - `Гайд по паку` (`mod_guide.snbt`, 20 квестов на русском: интерфейс/QoL, учёба/RPG,
-    мир/хранение) с `checkmark`-заданиями (клик по галочке в Tasks) и `item`-наградами
-    (Bread, Torches, Emeralds, Backpack, Sleeping Bag, Warp Stone, компасы, Iron Longsword,
-    Golden Apple и др.); id `7100000000000100..0113`; всего 2 главы / 24 квеста;
-  - live: production server и тестовый клиент — `Loaded 1 chapter groups, 2 chapters, 24
-    quests`, клиент `Read 14221 bytes, 69 objects`, книга открывается по `Z`, галочка
-    завершает квест (`Quest completed!`), item-награда приходит предметом
-    (`Reward Collected! Bread`), вкладка Rewards показывает иконку/тултип (Rare Ink).
+  - `Learning Path` (`learning.snbt`, 6 `custom`-квестов): первый правильный ответ → Copper
+    Spell Book (610...2), дневная цель → Iron Spell Book (610...7), mastery (3 дня) → Diamond
+    Spell Book (610...6), теория → 2× Common Ink (610...3), skill test → Gold Spell Book
+    (610...4), IELTS-сессия → 2× Rare Ink (610...5); `type: "item"`,
+    `default_autoclaim_rewards: enabled`; id `6100000000000002..7`;
+  - `Гайд по паку` (`mod_guide.snbt`, 20 квестов на русском) с `checkmark`-заданиями и
+    `item`-наградами; id `7100000000000100..0113`; всего 2 главы / 26 квестов;
+  - live: production server и тестовый клиент — `Loaded 1 chapter groups, 2 chapters, 26
+    quests`, книга открывается по `Z`, галочка завершает квест (`Quest completed!`),
+    item-награда приходит предметом (`Reward Collected! Bread`), вкладка Rewards показывает
+    иконку/тултип (Rare Ink); хуки `ftbquests change_progress` закрывают Learning Path.
 - `micro-pack/overrides/config/puffish_skills/categories/de/definitions.json` — `de_faelle_2`
   даёт `+10% ranged damage` вместо бесполезного melee attack damage; `en/category.json`
   синхронизирован с реальными наградами.
@@ -313,7 +324,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `tools/build_micro_pack.py` — скачивает/проверяет хеши, ставит инстанс ElyPrism
   `FreestyleRPG`, собирает `build/micro-pack/FreestyleRPG-1.0.0.mrpack`, пишет `LOCKFILES.txt`.
 - Live-проверено (обновление QoL): 52 мода загружено (46 jar + jar-in-jar), JEI работает в
-  инвентаре, FTB Quests синхронизирует обе главы (2 chapters / 24 quests / 69 objects) и
+  инвентаре, FTB Quests синхронизирует обе главы (2 chapters / 26 quests) и
   выдаёт item-награды; production dedicated server с 46 jar стартует без ошибок.
   Ранее live-проверено в `FreestyleRPG`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
   `O` — Pufferfish's Skills, теория начислила очко `de`, нода «Der / Die / Das» открылась
@@ -391,12 +402,12 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `accept` проверяется через `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
   `IELTS`-импорт не сбрасывает streak уже mastered слов; daily goal срабатывает один раз в день
   и строит `dayStreak`;
-- `SpellProgression`: пороги progress `2/4/6/10`, `WordDifficulty` (Easy/Medium/Hard),
-  `chooseBindings` (одно слово на спелл, приоритет ошибкам, слоты сложности, ротация от
-  предыдущего слова), `boundSpellForWord`, scaling difficulty; `Sync.spellBindings` codec
-  round-trip; `EquipSpell`/`CancelSkillTest` codec round-trip;
-- контент: EN 51 слово, DE 38 слов/фраз; все 12 DE theory `practiceWordId` существуют; English
-  theory пустая (practice-first, без теории-гейта);
+- `SpellProgression`: 13 навыков, unlock-пороги 2–5, Lv2/Lv3 `4/6`, `WordDifficulty`
+  (Easy/Medium/Hard), `chooseBindings` (одно слово на навык, приоритет ошибкам, слоты
+  сложности, ротация от предыдущего слова), `boundSpellForWord`, scaling всех 13 навыков;
+  `Sync.spellBindings` codec round-trip; `EquipSpell`/`CancelSkillTest` codec round-trip;
+- контент: EN 52 слова, DE 52 слова/фразы, по 4 активатора на каждый навык; все 12 DE theory
+  `practiceWordId` существуют; English theory пустая (practice-first, без теории-гейта);
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
   отклоняет SetTrack/Attempt/Cast/Practice/TheoryProgress на неназначенный трек; `resolveActive` переключает active при

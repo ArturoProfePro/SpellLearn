@@ -20,13 +20,15 @@
 
 ## 3. Что внутри
 
-- **52 мода**: Pufferfish's Skills + Attributes, Iron's Spells 'n Spellbooks + Dynamic Skill Trees,
-  FTB Quests, Better Combat + Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm,
+- **52 мода**: Pufferfish's Skills + Attributes (деревья по 18 узлов), Iron's Spells 'n Spellbooks
+  + Dynamic Skill Trees, FTB Quests, Better Combat + Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm,
   JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling, Waystones, компасы, Jade, Carry On,
   Polymorph, Crafting Tweaks, Sophisticated Backpacks, Comforts и библиотеки.
-- **FTB Quests**: две главы — `Learning Path` (награды за учёбу) и `Гайд по паку`
-  (20 обучающих квестов по модам с нормальными item-наградами).
-- **Learning RPG**: английский и немецкий, теория, активные спеллы, голосовой ввод.
+- **FTB Quests**: две главы — `Learning Path` (6 авто-квестов; первый правильный ответ даёт
+  Copper Spell Book, дневная цель — Iron Spell Book, skill test — Gold Spell Book) и
+  `Гайд по паку` (20 обучающих квестов по модам с нормальными item-наградами).
+- **Learning RPG**: английский и немецкий, теория, **13 активных навыков**, RPG-интерфейс
+  (Codex, Skill Grimoire, Theory Book, Bestiary, Word Ritual), голосовой ввод.
 
 ## 4. Управление
 
@@ -34,27 +36,30 @@
 |---|---|
 | `Z` | FTB Quests (квест-бук) |
 | `O` | Pufferfish's Skills (дерево навыков) |
-| `K` | Learning Codex |
-| `/learn skills` | Spell Book: стартовый спелл, skill test, привязки слов спеллов |
+| `K` | Learning Codex в RPG-стиле: треки, дневная цель, заряды, переходы в Grimoire/теорию/бестиарий |
+| `/learn skills` | Skill Grimoire: 13 навыков, стартовый навык, skill test, привязки слов |
 | `/learn type` | Active recall: печатать слово |
 | `V` / `/learn voice` | Голосовое вспоминание текущего слова |
-| `R` | **Голосовой каст спелла**: нажми `R`, произнеси одно из закреплённых слов, показанных над хотбаром (например `Dash: threat · Haste: exacerbate · Prospect: environment`) |
+| `R` | **Голосовой каст навыка**: нажми `R`, произнеси закреплённое слово открытого навыка; над хотбаром появится список (при длинном списке — в чате) |
 | `/learn theory` | Немецкая теория (12 тем) |
 | `B` / `U` | Iron's Spells: колесо заклинаний / каст из книги |
 | `I` / `M` | Cataclysm: способности нагрудника / ботинок |
 | `R` / `U` / `A` в JEI | Рецепт / применение / закладка (при курсоре на предмете в интерфейсе) |
 
-### Как работают спеллы
+### Как работают навыки
 
-- Каждый активный спелл (`Word Dash`, `Haste Rune`, `Prospector's Chant`) закреплён за одним
-  словом в активном треке.
-- **Каст только голосом:** нажми `R`, произнеси закреплённое слово. Сервер проверит его,
-  спишет 1 заряд, поставит кулдаун и применит эффект.
+- В Grimoire 13 навыков: `Word Dash`, `Haste Rune`, `Prospector's Chant`, `Mending Word`,
+  `Aegis Syllable`, `Ember Verb`, `Frost Lexeme`, `Skyward Noun`, `Thunder Clause`, `Veil Phrase`,
+  `Lumen Idiom`, `Power Prefix`, `Tide Sentence`. Каждый открытый навык закреплён за одним
+  словом-активатором в активном треке.
+- **Каст только голосом:** нажми `R`, произнеси закреплённое слово открытого навыка. Сервер
+  проверит его, спишет 1 заряд, поставит кулдаун и применит эффект с учётом уровня 1–3 и
+  сложности слова.
 - `V` и обычный typed recall просто тренируют слова и дают заряды — они **не кастуют**.
-- После skill test и после экзамена IELTS слова всех трёх спеллов пересобираются из твоих
+- После skill test и после экзамена IELTS слова всех 13 навыков пересобираются из твоих
   ошибок; в чат приходит отчёт `Spell words changed: Word Dash: old → new [Easy]; ...`.
-- Сложность слова: `Dash` — Easy, `Haste` — Medium, `Prospect` — Hard; сложность немного
-  усиливает эффект.
+- Сложность слова (`Easy`/`Medium`/`Hard`) и уровень навыка усиливают эффект; навыки
+  открываются и прокачиваются через skill test в `/learn skills`.
 
 ## 5. Полезные заметки
 

@@ -99,7 +99,7 @@
           "word": "conscience",
           "prompt": "совесть",
           "example": "His conscience told him to help.",
-          "spell": "prospect"
+          "spell": "heal"
         },
         {
           "id": "en-13",
@@ -113,7 +113,7 @@
           "word": "because",
           "prompt": "потому что",
           "example": "I stayed home because it rained.",
-          "spell": "haste",
+          "spell": "lightning",
           "errorCategories": [
             "LINKING_COHESION"
           ]
@@ -123,14 +123,14 @@
           "word": "friend",
           "prompt": "друг",
           "example": "My friend lives next door.",
-          "spell": "dash"
+          "spell": "heal"
         },
         {
           "id": "en-16",
           "word": "language",
           "prompt": "язык",
           "example": "English is a global language.",
-          "spell": "prospect",
+          "spell": "lumen",
           "errorCategories": [
             "ARTICLE_A_AN"
           ]
@@ -140,7 +140,7 @@
           "word": "practice",
           "prompt": "практика",
           "example": "Daily practice makes perfect.",
-          "spell": "haste",
+          "spell": "leap",
           "errorCategories": [
             "GERUND_INFINITIVE"
           ]
@@ -150,28 +150,28 @@
           "word": "believe",
           "prompt": "верить",
           "example": "I believe in you.",
-          "spell": "dash"
+          "spell": "heal"
         },
         {
           "id": "en-19",
           "word": "achieve",
           "prompt": "достигать",
           "example": "You can achieve your goal.",
-          "spell": "haste"
+          "spell": "leap"
         },
         {
           "id": "en-20",
           "word": "success",
           "prompt": "успех",
           "example": "Hard work leads to success.",
-          "spell": "prospect"
+          "spell": "leap"
         },
         {
           "id": "en-21",
           "word": "society",
           "prompt": "общество",
           "example": "Society benefits from better public transport.",
-          "spell": "prospect",
+          "spell": "tide",
           "errorCategories": [
             "ARTICLE_A_AN"
           ]
@@ -181,7 +181,7 @@
           "word": "although",
           "prompt": "хотя / несмотря на то что",
           "example": "Although the cost is high, the long-term benefit is clear.",
-          "spell": "haste",
+          "spell": "shield",
           "errorCategories": [
             "LINKING_COHESION"
           ],
@@ -194,7 +194,7 @@
           "word": "however",
           "prompt": "однако",
           "example": "However, the data also shows a small decline.",
-          "spell": "prospect",
+          "spell": "shield",
           "errorCategories": [
             "LINKING_COHESION"
           ]
@@ -204,7 +204,7 @@
           "word": "therefore",
           "prompt": "поэтому / следовательно",
           "example": "The cost fell; therefore, demand increased.",
-          "spell": "haste",
+          "spell": "lightning",
           "errorCategories": [
             "LINKING_COHESION"
           ]
@@ -214,7 +214,7 @@
           "word": "invest",
           "prompt": "инвестировать",
           "example": "Governments should invest in public transport.",
-          "spell": "prospect",
+          "spell": "strength",
           "errorCategories": [
             "GERUND_INFINITIVE",
             "WORD_CHOICE"
@@ -225,7 +225,7 @@
           "word": "punish",
           "prompt": "наказывать",
           "example": "Offenders should be punished fairly.",
-          "spell": "dash",
+          "spell": "shield",
           "errorCategories": [
             "PASSIVE_MISSING_BE"
           ]
@@ -235,7 +235,7 @@
           "word": "student",
           "prompt": "студент",
           "example": "Many students need affordable housing.",
-          "spell": "dash",
+          "spell": "tide",
           "errorCategories": [
             "SV_AGREEMENT"
           ]
@@ -245,7 +245,7 @@
           "word": "reduce",
           "prompt": "сокращать",
           "example": "The government should reduce plastic waste.",
-          "spell": "prospect",
+          "spell": "frost",
           "errorCategories": [
             "GERUND_INFINITIVE",
             "SV_AGREEMENT"
@@ -256,7 +256,7 @@
           "word": "increase",
           "prompt": "увеличивать(ся)",
           "example": "The number of cyclists increased steadily.",
-          "spell": "haste",
+          "spell": "strength",
           "errorCategories": [
             "TENSE_ASPECT"
           ],
@@ -269,7 +269,7 @@
           "word": "overview",
           "prompt": "обзор / общая картина",
           "example": "The overview shows a clear upward trend.",
-          "spell": "prospect",
+          "spell": "lumen",
           "errorCategories": [
             "TASK_ACHIEVEMENT"
           ]
@@ -279,14 +279,14 @@
           "word": "rehabilitation",
           "prompt": "реабилитация",
           "example": "Prison should focus on rehabilitation, not only punishment.",
-          "spell": "prospect"
+          "spell": "tide"
         },
         {
           "id": "en-32",
           "word": "according",
           "prompt": "согласно / в соответствии с",
           "example": "According to the chart, internet use rises with age.",
-          "spell": "haste",
+          "spell": "lightning",
           "errorCategories": [
             "LINKING_COHESION"
           ],
@@ -299,7 +299,7 @@
           "word": "addition",
           "prompt": "дополнение / кроме того",
           "example": "In addition, education creates new opportunities.",
-          "spell": "prospect",
+          "spell": "lumen",
           "errorCategories": [
             "LINKING_COHESION"
           ],
@@ -312,7 +312,7 @@
           "word": "instance",
           "prompt": "пример / случай (for ___)",
           "example": "For instance, public transport reduces traffic.",
-          "spell": "dash",
+          "spell": "veil",
           "errorCategories": [
             "LINKING_COHESION"
           ],
@@ -325,14 +325,14 @@
           "word": "among",
           "prompt": "среди",
           "example": "Among young people, games are the most popular activity.",
-          "spell": "haste"
+          "spell": "tide"
         },
         {
           "id": "en-36",
           "word": "threat",
           "prompt": "угроза",
           "example": "Plastic waste is a serious threat to the ocean.",
-          "spell": "dash",
+          "spell": "shield",
           "errorCategories": [
             "PRONUNCIATION"
           ]
@@ -342,7 +342,7 @@
           "word": "educate",
           "prompt": "обучать / воспитывать",
           "example": "Schools should educate students about healthy habits.",
-          "spell": "haste",
+          "spell": "leap",
           "errorCategories": [
             "PASSIVE_MISSING_BE",
             "SV_AGREEMENT"
@@ -353,14 +353,14 @@
           "word": "fluctuate",
           "prompt": "колебаться",
           "example": "Sales fluctuated between 20 and 40 units.",
-          "spell": "prospect"
+          "spell": "strength"
         },
         {
           "id": "en-39",
           "word": "plummet",
           "prompt": "резко падать",
           "example": "House prices plummeted after the crisis.",
-          "spell": "dash",
+          "spell": "fireball",
           "accept": [
             "plunge"
           ]
@@ -370,7 +370,7 @@
           "word": "surge",
           "prompt": "резко расти",
           "example": "Demand for electric cars surged last year.",
-          "spell": "haste",
+          "spell": "fireball",
           "accept": [
             "soar"
           ]
@@ -380,35 +380,35 @@
           "word": "plateau",
           "prompt": "выйти на плато / стабилизироваться",
           "example": "The population plateaued at around 5 million.",
-          "spell": "prospect"
+          "spell": "frost"
         },
         {
           "id": "en-42",
           "word": "proportion",
           "prompt": "доля",
           "example": "A large proportion of students commute by bus.",
-          "spell": "prospect"
+          "spell": "lumen"
         },
         {
           "id": "en-43",
           "word": "respectively",
           "prompt": "соответственно",
           "example": "Male and female rates were 20% and 30%, respectively.",
-          "spell": "haste"
+          "spell": "lightning"
         },
         {
           "id": "en-44",
           "word": "exceed",
           "prompt": "превышать",
           "example": "Pollution levels exceeded the safe limit.",
-          "spell": "dash"
+          "spell": "strength"
         },
         {
           "id": "en-45",
           "word": "mitigate",
           "prompt": "смягчать",
           "example": "Governments should mitigate the effects of climate change.",
-          "spell": "prospect",
+          "spell": "frost",
           "errorCategories": [
             "GERUND_INFINITIVE"
           ]
@@ -418,14 +418,14 @@
           "word": "exacerbate",
           "prompt": "усугублять",
           "example": "High costs exacerbate inequality.",
-          "spell": "haste"
+          "spell": "fireball"
         },
         {
           "id": "en-47",
           "word": "detrimental",
           "prompt": "вредный",
           "example": "Excessive traffic is detrimental to public health.",
-          "spell": "dash",
+          "spell": "fireball",
           "errorCategories": [
             "WORD_CHOICE"
           ]
@@ -435,14 +435,14 @@
           "word": "ubiquitous",
           "prompt": "вездесущий / повсеместный",
           "example": "Smartphones have become ubiquitous in modern life.",
-          "spell": "prospect"
+          "spell": "veil"
         },
         {
           "id": "en-49",
           "word": "disparity",
           "prompt": "разрыв / неравенство",
           "example": "There is a wide disparity between rural and urban incomes.",
-          "spell": "haste",
+          "spell": "veil",
           "errorCategories": [
             "WORD_CHOICE"
           ]
@@ -452,14 +452,21 @@
           "word": "viable",
           "prompt": "жизнеспособный",
           "example": "Public transport is a viable alternative to cars.",
-          "spell": "dash"
+          "spell": "frost"
         },
         {
           "id": "en-51",
           "word": "incentive",
           "prompt": "стимул",
           "example": "Tax breaks provide an incentive to buy electric cars.",
-          "spell": "prospect"
+          "spell": "veil"
+        },
+        {
+          "id": "en-52",
+          "word": "remedy",
+          "prompt": "средство / лекарство",
+          "example": "Rest and tea are a simple remedy for a cold.",
+          "spell": "heal"
         }
       ]
     },
@@ -522,7 +529,7 @@
           "word": "das Leben",
           "prompt": "жизнь",
           "example": "Das Leben ist schön.",
-          "spell": "haste"
+          "spell": "shield"
         },
         {
           "id": "de-09",
@@ -557,42 +564,42 @@
           "word": "lernen",
           "prompt": "учиться",
           "example": "Ich lerne jeden Tag.",
-          "spell": "haste"
+          "spell": "shield"
         },
         {
           "id": "de-14",
           "word": "üben",
           "prompt": "упражняться",
           "example": "Wir müssen Grammatik üben.",
-          "spell": "haste"
+          "spell": "fireball"
         },
         {
           "id": "de-15",
           "word": "finden",
           "prompt": "находить",
           "example": "Ich kann den Schlüssel finden.",
-          "spell": "prospect"
+          "spell": "frost"
         },
         {
           "id": "de-16",
           "word": "suchen",
           "prompt": "искать",
           "example": "Wir suchen einen Weg.",
-          "spell": "prospect"
+          "spell": "fireball"
         },
         {
           "id": "de-17",
           "word": "entdecken",
           "prompt": "открывать/обнаруживать",
           "example": "Wir entdecken eine Höhle.",
-          "spell": "prospect"
+          "spell": "frost"
         },
         {
           "id": "de-18",
           "word": "zeigen",
           "prompt": "показывать",
           "example": "Zeig mir den Weg.",
-          "spell": "dash"
+          "spell": "leap"
         },
         {
           "id": "de-19",
@@ -606,28 +613,28 @@
           "word": "springen",
           "prompt": "прыгать",
           "example": "Er kann hoch springen.",
-          "spell": "dash"
+          "spell": "leap"
         },
         {
           "id": "de-21",
           "word": "mit dem Bus",
           "prompt": "на автобусе (Dativ)",
           "example": "Ich fahre mit dem Bus.",
-          "spell": "prospect"
+          "spell": "leap"
         },
         {
           "id": "de-22",
           "word": "in der Schule",
           "prompt": "в школе (где? Dativ)",
           "example": "Ich bin in der Schule.",
-          "spell": "haste"
+          "spell": "lightning"
         },
         {
           "id": "de-23",
           "word": "in die Schule",
           "prompt": "в школу (куда? Akkusativ)",
           "example": "Ich gehe in die Schule.",
-          "spell": "dash",
+          "spell": "veil",
           "accept": [
             "zur Schule"
           ]
@@ -637,35 +644,35 @@
           "word": "für den Freund",
           "prompt": "для друга (Akkusativ)",
           "example": "Das Geschenk ist für den Freund.",
-          "spell": "prospect"
+          "spell": "lightning"
         },
         {
           "id": "de-25",
           "word": "dem Hund",
           "prompt": "собаке — Hund (Dativ)",
           "example": "Ich gebe dem Hund Wasser.",
-          "spell": "haste"
+          "spell": "veil"
         },
         {
           "id": "de-26",
           "word": "schneller als",
           "prompt": "быстрее, чем (Komparativ)",
           "example": "Der Zug ist schneller als das Auto.",
-          "spell": "dash"
+          "spell": "veil"
         },
         {
           "id": "de-27",
           "word": "am schnellsten",
           "prompt": "быстрее всех (Superlativ)",
           "example": "Der Zug ist am schnellsten.",
-          "spell": "dash"
+          "spell": "veil"
         },
         {
           "id": "de-28",
           "word": "habe gelernt",
           "prompt": "я выучил (Perfekt)",
           "example": "Ich habe heute Deutsch gelernt.",
-          "spell": "haste",
+          "spell": "tide",
           "accept": [
             "ich habe gelernt"
           ]
@@ -675,7 +682,7 @@
           "word": "bin gegangen",
           "prompt": "я пошёл (Perfekt)",
           "example": "Ich bin gestern ins Kino gegangen.",
-          "spell": "dash",
+          "spell": "lumen",
           "accept": [
             "ich bin gegangen"
           ]
@@ -685,14 +692,14 @@
           "word": "weil es regnet",
           "prompt": "потому что идёт дождь (глагол в конце)",
           "example": "Wir bleiben zu Hause, weil es regnet.",
-          "spell": "prospect"
+          "spell": "lumen"
         },
         {
           "id": "de-31",
           "word": "muss üben",
           "prompt": "должен упражняться (Modalverb)",
           "example": "Ich muss heute Deutsch üben.",
-          "spell": "haste",
+          "spell": "strength",
           "accept": [
             "ich muss üben"
           ]
@@ -702,7 +709,7 @@
           "word": "kann schwimmen",
           "prompt": "умею плавать (Modalverb)",
           "example": "Ich kann gut schwimmen.",
-          "spell": "haste",
+          "spell": "strength",
           "accept": [
             "ich kann schwimmen"
           ]
@@ -712,7 +719,7 @@
           "word": "stehe auf",
           "prompt": "встаю (отделяемая приставка)",
           "example": "Ich stehe um sieben Uhr auf.",
-          "spell": "dash",
+          "spell": "strength",
           "accept": [
             "ich stehe auf"
           ]
@@ -722,7 +729,7 @@
           "word": "lerne Deutsch",
           "prompt": "учу немецкий (Präsens)",
           "example": "Ich lerne jeden Tag Deutsch.",
-          "spell": "haste",
+          "spell": "strength",
           "accept": [
             "ich lerne Deutsch"
           ]
@@ -732,7 +739,7 @@
           "word": "verstehe die Frage",
           "prompt": "понимаю вопрос (verstehen)",
           "example": "Ich verstehe die Frage.",
-          "spell": "prospect",
+          "spell": "tide",
           "accept": [
             "ich verstehe die Frage"
           ]
@@ -742,7 +749,7 @@
           "word": "warte auf den Bus",
           "prompt": "жду автобус (warten auf + Akkusativ)",
           "example": "Wir warten auf den Bus.",
-          "spell": "prospect",
+          "spell": "leap",
           "accept": [
             "ich warte auf den Bus"
           ]
@@ -752,7 +759,7 @@
           "word": "den schnellen Zug",
           "prompt": "быстрый поезд (Akkusativ, прилагательное)",
           "example": "Ich sehe den schnellen Zug.",
-          "spell": "dash",
+          "spell": "tide",
           "accept": [
             "einen schnellen Zug"
           ]
@@ -762,7 +769,105 @@
           "word": "ein kleines Haus",
           "prompt": "маленький дом (Nominativ, ein)",
           "example": "Ein kleines Haus ist gemütlich.",
-          "spell": "prospect"
+          "spell": "tide"
+        },
+        {
+          "id": "de-39",
+          "word": "die Heilung",
+          "prompt": "лечение / исцеление",
+          "example": "Die Heilung dauert einige Tage.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-40",
+          "word": "retten",
+          "prompt": "спасать",
+          "example": "Er will die Katze retten.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-41",
+          "word": "gesund",
+          "prompt": "здоровый",
+          "example": "Obst ist gesund.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-42",
+          "word": "pflegen",
+          "prompt": "ухаживать / заботиться",
+          "example": "Sie pflegt ihre Großmutter.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-43",
+          "word": "der Schutz",
+          "prompt": "защита",
+          "example": "Der Schild bietet Schutz.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-44",
+          "word": "verteidigen",
+          "prompt": "защищать",
+          "example": "Wir müssen das Dorf verteidigen.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-45",
+          "word": "das Feuer",
+          "prompt": "огонь",
+          "example": "Das Feuer brennt hell.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-46",
+          "word": "die Flamme",
+          "prompt": "пламя",
+          "example": "Die Flamme tanzt im Wind.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-47",
+          "word": "das Eis",
+          "prompt": "лёд",
+          "example": "Das Eis auf dem See ist dünn.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-48",
+          "word": "frieren",
+          "prompt": "мёрзнуть / замораживать",
+          "example": "Im Winter frieren wir.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-49",
+          "word": "der Blitz",
+          "prompt": "молния",
+          "example": "Ein Blitz erhellt den Himmel.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-50",
+          "word": "der Donner",
+          "prompt": "гром",
+          "example": "Der Donner rollt über das Land.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-51",
+          "word": "das Licht",
+          "prompt": "свет",
+          "example": "Das Licht im Zimmer ist warm.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-52",
+          "word": "die Nacht",
+          "prompt": "ночь",
+          "example": "Die Nacht ist still und dunkel.",
+          "spell": "lumen"
         }
       ]
     }

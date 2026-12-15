@@ -1,8 +1,9 @@
 # Freestyle Learning RPG — микро-пак 1.0.0
 
 Лёгкий RPG-пак для **Minecraft 1.20.1 + Forge 47.4.29**, собранный вокруг learning-мода
-`freestyle-1.0.0.jar`: учёба даёт очки навыков, навыки дают реальные статы и доступ к магии,
-а исследование мира (данжи, боссы, Better Combat) — мотивацию учиться дальше.
+`freestyle-1.0.0.jar`: учёба даёт очки навыков, 13 активных навыков и книги заклинаний, а
+исследование мира (данжи, боссы, Better Combat) — мотивацию учиться дальше. Интерфейс обучения
+выполнен в RPG-стиле: Codex, Skill Grimoire, Theory Book, Bestiary и Word Ritual.
 
 **13 основных модов + 15 QoL-модов + 17 обязательных библиотек + наш мод = 46 jar**.
 В паке есть JEI с аддонами, набор удобств для инвентаря/крафта/перемещений и обучающая глава
@@ -34,7 +35,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | **Pufferfish's Attributes** | 0.8.4 | Статы для навыков (скорость, реген, лечение, опыт и т.д.) |
 | **Iron's Spells 'n Spellbooks** | 1.20.1-3.16.4 | Настоящие заклинания, мана, книги, школы магии |
 | **Iron's Spells Dynamic Skill Trees** | 1.1.0 | 4 дерева магии в Pufferfish's Skills (XP за каст Iron's Spells) |
-| **FTB Quests** | 2001.4.22 | Квест-бук: «Learning Path» (авто-квесты) + «Гайд по паку» (20 обучающих квестов) |
+| **FTB Quests** | 2001.4.22 | Квест-бук: «Learning Path» (6 авто-квестов с книгами) + «Гайд по паку» (20 обучающих квестов) |
 | **Better Combat** | 1.9.0+1.20.1 | Приятная лёгкая боёвка |
 | **Simply Swords** | 1.70.2-1.20.1 | Оружие и уникальные эффекты под Better Combat |
 | **Dungeons and Taverns** | 3.0.3.f+mod | Данжи и таверны в генерации мира |
@@ -90,7 +91,7 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 | Learning Codex (`freestyle`) | `K` |
 | Pufferfish's Skills | `O` |
 | Type recall / voice recall / voice spell cast | `/learn type`, `V`, `R` (в debug `R` — debug cast) |
-| Skills Book (выбор стартового спелла) | `/learn skills` |
+| Skill Grimoire (13 навыков, выбор стартового) | `/learn skills` |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
 | FTB Quests book | `Z` (или `/ftbquests open_book`) |
@@ -102,11 +103,12 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 
 ```toml
 [learningRewards]
-onMastery    = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000002"]
-onTheory     = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000003"]
-onSkillTest  = ["puffish_skills points add {player} {track} 1", "puffish_skills points add {player} irons_skills:magic1 1", "ftbquests change_progress {player} complete 6100000000000004"]
-onExam       = ["puffish_skills points add {player} {track} {exam_points}", "ftbquests change_progress {player} complete 6100000000000005"]
-onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
+onFirstCorrect = ["ftbquests change_progress {player} complete 6100000000000002"]
+onMastery      = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000006"]
+onTheory       = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000003"]
+onSkillTest    = ["puffish_skills points add {player} {track} 1", "puffish_skills points add {player} irons_skills:magic1 1", "ftbquests change_progress {player} complete 6100000000000004"]
+onExam         = ["puffish_skills points add {player} {track} {exam_points}", "ftbquests change_progress {player} complete 6100000000000005"]
+onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000007"]
 ```
 
 Команды выполняются server-side с повышенными правами, выводятся в лог как
@@ -120,44 +122,45 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
 Что происходит в игре (все награды **идемпотентны** — повторное открытие теории или
 переосвоение слова не даёт бесконечных очков):
 
-1. **Mastery слова** = 3 верных ответа в **разные календарные дни** (интервалы 1 → 3 → 6 → 9 → 12 →
-   14 дней). Первое mastery → +1 очко в ветку языка (`en`/`de`) и квест «Master a word».
-2. **Теория** (`/learn theory`): сначала отработай guided-слово клавишей `P`, затем `C` →
-   +1 очко в `de` и квест «Complete a theory topic».
-3. **Skill test спелла** (`/learn skills` → тест слов-активаторов) → +1 очко в ветку + 1 очко в
-   `irons_skills:magic1` (дерево магии Iron's Spells) и квест «Pass a spell skill test».
-4. **Новый IELTS-сеанс** (exam/writing/practice, импорт ошибок) → +2 очка за каждый новый сеанс
-   (`{exam_points}` = `sessions × 2`) и квест «Complete an IELTS session».
-5. **Дневная цель**: 8 верных recall для EN или 5 для DE → +1 очко, полное восстановление
-   зарядов и рост дневной серии (`streak`).
+1. **Первый правильный ответ** (один раз на трек) → квест «Первый правильный ответ» и
+   **Copper Spell Book** — стартовая книга Iron's Spells уже через минуту игры.
+2. **Дневная цель**: 8 верных recall для EN или 5 для DE → +1 очко, полное восстановление
+   зарядов, рост дневной серии (`streak`) и квест «Дневная цель» с **Iron Spell Book**.
+3. **Теория** (`/learn theory`): сначала отработай guided-слово клавишей `P`, затем `C` →
+   +1 очко в `de` и квест «Завершить тему теории» (2× Common Ink).
+4. **Mastery слова** = 3 верных ответа в **разные календарные дни** (интервалы 1 → 3 → 6 → 9 → 12 →
+   14 дней): +1 очко в ветку языка (`en`/`de`) и квест «Мастерство слова» с **Diamond Spell Book**.
+5. **Skill test навыка** (`/learn skills` → тест слов-активаторов) → +1 очко в ветку + 1 очко в
+   `irons_skills:magic1` и квест «Пройти skill test» с **Gold Spell Book**.
+6. **Новый IELTS-сеанс** (exam/writing/practice, импорт ошибок) → +2 очка за каждый новый сеанс
+   (`{exam_points}` = `sessions × 2`) и квест «IELTS-сессия» (2× Rare Ink).
 
-### Прогрессия спеллов (без дедлока EN)
+### Прогрессия 13 навыков (без дедлока EN)
 
+- Навыки: `Word Dash`, `Haste Rune`, `Prospector's Chant`, `Mending Word` (лечение),
+  `Aegis Syllable` (щит/поглощение), `Ember Verb` (огненные снаряды), `Frost Lexeme`
+  (замедление/заморозка мобов), `Skyward Noun` (прыжок + slow falling), `Thunder Clause`
+  (молния по цели), `Veil Phrase` (невидимость), `Lumen Idiom` (ночное зрение),
+  `Power Prefix` (сила), `Tide Sentence` (подводное дыхание + дельфинья грация).
 - **EN (IELTS, practice-first, без теории):** progress = `mastered_words / 3 + imported IELTS sessions`.
-  Уже 1 сессия + 3 освоенных слова открывают второй спелл; 2 сессии + 6 слов — третий;
-  Lv2 нужен progress 6, Lv3 — 10.
 - **DE (ACQUIRE, теория + слова):** progress = `completed_theory_nodes + mastered_words / 4`.
-- **Стоимость тестов:** первый locked-спелл — 2 progress, второй — 4; Lv2 — 6; Lv3 — 10.
-  Skill test требует 2 / 3 / 4 слова-активатора, слова ротируются между попытками; ошибка
-  сбрасывает прогресс теста и переключает на другой активатор; тест можно отменить в
-  `/learn skills` или он отменится при смене трека.
-- **Voice-only spell words:** у каждого спелла в треке есть одно закреплённое слово
-  (`TrackState.spellBindings`). `Word Dash` берёт слово сложности Easy, `Haste Rune` — Medium,
-  `Prospector's Chant` — Hard. Слова выбираются в первую очередь из твоих ошибок (`wrong > 0`),
-  а если ошибок в пуле спелла ещё нет — из самых слабых/невиденных слов. После успешного
-  skill test (или отмены теста) и после импорта ошибок IELTS все три привязки пересобираются
-  заново и стараются не повторять прошлое слово; в чат приходит отчёт вида
-  `Spell words changed: Word Dash: threat → separate [Easy]; Haste Rune: ...`.
-- **Как вызвать спелл:** нажми `R` — над хотбаром появится список закреплённых слов
-  (`Dash: threat · Haste: exacerbate · Prospect: environment`), произнеси нужное слово. Сервер
-  сам проверит произношение, спишет 1 заряд, поставит кулдаун и применит эффект с учётом
-  сложности слова. `R` больше не открывает Spell Book: книга открывается через
-  `/learn skills` (или Codex → Skills). `V` — обычное голосовое вспоминание текущего слова,
-  а typed recall — обычный ввод; **оба просто дают +2 заряда и не кастуют** (старого авто-каста
-  больше нет). В `/learn debug on` по `R` остаётся debug cast экипированного спелла.
-  Сложность слова слегка усиливает эффект: Dash velocity, длительность Haste и радиус Prospect;
-  Dash даёт 2с Slow Falling. Постоянная плашка HUD слева сверху убрана — подсказки показываются
-  над хотбаром и в чате.
+- **Стоимость тестов:** unlock стоит `2 + (unlocked-1)/3` (2–5 progress); ранги Lv2 — 4, Lv3 — 6.
+  Skill test требует 2 / 3 / 4 слова-активатора (в каждом паке по 4 слова на навык), слова
+  ротируются между попытками; ошибка сбрасывает прогресс теста и переключает на другой
+  активатор; тест можно отменить в `/learn skills` или он отменится при смене трека.
+- **Voice-only skill words:** у каждого навыка в треке есть одно закреплённое слово
+  (`TrackState.spellBindings`), приоритет — слова из твоих ошибок (`wrong > 0`), иначе самые
+  слабые/невиденные; у навыков есть предпочитаемые слоты сложности Easy/Medium/Hard. После
+  успешного skill test (или отмены теста) и после импорта ошибок IELTS все 13 привязок
+  пересобираются и стараются не повторять прошлое слово; в чат приходит отчёт вида
+  `Spell words changed: Word Dash: threat → separate [Easy]; ...`.
+- **Как вызвать навык:** нажми `R` — над хотбаром появится список закреплённых слов **открытых**
+  навыков (`Dash: threat · Haste: exacerbate · ...`), произнеси нужное слово; если открытых
+  навыков много, полный список дублируется в чат. Сервер проверит произношение, спишет 1 заряд,
+  поставит кулдаун и применит эффект с учётом уровня и сложности слова. `V` — обычное голосовое
+  вспоминание слова, typed recall — обычный ввод; **оба просто дают +2 заряда и не кастуют**.
+  В `/learn debug on` по `R` остаётся debug cast экипированного навыка. Постоянная плашка HUD
+  слева сверху убрана — подсказки показываются над хотбаром и в чате.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
   **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
   копированием ответа с экрана; досрочный бонусный повтор не приближает mastery
@@ -171,31 +174,32 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
   `ieltsExamDate = "2026-12-29"` для `D-N` в HUD/Codex (уже включено в паке).
 
 Проверено live (тестовый инстанс + production dedicated server): загружается 52 мода
-(46 jar + jar-in-jar), JEI работает в инвентаре, FTB Quests грузит 2 главы / 24 квеста и
+(46 jar + jar-in-jar), JEI работает в инвентаре, FTB Quests грузит 2 главы / 26 квестов и
 корректно синхронизирует их на клиент; завершение темы теории начислило
 `puffish_skills points add ArturoPro de 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
-автоматически закрыла соответствующий квест; Spell Book показывает закреплённое слово и
-сложность, а `R` запускает голосовой каст (live: Dash → threat [Easy], Haste → exacerbate
-[Medium], Prospect → environment [Hard]); постоянная HUD-плашка слева сверху убрана.
+автоматически закрыла соответствующий квест; Skill Grimoire показывает закреплённые слова,
+сложность, эффекты и звёзды уровней; Codex/Theory/Bestiary/Ritual оформлены в RPG-стиле;
+первый правильный ответ и дневная цель закрывают квесты с Copper/Iron Spell Book; постоянная
+HUD-плашка слева сверху убрана.
 
 ## Деревья Pufferfish's Skills
 
 Лежат в `config/puffish_skills/` (категории `en` и `de`, id `puffish_skills:en` /
 `puffish_skills:de`; в командах хватает короткого `en` / `de`):
 
-- **English — IELTS Guild** (ветки Speaking / Writing / Reading, 12 нод, стоимость 1/2/3/5 =
-  33 очка на дерево): скорость спринта, здоровье, spell power, скорость копания, броня, мана,
-  удача, скорость, +10% опыта; финальные ноды — Golden Tongue (+10% sprint & +1 luck),
-  Master Scribe (+20 mana & +5% cooldown reduction), Scholar's Insight (+8% XP & +1 armor);
-- **Deutsch — Lernpfad** (ветки Artikel / Fälle / Verben, 12 нод, 33 очка):
-  здоровье, скорость, лечение, броня, +10% ranged damage (Fälle, работает с луками и Iron's
-  Spells, т.к. legacy-баттл перехватывает ближний удар по мобу), прочность брони, скорость
-  копания, cooldown reduction, мана; финальные ноды — Genus-Profi (+8% healing & +2 max health),
-  Kasus-Meister (+15% ranged damage & +1 armor), Verb-Meister (+20 mana & +0.05 mana regen).
-- Контент: EN — 51 слово (включая IELTS Task 1/2 лексику: fluctuate, plummet, surge, mitigate,
-  detrimental, disparity и др.), DE — 38 слов/фраз (артикли, падежи, предлоги, Perfekt, модальные,
-  союзы, Komparativ, отделяемые приставки).
+- **English — IELTS Guild** (ветки Speaking / Writing / Reading, 18 нод, стоимость
+  1/2/3/5 + 4/6 = 63 очка на дерево): скорость спринта, здоровье, spell power, скорость копания,
+  броня, мана, mana regen, cooldown reduction, лечение, удача, скорость, опыт; финальные ноды —
+  Voice of Command, IELTS Legend, Arcane Scribe, Grand Archivist, Swift Scholar, Enlightened Mind;
+- **Deutsch — Lernpfad** (ветки Artikel / Fälle / Verben, 18 нод, 63 очка):
+  здоровье, скорость, лечение, броня, +ranged damage (работает с луками и Iron's Spells),
+  прочность брони, скорость копания, cooldown reduction, мана, mana regen; финальные ноды —
+  Wortgewalt, Meister der Sprache, Präziser Treffer, Königliche Salve, Tiefe Konzentration,
+  Unendlicher Fokus.
+- Контент: EN — 52 слова (включая IELTS Task 1/2 лексику: fluctuate, plummet, surge, mitigate,
+  detrimental, disparity и др.), DE — 52 слова/фразы (артикли, падежи, предлоги, Perfekt,
+  модальные, союзы, Komparativ, отделяемые приставки + новая лексика для 13 навыков).
 - В `config/freestyle-common.toml` пака `autoChallenge = false`: мобы рядом не навязывают
   английский IELTS-экзамен, особенно важно для немецкого трека; `peacefulCombat = true` можно
   переключить в `false` для более опасных данжей (но помни: прямой удар по мобу всё равно
@@ -210,12 +214,13 @@ Spells; при желании его тоже можно питать от уч�
 
 Квест-бук лежит в `config/ftbquests/quests/` и состоит из двух глав:
 
-- **Learning Path** (`learning.snbt`, 4 квеста-вехи): Mastery → Spell test / IELTS session и
-  независимая ветка German theory. Квесты имеют тип `custom` (галочку нельзя поставить вручную)
-  и закрываются хуками `ftbquests change_progress`. Награды — штатные `item`-награды FTB Quests
-  (иконка + название предмета вместо сырого `Command: give ...`, автовыдача
-  `default_autoclaim_rewards: "enabled"`): Master a word → Copper Spell Book, Theory topic →
-  2× Common Ink, Skill test → Gold Spell Book, IELTS session → 2× Rare Ink.
+- **Learning Path** (`learning.snbt`, 6 квестов-вех): первый правильный ответ → Copper Spell
+  Book, дневная цель → Iron Spell Book, мастерство слова (3 дня) → Diamond Spell Book,
+  теория → 2× Common Ink, skill test → Gold Spell Book, IELTS-сессия → 2× Rare Ink; немецкая
+  теория независима. Квесты имеют тип `custom` (галочку нельзя поставить вручную) и закрываются
+  хуками `ftbquests change_progress`; награды — штатные `item`-награды FTB Quests (иконка +
+  название предмета, автовыдача `default_autoclaim_rewards: "enabled"`). Книги реально получить
+  уже в первые минуты: Copper — за первый ответ, Iron — за дневную норму (8 EN / 5 DE).
 - **Гайд по паку** (`mod_guide.snbt`, 20 обучающих квестов на русском): три колонки-ветки —
   интерфейс/QoL (JEI, JER/JEP, Jade, Mouse Tweaks/AppleSkin, Crafting Tweaks/Polymorph,
   Controlling/Searchables, Embeddium/FerriteCore/ModernFix), учёба и RPG (Pufferfish's Skills,
@@ -225,11 +230,12 @@ Spells; при желании его тоже можно питать от уч�
   галочку в разделе Tasks и забери награду; награды тоже `item` (Bread, Torches, Emeralds,
   Backpack, Sleeping Bag, Warp Stone, компасы, Iron Longsword, Golden Apple и др.).
 
-Всего 2 главы / 24 квеста (id глав `6100000000000001` и `7100000000000001`). Открыть: `Z` или
-`/ftbquests open_book`. Живой тест: клиент прочитал `14221 bytes, 69 objects`, книга открывается
-по `Z`, квест-галочка завершилась с тостом `Quest completed!`, награда пришла настоящим
-предметом (`Reward Collected! Bread`), а вкладка Rewards показывает иконку/тултип предмета
-(например, Rare Ink → «Can Craft Rare Scrolls», Iron's Spells 'n Spellbooks). Редактирование:
+Всего 2 главы / 26 квестов (id глав `6100000000000001` и `7100000000000001`). Открыть: `Z` или
+`/ftbquests open_book`. Живой тест: книга открывается по `Z`, квест-галочка завершается с
+тостом `Quest completed!`, награда приходит настоящим предметом (`Reward Collected! Bread`), а
+вкладка Rewards показывает иконку/тултип предмета (например, Rare Ink → «Can Craft Rare
+Scrolls», Iron's Spells 'n Spellbooks). Квесты Learning Path закрываются хуками (первый верный
+ответ, дневная цель, теория, skill test, IELTS, mastery). Редактирование:
 `/ftbquests editing_mode true`; после изменения файлов квестов надёжнее перезапустить мир.
 
 ## Сборка и перенос
