@@ -20,10 +20,13 @@
 
 ## 3. Что внутри
 
-- **52 мода**: Pufferfish's Skills + Attributes (деревья по 18 узлов), Iron's Spells 'n Spellbooks
+- **53 мода**: Pufferfish's Skills + Attributes (деревья по 18 узлов), Iron's Spells 'n Spellbooks
   + Dynamic Skill Trees, FTB Quests, Better Combat + Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm,
   JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling, Waystones, компасы, Jade, Carry On,
-  Polymorph, Crafting Tweaks, Sophisticated Backpacks, Comforts и библиотеки.
+  Polymorph, Crafting Tweaks, Sophisticated Backpacks, Comforts, **e4mc** и библиотеки.
+- **e4mc**: в singleplayer нажми `Esc → Open to LAN → Start LAN World`; e4mc покажет в чате
+  публичный адрес — отправь его другу, и он подключится через `Multiplayer → Direct Connection`
+  (у друга должна быть эта же сборка).
 - **FTB Quests**: две главы — `Learning Path` (6 авто-квестов; первый правильный ответ даёт
   Copper Spell Book, дневная цель — Iron Spell Book, skill test — Gold Spell Book) и
   `Гайд по паку` (20 обучающих квестов по модам с нормальными item-наградами).

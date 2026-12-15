@@ -598,6 +598,23 @@
       "sha1": "dd8b3252f980da6ff4bc39127a84d786cf0bd06f",
       "sha512": "b1637b0cd3cf8062cada8a13e7d49ed15b7a2ff6c1502c8ba044c2c7cad3c07f1312d50f997405da658695b0e7ddcb916074b5c2da23db36b5391ae88a94d80e",
       "size": 24607
+    },
+    {
+      "file": "e4mc-forge-6.2.3.jar",
+      "name": "e4mc",
+      "role": "qol",
+      "source": "modrinth",
+      "project": "e4mc",
+      "url": "https://modrinth.com/mod/e4mc",
+      "version": "6.2.3",
+      "download": "https://cdn.modrinth.com/data/qANg5Jrr/versions/VYizGDdc/e4mc-forge-6.2.3.jar",
+      "sha1": "64beea3eefd083e7b2b90e8c295cdd2071a40e84",
+      "sha512": "fef5b5a489a26410d51aa8ffa07b7e24b164797c91a33565603cfc16b61f68d7dae071c147c3aa3260108543a35b812f2c636e79b56e5b1339e72950a874c621",
+      "size": 1300020,
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      }
     }
   ]
 }

@@ -188,7 +188,7 @@ def build_mrpack(
             {
                 "path": f"mods/{entry['file']}",
                 "hashes": {"sha1": entry["sha1"], "sha512": entry["sha512"]},
-                "env": {"client": "required", "server": "required"},
+                "env": entry.get("env", {"client": "required", "server": "required"}),
                 "downloads": [entry["download"]],
                 "fileSize": entry["size"],
             }

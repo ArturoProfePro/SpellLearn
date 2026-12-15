@@ -311,11 +311,12 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 
 ### Микро-пак FreestyleRPG
 
-- `micro-pack/manifest.json` — закреплённые 13 основных модов + 15 QoL-модов + 17 библиотек +
-  локальный `freestyle-1.0.0.jar` (46 jar / 52 mod-контейнера с jar-in-jar); Forge `47.4.29`,
+- `micro-pack/manifest.json` — закреплённые 13 основных модов + 16 QoL-модов + 17 библиотек +
+  локальный `freestyle-1.0.0.jar` (47 jar / 53 mod-контейнера с jar-in-jar; e4mc 6.2.3 —
+  singleplayer-only, env client required / server unsupported); Forge `47.4.29`,
   Minecraft `1.20.1`; Modrinth CDN + FTB maven. QoL: JEI, JER, JEP, Mouse Tweaks, AppleSkin,
   Controlling, Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph,
-  Crafting Tweaks, Sophisticated Backpacks, Comforts.
+  Crafting Tweaks, Sophisticated Backpacks, Comforts, e4mc.
 - `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: `onFirstCorrect` (квест
   610...2), mastery/theory/skill test → +1 очко `puffish_skills points add {player} {track} 1`,
   skill test дополнительно +1 в `irons_skills:magic1`, exam → `{exam_points}` = sessions×2,

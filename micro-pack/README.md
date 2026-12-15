@@ -5,9 +5,9 @@
 исследование мира (данжи, боссы, Better Combat) — мотивацию учиться дальше. Интерфейс обучения
 выполнен в RPG-стиле: Codex, Skill Grimoire, Theory Book, Bestiary и Word Ritual.
 
-**13 основных модов + 15 QoL-модов + 17 обязательных библиотек + наш мод = 46 jar**.
-В паке есть JEI с аддонами, набор удобств для инвентаря/крафта/перемещений и обучающая глава
-FTB Quests «Гайд по паку» на 20 квестов.
+**13 основных модов + 16 QoL-модов + 17 обязательных библиотек + наш мод = 47 jar**.
+В паке есть JEI с аддонами, набор удобств для инвентаря/крафта/перемещений, **e4mc** для
+открытия singleplayer-мира по сети и обучающая глава FTB Quests «Гайд по паку» на 20 квестов.
 
 ## Где лежит готовый инстанс
 
@@ -45,7 +45,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | **FerriteCore** | 6.0.1 | Оптимизация памяти |
 | **ModernFix** | 5.28.9+mc1.20.1 | Быстрый запуск и оптимизации |
 
-## QoL и удобства (15)
+## QoL и удобства (16)
 
 | Мод | Версия | Зачем |
 |---|---|---|
@@ -64,6 +64,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | **Crafting Tweaks** | 18.2.9+forge-1.20.1 | Кнопки поворота, балансировки и очистки сетки крафта |
 | **Sophisticated Backpacks** | 1.20.1-3.26.27.2293 | Рюкзак с апгрейдами (Pickup, Crafting, Feeding и др.) |
 | **Comforts** | 6.4.0+1.20.1 | Спальные мешки и гамаки для походного сна |
+| **e4mc** | 6.2.3 | Открывает singleplayer-мир в LAN для друзей через интернет: Open to LAN → адрес в чате |
 
 > В исходном предложении был «Iron's Spellbooks Compat», но отдельного мода с таким названием
 > для Forge 1.20.1 на Modrinth нет. Вместо него поставлен реальный совместимый аддон
@@ -176,8 +177,8 @@ onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests cha
   переспрашивает без штрафа. В `config/freestyle-common.toml` можно задать
   `ieltsExamDate = "2026-12-29"` для `D-N` в HUD/Codex (уже включено в паке).
 
-Проверено live (тестовый инстанс + production dedicated server): загружается 52 мода
-(46 jar + jar-in-jar), JEI работает в инвентаре, FTB Quests грузит 2 главы / 26 квестов и
+Проверено live (тестовый инстанс + production dedicated server): загружается 53 мода
+(47 jar + jar-in-jar; e4mc только на клиенте), JEI работает в инвентаре, FTB Quests грузит 2 главы / 26 квестов и
 корректно синхронизирует их на клиент; завершение темы теории начислило
 `puffish_skills points add ArturoPro de 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests

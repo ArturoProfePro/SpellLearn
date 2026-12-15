@@ -75,7 +75,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleDev -a Art
 
 ## Микро-пак FreestyleRPG (Forge 47.4.29)
 
-Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 15 QoL-модов + 17 библиотек + наш jar = 46 jar**.
+Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 16 QoL-модов + 17 библиотек + наш jar = 47 jar**.
 Инстанс ElyPrism: `FreestyleRPG` (Minecraft 1.20.1, Forge 47.4.29).
 
 ```bash
@@ -88,8 +88,8 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm, Jade, Embeddium, FerriteCore,
 ModernFix, а также QoL-набор: JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling/Searchables,
 Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph, Crafting Tweaks,
-Sophisticated Backpacks, Comforts. Точный список, ссылки, клавиши и настройка — в
-`micro-pack/README.md`.
+Sophisticated Backpacks, Comforts, **e4mc** (открыть singleplayer-мир другу по сети через
+Open to LAN). Точный список, ссылки, клавиши и настройка — в `micro-pack/README.md`.
 
 Связка учёбы и RPG:
 
