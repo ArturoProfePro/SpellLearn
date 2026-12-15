@@ -60,15 +60,9 @@ class LearningNetCodecTest {
             java.util.List.of(en, de),
             "de",
             true,
-            java.util.Map.of("haste", 2),
-            "haste",
-            "prospect",
-            5,
-            "de",
-            "prospect",
-            1,
-            3,
-            java.util.Map.of("dash", "de-09", "haste", "de-01", "prospect", "de-02"));
+            java.util.Map.of("haste", 2, "fireball", 3),
+            java.util.Map.of("burning_dash", "de-09", "haste", "de-01", "fireball", "de-02"),
+            5);
     FriendlyByteBuf syncBuf = new FriendlyByteBuf(Unpooled.buffer());
     sync.write(syncBuf);
     LearningNet.Sync decodedSync = LearningNet.Sync.read(syncBuf);
@@ -77,16 +71,11 @@ class LearningNetCodecTest {
     assertEquals("en-01", decodedSync.tracks().get(0).wordId());
     assertEquals(true, decodedSync.debug());
     assertEquals(2, decodedSync.spellLevels().get("haste"));
-    assertEquals("haste", decodedSync.starterSpell());
-    assertEquals("prospect", decodedSync.equippedSpell());
+    assertEquals(3, decodedSync.spellLevels().get("fireball"));
     assertEquals(5, decodedSync.progressPoints());
-    assertEquals("de", decodedSync.trialTrack());
-    assertEquals("prospect", decodedSync.trialSpell());
-    assertEquals(1, decodedSync.trialSuccesses());
-    assertEquals(3, decodedSync.trialRequired());
-    assertEquals("de-09", decodedSync.spellBindings().get("dash"));
+    assertEquals("de-09", decodedSync.spellBindings().get("burning_dash"));
     assertEquals("de-01", decodedSync.spellBindings().get("haste"));
-    assertEquals("de-02", decodedSync.spellBindings().get("prospect"));
+    assertEquals("de-02", decodedSync.spellBindings().get("fireball"));
 
     LearningNet.Attempt attempt = new LearningNet.Attempt("en", "en-01", "environment", 1);
     FriendlyByteBuf attemptBuf = new FriendlyByteBuf(Unpooled.buffer());
@@ -145,26 +134,6 @@ class LearningNetCodecTest {
     LearningNet.Practice decodedPractice = LearningNet.Practice.read(practiceBuf);
     assertEquals("de", decodedPractice.track());
     assertEquals("de-07", decodedPractice.wordId());
-
-    LearningNet.ChooseSpell choose = new LearningNet.ChooseSpell("prospect");
-    FriendlyByteBuf chooseBuf = new FriendlyByteBuf(Unpooled.buffer());
-    choose.write(chooseBuf);
-    assertEquals("prospect", LearningNet.ChooseSpell.read(chooseBuf).spellId());
-
-    LearningNet.StartSkillTest test = new LearningNet.StartSkillTest("dash");
-    FriendlyByteBuf testBuf = new FriendlyByteBuf(Unpooled.buffer());
-    test.write(testBuf);
-    assertEquals("dash", LearningNet.StartSkillTest.read(testBuf).spellId());
-
-    LearningNet.CancelSkillTest cancelTest = new LearningNet.CancelSkillTest();
-    FriendlyByteBuf cancelTestBuf = new FriendlyByteBuf(Unpooled.buffer());
-    cancelTest.write(cancelTestBuf);
-    assertEquals(true, LearningNet.CancelSkillTest.read(cancelTestBuf) != null);
-
-    LearningNet.EquipSpell equip = new LearningNet.EquipSpell("haste");
-    FriendlyByteBuf equipBuf = new FriendlyByteBuf(Unpooled.buffer());
-    equip.write(equipBuf);
-    assertEquals("haste", LearningNet.EquipSpell.read(equipBuf).spellId());
   }
 
   @Test
@@ -177,21 +146,15 @@ class LearningNetCodecTest {
             java.util.List.of(en),
             "en",
             false,
-            java.util.Map.of("dash", 1),
-            "dash",
-            "dash",
+            java.util.Map.of("burning_dash", 1),
+            java.util.Map.of("burning_dash", "en-05"),
             3,
-            "",
-            "",
-            0,
-            0,
-            java.util.Map.of("dash", "en-05"),
             java.util.Set.of("de-b1-01", "de-b2-09"));
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
     sync.write(buf);
     LearningNet.Sync decoded = LearningNet.Sync.read(buf);
     assertEquals(java.util.Set.of("de-b1-01", "de-b2-09"), decoded.courseDone());
-    assertEquals("en-05", decoded.spellBindings().get("dash"));
+    assertEquals("en-05", decoded.spellBindings().get("burning_dash"));
 
     LearningNet.CourseProgress progress = new LearningNet.CourseProgress("de-b1-01", true);
     FriendlyByteBuf progressBuf = new FriendlyByteBuf(Unpooled.buffer());

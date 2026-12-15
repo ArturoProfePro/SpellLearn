@@ -22,7 +22,7 @@ public final class Config {
   public static final ConfigValue<List<? extends String>> REWARD_FIRST_CORRECT_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_MASTERY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_THEORY_COMMANDS;
-  public static final ConfigValue<List<? extends String>> REWARD_SKILL_TEST_COMMANDS;
+  public static final ConfigValue<List<? extends String>> REWARD_SPELL_CAST_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_EXAM_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_DAILY_GOAL_COMMANDS;
 
@@ -72,18 +72,18 @@ public final class Config {
         b.comment(
                 "Server commands run when a word reaches mastery (streak 3). One command per list entry or newline.",
                 "Placeholders: {player} {uuid} {track} {word} {word_text} {spell} {level} {node} {sessions} {mistakes}",
-                "Example for Pufferfish's Skills: puffish_skills points add {player} {track} 1")
+                "Example for the unified tree: puffish_skills points add {player} freestyle 1")
             .defineList("onMastery", List.of(), Config::isString);
     REWARD_THEORY_COMMANDS =
         b.comment(
                 "Server commands run when a theory node is completed.",
                 "Placeholders: {player} {uuid} {track} {node}")
             .defineList("onTheory", List.of(), Config::isString);
-    REWARD_SKILL_TEST_COMMANDS =
+    REWARD_SPELL_CAST_COMMANDS =
         b.comment(
-                "Server commands run when a spell skill test is passed.",
-                "Placeholders: {player} {uuid} {track} {spell} {level}")
-            .defineList("onSkillTest", List.of(), Config::isString);
+                "Server commands run once when an Iron's spell is first cast by voice from an equipped spellbook.",
+                "Placeholders: {player} {uuid} {track} {spell} {level} {word} {word_text}")
+            .defineList("onSpellCast", List.of(), Config::isString);
     REWARD_EXAM_COMMANDS =
         b.comment(
                 "Server commands run when new IELTS sessions are imported (exam or practice).",

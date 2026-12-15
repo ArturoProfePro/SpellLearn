@@ -75,15 +75,16 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleDev -a Art
 
 ## Микро-пак FreestyleRPG (Forge 47.4.29)
 
-Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 16 QoL-модов + 17 библиотек + наш jar = 47 jar**.
+Собран лёгкий RPG-микро-пак вокруг learning-мода: **12 основных модов + 16 QoL-модов + 17 библиотек + наш jar = 46 jar**.
 Инстанс ElyPrism: `FreestyleRPG` (Minecraft 1.20.1, Forge 47.4.29).
 
 ```bash
 elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a ArturoPro
 ```
 
-Состав: Pufferfish's Skills + Attributes (свои деревья `English — IELTS Guild` и
-`Deutsch — Lernpfad` по 18 узлов), Iron's Spells 'n Spellbooks + Dynamic Skill Trees, FTB Quests
+Состав: Pufferfish's Skills + Attributes (одно большое Path-of-Exile-подобное дерево `freestyle`
+на ~203 узла: English/Deutsch, Combat/Survival и Iron's Magic с 9 школами),
+Iron's Spells 'n Spellbooks, FTB Quests
 (две главы: `Learning Path` на 6 квестов и обучающая `Гайд по паку` на 20 квестов), Better Combat +
 Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm, Jade, Embeddium, FerriteCore,
 ModernFix, а также QoL-набор: JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling/Searchables,
@@ -94,39 +95,44 @@ Open to LAN). Точный список, ссылки, клавиши и нас�
 Связка учёбы и RPG:
 
 - награды задаются серверными командами в `[learningRewards]` файла `config/freestyle-common.toml`
-  (`onFirstCorrect`, `onMastery`, `onTheory`, `onSkillTest`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
+  (`onFirstCorrect`, `onMastery`, `onTheory`, `onSpellCast`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
   `{track}`, `{word}`, `{spell}`, `{level}`, `{node}`, `{sessions}`, `{exam_points}`, `{mistakes}`,
   `{streak}`, `{daily_goal}`); награды идемпотентны, теорию нельзя прокликать без guided practice;
 - mastery слова (3 верных ответа в разные дни, только когда `nextDay <= day`) / теория /
-  skill test / новый IELTS-сеанс / дневная цель → очки `puffish_skills points add` в ветку
-  `en`/`de` + автозакрытие квеста FTB Quests (квесты типа `custom`); все награды идут через
-  `rewardLedger` и не повторяются после сброса прогресса (кнопка Reset в кодексе K, два клика);
+  первый голосовой каст Iron's заклинания / новый IELTS-сеанс / дневная цель → очки
+  `puffish_skills points add {player} freestyle 1` в **единое дерево** + автозакрытие квеста
+  FTB Quests (квесты типа `custom`); каст Iron's заклинаний также даёт опыт и уровни этому же
+  дереву (`experience.json` + `pufferfish_unofficial_additions:spell_casting`); все награды идут
+  через `rewardLedger` и не повторяются после сброса прогресса (кнопка Reset в кодексе K, два клика);
 - FTB Quests выдаёт награды штатными `item`-наградами (иконка и название предмета, а не
   `Command: give ...`): первый правильный ответ → Flimsy Journal (Copper Spell Book) с готовыми
   Magic Missile и Firebolt, дневная цель → Ironbound Tome (Iron Spell Book) с 3 заклинаниями,
-  теория/урок → 2× Common Ink, skill test → Apprentice's Spell Book (Gold Spell Book) с 4
-  заклинаниями, экзамен-сессия EN/DE → 2× Rare Ink, мастерство слова (3 дня) → Enchanted Spell
+  теория/урок → 2× Common Ink, первый голосовой каст Iron's заклинания → Apprentice's Spell Book
+  (Gold Spell Book) с 4 заклинаниями, экзамен-сессия EN/DE → 2× Rare Ink, мастерство слова (3 дня) → Enchanted Spell
   Book (Diamond Spell Book) с 6 заклинаниями; вторая глава `Гайд по паку` — 20 обучающих
   квестов с галочками по всем модам и QoL-механикам пака;
-- Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана,
-  лечение, урон, опыт и т.д.) — по 18 узлов на язык;
+- единое дерево Pufferfish's Skills `freestyle` (~203 узла) совмещает учебные ветки
+  English/Deutsch, RPG-ветки Combat/Survival/Fortune и Iron's Magic (Mana/Precision/Ward +
+  9 школ) в стиле Path of Exile: колёса из 6 малых узлов, notable-узлы и challenge-keystone;
+  генерируется `tools/generate_rpg_tree.py`, даёт реальные атрибуты (здоровье, скорость, броня,
+  spell power, мана, лечение, урон, опыт, школы магии и т.д.);
 - **Выбор программы = режим игры** (кнопка `Mode` в Codex `K`, клавиша `G`):
   `en` — английский IELTS-режим (моб-экзамены IELTS), `de` — немецкий режим **Deutsch B1→B2**
   по программе Vlad Popov (свои экзамены Sprechen/Lesen/Hören/Schreiben из уроков, без IELTS),
   `both` — оба трека, бой идёт по активному треку;
-- прогрессия 13 активных навыков (`Dash`, `Haste`, `Prospect`, `Heal`, `Shield`, `Ember`,
-  `Frost`, `Leap`, `Thunder`, `Veil`, `Lumen`, `Strength`, `Tide`): EN — `mastered/3 + IELTS
-  sessions`, DE — `completed_lessons + mastered/4`; unlock-тесты стоят 2–5 progress, ранги
-  Lv2/Lv3 — 4/6; каждый открытый навык закреплён за одним словом
-  (`TrackState.spellBindings`) и получает предпочитаемый слот сложности Easy/Medium/Hard.
-  **Вызов навыка:** нажми `R` и произнеси закреплённое слово по памяти — подсказка со словом
-  не выводится; список динамических привязок и их смену смотри в **Grimoire** (`L` в Codex). Сервер проверит слово, спишет 1 заряд, поставит кулдаун и применит эффект.
+- **наши 13 кастомных навыков и `SpellEffects` удалены**: вся магия — это Iron's Spells.
+  Заклинания из **экипированной книги Iron's Spells** (Curios `G` или книга в руке) динамически
+  привязываются к словам активного трека (`TrackState.spellBindings`); **вызов:** нажми `R` и
+  произнеси закреплённое слово по памяти — подсказка не выводится, а сервер запускает это
+  заклинание через штатный API Iron's Spells (`attemptInitiateCast`, `CastSource.SPELLBOOK`):
+  расход маны, кулдаун книги, опыт/события Iron's работают как при обычном касте. Сервер не
+  тратит заряд, если Iron's отклонил каст (нет маны/кулдаун/уже кастуешь).
   Голосовое вспоминание `V` и typed recall просто дают +2 заряда и **не кастуют**.
-  Привязки пересобираются из твоих ошибок (`wrong > 0`) и меняются после ошибки, mastery,
-  skill test и импорта ошибок IELTS; сложность слова и уровень 1–3 усиливают эффект;
+  Привязки пересобираются из твоих ошибок (`wrong > 0`) и меняются после ошибки, mastery и
+  импорта ошибок IELTS; список пар «заклинание книги → слово» смотри в **Grimoire** (`L` в Codex);
 - интерфейс в RPG-стиле: Codex (трек-карточки, кристаллы зарядов, дневная цель, прогресс,
-  Mode-переключатель), Grimoire (4 карточки на страницу, динамические слова-активаторы, звёзды
-  уровней, прогресс-бары тестов), Deutsch Programm (20 уроков B1→B2, план, Hören/Sprechen),
+  Mode-переключатель), Grimoire (4 карточки заклинаний книги на страницу: Iron's название/уровень/
+  описание и динамическое слово-активатор), Deutsch Programm (20 уроков B1→B2, план, Hören/Sprechen),
   Bestiary (threat-бейджи) и Word Ritual (панель ответа с кристаллами);
 - дневные цели: EN 8 верных recall, DE 5 → бонусное очко, полное восстановление зарядов и
   дневная серия; ошибка показывает ответ и сразу меняет слово (без фарма зарядов);
@@ -166,7 +172,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (248 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (245 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -205,16 +211,16 @@ reference/                 — исходный refmap и служебные ф�
   приложения A–F, словарь (~450 слов), 20 OGG-аудио, **Hören** и **Sprechen**-тренажёры;
   прогресс уроков хранится в `courseDone` и пополняется также победами в немецких
   моб-экзаменах (Sprechen/Lesen/Hören/Schreiben по уроку);
-- **Grimoire** (`L` в кодексе) — 13 навыков, бесплатный стартовый навык, unlock/Lv2/Lv3 за
-  progress (EN: `mastered/3 + IELTS sessions`; DE: `lessons + mastered/4`), skill test из
-  уже виденных слов-активаторов; в карточках видны иконка, звёзды уровня, эффект,
-  **динамическое слово-активатор**, сложность (`Easy`/`Medium`/`Hard`) и прогресс; привязки
-  меняются от ошибок/мастерства/тестов; прогресс и дневная серия видны в Codex; при наличии
-  `ieltsExamDate` Codex показывает `D-N` до экзамена (в EN-режиме);
+- **Grimoire** (`L` в кодексе) — заклинания твоей экипированной книги Iron's Spells и их
+  **динамические слова-активаторы**; в карточках видны название/уровень/описание Iron's
+  заклинания, слово-активатор, сложность (`Easy`/`Medium`/`Hard`) и подсказка «R + слово»;
+  привязки меняются после ошибок/мастерства/импорта IELTS; если книга не экипирована, Grimoire
+  показывает инструкцию надеть её (`G` Curios) или держать в руке; прогресс и дневная серия
+  видны в Codex; при наличии `ieltsExamDate` Codex показывает `D-N` до экзамена (в EN-режиме);
 - ответы принимают `accept`-альтернативы (`according to`, `for instance`, `ich habe gelernt` и
   т.д.), игнорируют хвостовую пунктуацию/кавычки; немецкие существительные требуют артикль
   (`der Apfel`, `das Haus`, ...);
-- `R` — голосовой каст активного навыка: нажми и произнеси закреплённое слово (в debug-профиле — debug cast);
+- `R` — голосовой каст Iron's заклинания из экипированной книги: нажми и произнеси закреплённое слово по памяти (в debug-профиле — debug cast первого связанного заклинания);
 - ошибки IELTS импортируются в English word priority автоматически при входе и раз в минуту
   (сессионно, только новые/повторные mistakes; в DE-режиме импорт IELTS не выполняется);
   грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
@@ -230,22 +236,19 @@ reference/                 — исходный refmap и служебные ф�
   тема/мобы/дата. Старая система фристайла/баттла (градусы, Loyalty, PIG/Offline) удалена из истории;
 - `H` в кодексе (или кнопка `AI Settings` в главном меню, меню паузы, при создании мира и
   Mods → Freestyle → Config) — настройки ИИ-экзаменатора и микрофона;
-- `R` — голосовой каст активного спелла: нажми и произнеси закреплённое слово по памяти
-  (слово НЕ показывается; привязки смотри в Grimoire; в debug-режиме — debug cast);
-- `V` — голосовое вспоминание слова (не кастует; просто recall и заряды);
 - `K` — открыть Learning Codex (внутри `L` — Grimoire, `T` — программа/теория, `G` — режим);
-- `L` в Codex — Grimoire; награды за вехи настраиваются в `config/freestyle-common.toml`;
+- `L` в Codex — Grimoire (книга Iron's + слова-активаторы); награды за вехи настраиваются в `config/freestyle-common.toml`;
 - `O` — Pufferfish's Skills в микро-паке, `Z` — FTB Quests, `R`/`U`/`A` — JEI
   (рецепт/применение/закладка при курсоре на предмете в интерфейсе); в Theory Book текст
   скроллится колесом мыши, а `C` (Mark done) требует сначала верно отработать guided-слово через `P`.
 
 Контент: `src/main/resources/assets/freestyle/learning/packs.json` (52 английских слова с
 grammar-тегами и IELTS Task 1/2 лексикой + 52 немецких слова/фразы с артиклями, падежами,
-предлогами, Perfekt и модальными конструкциями; по 4 слова-активатора на каждый из 13 навыков).
-Заряды: 0..5, успешный recall даёт +2, голосовой каст (`R`) тратит 1. Активные навыки:
-`Word Dash`, `Haste Rune`, `Prospector's Chant`, `Mending Word`, `Aegis Syllable`,
-`Ember Verb`, `Frost Lexeme`, `Skyward Noun`, `Thunder Clause`, `Veil Phrase`, `Lumen Idiom`,
-`Power Prefix`, `Tide Sentence` — voice-only и привязаны к словам-ошибкам.
+предлогами, Perfekt и модальными конструкциями; теги слов помогают подбирать слова к
+Fireball/Heal/Haste/Frost/Lightning и другим заклинаниям Iron's, но любое заклинание книги
+получает слово из пула). Заряды: 0..5, успешный recall даёт +2, голосовой каст (`R`) тратит 1.
+Кастомных 13 навыков и `SpellEffects` больше нет: магия полностью на Iron's Spells, а единое
+дерево Pufferfish's Skills генерируется `tools/generate_rpg_tree.py`.
 Постоянная HUD-плашка слева сверху убрана; при `R` показывается только «Listening...» без
 подсказки слова.
 Подробная архитектура и текущий статус — `docs/LEARNING_ENGINE_CONTEXT.md`.

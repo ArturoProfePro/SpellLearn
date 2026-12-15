@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "minecraft": "1.20.1",
   "forge": "47.4.29",
-  "description": "Forge 1.20.1 learning RPG pack: study points feed Pufferfish's Skills trees, Iron's Spells provides real magic, JEI + QoL mods smooth the UI, and FTB Quests teaches the pack.",
+  "description": "Forge 1.20.1 learning RPG pack: study points feed Pufferfish's Skills trees, Iron's Spells provides real magic, JEI + QoL mods smooth the UI, the unified Path-of-Exile-like skill tree, and FTB Quests teaches the pack.",
   "localMods": [
     {
       "file": "freestyle-1.0.0.jar",
@@ -52,19 +52,6 @@
       "sha1": "7b41fc23ef37f9fa6f1ba747e5d24dae8ac4c3ed",
       "sha512": "c370a1d5f63a4d1b0fc6102acb01bde5af0512cc3aa8ef501f02c14b38ebc26eb12860dc1107b53128920b99919ffdd7850faffae2e4b3af3e16b243b16938f9",
       "size": 15553271
-    },
-    {
-      "file": "irons_spells_dynamic_skilltree_1.1.0.jar",
-      "name": "Iron's Spells 'n Spellbooks Dynamic Skill Trees",
-      "role": "core",
-      "source": "modrinth",
-      "project": "irons-spells-n-spellbooks-dynamic-skill-trees",
-      "url": "https://modrinth.com/mod/irons-spells-n-spellbooks-dynamic-skill-trees",
-      "version": "1.1.0",
-      "download": "https://cdn.modrinth.com/data/cdEXZLO4/versions/j2XQWLuk/irons_spells_dynamic_skilltree_1.1.0.jar",
-      "sha1": "de961262e4328fea6861f6ba94323037df2d44ab",
-      "sha512": "4acbb13a3484b4095b0bcba01e1b8add1974a2db1733e13f7f3c8048c8967ff5f351ccc5cdf5e19d434bd093ff81c600ca5acf8d6b3192bf555c33ef1eab9005",
-      "size": 254720
     },
     {
       "file": "bettercombat-forge-1.9.0+1.20.1.jar",

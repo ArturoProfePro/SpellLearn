@@ -7,12 +7,11 @@ import com.freestyle.mod.client.ClientConfig;
 import com.freestyle.mod.client.Notices;
 import com.freestyle.mod.client.Session;
 import com.freestyle.mod.learning.api.LearningPack;
-import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.CourseCatalog;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.core.LearningProgram;
-import com.freestyle.mod.learning.core.SpellProgression;
+import com.freestyle.mod.learning.core.WordBindings;
 import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
 import com.freestyle.mod.voice.Mic;
@@ -36,7 +35,6 @@ public final class LearningClient {
   private static final int RED = 0xFF5555;
   private static final int GREY = 0x9FB0D6;
   private static final LearningCatalog CATALOG = LearningCatalog.loadDefault();
-  private static final SpellCatalog SPELLS = new SpellCatalog();
 
   private static final Map<String, LearningNet.TrackView> TRACKS = new LinkedHashMap<>();
   private static final Map<String, Long> COOLDOWN_UNTIL = new LinkedHashMap<>();
@@ -48,14 +46,7 @@ public final class LearningClient {
   private static LearningNet.Feedback lastFeedback;
   private static volatile boolean listening;
   private static volatile Thread voiceThread;
-  private static String starterSpell = "";
-  private static String equippedSpell = "";
   private static int progressPoints;
-  private static String trialTrack = "";
-  private static String trialSpell = "";
-  private static int trialSuccesses;
-  private static int trialRequired;
-  private static boolean starterNoticeShown;
   private static List<LearningNet.ExamRecord> examHistory = List.of();
 
   private LearningClient() {}
@@ -78,37 +69,20 @@ public final class LearningClient {
     if (sync.spellLevels() != null) {
       SPELL_LEVELS.putAll(sync.spellLevels());
     }
-    starterSpell = sync.starterSpell() == null ? "" : sync.starterSpell();
-    equippedSpell = sync.equippedSpell() == null ? "" : sync.equippedSpell();
-    if (equippedSpell.isBlank()) {
-      equippedSpell = starterSpell;
-    }
     SPELL_BINDINGS.clear();
     if (sync.spellBindings() != null) {
       SPELL_BINDINGS.putAll(sync.spellBindings());
     }
     progressPoints = sync.progressPoints();
-    trialTrack = sync.trialTrack() == null ? "" : sync.trialTrack();
-    trialSpell = sync.trialSpell() == null ? "" : sync.trialSpell();
-    trialSuccesses = sync.trialSuccesses();
-    trialRequired = sync.trialRequired();
     COURSE_DONE.clear();
     if (sync.courseDone() != null) {
       COURSE_DONE.addAll(sync.courseDone());
     }
     Minecraft mc = Minecraft.getInstance();
-    if (starterSpell.isBlank() && !starterNoticeShown) {
-      Notices.add(
-          Component.literal(
-              "[Learning] Choose your starter spell in the Grimoire (L in the K Codex)."),
-          GOLD,
-          6);
-      starterNoticeShown = true;
-    }
     if (mc.screen instanceof LearningScreen screen) {
       screen.refresh();
     }
-    if (mc.screen instanceof SkillBookScreen screen) {
+    if (mc.screen instanceof GrimoireScreen screen) {
       screen.refresh();
     }
     if (mc.screen instanceof TheoryScreen screen) {
@@ -143,15 +117,8 @@ public final class LearningClient {
     listening = false;
     SPELL_LEVELS.clear();
     SPELL_BINDINGS.clear();
-    starterSpell = "";
-    equippedSpell = "";
     progressPoints = 0;
-    trialTrack = "";
-    trialSpell = "";
-    trialSuccesses = 0;
-    trialRequired = 0;
     COURSE_DONE.clear();
-    starterNoticeShown = false;
     examHistory = List.of();
     Thread activeVoice = voiceThread;
     voiceThread = null;
@@ -208,12 +175,12 @@ public final class LearningClient {
     Minecraft.getInstance().setScreen(new MobGradeScreen());
   }
 
-  public static void openSkillBook() {
+  public static void openGrimoire() {
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
     }
-    Minecraft.getInstance().setScreen(new SkillBookScreen());
+    Minecraft.getInstance().setScreen(new GrimoireScreen());
   }
 
   public static void openCourse() {
@@ -272,32 +239,6 @@ public final class LearningClient {
     return Set.copyOf(COURSE_DONE);
   }
 
-  public static void sendChooseSpell(String spellId) {
-    LearningNet.toServer(new LearningNet.ChooseSpell(spellId));
-  }
-
-  public static void startSkillTest(String spellId) {
-    if (blockedByBattle()) {
-      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
-      return;
-    }
-    LearningNet.TrackView view = activeView();
-    if (view == null) {
-      openScreen();
-      return;
-    }
-    LearningNet.toServer(new LearningNet.StartSkillTest(spellId));
-    Minecraft.getInstance().setScreen(new SpellCastScreen(view));
-  }
-
-  public static void cancelSkillTest() {
-    LearningNet.toServer(new LearningNet.CancelSkillTest());
-  }
-
-  public static void sendEquipSpell(String spellId) {
-    LearningNet.toServer(new LearningNet.EquipSpell(spellId));
-  }
-
   private static boolean blockedByBattle() {
     return Session.inBattle() || ClientBattle.locked();
   }
@@ -346,7 +287,7 @@ public final class LearningClient {
     }
     Map<String, String> bindings = spellBindings();
     List<String> grammar = new ArrayList<>();
-    for (String spellId : SpellProgression.SPELL_IDS) {
+    for (String spellId : bindings.keySet()) {
       if (spellLevel(spellId) <= 0) {
         continue;
       }
@@ -361,7 +302,7 @@ public final class LearningClient {
     if (grammar.isEmpty()) {
       Notices.add(
           Component.literal(
-              "[Learning] No unlocked skill words yet. Open the Grimoire (L in the K Codex) to choose a starter."),
+              "[Learning] Equip an Iron's spellbook (Curios G) to bind its spells to your voice. The Grimoire (L) shows the words."),
           GOLD,
           4);
       return;
@@ -369,7 +310,7 @@ public final class LearningClient {
     if (!ensureVoiceReady(mc, pack.language())) {
       return;
     }
-    // Deliberately do not reveal bound skill words on R: active recall lives in the Grimoire.
+    // Deliberately do not reveal bound spellbook words on R: active recall lives in the Grimoire.
     actionBar("Listening...");
     startListening(pack.language(), grammar, result -> sendVoiceCast(view.track(), result));
   }
@@ -622,7 +563,7 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] K codex · V voice recall · R voice skill cast · L Grimoire · J exam history · H AI settings"),
+            "[Learning] K codex · V voice recall · R Iron spell voice-cast · L Grimoire · J exam history · H AI settings"),
         GOLD,
         8);
   }
@@ -676,29 +617,27 @@ public final class LearningClient {
     return debug;
   }
 
-  public static int spellLevel(String spellId) {
-    return spellId == null ? 0 : SPELL_LEVELS.getOrDefault(spellId, 0);
+  public static int progressPoints() {
+    return progressPoints;
   }
 
-  public static String starterSpell() {
-    return starterSpell;
-  }
-
-  public static List<String> unlockedSpellIds() {
-    List<String> out = new ArrayList<>();
-    for (String spellId : SpellProgression.SPELL_IDS) {
-      if (spellLevel(spellId) > 0) {
-        out.add(spellId);
+  public static String examCountdown() {
+    try {
+      String raw = Config.IELTS_EXAM_DATE.get();
+      if (raw == null || raw.isBlank()) {
+        return "";
       }
+      long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(raw.strip()));
+      if (days < 0 || days > 3650) {
+        return "";
+      }
+      return days == 0 ? "EXAM DAY" : "D-" + days;
+    } catch (Throwable ignored) {
+      return "";
     }
-    return out;
   }
 
-  public static String equippedSpell() {
-    return equippedSpell == null || equippedSpell.isBlank() ? starterSpell : equippedSpell;
-  }
-
-  /** Voice-word bindings for the active track: spell id -> bound word id. */
+  /** Voice-word bindings for the active track: Iron spell id -> bound word id. */
   public static Map<String, String> spellBindings() {
     return Map.copyOf(SPELL_BINDINGS);
   }
@@ -707,12 +646,7 @@ public final class LearningClient {
     if (track == null || wordId == null || !track.equals(activeTrack)) {
       return "";
     }
-    for (Map.Entry<String, String> entry : SPELL_BINDINGS.entrySet()) {
-      if (wordId.equals(entry.getValue())) {
-        return entry.getKey();
-      }
-    }
-    return "";
+    return WordBindings.boundSpellForWord(SPELL_BINDINGS, wordId);
   }
 
   public static WordEntry boundWord(String track, String spellId) {
@@ -739,66 +673,34 @@ public final class LearningClient {
     return word == null ? WordDifficulty.targetForSpell(spellId) : WordDifficulty.of(word);
   }
 
-  public static int progressPoints() {
-    return progressPoints;
+  public static int spellLevel(String spellId) {
+    return spellId == null ? 0 : SPELL_LEVELS.getOrDefault(spellId, 0);
   }
 
-  public static String examCountdown() {
-    try {
-      String raw = Config.IELTS_EXAM_DATE.get();
-      if (raw == null || raw.isBlank()) {
-        return "";
-      }
-      long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(raw.strip()));
-      if (days < 0 || days > 3650) {
-        return "";
-      }
-      return days == 0 ? "EXAM DAY" : "D-" + days;
-    } catch (Throwable ignored) {
+  public static String spellName(String spell) {
+    if (spell == null || spell.isBlank()) {
+      return "Spell";
+    }
+    String key = "spell.irons_spellbooks." + spell;
+    String translated = Component.translatable(key).getString();
+    return translated.equals(key) ? WordBindings.prettyName(spell) : translated;
+  }
+
+  public static String spellDescription(String spell) {
+    if (spell == null || spell.isBlank()) {
       return "";
     }
+    String key = "spell.irons_spellbooks." + spell + ".guide";
+    String translated = Component.translatable(key).getString();
+    return translated.equals(key) ? "" : translated;
   }
 
-  public static String shortSpellName(String spell) {
-    if (spell == null) {
-      return "Skill";
-    }
-    return switch (spell) {
-      case "dash" -> "Dash";
-      case "haste" -> "Haste";
-      case "prospect" -> "Prospect";
-      case "heal" -> "Heal";
-      case "shield" -> "Shield";
-      case "fireball" -> "Ember";
-      case "frost" -> "Frost";
-      case "leap" -> "Leap";
-      case "lightning" -> "Thunder";
-      case "veil" -> "Veil";
-      case "lumen" -> "Lumen";
-      case "strength" -> "Strength";
-      case "tide" -> "Tide";
-      default -> spellName(spell);
-    };
+  public static Map<String, Integer> equippedSpellLevels() {
+    return Map.copyOf(SPELL_LEVELS);
   }
 
-  public static String trialSpell() {
-    return trialSpell;
-  }
-
-  public static String trialTrack() {
-    return trialTrack;
-  }
-
-  public static int trialSuccesses() {
-    return trialSuccesses;
-  }
-
-  public static int trialRequired() {
-    return trialRequired;
-  }
-
-  public static boolean isTrialActive() {
-    return trialSpell != null && !trialSpell.isBlank();
+  public static List<String> equippedSpellIds() {
+    return List.copyOf(SPELL_LEVELS.keySet());
   }
 
   public static long cooldownRemainingMs(String track) {
@@ -812,9 +714,5 @@ public final class LearningClient {
 
   public static LearningNet.Feedback lastFeedback() {
     return lastFeedback;
-  }
-
-  public static String spellName(String spell) {
-    return SPELLS.displayName(spell);
   }
 }

@@ -41,17 +41,12 @@ public final class WordDifficulty {
     return EASY;
   }
 
-  /** Each skill prefers a difficulty slot so the active spell set stays varied. */
+  /** Each spell slot prefers a varied difficulty so the bound set does not collapse to one tier. */
   public static int targetForSpell(String spellId) {
-    if (spellId == null) {
+    if (spellId == null || spellId.isBlank()) {
       return MEDIUM;
     }
-    return switch (spellId) {
-      case "dash", "heal", "leap", "veil" -> EASY;
-      case "haste", "shield", "frost", "lumen", "tide" -> MEDIUM;
-      case "prospect", "fireball", "lightning", "strength" -> HARD;
-      default -> MEDIUM;
-    };
+    return EASY + Math.floorMod(spellId.hashCode(), 3);
   }
 
   public static String label(int difficulty) {

@@ -1,0 +1,14 @@
+{
+  "unlocked_by_default": true,
+  "title": "FreestyleRPG — Path of Word & Magic",
+  "description": "One unified passive tree: English/Deutsch learning, RPG combat and survival, and Iron's Spells magic.",
+  "extra_description": "Earn points from mastery, theories, exams, daily goals and Iron's spell casting. Spend them on PoE-style wheels: Speech/Writing/Reading, Artikel/Fälle/Verben, Mana/Precision/Ward, nine spell schools, combat, survival and fortune.",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "irons_spellbooks:netherite_spell_book"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/adventure.png",
+  "starting_points": 1
+}

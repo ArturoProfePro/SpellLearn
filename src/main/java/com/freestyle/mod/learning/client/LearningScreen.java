@@ -184,7 +184,7 @@ public final class LearningScreen extends Screen {
             btnW,
             btnH,
             "Grimoire [L]",
-            b -> LearningClient.openSkillBook(),
+            b -> LearningClient.openGrimoire(),
             LearningUi.GOLD,
             "irons_spellbooks:copper_spell_book"));
     this.addRenderableWidget(
@@ -264,7 +264,7 @@ public final class LearningScreen extends Screen {
       return true;
     }
     if (key == 76) {
-      LearningClient.openSkillBook();
+      LearningClient.openGrimoire();
       return true;
     }
     if (key == 80) {
@@ -335,7 +335,7 @@ public final class LearningScreen extends Screen {
     g.pose().popPose();
     g.drawString(
         this.font,
-        "Character sheet of words, skills and daily trials",
+        "Character sheet of words, spellbook magic and daily trials",
         x + 34,
         27,
         LearningUi.MUTED,
@@ -435,7 +435,7 @@ public final class LearningScreen extends Screen {
       }
       this.drawScaled(g, line, x + 10, y + 65, w - 20, LearningUi.MUTED, false);
     }
-    String tip = "R — voice skill cast (word in Grimoire) · L — Grimoire · J — history";
+    String tip = "R — voice-cast Iron spell (word in Grimoire) · L — Grimoire · J — history";
     this.drawScaled(
         g,
         tip,
@@ -553,30 +553,17 @@ public final class LearningScreen extends Screen {
 
     int pointsY = barsY + 44;
     int progressPoints = LearningClient.progressPoints();
-    int unlocked = LearningClient.unlockedSpellIds().size();
-    String progressBadge = "SKILL PROGRESS " + progressPoints;
+    int bookSpells = LearningClient.equippedSpellIds().size();
+    String progressBadge = "SPELLBOOK " + bookSpells + " spell(s)";
     int pbw = LearningUi.badge(g, this.font, boxX, pointsY, progressBadge, LearningUi.GOLD);
     String skillsText =
-        "Unlocked skills "
-            + unlocked
-            + "/"
-            + com.freestyle.mod.learning.core.SpellProgression.SPELL_IDS.size();
+        "Bound words "
+            + LearningClient.spellBindings().size()
+            + " · Learning progress "
+            + progressPoints;
     g.drawString(this.font, skillsText, boxX + pbw + 8, pointsY + 4, LearningUi.MUTED, false);
-
-    if (LearningClient.isTrialActive()) {
-      String trial =
-          "SKILL TEST "
-              + LearningClient.trialSuccesses()
-              + "/"
-              + LearningClient.trialRequired()
-              + " · "
-              + LearningClient.spellName(LearningClient.trialSpell());
-      int tw = LearningUi.badgeWidth(this.font, trial);
-      if (boxX + tw <= boxX + boxW) {
-        LearningUi.badge(g, this.font, boxX, pointsY + 20, trial, LearningUi.PURPLE);
-      }
-    }
-    String hint = "P type · V voice · L Grimoire · T theory/program · H AI · J history";
+    String hint =
+        "P type · V voice · R Iron voice-cast · L Grimoire · T theory/program · H AI · J history";
     this.drawScaled(g, hint, boxX, this.rightY + this.rightH - 96, boxW, LearningUi.MUTED, false);
   }
 

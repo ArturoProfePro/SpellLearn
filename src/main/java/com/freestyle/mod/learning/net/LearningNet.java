@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "3";
+  private static final String VERSION = "4";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -105,30 +105,6 @@ public final class LearningNet {
         .encoder(Practice::write)
         .decoder(Practice::read)
         .consumerMainThread(Practice::handle)
-        .add();
-    CHANNEL
-        .messageBuilder(ChooseSpell.class, 13, NetworkDirection.PLAY_TO_SERVER)
-        .encoder(ChooseSpell::write)
-        .decoder(ChooseSpell::read)
-        .consumerMainThread(ChooseSpell::handle)
-        .add();
-    CHANNEL
-        .messageBuilder(StartSkillTest.class, 14, NetworkDirection.PLAY_TO_SERVER)
-        .encoder(StartSkillTest::write)
-        .decoder(StartSkillTest::read)
-        .consumerMainThread(StartSkillTest::handle)
-        .add();
-    CHANNEL
-        .messageBuilder(CancelSkillTest.class, 15, NetworkDirection.PLAY_TO_SERVER)
-        .encoder(CancelSkillTest::write)
-        .decoder(CancelSkillTest::read)
-        .consumerMainThread(CancelSkillTest::handle)
-        .add();
-    CHANNEL
-        .messageBuilder(EquipSpell.class, 16, NetworkDirection.PLAY_TO_SERVER)
-        .encoder(EquipSpell::write)
-        .decoder(EquipSpell::read)
-        .consumerMainThread(EquipSpell::handle)
         .add();
     CHANNEL
         .messageBuilder(VoiceCast.class, 17, NetworkDirection.PLAY_TO_SERVER)
@@ -325,21 +301,11 @@ public final class LearningNet {
       String activeTrack,
       boolean debug,
       java.util.Map<String, Integer> spellLevels,
-      String starterSpell,
-      String equippedSpell,
-      int progressPoints,
-      String trialTrack,
-      String trialSpell,
-      int trialSuccesses,
-      int trialRequired,
       java.util.Map<String, String> spellBindings,
+      int progressPoints,
       java.util.Set<String> courseDone) {
     public Sync {
       spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
-      starterSpell = starterSpell == null ? "" : starterSpell;
-      equippedSpell = equippedSpell == null ? "" : equippedSpell;
-      trialTrack = trialTrack == null ? "" : trialTrack;
-      trialSpell = trialSpell == null ? "" : trialSpell;
       spellBindings =
           spellBindings == null ? java.util.Map.of() : java.util.Map.copyOf(spellBindings);
       courseDone = courseDone == null ? java.util.Set.of() : java.util.Set.copyOf(courseDone);
@@ -350,59 +316,27 @@ public final class LearningNet {
         String activeTrack,
         boolean debug,
         java.util.Map<String, Integer> spellLevels,
-        String starterSpell,
-        String equippedSpell,
-        int progressPoints,
-        String trialTrack,
-        String trialSpell,
-        int trialSuccesses,
-        int trialRequired,
-        java.util.Map<String, String> spellBindings) {
+        java.util.Map<String, String> spellBindings,
+        int progressPoints) {
       this(
           tracks,
           activeTrack,
           debug,
           spellLevels,
-          starterSpell,
-          equippedSpell,
-          progressPoints,
-          trialTrack,
-          trialSpell,
-          trialSuccesses,
-          trialRequired,
           spellBindings,
+          progressPoints,
           java.util.Set.of());
     }
 
-    public Sync(
-        List<TrackView> tracks,
-        String activeTrack,
-        boolean debug,
-        java.util.Map<String, Integer> spellLevels,
-        String starterSpell,
-        String equippedSpell,
-        int progressPoints,
-        String trialTrack,
-        String trialSpell,
-        int trialSuccesses,
-        int trialRequired) {
+    public Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
       this(
           tracks,
           activeTrack,
           debug,
-          spellLevels,
-          starterSpell,
-          equippedSpell,
-          progressPoints,
-          trialTrack,
-          trialSpell,
-          trialSuccesses,
-          trialRequired,
-          java.util.Map.of());
-    }
-
-    public Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
-      this(tracks, activeTrack, debug, java.util.Map.of(), "", "", 0, "", "", 0, 0);
+          java.util.Map.of(),
+          java.util.Map.of(),
+          0,
+          java.util.Set.of());
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -411,21 +345,15 @@ public final class LearningNet {
       buf.writeBoolean(this.debug);
       buf.writeVarInt(this.spellLevels.size());
       for (var entry : this.spellLevels.entrySet()) {
-        buf.writeUtf(entry.getKey(), 16);
+        buf.writeUtf(entry.getKey(), 64);
         buf.writeVarInt(entry.getValue());
       }
-      buf.writeUtf(this.starterSpell, 16);
-      buf.writeUtf(this.equippedSpell, 16);
-      buf.writeVarInt(this.progressPoints);
-      buf.writeUtf(this.trialTrack, 8);
-      buf.writeUtf(this.trialSpell, 16);
-      buf.writeVarInt(this.trialSuccesses);
-      buf.writeVarInt(this.trialRequired);
       buf.writeVarInt(this.spellBindings.size());
       for (var entry : this.spellBindings.entrySet()) {
-        buf.writeUtf(entry.getKey(), 16);
+        buf.writeUtf(entry.getKey(), 64);
         buf.writeUtf(entry.getValue(), 32);
       }
+      buf.writeVarInt(this.progressPoints);
       buf.writeVarInt(this.courseDone.size());
       for (String lessonId : this.courseDone) {
         buf.writeUtf(lessonId, 32);
@@ -439,39 +367,20 @@ public final class LearningNet {
       int levelsSize = buf.readVarInt();
       java.util.Map<String, Integer> levels = new java.util.LinkedHashMap<>();
       for (int i = 0; i < levelsSize; i++) {
-        levels.put(buf.readUtf(16), buf.readVarInt());
+        levels.put(buf.readUtf(64), buf.readVarInt());
       }
-      String starter = buf.readUtf(16);
-      String equipped = buf.readUtf(16);
-      int progress = buf.readVarInt();
-      String trialTrack = buf.readUtf(8);
-      String trialSpell = buf.readUtf(16);
-      int trialSuccesses = buf.readVarInt();
-      int trialRequired = buf.readVarInt();
       int bindingsSize = buf.readVarInt();
       java.util.Map<String, String> bindings = new java.util.LinkedHashMap<>();
       for (int i = 0; i < bindingsSize; i++) {
-        bindings.put(buf.readUtf(16), buf.readUtf(32));
+        bindings.put(buf.readUtf(64), buf.readUtf(32));
       }
+      int progress = buf.readVarInt();
       int courseSize = buf.readVarInt();
       java.util.Set<String> course = new java.util.LinkedHashSet<>();
       for (int i = 0; i < courseSize; i++) {
         course.add(buf.readUtf(32));
       }
-      return new Sync(
-          tracks,
-          active,
-          debug,
-          levels,
-          starter,
-          equipped,
-          progress,
-          trialTrack,
-          trialSpell,
-          trialSuccesses,
-          trialRequired,
-          bindings,
-          course);
+      return new Sync(tracks, active, debug, levels, bindings, progress, course);
     }
 
     void handle(Supplier<Context> ctx) {
@@ -716,72 +625,6 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onPractice(sender, this);
-      }
-    }
-  }
-
-  public record ChooseSpell(String spellId) {
-    public void write(FriendlyByteBuf buf) {
-      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
-    }
-
-    public static ChooseSpell read(FriendlyByteBuf buf) {
-      return new ChooseSpell(buf.readUtf(16));
-    }
-
-    void handle(Supplier<Context> ctx) {
-      ServerPlayer sender = ctx.get().getSender();
-      if (sender != null) {
-        FreestyleMod.LEARNING.onChooseSpell(sender, this);
-      }
-    }
-  }
-
-  public record StartSkillTest(String spellId) {
-    public void write(FriendlyByteBuf buf) {
-      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
-    }
-
-    public static StartSkillTest read(FriendlyByteBuf buf) {
-      return new StartSkillTest(buf.readUtf(16));
-    }
-
-    void handle(Supplier<Context> ctx) {
-      ServerPlayer sender = ctx.get().getSender();
-      if (sender != null) {
-        FreestyleMod.LEARNING.onStartSkillTest(sender, this);
-      }
-    }
-  }
-
-  public record CancelSkillTest() {
-    public void write(FriendlyByteBuf buf) {}
-
-    public static CancelSkillTest read(FriendlyByteBuf buf) {
-      return new CancelSkillTest();
-    }
-
-    void handle(Supplier<Context> ctx) {
-      ServerPlayer sender = ctx.get().getSender();
-      if (sender != null) {
-        FreestyleMod.LEARNING.onCancelSkillTest(sender);
-      }
-    }
-  }
-
-  public record EquipSpell(String spellId) {
-    public void write(FriendlyByteBuf buf) {
-      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
-    }
-
-    public static EquipSpell read(FriendlyByteBuf buf) {
-      return new EquipSpell(buf.readUtf(16));
-    }
-
-    void handle(Supplier<Context> ctx) {
-      ServerPlayer sender = ctx.get().getSender();
-      if (sender != null) {
-        FreestyleMod.LEARNING.onEquipSpell(sender, this);
       }
     }
   }

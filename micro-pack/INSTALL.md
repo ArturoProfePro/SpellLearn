@@ -20,54 +20,58 @@
 
 ## 3. Что внутри
 
-- **53 мода**: Pufferfish's Skills + Attributes (деревья по 18 узлов), Iron's Spells 'n Spellbooks
-  + Dynamic Skill Trees, FTB Quests, Better Combat + Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm,
+- **52 мода**: Pufferfish's Skills + Attributes (одно большое дерево `freestyle` на ~203 узла в стиле
+  Path of Exile), Iron's Spells 'n Spellbooks, FTB Quests, Better Combat + Simply Swords,
+  Dungeons and Taverns, L_Ender's Cataclysm,
   JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling, Waystones, компасы, Jade, Carry On,
   Polymorph, Crafting Tweaks, Sophisticated Backpacks, Comforts, **e4mc** и библиотеки.
 - **e4mc**: в singleplayer нажми `Esc → Open to LAN → Start LAN World`; e4mc покажет в чате
   публичный адрес — отправь его другу, и он подключится через `Multiplayer → Direct Connection`
   (у друга должна быть эта же сборка).
 - **FTB Quests**: две главы — `Learning Path` (6 авто-квестов; первый правильный ответ даёт
-  Copper Spell Book, дневная цель — Iron Spell Book, skill test — Gold Spell Book) и
-  `Гайд по паку` (20 обучающих квестов по модам с нормальными item-наградами).
-- **Learning RPG**: английский и немецкий, теория, **13 активных навыков**, RPG-интерфейс
-  (Codex, Skill Grimoire, Theory Book, Bestiary, Word Ritual), голосовой ввод.
+  Copper Spell Book, дневная цель — Iron Spell Book, первый голосовой каст Iron's заклинания —
+  Gold Spell Book) и `Гайд по паку` (20 обучающих квестов по модам с нормальными item-наградами).
+- **Learning RPG**: английский и немецкий, теория, RPG-интерфейс (Codex, Spellbook Grimoire,
+  Theory Book, Bestiary, Word Ritual), голосовой ввод. Заклинания экипированной книги Iron's
+  привязываются к словам: `R` + произнесённое слово кастует заклинание через Iron's Spells
+  (мана/кулдаун книги учитываются).
 
 ## 4. Управление
 
 | Клавиша / команда | Что делает |
 |---|---|
 | `Z` | FTB Quests (квест-бук) |
-| `O` | Pufferfish's Skills (дерево навыков) |
+| `O` | Pufferfish's Skills: единое дерево `freestyle` (~203 узла, PoE-стиль) |
 | `K` | Learning Codex в RPG-стиле: треки, дневная цель, заряды, переходы в Grimoire/теорию/бестиарий |
-| `L` в Codex | Grimoire: 13 навыков, динамические привязки слов, skill test |
+| `L` в Codex | Spellbook Grimoire: заклинания книги Iron's + динамические слова-активаторы |
 | Mode в Codex (`G`) → DE | Deutsch-режим B1→B2: моб-экзамены на немецком вместо IELTS |
 | `Programm [T]` | Программа Deutsch B1→B2: 20 уроков, план, экзамены, приложения (встроена в немецкий трек) |
 | Кнопка `Hören` в Programm | Hören-тренажёр: немецкое аудио, вопросы, транскрипт и ответы |
 | Кнопка `Sprechen` в Programm | Sprechen-тренажёр: задания, фразы, проверка речи через Vosk и запись голоса |
 | `P` в Codex | Active recall: печатать слово |
 | `V` | Голосовое вспоминание текущего слова |
-| `R` | **Голосовой каст навыка**: нажми `R` и произнеси закреплённое слово по памяти; слово не подсказывается (смотри Grimoire) |
+| `R` | **Голосовой каст Iron's заклинания**: нажми `R` и произнеси слово из Grimoire; заклинание берётся из экипированной книги (мана/кулдаун Iron's), слово не подсказывается |
 | `T` в Codex | Теория/программа (для DE-режима открывает Deutsch B1→B2) |
 | `B` / `U` | Iron's Spells: колесо заклинаний / каст из книги (книги из квестов уже с заклинаниями) |
 | `G` | Curios: надеть книгу заклинаний в слот Spell Book (или ПКМ книгой в воздухе) |
 | `I` / `M` | Cataclysm: способности нагрудника / ботинок |
 | `R` / `U` / `A` в JEI | Рецепт / применение / закладка (при курсоре на предмете в интерфейсе) |
 
-### Как работают навыки
+### Как работают заклинания
 
-- В Grimoire 13 навыков: `Word Dash`, `Haste Rune`, `Prospector's Chant`, `Mending Word`,
-  `Aegis Syllable`, `Ember Verb`, `Frost Lexeme`, `Skyward Noun`, `Thunder Clause`, `Veil Phrase`,
-  `Lumen Idiom`, `Power Prefix`, `Tide Sentence`. Каждый открытый навык закреплён за одним
-  словом-активатором в активном треке.
-- **Каст только голосом:** нажми `R`, произнеси закреплённое слово по памяти — подсказка не
-  выводится. Список и изменения привязок смотри в Grimoire. Сервер проверит слово, спишет 1
-  заряд, поставит кулдаун и применит эффект с учётом уровня 1–3 и сложности слова.
+- Кастомных навыков Freestyle больше нет — вся магия идёт через **Iron's Spells**.
+- Экипируй книгу Iron's Spells (`G` Curios или держи в руке). Каждое заклинание книги получает
+  динамическое слово-активатор из активного трека; список и смену привязок смотри в Grimoire (`L`).
+- **Каст только голосом:** нажми `R`, произнеси закреплённое слово по памяти — подсказка слова не
+  выводится. Сервер проверит слово и запустит заклинание через штатный API Iron's Spells
+  (`attemptInitiateCast`, `CastSource.SPELLBOOK`): расход маны, кулдаун и события Iron's — как
+  у обычного каста из книги. Если Iron's отклонил каст — учебный заряд не тратится.
 - `V` и обычный typed recall просто тренируют слова и дают заряды — они **не кастуют**.
-- Слова-привязки динамически меняются от твоих ошибок и прогресса (после ошибки, mastery,
-  skill test и импорта ошибок IELTS); актуальные привязки всегда в Grimoire.
-- Сложность слова (`Easy`/`Medium`/`Hard`) и уровень навыка усиливают эффект; навыки
-  открываются и прокачиваются через skill test в Grimoire (`L` в Codex).
+- Слова-привязки динамически меняются от твоих ошибок и прогресса (после ошибки, mastery и
+  импорта ошибок IELTS); актуальные привязки всегда в Grimoire.
+- **Дерево `O`** объединяет английские/немецкие учебные ветки, Combat, Survival/Fortune и
+  Iron's Magic (Mana/Precision/Ward + 9 школ): очки дают учебные действия (`freestyle`) и
+  каст Iron's заклинаний (опыт), трать их в колёсах/notable/keystone.
 
 ## 5. Полезные заметки
 
@@ -75,7 +79,7 @@
 - Постоянная плашка обучения слева сверху убрана; по `R` показывается только «Listening...».
 - Мобы наносят обычный урон (`peacefulCombat=false`); твой ближний удар по мобу запускает
   экзамен по выбранной программе (EN — IELTS, DE — Deutsch B1→B2). Лук, Iron's Spells и
-  голосовые навыки наносят обычный урон без запуска экзамена.
+  голосовые заклинания Iron's наносят обычный урон без запуска экзамена.
 - В Hotbar/рюкзаке: `;` — открыть Sophisticated Backpacks (перенесено с `B`, чтобы `B` открывала
   колесо Iron's Spells).
 - Для чистого прохождения создай новый мир; в старом прогрессе часть наград может быть уже

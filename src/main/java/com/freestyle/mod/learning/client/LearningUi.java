@@ -158,50 +158,6 @@ final class LearningUi {
     item(g, itemId, ix, iy);
   }
 
-  static String spellIcon(String spellId) {
-    if (spellId == null) {
-      return "minecraft:book";
-    }
-    return switch (spellId) {
-      case "dash" -> "minecraft:feather";
-      case "haste" -> "minecraft:golden_pickaxe";
-      case "prospect" -> "minecraft:spyglass";
-      case "heal" -> "minecraft:golden_apple";
-      case "shield" -> "minecraft:shield";
-      case "fireball" -> "minecraft:fire_charge";
-      case "frost" -> "minecraft:snowball";
-      case "leap" -> "minecraft:rabbit_foot";
-      case "lightning" -> "minecraft:lightning_rod";
-      case "veil" -> "minecraft:phantom_membrane";
-      case "lumen" -> "minecraft:glowstone_dust";
-      case "strength" -> "minecraft:blaze_powder";
-      case "tide" -> "minecraft:nautilus_shell";
-      default -> "minecraft:book";
-    };
-  }
-
-  static int spellAccent(String spellId) {
-    if (spellId == null) {
-      return GOLD;
-    }
-    return switch (spellId) {
-      case "dash" -> CYAN;
-      case "haste" -> GOLD;
-      case "prospect" -> GREEN;
-      case "heal" -> 0xFFFF8FA3;
-      case "shield" -> 0xFF9FB8FF;
-      case "fireball" -> 0xFFFF9F43;
-      case "frost" -> 0xFF9BE7FF;
-      case "leap" -> 0xFFC6FF7A;
-      case "lightning" -> 0xFFFFE66D;
-      case "veil" -> PURPLE;
-      case "lumen" -> 0xFFFFF3B0;
-      case "strength" -> RED;
-      case "tide" -> 0xFF5AD8E6;
-      default -> GOLD;
-    };
-  }
-
   static int difficultyColor(int difficulty) {
     return switch (difficulty) {
       case 1 -> GREEN;

@@ -44,8 +44,8 @@
   German-трек показывает `Programm [T]` (`CourseScreen`) и прогресс `Programm X/20`;
   `Theory/Programm [T]` для DE открывает программу.
 - **R без подсказки слова.** `LearningClient.startSpellVoiceCast` не выводит список слов;
-  только `Listening...`. Привязки слов живут в Grimoire (`SkillBookScreen`, `L` в Codex) и динамически пересобираются после ошибок, mastery, skill test
-  и импорта IELTS-ошибок (`LearningService.onAttempt` вызывает `rotateSpellWordsReport`).
+  только `Listening...`. Привязки слов живут в Grimoire (`GrimoireScreen`, `L` в Codex) и динамически пересобираются после ошибок, mastery
+  и импорта IELTS-ошибок (`LearningService.onAttempt` вызывает `rotateSpellWordsReport`); заклинания берутся из экипированной книги Iron's Spells.
 - **Мобы не делают игрока неуязвимым.** В паке `peacefulCombat = false`, `autoChallenge = false`:
   мобы наносят обычный урон; ближний удар игрока по мобу запускает экзамен/тест; лук, магия и
   голосовые навыки наносят обычный урон без запуска ближнего экзамена.
@@ -62,6 +62,43 @@
 - **Контекст проекта:** `docs/PROJECT_VISION.md`, репозиторный `AGENTS.md`, skill
   `freestyle-project` (`~/.config/opencode/skills/freestyle-project/SKILL.md` и
   `.opencode/skills/freestyle-project/SKILL.md`).
+
+
+## 0A. Актуальное состояние (2026-12-15, Iron's spellbook voice-cast + единое дерево)
+
+- **Кастомные 13 навыков и `SpellEffects` удалены.** Вся магия — Iron's Spells. Добавлен
+  `learning/server/IronSpellsBridge` (reflection): читает экипированную книгу Iron's из Curios
+  (reflection) / руки / инвентаря, парсит NBT `irons_spellbooks:spell_container` (список
+  `data`: `id`, `level`, `locked`, `index`) и кастует через `AbstractSpell.attemptInitiateCast`
+  с `CastSource.SPELLBOOK` (мана, кулдаун, события Iron's; при отказе Iron's учебный заряд не
+  тратится). Имена/описания заклинаний в UI берутся из lang-ключей Iron's
+  (`spell.irons_spellbooks.<id>` / `.guide`), клиент не зависит от классов Iron's.
+- **`WordBindings` (core) вместо `SpellProgression`.** Для каждого заклинания текущей книги
+  выбирается одно уникальное слово активного трека (`spellBindings: spellId -> wordId`) с
+  приоритетом слов из ошибок, ротацией от прошлой привязки и предпочтением старых тегов
+  (`heal`, `fireball`, `dash`, ...). `V`/typed recall дают заряды, `R` + слово кастует
+  заклинание книги. `LearningProfile` очищен от `starterSpell/equippedSpell/spellLevels/trial*`;
+  `LearningNet.Sync` теперь несёт `spellLevels` книги, `spellBindings`, `progressPoints`,
+  `courseDone` (VERSION 4); пакеты ChooseSpell/EquipSpell/StartSkillTest/CancelSkillTest удалены.
+- **Grimoire** (`GrimoireScreen`, `L` в Codex) показывает заклинания экипированной книги,
+  их уровень/описание Iron's и динамическое слово-активатор; если книги нет — инструкция
+  надеть её в Curios (`G`) или держать в руке. `SkillBookScreen` удалён.
+- **Единое дерево Pufferfish `freestyle` (~203 узла, 274 связи, PoE-стиль)** генерируется
+  `tools/generate_rpg_tree.py`: ветки English (Speech/Writing/Reading), Deutsch
+  (Artikel/Fälle/Verben), Combat (Blade/Volley/Bulwark), Survival (Vitality/Agility/Fortune),
+  Iron's Magic Core (Mana/Precision/Ward) и 9 школ (Fire/Ice/Lightning/Holy/Nature/Blood/Ender/
+  Evocation/Eldritch). В каждом колесе 6 малых узлов + notable (cost 3) + keystone (cost 6);
+  корень `hub` (cost 1, `starting_points = 1`). Учебные хуки дают очки в `freestyle`
+  (`onMastery/onTheory/onSpellCast/onExam/onDailyGoal`), а `experience.json` с источником
+  `pufferfish_unofficial_additions:spell_casting` даёт уровни/очки за каст Iron's заклинаний.
+- **Аддон `irons_spells_dynamic_skilltree` удалён из манифеста** (46 jar / 52 мод-контейнера);
+  его магические атрибуты перенесены в `freestyle`, `pufferfish_unofficial_additions` оставлен.
+  Старые `config/puffish_skills/categories/en` и `de` удалены; `config.json` содержит
+  `["freestyle"]`. Тест `RpgTreeConfigTest` проверяет атрибуты/связность/размер дерева.
+- **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
+  (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
+- **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
+  всего 247 тестов (см. актуальный прогон ниже).
 
 ---
 
@@ -123,8 +160,7 @@ net     -> api/core records + Forge networking
 - `Exercise<P,A>` — инстанс с server-side answer key;
 - `Evaluation` — результат;
 - `ExerciseTypeRegistry` — регистрация типов с защитой от дублей;
-- `SpellDefinition` + `SpellCatalog` — стабильный каталог action-заклинаний;
-- `MobRole` / `ThreatGrade` / `MobGrade` / `MobGradeService`;
+- - `MobRole` / `ThreatGrade` / `MobGrade` / `MobGradeService`;
 - `DefaultMobGrades` + `MobGradeCatalog` — таблица ролей/силы и read-only Mob Codex
   (dragon/warden/wither/elder guardian/iron golem/blaze/enderman/...);
 - `LearningStore` + `InMemoryLearningStore` — граница хранения (в core, не в api).
@@ -139,16 +175,10 @@ net     -> api/core records + Forge networking
 - `LearningRules` — инварианты зарядов/кулдауна/статистики;
 - `LearningProgram` — назначение программы игрока: пустой Set = оба трека (default), иначе
   только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек);
-- `SpellProgression` — 13 активных навыков (`dash`, `haste`, `prospect`, `heal`, `shield`,
-  `fireball`, `frost`, `leap`, `lightning`, `veil`, `lumen`, `strength`, `tide`), уровни 1..3:
-  unlock-порог `2 + min(3, (unlocked-1)/3)` (2–5), Lv2 4, Lv3 6; `trialRequired` (активаторов
-  2/3/4); scaling для всех навыков (dashVelocity/hasteSeconds/prospectRadius, healAmount,
-  shieldAmount/shieldSeconds, fireballCount/Velocity, frostRadius/ticks, leapVelocity,
-  lightningRange/Damage/Radius, veilSeconds, lumenSeconds, strengthSeconds/Amplifier,
-  tideSeconds/GraceSeconds), cooldown reduction, ротация активаторов; `boundSpellForWord`,
-  `chooseBindings` (одно слово на навык из пула его spell-тега, приоритет ошибкам `wrong > 0`,
-  слоты сложности Easy/Medium/Hard, ротация от предыдущей привязки), `boundWord`/
-  `boundDifficulty`; `WordDifficulty` оценивает слово по длине и числу слов;
+- `WordBindings` — динамическая привязка `spellId -> wordId` для заклинаний экипированной книги
+  Iron's (уникальные слова, приоритет ошибкам `wrong > 0`, ротация от прошлой привязки, старые
+  теги слов как предпочтение); `WordDifficulty` оценивает слово по длине/числу слов и слот
+  сложности; `SpellProgression`/`SpellDefinition`/`SpellCatalog` удалены;
 - `LearningRewards` — pure-логика хука наград: подстановка плейсхолдеров
   `{player}`, `{uuid}`, `{track}`, `{word}`, `{word_text}`, `{spell}`, `{level}`, `{node}`,
   `{sessions}`, `{exam_points}`, `{mistakes}`, `{streak}`, `{daily_goal}`, разбиение
@@ -176,30 +206,24 @@ net     -> api/core records + Forge networking
   `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
-- `SpellEffects` — реализация всех 13 навыков: dash, haste, prospect, heal (лечение),
-  shield (поглощение + resistance), fireball (SmallFireball), frost (slow + frozen мобам),
-  leap (прыжок + slow falling), lightning (визуальная молния + magic-урон по мобам в радиусе),
-  veil (невидимость), lumen (night vision), strength (strength), tide (water breathing +
-  dolphins grace) с учётом уровня и сложности слова;
-- Skill progression: стартовый навык выбирается один раз (`ChooseSpell`); `progressPoints(track)`
-  = `mastered/3 + ieltsSessionsEarned` для EN (без теории, practice-first) и
-  `completedTheory + mastered/4` для DE; unlock-пороги 2–5, Lv2/Lv3 — 4/6; skill test
-  (`StartSkillTest`) из `trialRequired` `2/3/4` активаторов с ротацией старта; ошибка сбрасывает
-  прогресс и переключает на другой активатор; тест можно отменить (`CancelSkillTest`) или он
-  отменяется при смене трека; при повторном старте того же теста прогресс сохраняется; уровни
-  скейлят эффект и cooldown;
-- Active skills voice-only: в `TrackState.spellBindings` у каждого трека 13 привязок
-  `spellId -> wordId` (по 4 слова-активатора на навык в каждом паке). **Вызов:** `R`
-  (`quickCast` → `startSpellVoiceCast`) слушает микрофон с грамматикой из закреплённых слов
-  **открытых** навыков; над хотбаром показывает `Voice cast — say: ...`, а если строка длинная —
-  компактную подсказку и полный список в чат; распознанный текст уходит пакетом `VoiceCast`
+- `IronSpellsBridge` — reflection-мост: читает NBT книги Iron's (`spell_container`), ищет книгу
+  в Curios/руке/инвентаре, кастует через `attemptInitiateCast(..., CastSource.SPELLBOOK)`;
+  собственных эффектов больше нет (`SpellEffects` удалён);
+- `progressPoints(track)` = `mastered/3 + ieltsSessionsEarned` для EN (без теории,
+  practice-first) и `completedTheory + mastered/4` для DE (используется как метрика прогресса
+  в Codex); кастомных навыков/skill test больше нет;
+- Voice-only spells: в `TrackState.spellBindings` у каждого трека привязки
+  `spellId -> wordId` для заклинаний **экипированной книги Iron's Spells**. **Вызов:** `R`
+  (`quickCast` → `startSpellVoiceCast`) слушает микрофон с грамматикой из слов, привязанных к
+  заклинаниям книги; слово не показывается; распознанный текст уходит пакетом `VoiceCast`
   (id 17). Сервер (`onVoiceCast`) матчит его через `AnswerNormalizer.matchesAnySpoken` с
   привязанным словом, проверяет lock/charges/cooldown, списывает 1 заряд через `beginCast`,
-  применяет `SpellEffects.cast` с учётом уровня и `WordDifficulty` и ставит cooldown. `V` и
+  применяет Iron's-заклинание через `IronSpellsBridge.cast` (мана/кулдаун книги, события
+  Iron's). `V` и
   typed recall — обычное вспоминание: +2 заряда, **без авто-каста**. `ensureSpellBindings`
   инициализирует/валидирует все 13 привязок в `sync`/`onAttempt`/`onVoiceCast`/
   `onStartSkillTest`; `rotateSpellWordsReport` пересобирает все 13 привязок после успешного
-  skill test, отмены теста и импорта IELTS-ошибок и возвращает отчёт
+  импорта IELTS-ошибок и возвращает отчёт
   `Spell words changed: ...` в чат. В debug (`Cast`) по `R` остаётся debug cast экипированного
   навыка; постоянная HUD-плашка слева сверху удалена (`ClientEvents` больше не регистрирует
   `learning_hud`, подсказки — actionbar/чат);
@@ -213,7 +237,8 @@ net     -> api/core records + Forge networking
   server-side с permission 4 на `onFirstCorrect` (один раз на трек, ledger `recall:<track>`),
   `onMastery` (только один раз на слово, `masteryRewarded`), `onTheory` (только один раз на
   ноду, `theoryRewarded`, плюс требуется верный guided-practice ответ на `practiceWordId`),
-  `onSkillTest`, `onExam` (`{exam_points} = sessions*2`), `onDailyGoal`; команды логируются,
+  `onSpellCast` (первый голосовой каст Iron's заклинания), `onExam` (`{exam_points} = sessions*2`),
+  `onDailyGoal`; команды логируются,
   ошибки не ломают learning-flow; `BattleManager` не тронут;
 - баттлы/IELTS не изменяются.
 
@@ -246,14 +271,15 @@ net     -> api/core records + Forge networking
   IELTS отключён);
 - `ieltsExamDate` в конфиге (`YYYY-MM-DD`) включает `D-N`-обратный отсчёт в Codex (EN);
 - `R` = голосовой каст заклинания (в debug-профиле — debug cast); `V` = voice recall (не кастует);
-  `K` = Learning Codex, `L` = Spell Grimoire;
+  `K` = Learning Codex, `L` = Spellbook Grimoire;
 - RPG-интерфейс: общий `LearningUi` (тёмные панели с бронзовой рамкой, орнаменты, бейджи,
   прогресс-бары, кристаллы зарядов, иконки предметов, `RpgButton`) + `LearningUi.RpgButton`;
 - `LearningScreen` (Codex): рамка-заголовок с D-N, левая панель треков-карточек (заряды,
   дневная цель, mastered/due/streak/theory), правая панель «Today's Trial» с крупным prompt,
   кристаллами, барами, skill progress, trial-бейджем и 4 RPG-кнопками (Type/Voice/Skill/Theory);
   footer: Program, Stats, Mobs, Close; авто-обновление после Sync;
-- `SkillBookScreen` (Skill Grimoire): 13 навыков, по 4 карточки на страницу (2×2), листание
+- `GrimoireScreen` (Spellbook Grimoire): заклинания экипированной книги Iron's, по 4 карточки
+  на страницу (2×2), название/уровень/описание из lang Iron's, слово-активатор; листание
   кнопками/колесом/стрелками; карточка содержит иконку-рамку, имя, звёзды уровня, описание,
   эффект с учётом уровня/сложности, слово-активатор, требование прогресса, прогресс-бар и
   кнопку `Choose starter` / `Unlock test` / `Test LvN` / `Progress X/Y` / `MAX`; в шапке —
@@ -345,8 +371,9 @@ net     -> api/core records + Forge networking
   `SV_AGREEMENT`, `TENSE_ASPECT`, `PRONUNCIATION`, `TASK_ACHIEVEMENT`; `SPELLING` намеренно не
   используется как blanket-тег: spelling-ошибки маппятся точечно через text/fix matching
   (`sociaty`→society, `rehabilitaion`→rehabilitation и т.д.);
-- `spell` ∈ 13 навыков (`dash`, `haste`, `prospect`, `heal`, `shield`, `fireball`, `frost`,
-  `leap`, `lightning`, `veil`, `lumen`, `strength`, `tide`) — по 4 слова на навык в каждом паке;
+- `spell` — legacy-тег пула слов (`dash`, `haste`, `prospect`, `heal`, `shield`, `fireball`,
+  `frost`, `leap`, `lightning`, `veil`, `lumen`, `strength`, `tide`) — по 4 слова на тег; теперь
+  используется как предпочтение при привязке слов к Iron's-заклинаниям книги;
 - новые английские слова закрывают грамматические ошибки и legacy typos: `society`, `although`,
   `however`, `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`,
   `rehabilitation`, `according`, `addition`, `instance`, `among`, `threat`, `educate`.
@@ -361,15 +388,15 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 
 ### Микро-пак FreestyleRPG
 
-- `micro-pack/manifest.json` — закреплённые 13 основных модов + 16 QoL-модов + 17 библиотек +
-  локальный `freestyle-1.0.0.jar` (47 jar / 53 mod-контейнера с jar-in-jar; e4mc 6.2.3 —
+- `micro-pack/manifest.json` — закреплённые 12 основных модов + 16 QoL-модов + 17 библиотек +
+  локальный `freestyle-1.0.0.jar` (46 jar / 52 mod-контейнера с jar-in-jar; e4mc 6.2.3 —
   singleplayer-only, env client required / server unsupported); Forge `47.4.29`,
   Minecraft `1.20.1`; Modrinth CDN + FTB maven. QoL: JEI, JER, JEP, Mouse Tweaks, AppleSkin,
   Controlling, Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph,
   Crafting Tweaks, Sophisticated Backpacks, Comforts, e4mc.
 - `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: `onFirstCorrect` (квест
-  610...2), mastery/theory/skill test → +1 очко `puffish_skills points add {player} {track} 1`,
-  skill test дополнительно +1 в `irons_skills:magic1`, exam → `{exam_points}` = sessions×2,
+  610...2), mastery/theory/onSpellCast → +1 очко `puffish_skills points add {player} freestyle 1`,
+  exam → `{exam_points}` = sessions×2,
   daily goal → +1 очко и квест 610...7; плюс `ftbquests change_progress {player} complete
   <questId>`; `autoChallenge = false`, `peacefulCombat = true`.
 - `micro-pack/overrides/config/puffish_skills/` — свои деревья `en` (Speaking/Writing/Reading)
@@ -378,7 +405,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `micro-pack/overrides/config/ftbquests/quests/` — две главы:
   - `Learning Path` (`learning.snbt`, 6 `custom`-квестов): первый правильный ответ → Copper
     Spell Book (610...2), дневная цель → Iron Spell Book (610...7), mastery (3 дня) → Diamond
-    Spell Book (610...6), теория → 2× Common Ink (610...3), skill test → Gold Spell Book
+    Spell Book (610...6), теория → 2× Common Ink (610...3), голосовой каст Iron's → Gold Spell Book
     (610...4), IELTS-сессия → 2× Rare Ink (610...5); `type: "item"`,
     `default_autoclaim_rewards: enabled`; id `6100000000000002..7`;
   - `Гайд по паку` (`mod_guide.snbt`, 20 квестов на русском) с `checkmark`-заданиями и
@@ -444,8 +471,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `Apfel` через Practice не закрывает 5/5;
 - миграция старых профилей: `ensure()` идемпотентно добавляет `theoryDone` в `theoryRewarded`
   и помечает `masteryRewarded=true` для слов со `streak >= 3` (закрыт повторный фарм наград);
-  `onSetProgram` отменяет активный skill test, если трек скрыт/сменён; `onCancelSkillTest`
-  возвращает актуальные charges; `IeltsWordBridge` берёт не более 2 категорийных слов на
+  `onSetProgram` сбрасывает привязки слов при смене трека; `IeltsWordBridge` берёт не более 2 категорийных слов на
   категорию за сессию, выбирая слова с меньшим streak (text-матчи сохраняются все);
 - `LearningProfileCodec` делает round-trip;
 - `AnswerNormalizer.matchesSpoken` vs `matches`: только voice игнорирует потерянные умлауты/ß,
@@ -466,20 +492,21 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - SRS/anti-exploit инварианты: future-слова не повторяются в тот же день; due-ошибки приоритетнее
   due-повторения, due-mastered и fresh; `streak` растёт максимум раз в день и только когда
   `nextDay <= day` (досрочный fallback-повтор не приближает mastery); ошибка исключает текущее
-  слово из следующего промпта; mastery/theory/skill/daily-goal награды одноразовые через
+  слово из следующего промпта; mastery/theory/spellcast/daily-goal награды одноразовые через
   `rewardLedger`, который Reset в Codex не очищает (`masteryRewarded`/`theoryRewarded`
   мигрируют в ledger идемпотентно); IELTS Grammar Drill записывает сессию даже при 0 ошибок;
-  voice threshold `avg(conf) >= 0.65`; skill test стартует только при достатке виденных
-  активаторов (`correct >= 1`) и переживает смену дня (`SpellProgression.keepTrialWord`);
-  результаты trial-попыток пишутся в `WordStat` через evidence-методы без лишних зарядов;
-  `accept` проверяется через `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
+  voice threshold `avg(conf) >= 0.65`; `accept` проверяется через
+  `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
   `IELTS`-импорт не сбрасывает streak уже mastered слов; daily goal срабатывает один раз в день
   и строит `dayStreak`;
-- `SpellProgression`: 13 навыков, unlock-пороги 2–5, Lv2/Lv3 `4/6`, `WordDifficulty`
-  (Easy/Medium/Hard), `chooseBindings` (одно слово на навык, приоритет ошибкам, слоты
-  сложности, ротация от предыдущего слова), `boundSpellForWord`, scaling всех 13 навыков;
-  `Sync.spellBindings` codec round-trip; `EquipSpell`/`CancelSkillTest` codec round-trip;
-- контент: EN 52 слова, DE 52 слова/фразы, по 4 активатора на каждый навык; все 12 DE theory
+- `WordBindings`: `chooseBindings` (одно уникальное слово на заклинание книги Iron's,
+  приоритет ошибкам, слоты сложности Easy/Medium/Hard, ротация от предыдущего слова,
+  предпочтение старым spell-тегам), `boundSpellForWord`, `boundWord`, `WordDifficulty`;
+  `Sync.spellBindings`/`Sync.spellLevels` codec round-trip; `VoiceCast`/`Cast` codec round-trip;
+- `RpgTreeConfigTest`: единая категория `freestyle`, 203 узла, 274 связи, все атрибуты Iron's/
+  Pufferfish валидны, граф связный от корня `hub`, `experience.json` использует
+  `pufferfish_unofficial_additions:spell_casting`;
+- контент: EN 52 слова, DE 52 слова/фразы, по 4 слова на legacy-тег; все 12 DE theory
   `practiceWordId` существуют; English theory пустая (practice-first, без теории-гейта);
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
@@ -532,13 +559,13 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **227/227 passed, 0 failed** (50 suites).
+Тесты: **245/245 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
 внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (12 нод) и все learning-классы
-(`LearningProgram`, `TheoryProgress`, `LearningService`, `SpellProgression`, `LearningRewards`,
-`SkillBookScreen`, `SpellCastScreen` и т.д.).
+(`LearningProgram`, `TheoryProgress`, `LearningService`, `WordBindings`, `LearningRewards`,
+`GrimoireScreen`, `SpellCastScreen` и т.д.).
 
 Dedicated server smoke test: `timeout 90s ./gradlew runServer` после всех learning-изменений
 дошёл до `Done (3.437s)! For help, type "help"` без ошибок learning-слоя; процесс убит
@@ -605,11 +632,12 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 - **Spelling только typed input**, не STT: voice attempt (`source=1`) сравнивается через
   `AnswerNormalizer.matchesSpoken` (fold umlauts `ü→u`, `ß→ss`), typed остаётся строгим
   `AnswerNormalizer.matches`;
-- **Voice-only active spells**: у каждого спелла одно закреплённое слово; `R` слушает голос и
-  при совпадении слова тратит 1 заряд и кастует спелл; `V`/typed recall не кастуют. Слова
-  пересобираются из ошибок после skill test / IELTS-импорта, различаются по сложности
-  (Dash=Easy, Haste=Medium, Prospect=Hard), а в чат выводится отчёт об изменении spelling.
-- **Кулдаун 7 секунд**, действия utility-only.
+- **Voice-only Iron's spells**: у каждого заклинания экипированной книги одно закреплённое
+  слово; `R` слушает голос и при совпадении слова тратит 1 заряд и кастует заклинание через
+  Iron's API (мана/кулдаун книги); `V`/typed recall не кастуют. Слова пересобираются из ошибок
+  после ошибки / IELTS-импорта, различаются по сложности, а в чат выводится отчёт об изменении
+  привязок. Кастомных 13 навыков и `SpellEffects` нет.
+- **Кулдаун**: learning-cooldown сброшен, Iron's кулдаун/мана — штатные.
 - **Не трогать `BattleManager`** и IELTS-экраны без отдельного решения.
 - **No new mobs/encounters**.
 - **Content in JSON**, profile in NBT; external DB — через `LearningStore`.

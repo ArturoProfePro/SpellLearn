@@ -237,14 +237,7 @@ class LearningCoreTest {
     profile.ieltsExampleCounts.put("abc", 2);
     profile.ieltsCategoryCounts.put("SPELLING", 4);
     profile.programTracks.add("de");
-    profile.starterSpell = "dash";
-    profile.equippedSpell = "dash";
     profile.ieltsSessionsEarned = 3;
-    profile.spellLevels.put("dash", 2);
-    profile.trialTrack = "de";
-    profile.trialSpell = "dash";
-    profile.trialSuccesses = 1;
-    profile.trialRequired = 3;
     profile.rewardLedger.add("theory:de:de-artikel");
     profile.courseDone.add("de-b1-01");
     profile.track("en").charges = 5;
@@ -257,12 +250,7 @@ class LearningCoreTest {
     assertTrue(profile.ieltsExampleCounts.isEmpty());
     assertTrue(profile.ieltsCategoryCounts.isEmpty());
     assertTrue(profile.programTracks.contains("de"), "program assignment survives progress reset");
-    assertEquals("", profile.starterSpell);
-    assertEquals("", profile.equippedSpell);
     assertEquals(0, profile.ieltsSessionsEarned);
-    assertTrue(profile.spellLevels.isEmpty());
-    assertEquals("", profile.trialSpell);
-    assertEquals(0, profile.trialRequired);
     assertTrue(profile.courseDone.isEmpty(), "course progress resets with the profile");
     assertEquals(3, profile.track("en").charges);
   }
@@ -275,24 +263,17 @@ class LearningCoreTest {
     profile.ieltsExampleCounts.put("fp-1", 3);
     profile.ieltsCategoryCounts.put("SPELLING", 5);
     profile.programTracks.add("en");
-    profile.starterSpell = "haste";
-    profile.equippedSpell = "prospect";
     profile.ieltsSessionsEarned = 4;
-    profile.spellLevels.put("haste", 2);
-    profile.trialTrack = "de";
-    profile.trialSpell = "prospect";
-    profile.trialSuccesses = 2;
-    profile.trialRequired = 3;
-    profile.rewardLedger.add("skill:dash:2");
+    profile.rewardLedger.add("spellcast:de:fireball");
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
     state.day = 99L;
     state.theoryDone.add("de-artikel");
     state.theoryRewarded.add("de-artikel");
-    state.spellBindings.put("dash", "de-09");
+    state.spellBindings.put("burning_dash", "de-09");
     state.spellBindings.put("haste", "de-01");
-    state.spellBindings.put("prospect", "de-02");
+    state.spellBindings.put("fireball", "de-02");
     WordStat stat = state.stat("de-01");
     stat.wrong = 2;
     stat.streak = 1;
@@ -313,18 +294,11 @@ class LearningCoreTest {
     assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
     assertEquals(5, decoded.ieltsCategoryCounts.get("SPELLING"));
     assertTrue(decoded.programTracks.contains("en"));
-    assertEquals("haste", decoded.starterSpell);
-    assertEquals("prospect", decoded.equippedSpell);
     assertEquals(4, decoded.ieltsSessionsEarned);
-    assertEquals(2, decoded.spellLevel("haste"));
-    assertEquals("de", decoded.trialTrack);
-    assertEquals("prospect", decoded.trialSpell);
-    assertEquals(2, decoded.trialSuccesses);
-    assertEquals(3, decoded.trialRequired);
-    assertTrue(decoded.rewardLedger.contains("skill:dash:2"));
-    assertEquals("de-09", decoded.track("de").spellBindings.get("dash"));
+    assertTrue(decoded.rewardLedger.contains("spellcast:de:fireball"));
+    assertEquals("de-09", decoded.track("de").spellBindings.get("burning_dash"));
     assertEquals("de-01", decoded.track("de").spellBindings.get("haste"));
-    assertEquals("de-02", decoded.track("de").spellBindings.get("prospect"));
+    assertEquals("de-02", decoded.track("de").spellBindings.get("fireball"));
   }
 
   @Test
@@ -346,22 +320,14 @@ class LearningCoreTest {
     assertTrue(decoded.ieltsCategoryCounts.isEmpty());
     assertNotNull(decoded.programTracks);
     assertTrue(decoded.programTracks.isEmpty());
-    assertEquals("", decoded.starterSpell);
-    assertEquals("", decoded.equippedSpell);
     assertEquals(0, decoded.ieltsSessionsEarned);
-    assertNotNull(decoded.spellLevels);
-    assertTrue(decoded.spellLevels.isEmpty());
-    assertEquals("", decoded.trialTrack);
-    assertEquals("", decoded.trialSpell);
   }
 
   @Test
   void profileCodecMigratesRewardMarkersForAlreadyMasteredProgress() {
     LearningProfile decoded =
         LearningProfileCodec.decode(
-            "{\"activeTrack\":\"de\",\"starterSpell\":\"dash\","
-                + "\"spellLevels\":{\"dash\":2,\"haste\":1},"
-                + "\"tracks\":{\"de\":{\"charges\":4,"
+            "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,"
                 + "\"theoryDone\":[\"de-artikel\"],"
                 + "\"words\":{\"de-01\":{\"streak\":3},\"de-02\":{\"streak\":1}}}}}");
     TrackState state = decoded.track("de");
@@ -370,7 +336,5 @@ class LearningCoreTest {
     org.junit.jupiter.api.Assertions.assertFalse(state.stat("de-02").masteryRewarded);
     assertTrue(decoded.rewardLedger.contains("theory:de:de-artikel"));
     assertTrue(decoded.rewardLedger.contains("mastery:de:de-01"));
-    assertTrue(decoded.rewardLedger.contains("skill:dash:2"));
-    assertTrue(decoded.rewardLedger.contains("skill:haste:1"));
   }
 }

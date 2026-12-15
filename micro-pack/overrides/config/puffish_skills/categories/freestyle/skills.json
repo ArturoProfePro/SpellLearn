@@ -1,0 +1,1018 @@
+{
+  "hub": {
+    "definition": "hub_def",
+    "x": 0,
+    "y": 0,
+    "root": true
+  },
+  "en_gateway": {
+    "definition": "en_gateway_def",
+    "x": -128,
+    "y": -256
+  },
+  "en_spine": {
+    "definition": "en_spine_def",
+    "x": -208,
+    "y": -416
+  },
+  "en_speech_r1": {
+    "definition": "en_speech_r1_def",
+    "x": -304,
+    "y": -224
+  },
+  "en_speech_r2": {
+    "definition": "en_speech_r2_def",
+    "x": -352,
+    "y": -128
+  },
+  "en_speech_r3": {
+    "definition": "en_speech_r3_def",
+    "x": -416,
+    "y": -160
+  },
+  "en_speech_r4": {
+    "definition": "en_speech_r4_def",
+    "x": -432,
+    "y": -288
+  },
+  "en_speech_r5": {
+    "definition": "en_speech_r5_def",
+    "x": -384,
+    "y": -384
+  },
+  "en_speech_r6": {
+    "definition": "en_speech_r6_def",
+    "x": -320,
+    "y": -352
+  },
+  "en_speech_notable": {
+    "definition": "en_speech_notable_def",
+    "x": -368,
+    "y": -256
+  },
+  "en_speech_keystone": {
+    "definition": "en_speech_keystone_def",
+    "x": -528,
+    "y": -352
+  },
+  "en_writing_r1": {
+    "definition": "en_writing_r1_def",
+    "x": -224,
+    "y": -448
+  },
+  "en_writing_r2": {
+    "definition": "en_writing_r2_def",
+    "x": -288,
+    "y": -416
+  },
+  "en_writing_r3": {
+    "definition": "en_writing_r3_def",
+    "x": -336,
+    "y": -512
+  },
+  "en_writing_r4": {
+    "definition": "en_writing_r4_def",
+    "x": -320,
+    "y": -640
+  },
+  "en_writing_r5": {
+    "definition": "en_writing_r5_def",
+    "x": -256,
+    "y": -672
+  },
+  "en_writing_r6": {
+    "definition": "en_writing_r6_def",
+    "x": -208,
+    "y": -576
+  },
+  "en_writing_notable": {
+    "definition": "en_writing_notable_def",
+    "x": -272,
+    "y": -544
+  },
+  "en_writing_keystone": {
+    "definition": "en_writing_keystone_def",
+    "x": -400,
+    "y": -800
+  },
+  "en_reading_r1": {
+    "definition": "en_reading_r1_def",
+    "x": -112,
+    "y": -608
+  },
+  "en_reading_r2": {
+    "definition": "en_reading_r2_def",
+    "x": -176,
+    "y": -640
+  },
+  "en_reading_r3": {
+    "definition": "en_reading_r3_def",
+    "x": -192,
+    "y": -768
+  },
+  "en_reading_r4": {
+    "definition": "en_reading_r4_def",
+    "x": -144,
+    "y": -864
+  },
+  "en_reading_r5": {
+    "definition": "en_reading_r5_def",
+    "x": -80,
+    "y": -832
+  },
+  "en_reading_r6": {
+    "definition": "en_reading_r6_def",
+    "x": -64,
+    "y": -704
+  },
+  "en_reading_notable": {
+    "definition": "en_reading_notable_def",
+    "x": -128,
+    "y": -736
+  },
+  "en_reading_keystone": {
+    "definition": "en_reading_keystone_def",
+    "x": -176,
+    "y": -1056
+  },
+  "de_gateway": {
+    "definition": "de_gateway_def",
+    "x": 128,
+    "y": -256
+  },
+  "de_spine": {
+    "definition": "de_spine_def",
+    "x": 208,
+    "y": -416
+  },
+  "de_artikel_r1": {
+    "definition": "de_artikel_r1_def",
+    "x": 112,
+    "y": -608
+  },
+  "de_artikel_r2": {
+    "definition": "de_artikel_r2_def",
+    "x": 64,
+    "y": -704
+  },
+  "de_artikel_r3": {
+    "definition": "de_artikel_r3_def",
+    "x": 80,
+    "y": -832
+  },
+  "de_artikel_r4": {
+    "definition": "de_artikel_r4_def",
+    "x": 144,
+    "y": -864
+  },
+  "de_artikel_r5": {
+    "definition": "de_artikel_r5_def",
+    "x": 192,
+    "y": -768
+  },
+  "de_artikel_r6": {
+    "definition": "de_artikel_r6_def",
+    "x": 176,
+    "y": -640
+  },
+  "de_artikel_notable": {
+    "definition": "de_artikel_notable_def",
+    "x": 128,
+    "y": -736
+  },
+  "de_artikel_keystone": {
+    "definition": "de_artikel_keystone_def",
+    "x": 176,
+    "y": -1056
+  },
+  "de_faelle_r1": {
+    "definition": "de_faelle_r1_def",
+    "x": 224,
+    "y": -448
+  },
+  "de_faelle_r2": {
+    "definition": "de_faelle_r2_def",
+    "x": 208,
+    "y": -576
+  },
+  "de_faelle_r3": {
+    "definition": "de_faelle_r3_def",
+    "x": 256,
+    "y": -672
+  },
+  "de_faelle_r4": {
+    "definition": "de_faelle_r4_def",
+    "x": 320,
+    "y": -640
+  },
+  "de_faelle_r5": {
+    "definition": "de_faelle_r5_def",
+    "x": 336,
+    "y": -512
+  },
+  "de_faelle_r6": {
+    "definition": "de_faelle_r6_def",
+    "x": 288,
+    "y": -416
+  },
+  "de_faelle_notable": {
+    "definition": "de_faelle_notable_def",
+    "x": 272,
+    "y": -544
+  },
+  "de_faelle_keystone": {
+    "definition": "de_faelle_keystone_def",
+    "x": 400,
+    "y": -800
+  },
+  "de_verben_r1": {
+    "definition": "de_verben_r1_def",
+    "x": 304,
+    "y": -224
+  },
+  "de_verben_r2": {
+    "definition": "de_verben_r2_def",
+    "x": 320,
+    "y": -352
+  },
+  "de_verben_r3": {
+    "definition": "de_verben_r3_def",
+    "x": 384,
+    "y": -384
+  },
+  "de_verben_r4": {
+    "definition": "de_verben_r4_def",
+    "x": 432,
+    "y": -288
+  },
+  "de_verben_r5": {
+    "definition": "de_verben_r5_def",
+    "x": 416,
+    "y": -160
+  },
+  "de_verben_r6": {
+    "definition": "de_verben_r6_def",
+    "x": 352,
+    "y": -128
+  },
+  "de_verben_notable": {
+    "definition": "de_verben_notable_def",
+    "x": 368,
+    "y": -256
+  },
+  "de_verben_keystone": {
+    "definition": "de_verben_keystone_def",
+    "x": 528,
+    "y": -352
+  },
+  "combat_gateway": {
+    "definition": "combat_gateway_def",
+    "x": -160,
+    "y": 64
+  },
+  "combat_spine": {
+    "definition": "combat_spine_def",
+    "x": -288,
+    "y": 96
+  },
+  "combat_blade_r1": {
+    "definition": "combat_blade_r1_def",
+    "x": -256,
+    "y": 352
+  },
+  "combat_blade_r2": {
+    "definition": "combat_blade_r2_def",
+    "x": -256,
+    "y": 512
+  },
+  "combat_blade_r3": {
+    "definition": "combat_blade_r3_def",
+    "x": -320,
+    "y": 576
+  },
+  "combat_blade_r4": {
+    "definition": "combat_blade_r4_def",
+    "x": -384,
+    "y": 544
+  },
+  "combat_blade_r5": {
+    "definition": "combat_blade_r5_def",
+    "x": -384,
+    "y": 384
+  },
+  "combat_blade_r6": {
+    "definition": "combat_blade_r6_def",
+    "x": -320,
+    "y": 320
+  },
+  "combat_blade_notable": {
+    "definition": "combat_blade_notable_def",
+    "x": -320,
+    "y": 448
+  },
+  "combat_blade_keystone": {
+    "definition": "combat_blade_keystone_def",
+    "x": -448,
+    "y": 672
+  },
+  "combat_volley_r1": {
+    "definition": "combat_volley_r1_def",
+    "x": -320,
+    "y": 96
+  },
+  "combat_volley_r2": {
+    "definition": "combat_volley_r2_def",
+    "x": -336,
+    "y": 224
+  },
+  "combat_volley_r3": {
+    "definition": "combat_volley_r3_def",
+    "x": -416,
+    "y": 256
+  },
+  "combat_volley_r4": {
+    "definition": "combat_volley_r4_def",
+    "x": -448,
+    "y": 160
+  },
+  "combat_volley_r5": {
+    "definition": "combat_volley_r5_def",
+    "x": -432,
+    "y": 32
+  },
+  "combat_volley_r6": {
+    "definition": "combat_volley_r6_def",
+    "x": -352,
+    "y": 0
+  },
+  "combat_volley_notable": {
+    "definition": "combat_volley_notable_def",
+    "x": -384,
+    "y": 128
+  },
+  "combat_volley_keystone": {
+    "definition": "combat_volley_keystone_def",
+    "x": -544,
+    "y": 192
+  },
+  "combat_bulwark_r1": {
+    "definition": "combat_bulwark_r1_def",
+    "x": -304,
+    "y": -192
+  },
+  "combat_bulwark_r2": {
+    "definition": "combat_bulwark_r2_def",
+    "x": -352,
+    "y": -96
+  },
+  "combat_bulwark_r3": {
+    "definition": "combat_bulwark_r3_def",
+    "x": -416,
+    "y": -128
+  },
+  "combat_bulwark_r4": {
+    "definition": "combat_bulwark_r4_def",
+    "x": -432,
+    "y": -256
+  },
+  "combat_bulwark_r5": {
+    "definition": "combat_bulwark_r5_def",
+    "x": -384,
+    "y": -352
+  },
+  "combat_bulwark_r6": {
+    "definition": "combat_bulwark_r6_def",
+    "x": -320,
+    "y": -320
+  },
+  "combat_bulwark_notable": {
+    "definition": "combat_bulwark_notable_def",
+    "x": -368,
+    "y": -224
+  },
+  "combat_bulwark_keystone": {
+    "definition": "combat_bulwark_keystone_def",
+    "x": -544,
+    "y": -320
+  },
+  "survival_gateway": {
+    "definition": "survival_gateway_def",
+    "x": 32,
+    "y": 320
+  },
+  "survival_spine": {
+    "definition": "survival_spine_def",
+    "x": 48,
+    "y": 576
+  },
+  "survival_vitality_r1": {
+    "definition": "survival_vitality_r1_def",
+    "x": 176,
+    "y": 512
+  },
+  "survival_vitality_r2": {
+    "definition": "survival_vitality_r2_def",
+    "x": 256,
+    "y": 512
+  },
+  "survival_vitality_r3": {
+    "definition": "survival_vitality_r3_def",
+    "x": 288,
+    "y": 640
+  },
+  "survival_vitality_r4": {
+    "definition": "survival_vitality_r4_def",
+    "x": 272,
+    "y": 768
+  },
+  "survival_vitality_r5": {
+    "definition": "survival_vitality_r5_def",
+    "x": 192,
+    "y": 768
+  },
+  "survival_vitality_r6": {
+    "definition": "survival_vitality_r6_def",
+    "x": 160,
+    "y": 640
+  },
+  "survival_vitality_notable": {
+    "definition": "survival_vitality_notable_def",
+    "x": 224,
+    "y": 640
+  },
+  "survival_vitality_keystone": {
+    "definition": "survival_vitality_keystone_def",
+    "x": 336,
+    "y": 896
+  },
+  "survival_agility_r1": {
+    "definition": "survival_agility_r1_def",
+    "x": 48,
+    "y": 640
+  },
+  "survival_agility_r2": {
+    "definition": "survival_agility_r2_def",
+    "x": 112,
+    "y": 672
+  },
+  "survival_agility_r3": {
+    "definition": "survival_agility_r3_def",
+    "x": 128,
+    "y": 832
+  },
+  "survival_agility_r4": {
+    "definition": "survival_agility_r4_def",
+    "x": 80,
+    "y": 896
+  },
+  "survival_agility_r5": {
+    "definition": "survival_agility_r5_def",
+    "x": 16,
+    "y": 864
+  },
+  "survival_agility_r6": {
+    "definition": "survival_agility_r6_def",
+    "x": 0,
+    "y": 704
+  },
+  "survival_agility_notable": {
+    "definition": "survival_agility_notable_def",
+    "x": 64,
+    "y": 768
+  },
+  "survival_agility_keystone": {
+    "definition": "survival_agility_keystone_def",
+    "x": 96,
+    "y": 1088
+  },
+  "survival_fortune_r1": {
+    "definition": "survival_fortune_r1_def",
+    "x": -96,
+    "y": 608
+  },
+  "survival_fortune_r2": {
+    "definition": "survival_fortune_r2_def",
+    "x": -48,
+    "y": 704
+  },
+  "survival_fortune_r3": {
+    "definition": "survival_fortune_r3_def",
+    "x": -64,
+    "y": 832
+  },
+  "survival_fortune_r4": {
+    "definition": "survival_fortune_r4_def",
+    "x": -128,
+    "y": 864
+  },
+  "survival_fortune_r5": {
+    "definition": "survival_fortune_r5_def",
+    "x": -176,
+    "y": 768
+  },
+  "survival_fortune_r6": {
+    "definition": "survival_fortune_r6_def",
+    "x": -160,
+    "y": 640
+  },
+  "survival_fortune_notable": {
+    "definition": "survival_fortune_notable_def",
+    "x": -112,
+    "y": 736
+  },
+  "survival_fortune_keystone": {
+    "definition": "survival_fortune_keystone_def",
+    "x": -160,
+    "y": 1088
+  },
+  "magic_gateway": {
+    "definition": "magic_gateway_def",
+    "x": 176,
+    "y": 0
+  },
+  "magic_spine": {
+    "definition": "magic_spine_def",
+    "x": 288,
+    "y": 0
+  },
+  "magic_mana_r1": {
+    "definition": "magic_mana_r1_def",
+    "x": 288,
+    "y": -288
+  },
+  "magic_mana_r2": {
+    "definition": "magic_mana_r2_def",
+    "x": 288,
+    "y": -448
+  },
+  "magic_mana_r3": {
+    "definition": "magic_mana_r3_def",
+    "x": 352,
+    "y": -480
+  },
+  "magic_mana_r4": {
+    "definition": "magic_mana_r4_def",
+    "x": 416,
+    "y": -416
+  },
+  "magic_mana_r5": {
+    "definition": "magic_mana_r5_def",
+    "x": 416,
+    "y": -256
+  },
+  "magic_mana_r6": {
+    "definition": "magic_mana_r6_def",
+    "x": 352,
+    "y": -224
+  },
+  "magic_mana_notable": {
+    "definition": "magic_mana_notable_def",
+    "x": 352,
+    "y": -352
+  },
+  "magic_mana_keystone": {
+    "definition": "magic_mana_keystone_def",
+    "x": 496,
+    "y": -480
+  },
+  "magic_precision_r1": {
+    "definition": "magic_precision_r1_def",
+    "x": 320,
+    "y": 0
+  },
+  "magic_precision_r2": {
+    "definition": "magic_precision_r2_def",
+    "x": 352,
+    "y": -128
+  },
+  "magic_precision_r3": {
+    "definition": "magic_precision_r3_def",
+    "x": 416,
+    "y": -128
+  },
+  "magic_precision_r4": {
+    "definition": "magic_precision_r4_def",
+    "x": 448,
+    "y": 0
+  },
+  "magic_precision_r5": {
+    "definition": "magic_precision_r5_def",
+    "x": 416,
+    "y": 128
+  },
+  "magic_precision_r6": {
+    "definition": "magic_precision_r6_def",
+    "x": 352,
+    "y": 128
+  },
+  "magic_precision_notable": {
+    "definition": "magic_precision_notable_def",
+    "x": 384,
+    "y": 0
+  },
+  "magic_precision_keystone": {
+    "definition": "magic_precision_keystone_def",
+    "x": 560,
+    "y": 0
+  },
+  "magic_ward_r1": {
+    "definition": "magic_ward_r1_def",
+    "x": 288,
+    "y": 288
+  },
+  "magic_ward_r2": {
+    "definition": "magic_ward_r2_def",
+    "x": 352,
+    "y": 224
+  },
+  "magic_ward_r3": {
+    "definition": "magic_ward_r3_def",
+    "x": 416,
+    "y": 256
+  },
+  "magic_ward_r4": {
+    "definition": "magic_ward_r4_def",
+    "x": 416,
+    "y": 416
+  },
+  "magic_ward_r5": {
+    "definition": "magic_ward_r5_def",
+    "x": 352,
+    "y": 480
+  },
+  "magic_ward_r6": {
+    "definition": "magic_ward_r6_def",
+    "x": 288,
+    "y": 448
+  },
+  "magic_ward_notable": {
+    "definition": "magic_ward_notable_def",
+    "x": 352,
+    "y": 352
+  },
+  "magic_ward_keystone": {
+    "definition": "magic_ward_keystone_def",
+    "x": 496,
+    "y": 480
+  },
+  "magic_fire_r1": {
+    "definition": "magic_fire_r1_def",
+    "x": 400,
+    "y": -1152
+  },
+  "magic_fire_r2": {
+    "definition": "magic_fire_r2_def",
+    "x": 368,
+    "y": -1248
+  },
+  "magic_fire_r3": {
+    "definition": "magic_fire_r3_def",
+    "x": 400,
+    "y": -1376
+  },
+  "magic_fire_r4": {
+    "definition": "magic_fire_r4_def",
+    "x": 464,
+    "y": -1344
+  },
+  "magic_fire_r5": {
+    "definition": "magic_fire_r5_def",
+    "x": 496,
+    "y": -1248
+  },
+  "magic_fire_r6": {
+    "definition": "magic_fire_r6_def",
+    "x": 464,
+    "y": -1120
+  },
+  "magic_fire_notable": {
+    "definition": "magic_fire_notable_def",
+    "x": 432,
+    "y": -1248
+  },
+  "magic_fire_keystone": {
+    "definition": "magic_fire_keystone_def",
+    "x": 512,
+    "y": -1504
+  },
+  "magic_ice_r1": {
+    "definition": "magic_ice_r1_def",
+    "x": 512,
+    "y": -928
+  },
+  "magic_ice_r2": {
+    "definition": "magic_ice_r2_def",
+    "x": 496,
+    "y": -1056
+  },
+  "magic_ice_r3": {
+    "definition": "magic_ice_r3_def",
+    "x": 544,
+    "y": -1152
+  },
+  "magic_ice_r4": {
+    "definition": "magic_ice_r4_def",
+    "x": 608,
+    "y": -1120
+  },
+  "magic_ice_r5": {
+    "definition": "magic_ice_r5_def",
+    "x": 624,
+    "y": -992
+  },
+  "magic_ice_r6": {
+    "definition": "magic_ice_r6_def",
+    "x": 576,
+    "y": -896
+  },
+  "magic_ice_notable": {
+    "definition": "magic_ice_notable_def",
+    "x": 560,
+    "y": -1024
+  },
+  "magic_ice_keystone": {
+    "definition": "magic_ice_keystone_def",
+    "x": 672,
+    "y": -1216
+  },
+  "magic_lightning_r1": {
+    "definition": "magic_lightning_r1_def",
+    "x": 608,
+    "y": -640
+  },
+  "magic_lightning_r2": {
+    "definition": "magic_lightning_r2_def",
+    "x": 624,
+    "y": -768
+  },
+  "magic_lightning_r3": {
+    "definition": "magic_lightning_r3_def",
+    "x": 672,
+    "y": -832
+  },
+  "magic_lightning_r4": {
+    "definition": "magic_lightning_r4_def",
+    "x": 736,
+    "y": -768
+  },
+  "magic_lightning_r5": {
+    "definition": "magic_lightning_r5_def",
+    "x": 720,
+    "y": -640
+  },
+  "magic_lightning_r6": {
+    "definition": "magic_lightning_r6_def",
+    "x": 672,
+    "y": -576
+  },
+  "magic_lightning_notable": {
+    "definition": "magic_lightning_notable_def",
+    "x": 672,
+    "y": -704
+  },
+  "magic_lightning_keystone": {
+    "definition": "magic_lightning_keystone_def",
+    "x": 800,
+    "y": -864
+  },
+  "magic_holy_r1": {
+    "definition": "magic_holy_r1_def",
+    "x": 672,
+    "y": -320
+  },
+  "magic_holy_r2": {
+    "definition": "magic_holy_r2_def",
+    "x": 688,
+    "y": -448
+  },
+  "magic_holy_r3": {
+    "definition": "magic_holy_r3_def",
+    "x": 752,
+    "y": -480
+  },
+  "magic_holy_r4": {
+    "definition": "magic_holy_r4_def",
+    "x": 800,
+    "y": -384
+  },
+  "magic_holy_r5": {
+    "definition": "magic_holy_r5_def",
+    "x": 784,
+    "y": -256
+  },
+  "magic_holy_r6": {
+    "definition": "magic_holy_r6_def",
+    "x": 720,
+    "y": -224
+  },
+  "magic_holy_notable": {
+    "definition": "magic_holy_notable_def",
+    "x": 736,
+    "y": -352
+  },
+  "magic_holy_keystone": {
+    "definition": "magic_holy_keystone_def",
+    "x": 880,
+    "y": -448
+  },
+  "magic_nature_r1": {
+    "definition": "magic_nature_r1_def",
+    "x": 704,
+    "y": 0
+  },
+  "magic_nature_r2": {
+    "definition": "magic_nature_r2_def",
+    "x": 736,
+    "y": -96
+  },
+  "magic_nature_r3": {
+    "definition": "magic_nature_r3_def",
+    "x": 800,
+    "y": -96
+  },
+  "magic_nature_r4": {
+    "definition": "magic_nature_r4_def",
+    "x": 832,
+    "y": 0
+  },
+  "magic_nature_r5": {
+    "definition": "magic_nature_r5_def",
+    "x": 800,
+    "y": 96
+  },
+  "magic_nature_r6": {
+    "definition": "magic_nature_r6_def",
+    "x": 736,
+    "y": 96
+  },
+  "magic_nature_notable": {
+    "definition": "magic_nature_notable_def",
+    "x": 768,
+    "y": 0
+  },
+  "magic_nature_keystone": {
+    "definition": "magic_nature_keystone_def",
+    "x": 912,
+    "y": 0
+  },
+  "magic_blood_r1": {
+    "definition": "magic_blood_r1_def",
+    "x": 672,
+    "y": 320
+  },
+  "magic_blood_r2": {
+    "definition": "magic_blood_r2_def",
+    "x": 720,
+    "y": 224
+  },
+  "magic_blood_r3": {
+    "definition": "magic_blood_r3_def",
+    "x": 784,
+    "y": 256
+  },
+  "magic_blood_r4": {
+    "definition": "magic_blood_r4_def",
+    "x": 800,
+    "y": 384
+  },
+  "magic_blood_r5": {
+    "definition": "magic_blood_r5_def",
+    "x": 752,
+    "y": 480
+  },
+  "magic_blood_r6": {
+    "definition": "magic_blood_r6_def",
+    "x": 688,
+    "y": 448
+  },
+  "magic_blood_notable": {
+    "definition": "magic_blood_notable_def",
+    "x": 736,
+    "y": 352
+  },
+  "magic_blood_keystone": {
+    "definition": "magic_blood_keystone_def",
+    "x": 880,
+    "y": 448
+  },
+  "magic_ender_r1": {
+    "definition": "magic_ender_r1_def",
+    "x": 608,
+    "y": 640
+  },
+  "magic_ender_r2": {
+    "definition": "magic_ender_r2_def",
+    "x": 672,
+    "y": 576
+  },
+  "magic_ender_r3": {
+    "definition": "magic_ender_r3_def",
+    "x": 720,
+    "y": 640
+  },
+  "magic_ender_r4": {
+    "definition": "magic_ender_r4_def",
+    "x": 736,
+    "y": 768
+  },
+  "magic_ender_r5": {
+    "definition": "magic_ender_r5_def",
+    "x": 672,
+    "y": 832
+  },
+  "magic_ender_r6": {
+    "definition": "magic_ender_r6_def",
+    "x": 624,
+    "y": 768
+  },
+  "magic_ender_notable": {
+    "definition": "magic_ender_notable_def",
+    "x": 672,
+    "y": 704
+  },
+  "magic_ender_keystone": {
+    "definition": "magic_ender_keystone_def",
+    "x": 800,
+    "y": 864
+  },
+  "magic_evocation_r1": {
+    "definition": "magic_evocation_r1_def",
+    "x": 512,
+    "y": 928
+  },
+  "magic_evocation_r2": {
+    "definition": "magic_evocation_r2_def",
+    "x": 576,
+    "y": 896
+  },
+  "magic_evocation_r3": {
+    "definition": "magic_evocation_r3_def",
+    "x": 624,
+    "y": 992
+  },
+  "magic_evocation_r4": {
+    "definition": "magic_evocation_r4_def",
+    "x": 608,
+    "y": 1120
+  },
+  "magic_evocation_r5": {
+    "definition": "magic_evocation_r5_def",
+    "x": 544,
+    "y": 1152
+  },
+  "magic_evocation_r6": {
+    "definition": "magic_evocation_r6_def",
+    "x": 496,
+    "y": 1056
+  },
+  "magic_evocation_notable": {
+    "definition": "magic_evocation_notable_def",
+    "x": 560,
+    "y": 1024
+  },
+  "magic_evocation_keystone": {
+    "definition": "magic_evocation_keystone_def",
+    "x": 672,
+    "y": 1216
+  },
+  "magic_eldritch_r1": {
+    "definition": "magic_eldritch_r1_def",
+    "x": 400,
+    "y": 1152
+  },
+  "magic_eldritch_r2": {
+    "definition": "magic_eldritch_r2_def",
+    "x": 464,
+    "y": 1120
+  },
+  "magic_eldritch_r3": {
+    "definition": "magic_eldritch_r3_def",
+    "x": 496,
+    "y": 1248
+  },
+  "magic_eldritch_r4": {
+    "definition": "magic_eldritch_r4_def",
+    "x": 464,
+    "y": 1344
+  },
+  "magic_eldritch_r5": {
+    "definition": "magic_eldritch_r5_def",
+    "x": 400,
+    "y": 1376
+  },
+  "magic_eldritch_r6": {
+    "definition": "magic_eldritch_r6_def",
+    "x": 368,
+    "y": 1248
+  },
+  "magic_eldritch_notable": {
+    "definition": "magic_eldritch_notable_def",
+    "x": 432,
+    "y": 1248
+  },
+  "magic_eldritch_keystone": {
+    "definition": "magic_eldritch_keystone_def",
+    "x": 512,
+    "y": 1504
+  }
+}

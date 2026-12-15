@@ -22,22 +22,26 @@
   это запуск экзамена/упражнения; победа = моб побеждён, провал = урон/штраф. Обычные
   выстрелы/магия/скиллы без ближнего удара наносят обычный урон. Игрок **не должен быть
   неуязвимым**: мобы наносят обычный урон, если игрок не в экзамене и не выбрал бой-экзамен.
-- **Способности — пассивно-активное запоминание слова и его использование.** Слова учатся
-  через active recall; закреплённые за способностями слова **динамически меняются** под
-  обучение и ошибки игрока; способность применяется только голосом (`R` + произнесённое
-  слово), без показа правильного ответа на экране. Подсказка/список закреплённых слов
-  живёт в **Гримуаре** (отдельный интерфейс), а не в HUD/чате по `R`.
+- **Способности — пассивно-активное запоминание слова и его использование через Iron's
+  Spells.** Кастомных 13 навыков и `SpellEffects` нет: заклинания берутся из **экипированной
+  книги Iron's Spells** и привязываются к словам активного трека; слова **динамически меняются**
+  под обучение и ошибки. Вызов — только голосом (`R` + произнесённое слово) без показа
+  правильного ответа; сервер запускает заклинание через штатный API Iron's Spells
+  (`attemptInitiateCast`, `CastSource.SPELLBOOK`), расходуя ману/кулдаун книги и не тратя
+  учебный заряд при отказе Iron's. Список пар «заклинание → слово» живёт в **Grimoire**.
 - **Программа обучения интегрируется в игровой цикл**, а не живёт отдельной вкладкой «курс
   поверх мода»: контент программы задаёт экзамены, теорию/уроки, прогресс, награды и
   адаптацию способностей.
 
 ## Что уже есть (кратко)
 
-- Forge 1.20.1 мод `Freestyle Learning` + микро-пак `FreestyleRPG` (47 jar).
+- Forge 1.20.1 мод `Freestyle Learning` + микро-пак `FreestyleRPG` (46 jar).
 - Legacy `BattleManager`/IELTS-цикл: моб-экзамены, босс-гаунтлеты, награды/штрафы.
 - Модульный learning-слой: `PlayerPersisted.freestyle_learning`, server-authoritative,
-  EN/DE active recall, SRS, заряды 0..5, дневные цели, 13 активных навыков (R voice-cast),
-  Pufferfish's Skills интеграция, FTB Quests Learning Path + гайд по паку.
+  EN/DE active recall, SRS, заряды 0..5, дневные цели, голосовой каст Iron's заклинаний из
+  экипированной книги (R + слово), единое Path-of-Exile-подобное дерево Pufferfish's Skills
+  `freestyle` (~203 узла: English/Deutsch, Combat/Survival, Iron's Magic + 9 школ),
+  FTB Quests Learning Path + гайд по паку.
 - Deutsch B1→B2 контент Vlad Popov: 24-недельный план, 20 уроков (B1/B2/C1-мост),
   словарь, конспекты, упражнения, 20 listening OGG, speaking-задания, extras (exam_b1,
   exam_b2, plan, a2, appendices). Этот контент — основа немецкого режима, а не отдельная
@@ -47,7 +51,7 @@
   IELTS-экзамены, немецкий — Deutsch-экзамены; старые градусы `-20°/-60°`, PIG, OFFLINE-полоса,
   Loyalty и куплеты-«баттлы» не показываются. История экзаменов (`J`) показывает реальные
   результаты: IELTS Band / немецкий процент, PASS/FAIL, навык, тему/заметку, моба/экзаменатора и дату.
-- UI в RPG-стиле: Codex, Grimoire (Skill Grimoire), Theory/Programm, Bestiary, Word Ritual, чистая
+- UI в RPG-стиле: Codex, Grimoire (Spellbook Grimoire), Theory/Programm, Bestiary, Word Ritual, чистая
   история экзаменов, настройки ИИ.
 
 ## Инварианты (не ломать)
@@ -57,9 +61,10 @@
 2. **Никаких новых мобов/энкаунтеров**; не переписывать legacy `BattleManager` целиком без
    необходимости; IELTS-цикл для English-режима сохраняется.
 3. **PvP только ванильный**; никакого IELTS/рэп-баттла между игроками.
-4. **Способности — voice-only на `R`**: typed recall и `V` дают заряды, но не кастуют.
-   `R` не показывает слово-триггер; слова-триггеры видны в Гримуаре и меняются от ошибок/
-   прогресса.
+4. **Способности — voice-only на `R` через Iron's Spells**: typed recall и `V` дают заряды,
+   но не кастуют. `R` не показывает слово-триггер; слова-триггеры видны в Гримуаре и меняются
+   от ошибок/прогресса. Источник заклинаний — только экипированная книга Iron's Spells; свои
+   `SpellEffects`/13 навыков не возвращать.
 5. **Награды**: FTB Quests используют native `item` rewards, не command rewards; reward
    ledger идемпотентен и переживает сброс прогресса (кнопка `Reset` в кодексе, подтверждение вторым кликом).
 6. **Немецкий режим**: программа Deutsch B1→B2 — полноценная замена IELTS-экзамена для
@@ -80,7 +85,11 @@
 11. **Минимум команд — всё в меню `K`**: единственная команда `/learn` открывает кодекс
     обучения; `/fri`, `/ielts`, `/voice` и дерево подкоманд `/learn ...` удалены. Все действия
     доступны клавишами/кнопками кодекса и экранов.
-12. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
+12. **Единое дерево и Iron's Magic**: Pufferfish's Skills содержит одну категорию `freestyle`
+    (~203 узла, генерируется `tools/generate_rpg_tree.py`), объединяющую English/Deutsch,
+    Combat/Survival и Iron's Magic (Mana/Precision/Ward + 9 школ). Отдельный аддон Dynamic
+    Skill Trees не используется; его магические пассивки и опыт каста встроены в `freestyle`.
+13. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
     экране создания мира, кодексе (`H`) и Mods → Freestyle → Config; экран настроек сохраняет
     ключи/модель/прокси/микрофон и перезагружает конфиг судьи сразу (в singleplayer — без
     необходимости создавать мир).
@@ -88,16 +97,17 @@
 ## Техническая карта
 
 - `src/main/java/com/freestyle/mod/learning/` — learning engine:
-  - `core/` — `LearningProfile` (persisted), `LearningProgram` (program/mode), `SpellProgression`
-    (13 способностей, динамические привязки слов), `LearningRules`, `SpeechMatch`,
+  - `core/` — `LearningProfile` (persisted), `LearningProgram` (program/mode), `WordBindings`
+    (динамические привязки слов к Iron's заклинаниям книги), `LearningRules`, `SpeechMatch`,
     `CourseCatalog` (Deutsch B1→B2).
   - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
     (course_de_b1_b2.json + audio).
   - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
-  - `server/SpellEffects` — эффекты 13 способностей.
+  - `server/IronSpellsBridge` — reflection-мост к Iron's Spells (NBT книги, Curios/инвентарь,
+    `attemptInitiateCast` с `CastSource.SPELLBOOK`, безопасный fallback).
   - `battle/IeltsMistakeTracker` — история экзаменов с `program` (`en`/`de`), серверная запись
     IELTS и Deutsch результатов.
-  - `client/` — `LearningScreen` (Codex), `SkillBookScreen` (Grimoire), `TheoryScreen`,
+  - `client/` — `LearningScreen` (Codex), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen`, `Course*`.
   - `net/LearningNet` — отдельный Forge SimpleChannel (sync/feedback/attempt/voice cast/
     exam history request-response/...).
@@ -117,6 +127,7 @@
     `CourseCatalog`), `BattleManager` routing по программе игрока, `Net.IeltsOpenExam`
     с program/lesson id, награды/прогресс через `LearningService`/`courseDone`.
 - Конфиг/пак:
+  - `tools/generate_rpg_tree.py` — генератор единого дерева `config/puffish_skills/categories/freestyle`.
   - `micro-pack/overrides/config/freestyle-common.toml` — `peacefulCombat`, `autoChallenge`,
     `ieltsMode`, `[learningRewards]`.
   - `micro-pack/overrides/options.txt` — клавиши (R/V/K voice, B/U Iron's Spells, G Curios,

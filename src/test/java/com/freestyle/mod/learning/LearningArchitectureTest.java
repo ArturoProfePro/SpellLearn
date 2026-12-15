@@ -14,7 +14,6 @@ import com.freestyle.mod.learning.api.ExerciseType;
 import com.freestyle.mod.learning.api.ExerciseTypeRegistry;
 import com.freestyle.mod.learning.api.MobGrade;
 import com.freestyle.mod.learning.api.MobRole;
-import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.ThreatGrade;
 import com.freestyle.mod.learning.core.InMemoryLearningStore;
 import com.freestyle.mod.learning.core.LearningProfile;
@@ -94,22 +93,6 @@ class LearningArchitectureTest {
         new Exercise<>("e1", "test:exact", "prompt", "payload", "expected", 1);
     assertTrue(type.evaluate(exercise, "EXPECTED").correct());
     assertFalse(type.evaluate(exercise, "nope").correct());
-  }
-
-  @Test
-  void spellCatalogIsStableAndUnique() {
-    SpellCatalog catalog = new SpellCatalog();
-    assertEquals("Word Dash", catalog.displayName("dash"));
-    assertEquals(7_000, catalog.cooldownMs("dash"));
-    assertTrue(catalog.contains("haste"));
-    assertTrue(catalog.contains("prospect"));
-    for (String spell : com.freestyle.mod.learning.core.SpellProgression.SPELL_IDS) {
-      assertTrue(catalog.contains(spell), spell);
-      assertFalse(catalog.displayName(spell).isBlank());
-    }
-    assertEquals(13, com.freestyle.mod.learning.core.SpellProgression.SPELL_IDS.size());
-    assertFalse(catalog.contains("unknown"));
-    assertEquals("Spell", catalog.displayName("unknown"));
   }
 
   @Test

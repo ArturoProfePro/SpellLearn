@@ -6,10 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.freestyle.mod.learning.api.LearningPack;
-import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
-import com.freestyle.mod.learning.core.SpellProgression;
 import com.freestyle.mod.learning.core.TrackState;
 import com.freestyle.mod.learning.net.LearningNet;
 import java.lang.reflect.RecordComponent;
@@ -24,7 +22,21 @@ class LearningContentInvariantsTest {
   void packIdsWordsAndSpellsAreUniqueAndValid() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
     Set<String> trackIds = new HashSet<>();
-    SpellCatalog spells = new SpellCatalog();
+    Set<String> knownTags =
+        Set.of(
+            "dash",
+            "haste",
+            "prospect",
+            "heal",
+            "shield",
+            "fireball",
+            "frost",
+            "leap",
+            "lightning",
+            "veil",
+            "lumen",
+            "strength",
+            "tide");
 
     for (LearningPack pack : catalog.packs()) {
       assertTrue(trackIds.add(pack.id()), "duplicate track id " + pack.id());
@@ -39,7 +51,7 @@ class LearningContentInvariantsTest {
         assertTrue(words.add(word.word()), "duplicate answer " + word.word());
         assertFalse(word.prompt().isBlank(), "missing prompt " + word.id());
         assertFalse(word.example().isBlank(), "missing example " + word.id());
-        assertTrue(spells.contains(word.spell()), "unknown spell " + word.spell());
+        assertTrue(knownTags.contains(word.spell()), "unknown word tag " + word.spell());
       }
     }
     assertTrue(trackIds.contains("en"));
@@ -126,16 +138,29 @@ class LearningContentInvariantsTest {
   }
 
   @Test
-  void everySkillHasFourActivatorWordsInBothPacks() {
+  void everyWordTagPoolHasFourActivatorsInBothPacks() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
-    assertEquals(13, SpellProgression.SPELL_IDS.size());
-    assertEquals(13, com.freestyle.mod.learning.api.SpellDefinition.builtins().size());
+    List<String> tags =
+        List.of(
+            "dash",
+            "haste",
+            "prospect",
+            "heal",
+            "shield",
+            "fireball",
+            "frost",
+            "leap",
+            "lightning",
+            "veil",
+            "lumen",
+            "strength",
+            "tide");
     for (String track : List.of("en", "de")) {
       LearningPack pack = catalog.pack(track);
       assertNotNull(pack);
-      for (String spell : SpellProgression.SPELL_IDS) {
-        long count = pack.words().stream().filter(word -> spell.equals(word.spell())).count();
-        assertEquals(4L, count, track + " spell " + spell + " needs 4 activator words");
+      for (String tag : tags) {
+        long count = pack.words().stream().filter(word -> tag.equals(word.spell())).count();
+        assertEquals(4L, count, track + " tag " + tag + " needs 4 activator words");
       }
     }
   }

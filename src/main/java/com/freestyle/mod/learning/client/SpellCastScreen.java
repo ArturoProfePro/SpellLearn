@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** RPG word-recall ritual screen used for practice and skill tests. */
+/** RPG word-recall ritual screen used for typed practice and recall. */
 public final class SpellCastScreen extends Screen {
   private final String track;
   private LearningNet.TrackView view;
@@ -172,17 +172,8 @@ public final class SpellCastScreen extends Screen {
     int cx = this.width / 2;
     LearningUi.panel(g, px, py, pw, ph, true);
 
-    boolean trialForSpell =
-        LearningClient.isTrialActive() && this.track.equals(LearningClient.trialTrack());
-    String title = trialForSpell ? "SKILL TRIAL" : "WORD RITUAL";
-    LearningUi.iconFrame(
-        g,
-        trialForSpell ? "minecraft:enchanted_book" : "minecraft:writable_book",
-        px + 12,
-        py + 9,
-        24,
-        trialForSpell ? LearningUi.PURPLE : LearningUi.GOLD,
-        true);
+    String title = "WORD RITUAL";
+    LearningUi.iconFrame(g, "minecraft:writable_book", px + 12, py + 9, 24, LearningUi.GOLD, true);
     g.drawString(this.font, title, px + 44, py + 11, LearningUi.GOLD, true);
     String trackBadge = this.track.toUpperCase(Locale.ROOT) + " · " + this.view.charges();
     int tbw = LearningUi.badgeWidth(this.font, trackBadge);
@@ -212,32 +203,19 @@ public final class SpellCastScreen extends Screen {
       rightInfo = "DEBUG CAST";
       rightColor = LearningUi.CYAN;
     } else {
-      rightInfo = "R = VOICE SKILL CAST";
+      rightInfo = "R = IRON SPELL VOICE CAST";
       rightColor = LearningUi.MUTED;
     }
     int rw = LearningUi.badgeWidth(this.font, rightInfo);
     LearningUi.badge(g, this.font, px + pw - rw - 12, infoY - 3, rightInfo, rightColor);
 
     int lineY = infoY + 22;
-    if (trialForSpell) {
-      String trial =
-          "SKILL TEST "
-              + LearningClient.trialSuccesses()
-              + "/"
-              + LearningClient.trialRequired()
-              + " · "
-              + LearningClient.spellName(LearningClient.trialSpell());
-      int tw = LearningUi.badgeWidth(this.font, trial);
-      LearningUi.badge(g, this.font, cx - tw / 2, lineY, trial, LearningUi.PURPLE);
-      lineY += 20;
-    } else {
-      List<String> focus = LearningClient.wordCategories(this.track, this.view.wordId());
-      if (!focus.isEmpty()) {
-        g.drawCenteredString(
-            this.font, "IELTS focus: " + String.join(", ", focus), cx, lineY, LearningUi.CYAN);
-      }
-      lineY += 14;
+    List<String> focus = LearningClient.wordCategories(this.track, this.view.wordId());
+    if (!focus.isEmpty()) {
+      g.drawCenteredString(
+          this.font, "IELTS focus: " + String.join(", ", focus), cx, lineY, LearningUi.CYAN);
     }
+    lineY += 14;
     if (!this.status.isBlank()) {
       lineY =
           drawCenteredWrapped(g, this.status, cx, lineY, this.statusColor, Math.max(120, pw - 48));
