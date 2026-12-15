@@ -159,6 +159,8 @@ net     -> api/core records + Forge networking
 - voice recall: existing Vosk, grammar = lowercase-нормализованные слова текущего пакета
   (`Voice.normalizeGrammar`, иначе немецкие `Apfel`/`Haus` игнорируются словарём Vosk), ~3.5s;
   после ошибки загрузки модели следующий `/learn voice` повторяет `loadAsync` (без restart);
+  `logout()` прерывает активный voice-thread, а callback проверяет player/connection (нет
+  attempt/notice после выхода из мира); live voice recall после фикса прошёл;
   live `/learn help` и `/learn program` показывают подсказку и `Program: both`;
 - voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
   (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;

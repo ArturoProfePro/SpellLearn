@@ -35,6 +35,7 @@ public final class LearningClient {
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
   private static volatile boolean listening;
+  private static volatile Thread voiceThread;
 
   private LearningClient() {}
 
@@ -83,6 +84,11 @@ public final class LearningClient {
     debug = false;
     lastFeedback = null;
     listening = false;
+    Thread activeVoice = voiceThread;
+    voiceThread = null;
+    if (activeVoice != null) {
+      activeVoice.interrupt();
+    }
   }
 
   public static void openScreen() {
@@ -239,6 +245,9 @@ public final class LearningClient {
                 String result = said;
                 mc.execute(
                     () -> {
+                      if (mc.player == null || mc.getConnection() == null) {
+                        return;
+                      }
                       if (result.isBlank()) {
                         Notices.add(
                             Component.literal("[Learning] I did not hear a word."), GOLD, 4);
@@ -246,16 +255,24 @@ public final class LearningClient {
                         sendAttempt(view.track(), view.wordId(), result, 1);
                       }
                     });
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
               } catch (Exception e) {
                 FreestyleMod.LOGGER.warn("Voice learning failed: {}", e.toString());
                 mc.execute(
-                    () ->
+                    () -> {
+                      if (mc.player != null && mc.getConnection() != null) {
                         Notices.add(
                             Component.literal("[Learning] Voice failed: " + e.getMessage()),
                             RED,
-                            5));
+                            5);
+                      }
+                    });
               } finally {
-                listening = false;
+                if (voiceThread == Thread.currentThread()) {
+                  voiceThread = null;
+                  listening = false;
+                }
                 if (recognizer != null) {
                   recognizer.close();
                 }
@@ -269,6 +286,7 @@ public final class LearningClient {
               }
             },
             "Learning-Voice");
+    voiceThread = thread;
     thread.setDaemon(true);
     thread.start();
   }
