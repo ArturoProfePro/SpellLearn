@@ -525,12 +525,14 @@ public final class LearningService {
     String track = profile.trialTrack;
     profile.clearTrial();
     TrackState state = profile.tracks.get(track);
+    String rotationReport = "";
     if (state != null) {
       state.wordId = "";
       LearningPack pack = this.catalog.pack(track);
       if (pack != null) {
-        this.rotateSpellWords(
-            profile, pack, state, player.getUUID(), LocalDate.now().toEpochDay(), 71L);
+        rotationReport =
+            this.rotateSpellWordsReport(
+                profile, pack, state, player.getUUID(), LocalDate.now().toEpochDay(), 71L);
       }
     }
     this.save(player, profile);
@@ -542,10 +544,13 @@ public final class LearningService {
             true,
             "",
             "",
-            "Skill test cancelled: " + this.spells.displayName(spell) + ". Spell words rotated.",
+            "Skill test cancelled: " + this.spells.displayName(spell) + ".",
             stateCharges(profile, track),
             false,
             spell));
+    if (!rotationReport.isBlank()) {
+      player.displayClientMessage(Component.literal("[Learning] " + rotationReport), false);
+    }
   }
 
   public void onSetDebug(ServerPlayer player, LearningNet.SetDebug packet) {
@@ -649,18 +654,30 @@ public final class LearningService {
     profile.ieltsSessionsEarned += Math.max(0, newSessions);
     profile.ieltsExampleCounts = IeltsMistakeImport.counts(allEntries);
     profile.ieltsCategoryCounts = IeltsMistakeImport.categoryCounts(snapshot);
+    long day = LocalDate.now().toEpochDay();
     if (ids.isEmpty()) {
+      String report = "";
+      if (newSessions > 0) {
+        report =
+            this.rotateSpellWordsReport(
+                profile, pack, state, player.getUUID(), day, 97L + newSessions);
+      }
       this.save(player, profile);
+      if (newSessions > 0) {
+        this.sync(player);
+      }
       if (!silent) {
         player.displayClientMessage(
             Component.literal("[Learning] No new IELTS mistakes mapped to English words yet."),
             false);
       }
+      if (!report.isBlank()) {
+        player.displayClientMessage(Component.literal("[Learning] " + report), false);
+      }
       this.runExamRewards(player, newSessions, 0);
       return;
     }
 
-    long day = LocalDate.now().toEpochDay();
     for (String id : ids) {
       WordStat stat = state.stat(id);
       stat.wrong++;
@@ -672,15 +689,16 @@ public final class LearningService {
       stat.nextDay = day;
     }
     state.wordId = "";
-    this.rotateSpellWords(profile, pack, state, player.getUUID(), day, 97L + newSessions);
+    String report =
+        this.rotateSpellWordsReport(profile, pack, state, player.getUUID(), day, 97L + newSessions);
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(
-        Component.literal(
-            "[Learning] IELTS mistakes imported: "
-                + ids.size()
-                + " word(s). Spell words updated from mistakes."),
+        Component.literal("[Learning] IELTS mistakes imported: " + ids.size() + " word(s)."),
         false);
+    if (!report.isBlank()) {
+      player.displayClientMessage(Component.literal("[Learning] " + report), false);
+    }
     this.runExamRewards(player, newSessions, ids.size());
   }
 
@@ -968,13 +986,6 @@ public final class LearningService {
     boolean goalMet = false;
     boolean cast = false;
     String message;
-    boolean voice = packet.source() == 1;
-    String boundSpell =
-        state.spellBindings == null
-            ? ""
-            : SpellProgression.boundSpellForWord(state.spellBindings, current.id());
-    int boundLevel = boundSpell.isBlank() ? 0 : profile.spellLevel(boundSpell);
-    int castDifficulty = WordDifficulty.of(current);
     String responseSpell = current.spell();
 
     if (success) {
@@ -993,12 +1004,6 @@ public final class LearningService {
         masterySuffix += " · Daily goal! Streak " + state.dayStreak;
         goalMet = profile.rewardLedger.add("goal:" + packet.track() + ":" + day);
       }
-      if (voice && !boundSpell.isBlank() && boundLevel > 0) {
-        cast = this.castAction(player, state, boundSpell, boundLevel, castDifficulty);
-        if (cast) {
-          responseSpell = boundSpell;
-        }
-      }
       state.wordId = "";
       WordEntry next =
           WordPlanner.chooseExcluding(pack, state, player.getUUID(), day, current.id());
@@ -1006,41 +1011,7 @@ public final class LearningService {
         state.day = day;
         state.wordId = next.id();
       }
-      if (cast) {
-        message =
-            "Correct: "
-                + current.word()
-                + ". +2 charges · "
-                + this.spellLabel(boundSpell, boundLevel)
-                + " ["
-                + WordDifficulty.label(castDifficulty)
-                + "] cast (-1 charge)"
-                + masterySuffix;
-      } else if (voice && !boundSpell.isBlank() && boundLevel <= 0) {
-        responseSpell = boundSpell;
-        message =
-            "Correct: "
-                + current.word()
-                + ". +2 charges · "
-                + this.spells.displayName(boundSpell)
-                + " is locked"
-                + masterySuffix;
-      } else if (voice && !boundSpell.isBlank()) {
-        responseSpell = boundSpell;
-        message =
-            "Correct: " + current.word() + ". +2 charges · action on cooldown" + masterySuffix;
-      } else if (!voice && !boundSpell.isBlank() && boundLevel > 0) {
-        responseSpell = boundSpell;
-        message =
-            "Correct: "
-                + current.word()
-                + ". +2 charges · "
-                + this.spellLabel(boundSpell, boundLevel)
-                + " is voice-only: press V"
-                + masterySuffix;
-      } else {
-        message = "Correct: " + current.word() + ". +2 charges" + masterySuffix;
-      }
+      message = "Correct: " + current.word() + ". +2 charges" + masterySuffix;
     } else {
       LearningRules.applyWrong(state, stat, day);
       state.wordId = "";
@@ -1145,8 +1116,10 @@ public final class LearningService {
               + current.word()
               + ". Progress reset. Next activator word.";
     }
-    this.rotateSpellWords(profile, pack, state, player.getUUID(), day, 13L + target);
+    String rotationReport = "";
     if (passed) {
+      rotationReport =
+          this.rotateSpellWordsReport(profile, pack, state, player.getUUID(), day, 13L + target);
       message += " Spell words rotated.";
     }
     boolean firstSkillReward = passed && profile.rewardLedger.add("skill:" + spell + ":" + target);
@@ -1163,6 +1136,9 @@ public final class LearningService {
             false,
             current.spell()));
     this.sync(player);
+    if (!rotationReport.isBlank()) {
+      player.displayClientMessage(Component.literal("[Learning] " + rotationReport), false);
+    }
     if (firstSkillReward) {
       this.runRewards(
           player,
@@ -1191,6 +1167,145 @@ public final class LearningService {
       return;
     }
     SpellProgression.keepTrialWord(state, pack.words(), profile.trialSpell, day);
+  }
+
+  public void onVoiceCast(ServerPlayer player, LearningNet.VoiceCast packet) {
+    LearningProfile profile = this.profile(player);
+    LearningPack pack = this.catalog.pack(packet.track());
+    if (pack == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
+      return;
+    }
+    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              0,
+              false,
+              ""));
+      return;
+    }
+    long day = LocalDate.now().toEpochDay();
+    TrackState state = profile.track(packet.track());
+    ensureSpellBindings(profile, pack, state, player.getUUID(), day);
+    String answer = packet.answer() == null ? "" : packet.answer().strip();
+    String matchedSpell = "";
+    WordEntry matchedWord = null;
+    if (state.spellBindings != null) {
+      for (String spellId : SpellProgression.SPELL_IDS) {
+        String wordId = state.spellBindings.get(spellId);
+        if (wordId == null || wordId.isBlank()) {
+          continue;
+        }
+        WordEntry word = pack.word(wordId);
+        if (word != null && AnswerNormalizer.matchesAnySpoken(answer, word.word(), word.accept())) {
+          matchedSpell = spellId;
+          matchedWord = word;
+          break;
+        }
+      }
+    }
+    if (matchedSpell.isBlank() || matchedWord == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "No bound spell word recognized. Press R to see your spell words.",
+              state.charges,
+              false,
+              ""));
+      return;
+    }
+    int level = profile.spellLevel(matchedSpell);
+    if (level <= 0) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              this.spells.displayName(matchedSpell) + " is locked. Unlock it in /learn skills.",
+              state.charges,
+              false,
+              matchedSpell));
+      return;
+    }
+    if (state.charges <= 0) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "No charges. Recall words to recharge.",
+              0,
+              false,
+              matchedSpell));
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (state.cooldownUntilMs > now) {
+      long remainingSec = (state.cooldownUntilMs - now + 999L) / 1000L;
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Spell is on cooldown (" + remainingSec + "s).",
+              state.charges,
+              false,
+              matchedSpell));
+      return;
+    }
+    int difficulty = WordDifficulty.of(matchedWord);
+    int cooldownMs = SpellProgression.cooldownMs(this.spells.cooldownMs(matchedSpell), level);
+    boolean cast;
+    String castMessage;
+    if (profile.debug) {
+      SpellEffects.cast(player, matchedSpell, level, difficulty);
+      cast = true;
+      castMessage =
+          "Debug cast: "
+              + this.spellLabel(matchedSpell, level)
+              + " ["
+              + WordDifficulty.label(difficulty)
+              + "]";
+    } else {
+      cast = LearningRules.beginCast(state, now, cooldownMs);
+      if (cast) {
+        SpellEffects.cast(player, matchedSpell, level, difficulty);
+      }
+      castMessage =
+          cast
+              ? this.spellLabel(matchedSpell, level)
+                  + " ["
+                  + WordDifficulty.label(difficulty)
+                  + "] cast. -1 charge · cooldown "
+                  + (cooldownMs / 1000)
+                  + "s"
+              : "Action is on cooldown.";
+    }
+    this.save(player, profile);
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            packet.track(), true, "", "", castMessage, state.charges, cast, matchedSpell));
+    this.sync(player);
   }
 
   public void onCast(ServerPlayer player, LearningNet.Cast packet) {
@@ -1229,7 +1344,7 @@ public final class LearningService {
               false,
               "",
               "",
-              "Spells are voice-only: press V and say the bound word.",
+              "Spells are voice-only: press R and say the bound spell word.",
               state.charges,
               false,
               ""));
@@ -1269,21 +1384,6 @@ public final class LearningService {
             state.charges,
             true,
             spell));
-  }
-
-  private boolean castAction(
-      ServerPlayer player, TrackState state, String spell, int level, int difficulty) {
-    long now = System.currentTimeMillis();
-    if (state.cooldownUntilMs > now) {
-      return false;
-    }
-    if (!LearningRules.spendCharge(state)) {
-      return false;
-    }
-    SpellEffects.cast(player, spell, level, difficulty);
-    LearningRules.markCooldown(
-        state, now, SpellProgression.cooldownMs(this.spells.cooldownMs(spell), level));
-    return true;
   }
 
   private String spellLabel(String spellId, int level) {
@@ -1375,6 +1475,53 @@ public final class LearningService {
             pack, state, state.spellBindings, bindingSeed(player, pack.id(), day, salt));
     state.spellBindings.clear();
     state.spellBindings.putAll(chosen);
+  }
+
+  private String rotateSpellWordsReport(
+      LearningProfile profile,
+      LearningPack pack,
+      TrackState state,
+      UUID player,
+      long day,
+      long salt) {
+    if (pack == null || state == null) {
+      return "";
+    }
+    Map<String, String> before =
+        state.spellBindings == null ? Map.of() : new HashMap<>(state.spellBindings);
+    this.rotateSpellWords(profile, pack, state, player, day, salt);
+    return this.bindingChangeReport(pack, before, state.spellBindings);
+  }
+
+  private String bindingChangeReport(
+      LearningPack pack, Map<String, String> before, Map<String, String> after) {
+    if (pack == null || after == null) {
+      return "";
+    }
+    List<String> changes = new ArrayList<>();
+    for (String spellId : SpellProgression.SPELL_IDS) {
+      String oldId = before == null ? null : before.get(spellId);
+      String newId = after.get(spellId);
+      if (newId == null || newId.isBlank() || newId.equals(oldId)) {
+        continue;
+      }
+      WordEntry oldWord = oldId == null || oldId.isBlank() ? null : pack.word(oldId);
+      WordEntry newWord = pack.word(newId);
+      String oldLabel = oldWord == null ? "—" : oldWord.word();
+      String newLabel = newWord == null ? newId : newWord.word();
+      int difficulty =
+          newWord == null ? WordDifficulty.targetForSpell(spellId) : WordDifficulty.of(newWord);
+      changes.add(
+          this.spells.displayName(spellId)
+              + ": "
+              + oldLabel
+              + " → "
+              + newLabel
+              + " ["
+              + WordDifficulty.label(difficulty)
+              + "]");
+    }
+    return changes.isEmpty() ? "" : "Spell words changed: " + String.join("; ", changes);
   }
 
   private static long bindingSeed(UUID player, String trackId, long day, long salt) {

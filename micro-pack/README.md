@@ -89,12 +89,12 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 |---|---|
 | Learning Codex (`freestyle`) | `K` |
 | Pufferfish's Skills | `O` |
-| Type recall / Spell Book / voice recall-cast | `/learn type`, `R`, `V` (в debug `R` — debug cast) |
+| Type recall / voice recall / voice spell cast | `/learn type`, `V`, `R` (в debug `R` — debug cast) |
 | Skills Book (выбор стартового спелла) | `/learn skills` |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
 | FTB Quests book | `Z` (или `/ftbquests open_book`) |
-| JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — Spell Book, `U` — каст Iron's Spells) |
+| JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — голосовой каст заклинания, `U` — каст Iron's Spells) |
 
 ## Как связана учёба и RPG
 
@@ -144,15 +144,20 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
 - **Voice-only spell words:** у каждого спелла в треке есть одно закреплённое слово
   (`TrackState.spellBindings`). `Word Dash` берёт слово сложности Easy, `Haste Rune` — Medium,
   `Prospector's Chant` — Hard. Слова выбираются в первую очередь из твоих ошибок (`wrong > 0`),
-  а если ошибок в пуле спелла ещё нет — из самых слабых/невиденных слов. После каждого
-  skill test (и его отмены) и после импорта ошибок IELTS все три привязки пересобираются заново
-  и стараются не повторять прошлое слово.
-- **Каст только голосом:** верный **typed** recall не кастует спелл (он покажет подсказку
-  `voice-only: press V`). Чтобы кастовать, нажми `V` на слове-привязке и произнеси его: верный
-  voice recall тратит 1 заряд (после начисления +2) и кастует привязанный спелл с учётом его
-  сложности. `R` в обычном режиме открывает Spell Book с привязками (в `/learn debug on` —
-  debug cast). Сложность слова слегка усиливает эффект: Dash velocity, длительность Haste и
-  радиус Prospect; Dash даёт 2с Slow Falling.
+  а если ошибок в пуле спелла ещё нет — из самых слабых/невиденных слов. После успешного
+  skill test (или отмены теста) и после импорта ошибок IELTS все три привязки пересобираются
+  заново и стараются не повторять прошлое слово; в чат приходит отчёт вида
+  `Spell words changed: Word Dash: threat → separate [Easy]; Haste Rune: ...`.
+- **Как вызвать спелл:** нажми `R` — над хотбаром появится список закреплённых слов
+  (`Dash: threat · Haste: exacerbate · Prospect: environment`), произнеси нужное слово. Сервер
+  сам проверит произношение, спишет 1 заряд, поставит кулдаун и применит эффект с учётом
+  сложности слова. `R` больше не открывает Spell Book: книга открывается через
+  `/learn skills` (или Codex → Skills). `V` — обычное голосовое вспоминание текущего слова,
+  а typed recall — обычный ввод; **оба просто дают +2 заряда и не кастуют** (старого авто-каста
+  больше нет). В `/learn debug on` по `R` остаётся debug cast экипированного спелла.
+  Сложность слова слегка усиливает эффект: Dash velocity, длительность Haste и радиус Prospect;
+  Dash даёт 2с Slow Falling. Постоянная плашка HUD слева сверху убрана — подсказки показываются
+  над хотбаром и в чате.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
   **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
   копированием ответа с экрана; досрочный бонусный повтор не приближает mastery
@@ -170,10 +175,9 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
 корректно синхронизирует их на клиент; завершение темы теории начислило
 `puffish_skills points add ArturoPro de 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
-автоматически закрыла соответствующий квест; выбор стартового спелла открывает его, а Spell
-Book показывает голосовое слово-привязку и сложность (live: Dash → «угроза» [Easy],
-Haste → «усугублять» [Medium], Prospect → «окружающая среда» [Hard]); кнопка Quick cast в
-Codex заменена на Spell Book.
+автоматически закрыла соответствующий квест; Spell Book показывает закреплённое слово и
+сложность, а `R` запускает голосовой каст (live: Dash → threat [Easy], Haste → exacerbate
+[Medium], Prospect → environment [Hard]); постоянная HUD-плашка слева сверху убрана.
 
 ## Деревья Pufferfish's Skills
 

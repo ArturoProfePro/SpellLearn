@@ -168,6 +168,16 @@ class LearningNetCodecTest {
   }
 
   @Test
+  void voiceCastRoundTripsThroughMinecraftBuffer() {
+    LearningNet.VoiceCast msg = new LearningNet.VoiceCast("en", "environment");
+    FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    msg.write(buf);
+    LearningNet.VoiceCast decoded = LearningNet.VoiceCast.read(buf);
+    assertEquals("en", decoded.track());
+    assertEquals("environment", decoded.answer());
+  }
+
+  @Test
   void feedbackRoundTripsThroughMinecraftBuffer() {
     LearningNet.Feedback feedback =
         new LearningNet.Feedback(

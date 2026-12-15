@@ -130,6 +130,12 @@ public final class LearningNet {
         .decoder(EquipSpell::read)
         .consumerMainThread(EquipSpell::handle)
         .add();
+    CHANNEL
+        .messageBuilder(VoiceCast.class, 17, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(VoiceCast::write)
+        .decoder(VoiceCast::read)
+        .consumerMainThread(VoiceCast::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -480,6 +486,25 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onCast(sender, this);
+      }
+    }
+  }
+
+  /** Voice-only spell activation: the player says one of the bound spell words. */
+  public record VoiceCast(String track, String answer) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.track, 8);
+      buf.writeUtf(this.answer == null ? "" : this.answer, 64);
+    }
+
+    public static VoiceCast read(FriendlyByteBuf buf) {
+      return new VoiceCast(buf.readUtf(8), buf.readUtf(64));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onVoiceCast(sender, this);
       }
     }
   }

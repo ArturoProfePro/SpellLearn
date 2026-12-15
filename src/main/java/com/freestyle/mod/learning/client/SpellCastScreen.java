@@ -1,7 +1,5 @@
 package com.freestyle.mod.learning.client;
 
-import com.freestyle.mod.learning.api.WordEntry;
-import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -142,7 +140,6 @@ public final class SpellCastScreen extends Screen {
     g.drawCenteredString(this.font, "SPELL RECALL", cx, y, 0xFFFFD24A);
     boolean trialForSpell =
         LearningClient.isTrialActive() && this.track.equals(LearningClient.trialTrack());
-    String bound = LearningClient.boundSpellForWord(this.track, this.view.wordId());
     String spellLine;
     if (trialForSpell) {
       spellLine =
@@ -153,19 +150,8 @@ public final class SpellCastScreen extends Screen {
               + LearningClient.trialSuccesses()
               + "/"
               + LearningClient.trialRequired();
-    } else if (!bound.isBlank()) {
-      int boundLevel = LearningClient.spellLevel(bound);
-      WordEntry boundWord = LearningClient.wordEntry(this.track, this.view.wordId());
-      int difficulty = LearningClient.boundDifficulty(boundWord, bound);
-      spellLine =
-          this.track.toUpperCase()
-              + " · voice word: "
-              + LearningClient.spellName(bound)
-              + (boundLevel > 0 ? " Lv" + boundLevel : " (locked)")
-              + " · "
-              + WordDifficulty.label(difficulty);
     } else {
-      spellLine = this.track.toUpperCase() + " · voice recall · this word casts no spell";
+      spellLine = this.track.toUpperCase() + " · typed recall · R = voice spell cast";
     }
     g.drawCenteredString(this.font, spellLine, cx, y + 14, 0xFF9FB0D6);
     g.drawCenteredString(this.font, "Word for: " + this.view.prompt(), cx, y + 34, 0xFFE6EAFF);
@@ -174,7 +160,7 @@ public final class SpellCastScreen extends Screen {
         "Charges: "
             + this.view.charges()
             + (cooldown > 0 ? "  ·  cooldown " + ((cooldown + 999L) / 1000L) + "s" : "")
-            + "  ·  type + Enter; only voice [V] casts spells";
+            + "  ·  type + Enter · [R] voice cast";
     g.drawCenteredString(this.font, chargesLine, cx, y + 48, 0xFF9FB0D6);
     if (LearningClient.isTrialActive() && this.track.equals(LearningClient.trialTrack())) {
       g.drawCenteredString(

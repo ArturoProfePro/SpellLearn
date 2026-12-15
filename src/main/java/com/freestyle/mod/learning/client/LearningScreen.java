@@ -190,14 +190,7 @@ public final class LearningScreen extends Screen {
     for (LearningNet.TrackView view : LearningClient.views()) {
       boolean active = view.track().equals(LearningClient.activeTrack());
       int color = active ? 0xFF55FF55 : 0xFFE6EAFF;
-      String bound = LearningClient.boundSpellForWord(view.track(), view.wordId());
-      String title =
-          (active ? "▶ " : "  ")
-              + view.title()
-              + "  ·  "
-              + view.charges()
-              + " charges"
-              + (bound.isBlank() ? "" : "  ·  voice: " + LearningClient.shortSpellName(bound));
+      String title = (active ? "▶ " : "  ") + view.title() + "  ·  " + view.charges() + " charges";
       g.drawString(this.font, title, 20, y, color, false);
       String secondLine = "    Say: " + view.prompt() + "   [" + view.track() + "]";
       if (view.dailyGoal() > 0) {

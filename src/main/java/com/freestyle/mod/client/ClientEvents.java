@@ -200,8 +200,6 @@ public final class ClientEvents {
     e.registerAboveAll("bubbles", (gui, g, partialTick, sw, sh) -> MobBubbles.renderGui(g));
     e.registerAboveAll("battle", new BattleHud());
     e.registerAboveAll("notices", (gui, g, partialTick, sw, sh) -> Notices.render(g, sw, sh));
-    e.registerAboveAll(
-        "learning_hud", (gui, g, partialTick, sw, sh) -> LearningClient.renderHud(g, sw, sh));
   }
 
   private static void commands(RegisterClientCommandsEvent e) {

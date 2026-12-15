@@ -10,6 +10,7 @@ import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.LearningCatalog;
+import com.freestyle.mod.learning.core.SpellProgression;
 import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
 import com.freestyle.mod.voice.Mic;
@@ -22,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import javax.sound.sampled.TargetDataLine;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /** Client-side cache + voice/hotkey bridge for the additive learning/spell loop. */
@@ -230,28 +230,27 @@ public final class LearningClient {
       Notices.add(Component.literal("[Learning] Spells are disabled during a battle."), GREY, 3);
       return;
     }
-    if (!debug) {
-      Notices.add(
-          Component.literal(
-              "[Learning] Spells are voice-only: press V and say the bound word. Opening Spell Book."),
-          GOLD,
-          5);
-      openSkillBook();
+    if (debug) {
+      LearningNet.TrackView view = activeView();
+      if (view == null) {
+        openScreen();
+        return;
+      }
+      LearningNet.toServer(new LearningNet.Cast(view.track()));
       return;
     }
-    LearningNet.TrackView view = activeView();
-    if (view == null) {
-      openScreen();
-      return;
-    }
-    LearningNet.toServer(new LearningNet.Cast(view.track()));
+    startSpellVoiceCast();
   }
 
-  public static void startVoice() {
+  public static void sendVoiceCast(String track, String answer) {
+    LearningNet.toServer(new LearningNet.VoiceCast(track, answer));
+  }
+
+  /** R: listen for one of the active track's bound spell words and cast it voice-only. */
+  public static void startSpellVoiceCast() {
     Minecraft mc = Minecraft.getInstance();
     if (Session.inBattle() || ClientBattle.locked()) {
-      Notices.add(
-          Component.literal("[Learning] Voice spells are disabled during a battle."), GREY, 3);
+      Notices.add(Component.literal("[Learning] Spells are disabled during a battle."), GREY, 3);
       return;
     }
     LearningNet.TrackView view = activeView();
@@ -260,39 +259,76 @@ public final class LearningClient {
       return;
     }
     LearningPack pack = CATALOG.pack(view.track());
-    if (pack == null || pack.words().isEmpty()) {
+    if (pack == null) {
       Notices.add(Component.literal("[Learning] No words loaded for this track."), RED, 4);
       return;
     }
-    if (listening) {
-      Notices.add(Component.literal("[Learning] Already listening..."), GOLD, 3);
-      return;
-    }
-
-    String lang = pack.language();
-    if (!Voice.ready(lang)) {
-      // Retry a failed load on the next request instead of staying broken until restart.
-      if (!Voice.loading(lang)) {
-        Voice.loadAsync(mc.gameDirectory.toPath(), lang);
+    Map<String, String> bindings = spellBindings();
+    List<String> grammar = new ArrayList<>();
+    StringBuilder listing = new StringBuilder();
+    for (String spellId : SpellProgression.SPELL_IDS) {
+      String wordId = bindings.get(spellId);
+      WordEntry word = wordEntry(view.track(), wordId);
+      if (word == null) {
+        continue;
       }
+      grammar.add(word.word());
+      grammar.addAll(word.accept());
+      if (listing.length() > 0) {
+        listing.append(" · ");
+      }
+      listing.append(shortSpellName(spellId)).append(": ").append(word.word());
+    }
+    if (grammar.isEmpty()) {
       Notices.add(
           Component.literal(
-              Voice.loading(lang)
-                  ? "[Learning] Loading speech model for " + lang + "... try again in a moment."
-                  : "[Learning] Speech model failed: " + String.valueOf(Voice.error(lang))),
-          Voice.loading(lang) ? GOLD : RED,
+              "[Learning] No bound spell words yet. Open Spell Book (/learn skills)."),
+          GOLD,
           4);
       return;
     }
-
-    List<String> grammar = new ArrayList<>();
-    for (var word : pack.words()) {
-      grammar.add(word.word());
-      grammar.addAll(word.accept());
+    if (!ensureVoiceReady(mc, pack.language())) {
+      return;
     }
+    actionBar("Voice cast — say: " + listing);
+    startListening(pack.language(), grammar, result -> sendVoiceCast(view.track(), result));
+  }
 
+  private static void actionBar(String text) {
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.player != null) {
+      mc.player.displayClientMessage(Component.literal(text), true);
+    }
+  }
+
+  private static boolean ensureVoiceReady(Minecraft mc, String lang) {
+    if (listening) {
+      Notices.add(Component.literal("[Learning] Already listening..."), GOLD, 3);
+      return false;
+    }
+    if (Voice.ready(lang)) {
+      return true;
+    }
+    if (!Voice.loading(lang)) {
+      Voice.loadAsync(mc.gameDirectory.toPath(), lang);
+    }
+    Notices.add(
+        Component.literal(
+            Voice.loading(lang)
+                ? "[Learning] Loading speech model for " + lang + "... try again in a moment."
+                : "[Learning] Speech model failed: " + String.valueOf(Voice.error(lang))),
+        Voice.loading(lang) ? GOLD : RED,
+        4);
+    return false;
+  }
+
+  private interface VoiceHandler {
+    void onResult(String result);
+  }
+
+  private static void startListening(String lang, List<String> grammar, VoiceHandler handler) {
+    Minecraft mc = Minecraft.getInstance();
     listening = true;
-    Notices.add(Component.literal("[Learning] Say the word for: " + view.prompt()), GOLD, 4);
     Thread thread =
         new Thread(
             () -> {
@@ -347,16 +383,11 @@ public final class LearningClient {
                         return;
                       }
                       if (result.isBlank()) {
-                        Notices.add(
-                            Component.literal("[Learning] I did not hear a word."), GOLD, 4);
+                        actionBar("[Learning] I did not hear a word.");
                       } else if (confidence < 0.65F) {
-                        Notices.add(
-                            Component.literal(
-                                "[Learning] I did not quite catch that. Try again clearly."),
-                            GOLD,
-                            4);
+                        actionBar("[Learning] I did not quite catch that. Try again clearly.");
                       } else {
-                        sendAttempt(view.track(), view.wordId(), result, 1);
+                        handler.onResult(result);
                       }
                     });
               } catch (InterruptedException e) {
@@ -393,6 +424,36 @@ public final class LearningClient {
     voiceThread = thread;
     thread.setDaemon(true);
     thread.start();
+  }
+
+  public static void startVoice() {
+    Minecraft mc = Minecraft.getInstance();
+    if (Session.inBattle() || ClientBattle.locked()) {
+      Notices.add(
+          Component.literal("[Learning] Voice recall is disabled during a battle."), GREY, 3);
+      return;
+    }
+    LearningNet.TrackView view = activeView();
+    if (view == null) {
+      openScreen();
+      return;
+    }
+    LearningPack pack = CATALOG.pack(view.track());
+    if (pack == null || pack.words().isEmpty()) {
+      Notices.add(Component.literal("[Learning] No words loaded for this track."), RED, 4);
+      return;
+    }
+    if (!ensureVoiceReady(mc, pack.language())) {
+      return;
+    }
+    List<String> grammar = new ArrayList<>();
+    for (var word : pack.words()) {
+      grammar.add(word.word());
+      grammar.addAll(word.accept());
+    }
+    actionBar("Say " + pack.language().toUpperCase(java.util.Locale.ROOT) + ": " + view.prompt());
+    startListening(
+        pack.language(), grammar, result -> sendAttempt(view.track(), view.wordId(), result, 1));
   }
 
   public static void sendSetTrack(String track) {
@@ -465,12 +526,12 @@ public final class LearningClient {
   public static void showHelp() {
     Notices.add(
         Component.literal(
-            "[Learning] V voice cast · R spell book · K codex · screens: Type recall / Spells / Theory / Mobs"),
+            "[Learning] V voice recall · R voice spell cast · K codex · /learn skills = Spell Book"),
         GOLD,
         8);
     Notices.add(
         Component.literal(
-            "[Learning] /learn en|de|program|type|voice|skills|theory|stats|sync|mobs|reset"),
+            "[Learning] /learn type | voice | cast | skills | theory | stats | sync | mobs | reset"),
         GREY,
         8);
   }
@@ -642,103 +703,5 @@ public final class LearningClient {
 
   public static String spellName(String spell) {
     return SPELLS.displayName(spell);
-  }
-
-  public static void renderHud(GuiGraphics g, int width, int height) {
-    if (ClientBattle.locked() || Session.inBattle() || effectiveScreen()) {
-      return;
-    }
-    LearningNet.TrackView view = activeView();
-    if (view == null) {
-      return;
-    }
-    Minecraft mc = Minecraft.getInstance();
-    int x = 6;
-    int y = 6;
-    int w = 270;
-    boolean trialHere = isTrialActive() && trialTrack.equals(view.track());
-    boolean listen = listening();
-    int h = 50 + (trialHere ? 12 : 0) + (listen ? 12 : 0);
-    g.fill(x, y, x + w, y + h, 0xC8101624);
-    g.renderOutline(x, y, w, h, 0xFF345078);
-    String countdown = "en".equals(view.track()) ? examCountdown() : "";
-    String head =
-        (countdown.isBlank() ? "LEARN" : countdown)
-            + (debug ? " [DEBUG]" : "")
-            + " · "
-            + view.track().toUpperCase(java.util.Locale.ROOT)
-            + " · "
-            + view.charges()
-            + " charges"
-            + (view.dailyGoal() > 0
-                ? " · today " + view.dailyCorrect() + "/" + view.dailyGoal()
-                : "")
-            + (view.dayStreak() > 0 ? " · streak " + view.dayStreak() : "");
-    g.drawString(mc.font, clip(mc, head, w - 10), x + 5, y + 5, GOLD, false);
-    String prompt = "Word: " + view.prompt();
-    g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
-    long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
-    String bound = boundSpellForWord(view.track(), view.wordId());
-    String hint;
-    int hintColor = cooldown > 0 ? GOLD : GREY;
-    if (starterSpell.isBlank()) {
-      hint = "Choose starter: /learn skills";
-    } else if (debug) {
-      hint = "[R] debug cast · [V] voice · [K] codex";
-    } else if (!bound.isBlank()) {
-      WordEntry boundWord = wordEntry(view.track(), view.wordId());
-      int boundLevel = spellLevel(bound);
-      int difficulty = boundDifficulty(boundWord, bound);
-      String state =
-          boundLevel <= 0
-              ? "locked"
-              : (cooldown > 0 ? "CD " + ((cooldown + 999L) / 1000L) + "s" : "ready");
-      hint =
-          "[V] "
-              + shortSpellName(bound)
-              + (boundLevel > 0 ? " Lv" + boundLevel : "")
-              + " ["
-              + WordDifficulty.label(difficulty)
-              + "] "
-              + state;
-      if (boundLevel > 0 && cooldown <= 0) {
-        hintColor = GREY;
-      }
-    } else {
-      hint = "[V] voice recall · [K] spells";
-    }
-    g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, hintColor, false);
-    int extraY = y + 43;
-    if (trialHere) {
-      String trial =
-          "SKILL TEST "
-              + trialSuccesses
-              + "/"
-              + trialRequired
-              + " · "
-              + spellName(trialSpell)
-              + " · cancel in Skills";
-      g.drawString(mc.font, clip(mc, trial, w - 10), x + 5, extraY, GOLD, false);
-      extraY += 12;
-    }
-    if (listen) {
-      g.drawString(mc.font, "LISTENING...", x + 5, extraY, GREEN, false);
-    }
-  }
-
-  private static boolean effectiveScreen() {
-    return Minecraft.getInstance().screen != null;
-  }
-
-  private static String clip(Minecraft mc, String text, int maxWidth) {
-    if (mc.font.width(text) <= maxWidth) {
-      return text;
-    }
-    String suffix = "...";
-    int end = text.length();
-    while (end > 1 && mc.font.width(text.substring(0, end) + suffix) > maxWidth) {
-      end--;
-    }
-    return text.substring(0, end) + suffix;
   }
 }

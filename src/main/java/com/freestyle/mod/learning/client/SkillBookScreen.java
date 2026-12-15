@@ -143,10 +143,10 @@ public final class SkillBookScreen extends Screen {
     String starter = LearningClient.starterSpell();
     String subtitle =
         starter.isBlank()
-            ? "Pick ONE free starter spell. Spells cast by voice (V) on a bound word."
+            ? "Pick ONE free starter spell. Press R and say its bound word to cast."
             : "Starter: "
                 + LearningClient.spellName(starter)
-                + " · Voice-only spells rotate after tests";
+                + " · Press R + say bound word · rotate after tests";
     g.drawCenteredString(this.font, subtitle, this.width / 2, 20, GREY);
 
     String track = LearningClient.activeTrack();
@@ -217,11 +217,11 @@ public final class SkillBookScreen extends Screen {
         voiceLine = "Voice: not bound yet";
       } else {
         voiceLine =
-            "Voice: «"
-                + boundWord.prompt()
-                + "» ["
+            "Voice: "
+                + boundWord.word()
+                + " ["
                 + WordDifficulty.label(difficulty)
-                + "] — say it with V";
+                + "] — press R and say it";
       }
       int textWidth = Math.max(120, this.width - 30 - 128);
       int y = cardY + 48;
