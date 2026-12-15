@@ -23,6 +23,7 @@ public final class LearningProfile {
   public int trialSuccesses;
   public int trialRequired;
   public java.util.Set<String> rewardLedger = new java.util.HashSet<>();
+  public java.util.Set<String> courseDone = new java.util.HashSet<>();
   public Map<String, TrackState> tracks = new HashMap<>();
 
   public TrackState track(String id) {
@@ -38,6 +39,7 @@ public final class LearningProfile {
     this.starterSpell = "";
     this.equippedSpell = "";
     this.spellLevels.clear();
+    this.courseDone.clear();
     this.clearTrial();
   }
 
@@ -89,6 +91,9 @@ public final class LearningProfile {
     }
     if (this.rewardLedger == null) {
       this.rewardLedger = new java.util.HashSet<>();
+    }
+    if (this.courseDone == null) {
+      this.courseDone = new java.util.HashSet<>();
     }
     for (Map.Entry<String, Integer> spellEntry : this.spellLevels.entrySet()) {
       String spellId = spellEntry.getKey();

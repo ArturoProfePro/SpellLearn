@@ -73,7 +73,7 @@ public final class LearningScreen extends Screen {
         LearningUi.RpgButton.of(
             this.margin,
             footerY,
-            132,
+            120,
             20,
             "Program: " + program.toUpperCase(java.util.Locale.ROOT),
             b -> {
@@ -82,6 +82,16 @@ public final class LearningScreen extends Screen {
             },
             LearningUi.GOLD,
             "minecraft:compass"));
+    this.addRenderableWidget(
+        LearningUi.RpgButton.of(
+            this.margin + 126,
+            footerY,
+            64,
+            20,
+            "B1→B2",
+            b -> LearningClient.openCourse(),
+            LearningUi.PURPLE,
+            null));
 
     int bw = 78;
     int gap = 6;
@@ -222,6 +232,10 @@ public final class LearningScreen extends Screen {
     }
     if (key == 76) {
       LearningClient.openSkillBook();
+      return true;
+    }
+    if (key == 67) {
+      LearningClient.openCourse();
       return true;
     }
     if (key == 80) {
@@ -386,7 +400,7 @@ public final class LearningScreen extends Screen {
       }
       this.drawScaled(g, line, x + 10, y + 65, w - 20, LearningUi.MUTED, false);
     }
-    String tip = "R — voice skill cast · L — Skill Grimoire";
+    String tip = "R — voice skill cast · L — Grimoire · C — B1→B2 Kurs";
     this.drawScaled(
         g,
         tip,

@@ -162,7 +162,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (229 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (235 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -199,6 +199,14 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn theory` — немецкий theory/quest book: 12 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
+- `/learn course` (или `kurs`) — курс **Deutsch B1 → B2** по программе Vlad Popov: 24-недельный
+  план, 20 уроков (8 B1 + 10 B2 + 2 C1-моста), вводный тест A2, пробные экзамены B1/B2,
+  приложения A–F; у каждого урока словарь (~450 слов всего), конспект/грамматика/упражнения/ключи,
+  **Hören** (встроенный немецкий аудиоплеер, вопросы, транскрипт и ответы; 20 OGG-файлов в jar) и
+  **Sprechen** (задания, фразы, проверка произношения через Vosk `de`, запись/прослушивание до 60 с).
+  Прогресс уроков хранится в профиле (`courseDone`), завершение урока начисляет награду через
+  `onTheory`-хук; `/learn listening` и `/learn speaking` открывают тренажёры для первого
+  незавершённого урока; в Codex кнопка `B1→B2` и клавиша `C`;
 - `/learn skills` — Skill Grimoire: 13 навыков, один бесплатный стартовый навык, unlock/Lv2/Lv3
   за progress (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test
   из **уже виденных** слов-активаторов; в карточках видны иконка, звёзды уровня, эффект,

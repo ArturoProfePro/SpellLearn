@@ -9,6 +9,7 @@ import com.freestyle.mod.client.Session;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.WordEntry;
+import com.freestyle.mod.learning.content.CourseCatalog;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.core.SpellProgression;
 import com.freestyle.mod.learning.core.WordDifficulty;
@@ -19,8 +20,10 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.sound.sampled.TargetDataLine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -38,6 +41,7 @@ public final class LearningClient {
   private static final Map<String, Long> COOLDOWN_UNTIL = new LinkedHashMap<>();
   private static final Map<String, Integer> SPELL_LEVELS = new LinkedHashMap<>();
   private static final Map<String, String> SPELL_BINDINGS = new LinkedHashMap<>();
+  private static final Set<String> COURSE_DONE = new LinkedHashSet<>();
   private static String activeTrack = "en";
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
@@ -86,6 +90,10 @@ public final class LearningClient {
     trialSpell = sync.trialSpell() == null ? "" : sync.trialSpell();
     trialSuccesses = sync.trialSuccesses();
     trialRequired = sync.trialRequired();
+    COURSE_DONE.clear();
+    if (sync.courseDone() != null) {
+      COURSE_DONE.addAll(sync.courseDone());
+    }
     Minecraft mc = Minecraft.getInstance();
     if (starterSpell.isBlank() && !starterNoticeShown) {
       Notices.add(
@@ -106,6 +114,9 @@ public final class LearningClient {
     }
     if (mc.screen instanceof SpellCastScreen screen) {
       screen.onSync();
+    }
+    if (mc.screen instanceof CourseScreen screen) {
+      screen.refresh();
     }
   }
 
@@ -137,6 +148,7 @@ public final class LearningClient {
     trialSpell = "";
     trialSuccesses = 0;
     trialRequired = 0;
+    COURSE_DONE.clear();
     starterNoticeShown = false;
     Thread activeVoice = voiceThread;
     voiceThread = null;
@@ -189,6 +201,62 @@ public final class LearningClient {
       return;
     }
     Minecraft.getInstance().setScreen(new SkillBookScreen());
+  }
+
+  public static void openCourse() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    Minecraft.getInstance().setScreen(new CourseScreen());
+  }
+
+  public static CourseCatalog.Lesson firstUnfinishedCourseLesson() {
+    CourseCatalog catalog = CourseCatalog.loadDefault();
+    for (CourseCatalog.Lesson lesson : catalog.lessons()) {
+      if (!COURSE_DONE.contains(lesson.id())) {
+        return lesson;
+      }
+    }
+    return catalog.lessons().isEmpty() ? null : catalog.lessons().get(0);
+  }
+
+  public static void openCourseListening() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    CourseCatalog.Lesson lesson = firstUnfinishedCourseLesson();
+    if (lesson == null) {
+      openCourse();
+      return;
+    }
+    Minecraft.getInstance().setScreen(new CourseListeningScreen(lesson));
+  }
+
+  public static void openCourseSpeaking() {
+    if (blockedByBattle()) {
+      Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
+      return;
+    }
+    CourseCatalog.Lesson lesson = firstUnfinishedCourseLesson();
+    if (lesson == null) {
+      openCourse();
+      return;
+    }
+    Minecraft.getInstance().setScreen(new CourseSpeakingScreen(lesson));
+  }
+
+  public static void sendCourseProgress(String lessonId, boolean completed) {
+    LearningNet.toServer(new LearningNet.CourseProgress(lessonId, completed));
+  }
+
+  public static boolean courseLessonDone(String lessonId) {
+    return lessonId != null && COURSE_DONE.contains(lessonId);
+  }
+
+  public static Set<String> courseDone() {
+    return Set.copyOf(COURSE_DONE);
   }
 
   public static void sendChooseSpell(String spellId) {
@@ -543,7 +611,7 @@ public final class LearningClient {
         8);
     Notices.add(
         Component.literal(
-            "[Learning] /learn type | voice | cast | skills | theory | stats | sync | mobs | reset"),
+            "[Learning] /learn course = Deutsch B1→B2 · listening · speaking · type | voice | skills | theory | stats | mobs | reset"),
         GREY,
         8);
   }

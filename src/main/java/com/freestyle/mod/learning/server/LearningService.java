@@ -10,6 +10,7 @@ import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.SpellCatalog;
 import com.freestyle.mod.learning.api.TheoryNode;
 import com.freestyle.mod.learning.api.WordEntry;
+import com.freestyle.mod.learning.content.CourseCatalog;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.content.TheoryCatalog;
 import com.freestyle.mod.learning.core.AnswerNormalizer;
@@ -62,6 +63,7 @@ public final class LearningService {
 
   private final LearningCatalog catalog = LearningCatalog.loadDefault();
   private final TheoryCatalog theory = TheoryCatalog.loadDefault();
+  private final CourseCatalog course = CourseCatalog.loadDefault();
   private final SpellCatalog spells = new SpellCatalog();
   private final Map<UUID, LearningProfile> cache = new HashMap<>();
 
@@ -915,6 +917,95 @@ public final class LearningService {
             ""));
   }
 
+  public void onCourseProgress(ServerPlayer player, LearningNet.CourseProgress packet) {
+    LearningProfile profile = this.profile(player);
+    CourseCatalog.Lesson lesson = this.course.lesson(packet.lessonId());
+    if (lesson == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback("de", false, "", "", "Unknown course lesson.", 0, false, ""));
+      return;
+    }
+    if (!LearningProgram.allows(profile.programTracks, "de")) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              "de",
+              false,
+              "",
+              "",
+              "Track is not assigned to this player.",
+              stateCharges(profile, "de"),
+              false,
+              ""));
+      return;
+    }
+    if (packet.completed()) {
+      if (!profile.courseDone.add(lesson.id())) {
+        this.feedback(
+            player,
+            new LearningNet.Feedback(
+                "de",
+                true,
+                "",
+                "",
+                "Lesson already completed: " + lesson.title(),
+                stateCharges(profile, "de"),
+                false,
+                ""));
+        return;
+      }
+      boolean first = profile.rewardLedger.add("course:de:" + lesson.id());
+      this.save(player, profile);
+      this.sync(player);
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              "de",
+              true,
+              "",
+              "",
+              "Lesson completed: " + lesson.title(),
+              stateCharges(profile, "de"),
+              false,
+              ""));
+      if (first) {
+        this.runRewards(
+            player,
+            Config.REWARD_THEORY_COMMANDS.get(),
+            Map.of("track", "de", "node", lesson.id()));
+      }
+      return;
+    }
+    if (!profile.courseDone.remove(lesson.id())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              "de",
+              true,
+              "",
+              "",
+              "Lesson is not marked done: " + lesson.title(),
+              stateCharges(profile, "de"),
+              false,
+              ""));
+      return;
+    }
+    this.save(player, profile);
+    this.sync(player);
+    this.feedback(
+        player,
+        new LearningNet.Feedback(
+            "de",
+            true,
+            "",
+            "",
+            "Lesson reopened: " + lesson.title(),
+            stateCharges(profile, "de"),
+            false,
+            ""));
+  }
+
   public void onAttempt(ServerPlayer player, LearningNet.Attempt packet) {
     LearningProfile profile = this.profile(player);
     LearningPack pack = this.catalog.pack(packet.track());
@@ -1670,7 +1761,8 @@ public final class LearningService {
             profile.trialSpell,
             profile.trialSuccesses,
             profile.trialRequired,
-            activeBindings));
+            activeBindings,
+            profile.courseDone));
   }
 
   private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {

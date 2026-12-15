@@ -92,6 +92,9 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 | Pufferfish's Skills | `O` |
 | Type recall / voice recall / voice spell cast | `/learn type`, `V`, `R` (в debug `R` — debug cast) |
 | Skill Grimoire (13 навыков, выбор стартового) | `/learn skills` |
+| Kurs Deutsch B1 → B2 (программа Vlad Popov) | `/learn course` / `/learn kurs`, `C` в Codex |
+| Hören-тренажёр (аудио + вопросы + транскрипт/ответы) | `/learn listening`, кнопка `Hören` в курсе |
+| Sprechen-тренажёр (Vosk-проверка + запись голоса) | `/learn speaking`, кнопка `Sprechen` в курсе |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
 | FTB Quests book | `Z` (или `/ftbquests open_book`) |
@@ -182,6 +185,27 @@ onDailyGoal    = ["puffish_skills points add {player} {track} 1", "ftbquests cha
 сложность, эффекты и звёзды уровней; Codex/Theory/Bestiary/Ritual оформлены в RPG-стиле;
 первый правильный ответ и дневная цель закрывают квесты с Copper/Iron Spell Book; постоянная
 HUD-плашка слева сверху убрана.
+
+## Курс Deutsch B1 → B2 (программа Vlad Popov)
+
+В мод встроена программа `content/Deutsch-B1-B2-Plan.md` (24 недели, 20 уроков по пяти
+учебникам, вводный тест A2, пробные экзамены B1/B2, приложения A–F). Она доступна в игре:
+
+- **Codex (K) → `B1→B2`** (или `C`) / `/learn course` / `/learn kurs` — RPG-читалка курса:
+  слева 20 уроков и 5 справочных разделов (план, A2, экзамены B1/B2, приложения), справа
+  конспект урока и вкладка словаря (≈450 слов с переводом и примерами), отметка «урок пройден».
+- **Hören**: у каждого урока свой немецкий диалог/репортаж, озвученный Piper TTS и вшитый в
+  jar (`course/audio/*.ogg`, 20 файлов, ~5.7 МБ). Плеер: Play/Pause, -10s, Restart; вопросы
+  урока, переключатели транскрипта и ответов (из ключей программы). `/learn listening`
+  открывает первый незавершённый урок.
+- **Sprechen**: задания урока (из раздела E. Sprechen, а для уроков 8–18 добавлены собственные
+  монологи/диалоги/дискуссии), фразы для произношения, проверка речи через Vosk `de`
+  (совпадение слов в процентах) и запись монолога с микрофона до 60 секунд с прослушиванием.
+  `/learn speaking` открывает первый незавершённый урок.
+- Прогресс хранится в `LearningProfile.courseDone` и синкается пакетом `CourseProgress`
+  (id 18); завершение урока один раз запускает `onTheory`-хук (очко `de` в Pufferfish's Skills
+  и квест теории). Контент генерируется из `content/Deutsch-B1-B2-Plan.md` скриптом
+  `tools/generate_deutsch_course.py` (JSON + `--audio` для OGG).
 
 ## Деревья Pufferfish's Skills
 

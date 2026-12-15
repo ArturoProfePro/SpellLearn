@@ -168,6 +168,40 @@ class LearningNetCodecTest {
   }
 
   @Test
+  void syncCourseDoneAndCourseProgressRoundTrip() {
+    LearningNet.TrackView en =
+        new LearningNet.TrackView(
+            "en", "English", "en", "en-01", "окружающая среда", "prospect", 4);
+    LearningNet.Sync sync =
+        new LearningNet.Sync(
+            java.util.List.of(en),
+            "en",
+            false,
+            java.util.Map.of("dash", 1),
+            "dash",
+            "dash",
+            3,
+            "",
+            "",
+            0,
+            0,
+            java.util.Map.of("dash", "en-05"),
+            java.util.Set.of("de-b1-01", "de-b2-09"));
+    FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    sync.write(buf);
+    LearningNet.Sync decoded = LearningNet.Sync.read(buf);
+    assertEquals(java.util.Set.of("de-b1-01", "de-b2-09"), decoded.courseDone());
+    assertEquals("en-05", decoded.spellBindings().get("dash"));
+
+    LearningNet.CourseProgress progress = new LearningNet.CourseProgress("de-b1-01", true);
+    FriendlyByteBuf progressBuf = new FriendlyByteBuf(Unpooled.buffer());
+    progress.write(progressBuf);
+    LearningNet.CourseProgress decodedProgress = LearningNet.CourseProgress.read(progressBuf);
+    assertEquals("de-b1-01", decodedProgress.lessonId());
+    assertEquals(true, decodedProgress.completed());
+  }
+
+  @Test
   void voiceCastRoundTripsThroughMinecraftBuffer() {
     LearningNet.VoiceCast msg = new LearningNet.VoiceCast("en", "environment");
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

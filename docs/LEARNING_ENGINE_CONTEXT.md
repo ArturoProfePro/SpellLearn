@@ -255,6 +255,28 @@ net     -> api/core records + Forge networking
 
 ---
 
+### 2.7 Deutsch B1 → B2 course (Vlad Popov program)
+
+- `content/Deutsch-B1-B2-Plan.md` — исходная программа (24 недели, 20 уроков, 2 пробных
+  экзамена, приложения A–F); `tools/generate_deutsch_course.py` парсит её в
+  `src/main/resources/assets/freestyle/learning/course_de_b1_b2.json` (20 lessons, 5 extras,
+  24 plan rows, ~450 vocab items, listening questions/answers pairs, speaking tasks/phrases)
+  и при `--audio` генерирует немецкие OGG через Piper (`de_DE-thorsten-medium`, 20 файлов в
+  `assets/freestyle/learning/course/audio/`, ~5.7 МБ).
+- `CourseCatalog` (content) загружает JSON без Minecraft-зависимостей; `CourseCatalogTest`
+  проверяет 20 уроков (8 B1 + 10 B2 + 2 C1), 24 строки плана, 5 extras, непустые listening
+  вопросы/ответы/транскрипты, наличие OGG-ресурсов, speaking tasks/phrases и словарь.
+- `LearningProfile.courseDone` (Set lessonId) сохраняется в JSON-профиле, синкается в
+  `Sync.courseDone`, обновляется пакетом C2S `CourseProgress` (id 18, LearningNet version 2)
+  через `LearningService.onCourseProgress`; завершение урока один раз запускает
+  `onTheory`-хук (`rewardLedger` ключ `course:de:<id>`), повторное открытие снимает отметку.
+- Клиент: `CourseScreen` (RPG-читалка: 20 уроков + 5 extras, конспект и словарь, отметка урока),
+  `CourseListeningScreen` (`IeltsAudioPlayer` + извлечённый из jar OGG через `CourseAudio`,
+  вопросы/транскрипт/ответы, Play/Pause/-10s/Restart), `CourseSpeakingScreen` (задания, фразы,
+  Vosk `de` проверка через `SpeechMatch`, запись до 60 c через `Mic` и воспроизведение через
+  `IeltsSpeechPlayback`); вход из Codex (кнопка `B1→B2`, клавиша `C`) и команды
+  `/learn course|kurs|listening|speaking`.
+
 ## 3. Текущий контент
 
 `src/main/resources/assets/freestyle/learning/packs.json`:

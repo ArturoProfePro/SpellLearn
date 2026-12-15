@@ -246,6 +246,7 @@ class LearningCoreTest {
     profile.trialSuccesses = 1;
     profile.trialRequired = 3;
     profile.rewardLedger.add("theory:de:de-artikel");
+    profile.courseDone.add("de-b1-01");
     profile.track("en").charges = 5;
     profile.resetProgress();
     assertTrue(
@@ -262,6 +263,7 @@ class LearningCoreTest {
     assertTrue(profile.spellLevels.isEmpty());
     assertEquals("", profile.trialSpell);
     assertEquals(0, profile.trialRequired);
+    assertTrue(profile.courseDone.isEmpty(), "course progress resets with the profile");
     assertEquals(3, profile.track("en").charges);
   }
 

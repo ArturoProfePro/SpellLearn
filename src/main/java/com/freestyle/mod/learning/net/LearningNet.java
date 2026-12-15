@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "1";
+  private static final String VERSION = "2";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -135,6 +135,12 @@ public final class LearningNet {
         .encoder(VoiceCast::write)
         .decoder(VoiceCast::read)
         .consumerMainThread(VoiceCast::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(CourseProgress.class, 18, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(CourseProgress::write)
+        .decoder(CourseProgress::read)
+        .consumerMainThread(CourseProgress::handle)
         .add();
   }
 
@@ -310,7 +316,8 @@ public final class LearningNet {
       String trialSpell,
       int trialSuccesses,
       int trialRequired,
-      java.util.Map<String, String> spellBindings) {
+      java.util.Map<String, String> spellBindings,
+      java.util.Set<String> courseDone) {
     public Sync {
       spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
       starterSpell = starterSpell == null ? "" : starterSpell;
@@ -319,6 +326,36 @@ public final class LearningNet {
       trialSpell = trialSpell == null ? "" : trialSpell;
       spellBindings =
           spellBindings == null ? java.util.Map.of() : java.util.Map.copyOf(spellBindings);
+      courseDone = courseDone == null ? java.util.Set.of() : java.util.Set.copyOf(courseDone);
+    }
+
+    public Sync(
+        List<TrackView> tracks,
+        String activeTrack,
+        boolean debug,
+        java.util.Map<String, Integer> spellLevels,
+        String starterSpell,
+        String equippedSpell,
+        int progressPoints,
+        String trialTrack,
+        String trialSpell,
+        int trialSuccesses,
+        int trialRequired,
+        java.util.Map<String, String> spellBindings) {
+      this(
+          tracks,
+          activeTrack,
+          debug,
+          spellLevels,
+          starterSpell,
+          equippedSpell,
+          progressPoints,
+          trialTrack,
+          trialSpell,
+          trialSuccesses,
+          trialRequired,
+          spellBindings,
+          java.util.Set.of());
     }
 
     public Sync(
@@ -373,6 +410,10 @@ public final class LearningNet {
         buf.writeUtf(entry.getKey(), 16);
         buf.writeUtf(entry.getValue(), 32);
       }
+      buf.writeVarInt(this.courseDone.size());
+      for (String lessonId : this.courseDone) {
+        buf.writeUtf(lessonId, 32);
+      }
     }
 
     public static Sync read(FriendlyByteBuf buf) {
@@ -396,6 +437,11 @@ public final class LearningNet {
       for (int i = 0; i < bindingsSize; i++) {
         bindings.put(buf.readUtf(16), buf.readUtf(32));
       }
+      int courseSize = buf.readVarInt();
+      java.util.Set<String> course = new java.util.LinkedHashSet<>();
+      for (int i = 0; i < courseSize; i++) {
+        course.add(buf.readUtf(32));
+      }
       return new Sync(
           tracks,
           active,
@@ -408,7 +454,8 @@ public final class LearningNet {
           trialSpell,
           trialSuccesses,
           trialRequired,
-          bindings);
+          bindings,
+          course);
     }
 
     void handle(Supplier<Context> ctx) {
@@ -719,6 +766,24 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onEquipSpell(sender, this);
+      }
+    }
+  }
+
+  public record CourseProgress(String lessonId, boolean completed) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.lessonId == null ? "" : this.lessonId, 32);
+      buf.writeBoolean(this.completed);
+    }
+
+    public static CourseProgress read(FriendlyByteBuf buf) {
+      return new CourseProgress(buf.readUtf(32), buf.readBoolean());
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onCourseProgress(sender, this);
       }
     }
   }

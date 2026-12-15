@@ -60,6 +60,34 @@ public final class LearningCommands {
                   return 1;
                 }));
     root.then(
+        Commands.literal("course")
+            .executes(
+                c -> {
+                  LearningClient.openCourse();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("kurs")
+            .executes(
+                c -> {
+                  LearningClient.openCourse();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("listening")
+            .executes(
+                c -> {
+                  LearningClient.openCourseListening();
+                  return 1;
+                }));
+    root.then(
+        Commands.literal("speaking")
+            .executes(
+                c -> {
+                  LearningClient.openCourseSpeaking();
+                  return 1;
+                }));
+    root.then(
         Commands.literal("en")
             .executes(
                 c -> {
