@@ -228,6 +228,11 @@ public final class LearningService {
   }
 
   public void onSetDebug(ServerPlayer player, LearningNet.SetDebug packet) {
+    if (packet.enabled() && !canUseDebug(player)) {
+      player.displayClientMessage(
+          Component.literal("[Learning] Debug mode requires operator permissions."), false);
+      return;
+    }
     LearningProfile profile = this.profile(player);
     profile.debug = packet.enabled();
     this.save(player, profile);
@@ -237,8 +242,7 @@ public final class LearningService {
   }
 
   public void onArena(ServerPlayer player) {
-    boolean allowed = player.hasPermissions(2) || !player.server.isDedicatedServer();
-    if (!allowed) {
+    if (!canUseDebug(player)) {
       player.displayClientMessage(
           Component.literal("[Learning] Arena setup requires operator permissions."), false);
       return;
@@ -782,6 +786,10 @@ public final class LearningService {
       out.add(pack.id());
     }
     return out;
+  }
+
+  private static boolean canUseDebug(ServerPlayer player) {
+    return player.hasPermissions(2) || !player.server.isDedicatedServer();
   }
 
   private LearningProfile profile(ServerPlayer player) {
