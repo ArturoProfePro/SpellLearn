@@ -101,6 +101,112 @@ class LearningCoreTest {
   }
 
   @Test
+  void plannerRespectsReviewIntervalsAndPrefersDueReviewsOverFreshWords() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack pack = catalog.pack("en");
+    assertNotNull(pack);
+    long day = 500L;
+    UUID player = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    WordEntry fresh = pack.words().get(1);
+    WordEntry futureInProgress = pack.words().get(0);
+    WordEntry masteredDue = pack.words().get(2);
+
+    TrackState state = new TrackState();
+    for (WordEntry word : pack.words()) {
+      WordStat stat = new WordStat();
+      stat.correct = 3;
+      stat.streak = 3;
+      stat.nextDay = day + 10;
+      state.words.put(word.id(), stat);
+    }
+    WordStat futureStat = state.stat(futureInProgress.id());
+    futureStat.correct = 1;
+    futureStat.streak = 1;
+    futureStat.nextDay = day + 2;
+    state.words.remove(fresh.id());
+
+    for (int i = 0; i < 8; i++) {
+      state.wordId = "";
+      UUID p = UUID.nameUUIDFromBytes(("player-" + i).getBytes());
+      WordEntry picked = WordPlanner.choose(pack, state, p, day);
+      assertEquals(fresh.id(), picked.id(), "future-reviewed words must not be repeated today");
+    }
+
+    // If everything is scheduled for the future, fall back to the nearest scheduled word.
+    WordStat freshStat = state.stat(fresh.id());
+    freshStat.correct = 1;
+    freshStat.streak = 1;
+    freshStat.nextDay = day + 20;
+    state.wordId = "";
+    WordEntry fallback = WordPlanner.choose(pack, state, player, day);
+    assertEquals(futureInProgress.id(), fallback.id());
+
+    // A mastered word that became due is a maintenance review and goes before untouched words.
+    TrackState reviewState = new TrackState();
+    for (WordEntry word : pack.words()) {
+      WordStat stat = new WordStat();
+      stat.correct = 3;
+      stat.streak = 3;
+      stat.nextDay = day + 10;
+      reviewState.words.put(word.id(), stat);
+    }
+    WordStat dueStat = reviewState.stat(masteredDue.id());
+    dueStat.correct = 4;
+    dueStat.streak = 3;
+    dueStat.wrong = 1;
+    dueStat.nextDay = day - 1;
+    reviewState.words.remove(fresh.id());
+    for (int i = 0; i < 5; i++) {
+      reviewState.wordId = "";
+      UUID p = UUID.nameUUIDFromBytes(("review-" + i).getBytes());
+      WordEntry picked = WordPlanner.choose(pack, reviewState, p, day);
+      assertEquals(masteredDue.id(), picked.id(), "due maintenance review outranks fresh words");
+    }
+  }
+
+  @Test
+  void plannerCanExcludeTheFailedWordForTheNextPrompt() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack pack = catalog.pack("en");
+    assertNotNull(pack);
+    TrackState state = new TrackState();
+    long day = 700L;
+    UUID player = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    WordEntry first = WordPlanner.choose(pack, state, player, day);
+    assertNotNull(first);
+    state.wordId = "";
+    WordEntry next = WordPlanner.chooseExcluding(pack, state, player, day, first.id());
+    assertNotNull(next);
+    assertFalse(next.id().equals(first.id()), "short retry queue must not repeat immediately");
+  }
+
+  @Test
+  void bonusPracticeRotatesToLeastPracticedAndNeverLoopsOneWord() {
+    LearningCatalog catalog = LearningCatalog.loadDefault();
+    LearningPack pack = catalog.pack("en");
+    assertNotNull(pack);
+    long day = 800L;
+    UUID player = UUID.fromString("11111111-2222-3333-4444-555555555555");
+    TrackState state = new TrackState();
+    for (WordEntry word : pack.words()) {
+      WordStat stat = new WordStat();
+      stat.correct = 5;
+      stat.streak = 3;
+      stat.nextDay = day + 1;
+      state.words.put(word.id(), stat);
+    }
+    WordEntry least = pack.words().get(3);
+    state.stat(least.id()).correct = 1;
+    WordEntry picked = WordPlanner.choose(pack, state, player, day);
+    assertEquals(least.id(), picked.id(), "bonus practice starts with the least-practiced word");
+
+    state.wordId = "";
+    WordEntry next = WordPlanner.chooseExcluding(pack, state, player, day, picked.id());
+    assertNotNull(next);
+    assertFalse(next.id().equals(picked.id()), "bonus practice must not loop the same word");
+  }
+
+  @Test
   void pinnedGuidedWordOverridesPlannerPriorityForTheDay() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
     LearningPack de = catalog.pack("de");
@@ -124,6 +230,8 @@ class LearningCoreTest {
     profile.ieltsCategoryCounts.put("SPELLING", 4);
     profile.programTracks.add("de");
     profile.starterSpell = "dash";
+    profile.equippedSpell = "dash";
+    profile.ieltsSessionsEarned = 3;
     profile.spellLevels.put("dash", 2);
     profile.trialTrack = "de";
     profile.trialSpell = "dash";
@@ -137,6 +245,8 @@ class LearningCoreTest {
     assertTrue(profile.ieltsCategoryCounts.isEmpty());
     assertTrue(profile.programTracks.contains("de"), "program assignment survives progress reset");
     assertEquals("", profile.starterSpell);
+    assertEquals("", profile.equippedSpell);
+    assertEquals(0, profile.ieltsSessionsEarned);
     assertTrue(profile.spellLevels.isEmpty());
     assertEquals("", profile.trialSpell);
     assertEquals(0, profile.trialRequired);
@@ -152,6 +262,8 @@ class LearningCoreTest {
     profile.ieltsCategoryCounts.put("SPELLING", 5);
     profile.programTracks.add("en");
     profile.starterSpell = "haste";
+    profile.equippedSpell = "prospect";
+    profile.ieltsSessionsEarned = 4;
     profile.spellLevels.put("haste", 2);
     profile.trialTrack = "de";
     profile.trialSpell = "prospect";
@@ -162,9 +274,11 @@ class LearningCoreTest {
     state.wordId = "de-01";
     state.day = 99L;
     state.theoryDone.add("de-artikel");
+    state.theoryRewarded.add("de-artikel");
     WordStat stat = state.stat("de-01");
     stat.wrong = 2;
     stat.streak = 1;
+    stat.masteryRewarded = true;
 
     String json = LearningProfileCodec.encode(profile);
     LearningProfile decoded = LearningProfileCodec.decode(json);
@@ -176,10 +290,14 @@ class LearningCoreTest {
     assertEquals(2, decoded.track("de").stat("de-01").wrong);
     assertEquals(1, decoded.track("de").stat("de-01").streak);
     assertTrue(decoded.track("de").theoryDone.contains("de-artikel"));
+    assertTrue(decoded.track("de").theoryRewarded.contains("de-artikel"));
+    assertTrue(decoded.track("de").stat("de-01").masteryRewarded);
     assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
     assertEquals(5, decoded.ieltsCategoryCounts.get("SPELLING"));
     assertTrue(decoded.programTracks.contains("en"));
     assertEquals("haste", decoded.starterSpell);
+    assertEquals("prospect", decoded.equippedSpell);
+    assertEquals(4, decoded.ieltsSessionsEarned);
     assertEquals(2, decoded.spellLevel("haste"));
     assertEquals("de", decoded.trialTrack);
     assertEquals("prospect", decoded.trialSpell);
@@ -196,6 +314,8 @@ class LearningCoreTest {
     assertEquals(4, decoded.track("de").charges);
     assertNotNull(decoded.track("de").theoryDone);
     assertTrue(decoded.track("de").theoryDone.isEmpty());
+    assertNotNull(decoded.track("de").theoryRewarded);
+    assertTrue(decoded.track("de").theoryRewarded.isEmpty());
     assertNotNull(decoded.ieltsExampleCounts);
     assertTrue(decoded.ieltsExampleCounts.isEmpty());
     assertNotNull(decoded.ieltsCategoryCounts);
@@ -203,9 +323,24 @@ class LearningCoreTest {
     assertNotNull(decoded.programTracks);
     assertTrue(decoded.programTracks.isEmpty());
     assertEquals("", decoded.starterSpell);
+    assertEquals("", decoded.equippedSpell);
+    assertEquals(0, decoded.ieltsSessionsEarned);
     assertNotNull(decoded.spellLevels);
     assertTrue(decoded.spellLevels.isEmpty());
     assertEquals("", decoded.trialTrack);
     assertEquals("", decoded.trialSpell);
+  }
+
+  @Test
+  void profileCodecMigratesRewardMarkersForAlreadyMasteredProgress() {
+    LearningProfile decoded =
+        LearningProfileCodec.decode(
+            "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,"
+                + "\"theoryDone\":[\"de-artikel\"],"
+                + "\"words\":{\"de-01\":{\"streak\":3},\"de-02\":{\"streak\":1}}}}}");
+    TrackState state = decoded.track("de");
+    assertTrue(state.theoryRewarded.contains("de-artikel"));
+    assertTrue(state.stat("de-01").masteryRewarded);
+    org.junit.jupiter.api.Assertions.assertFalse(state.stat("de-02").masteryRewarded);
   }
 }

@@ -118,6 +118,18 @@ public final class LearningNet {
         .decoder(StartSkillTest::read)
         .consumerMainThread(StartSkillTest::handle)
         .add();
+    CHANNEL
+        .messageBuilder(CancelSkillTest.class, 15, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(CancelSkillTest::write)
+        .decoder(CancelSkillTest::read)
+        .consumerMainThread(CancelSkillTest::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(EquipSpell.class, 16, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(EquipSpell::write)
+        .decoder(EquipSpell::read)
+        .consumerMainThread(EquipSpell::handle)
+        .add();
   }
 
   public static void sendSync(ServerPlayer player, Sync msg) {
@@ -141,10 +153,81 @@ public final class LearningNet {
       String spell,
       int charges,
       List<String> theoryDone,
-      long cooldownRemainingMs) {
+      long cooldownRemainingMs,
+      int totalWords,
+      int mastered,
+      int due,
+      int dailyCorrect,
+      int dailyGoal,
+      int dayStreak) {
     public TrackView {
       theoryDone = theoryDone == null ? List.of() : List.copyOf(theoryDone);
       cooldownRemainingMs = Math.max(0L, cooldownRemainingMs);
+      totalWords = Math.max(0, totalWords);
+      mastered = Math.max(0, mastered);
+      due = Math.max(0, due);
+      dailyCorrect = Math.max(0, dailyCorrect);
+      dailyGoal = Math.max(0, dailyGoal);
+      dayStreak = Math.max(0, dayStreak);
+    }
+
+    public TrackView(
+        String track,
+        String title,
+        String language,
+        String wordId,
+        String prompt,
+        String spell,
+        int charges,
+        List<String> theoryDone,
+        long cooldownRemainingMs,
+        int totalWords,
+        int mastered,
+        int due) {
+      this(
+          track,
+          title,
+          language,
+          wordId,
+          prompt,
+          spell,
+          charges,
+          theoryDone,
+          cooldownRemainingMs,
+          totalWords,
+          mastered,
+          due,
+          0,
+          0,
+          0);
+    }
+
+    public TrackView(
+        String track,
+        String title,
+        String language,
+        String wordId,
+        String prompt,
+        String spell,
+        int charges,
+        List<String> theoryDone,
+        long cooldownRemainingMs) {
+      this(
+          track,
+          title,
+          language,
+          wordId,
+          prompt,
+          spell,
+          charges,
+          theoryDone,
+          cooldownRemainingMs,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0);
     }
 
     public TrackView(
@@ -156,7 +239,8 @@ public final class LearningNet {
         String spell,
         int charges,
         List<String> theoryDone) {
-      this(track, title, language, wordId, prompt, spell, charges, theoryDone, 0L);
+      this(
+          track, title, language, wordId, prompt, spell, charges, theoryDone, 0L, 0, 0, 0, 0, 0, 0);
     }
 
     public TrackView(
@@ -167,7 +251,7 @@ public final class LearningNet {
         String prompt,
         String spell,
         int charges) {
-      this(track, title, language, wordId, prompt, spell, charges, List.of(), 0L);
+      this(track, title, language, wordId, prompt, spell, charges, List.of(), 0L, 0, 0, 0, 0, 0, 0);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -180,6 +264,12 @@ public final class LearningNet {
       buf.writeVarInt(this.charges);
       buf.writeCollection(this.theoryDone, FriendlyByteBuf::writeUtf);
       buf.writeLong(this.cooldownRemainingMs);
+      buf.writeVarInt(this.totalWords);
+      buf.writeVarInt(this.mastered);
+      buf.writeVarInt(this.due);
+      buf.writeVarInt(this.dailyCorrect);
+      buf.writeVarInt(this.dailyGoal);
+      buf.writeVarInt(this.dayStreak);
     }
 
     public static TrackView read(FriendlyByteBuf buf) {
@@ -192,7 +282,13 @@ public final class LearningNet {
           buf.readUtf(16),
           buf.readVarInt(),
           buf.readList(b -> b.readUtf(64)),
-          buf.readLong());
+          buf.readLong(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt());
     }
   }
 
@@ -202,7 +298,8 @@ public final class LearningNet {
       boolean debug,
       java.util.Map<String, Integer> spellLevels,
       String starterSpell,
-      int theoryPoints,
+      String equippedSpell,
+      int progressPoints,
       String trialTrack,
       String trialSpell,
       int trialSuccesses,
@@ -210,12 +307,13 @@ public final class LearningNet {
     public Sync {
       spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
       starterSpell = starterSpell == null ? "" : starterSpell;
+      equippedSpell = equippedSpell == null ? "" : equippedSpell;
       trialTrack = trialTrack == null ? "" : trialTrack;
       trialSpell = trialSpell == null ? "" : trialSpell;
     }
 
     public Sync(List<TrackView> tracks, String activeTrack, boolean debug) {
-      this(tracks, activeTrack, debug, java.util.Map.of(), "", 0, "", "", 0, 0);
+      this(tracks, activeTrack, debug, java.util.Map.of(), "", "", 0, "", "", 0, 0);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -228,7 +326,8 @@ public final class LearningNet {
         buf.writeVarInt(entry.getValue());
       }
       buf.writeUtf(this.starterSpell, 16);
-      buf.writeVarInt(this.theoryPoints);
+      buf.writeUtf(this.equippedSpell, 16);
+      buf.writeVarInt(this.progressPoints);
       buf.writeUtf(this.trialTrack, 8);
       buf.writeUtf(this.trialSpell, 16);
       buf.writeVarInt(this.trialSuccesses);
@@ -249,6 +348,7 @@ public final class LearningNet {
           active,
           debug,
           levels,
+          buf.readUtf(16),
           buf.readUtf(16),
           buf.readVarInt(),
           buf.readUtf(8),
@@ -514,6 +614,38 @@ public final class LearningNet {
       ServerPlayer sender = ctx.get().getSender();
       if (sender != null) {
         FreestyleMod.LEARNING.onStartSkillTest(sender, this);
+      }
+    }
+  }
+
+  public record CancelSkillTest() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static CancelSkillTest read(FriendlyByteBuf buf) {
+      return new CancelSkillTest();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onCancelSkillTest(sender);
+      }
+    }
+  }
+
+  public record EquipSpell(String spellId) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.spellId == null ? "" : this.spellId, 16);
+    }
+
+    public static EquipSpell read(FriendlyByteBuf buf) {
+      return new EquipSpell(buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onEquipSpell(sender, this);
       }
     }
   }

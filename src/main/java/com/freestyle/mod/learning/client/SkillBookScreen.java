@@ -6,7 +6,6 @@ import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.core.SpellProgression;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,9 +20,9 @@ public final class SkillBookScreen extends Screen {
   private static final int GREEN = 0xFF55FF55;
   private static final int CYAN = 0xFF66E3FF;
   private static final int RED = 0xFFFF5555;
-  private static final int TOP = 38;
-  private static final int CARD_H = 124;
-  private static final int CARD_GAP = 8;
+  private static final int TOP = 36;
+  private static final int CARD_GAP = 6;
+  private static final int BOTTOM_RESERVED = 44;
 
   public SkillBookScreen() {
     super(Component.literal("Skill Book"));
@@ -38,20 +37,37 @@ public final class SkillBookScreen extends Screen {
     this.init();
   }
 
+  private int cardHeight() {
+    int available = Math.max(150, this.height - TOP - BOTTOM_RESERVED);
+    return Math.max(72, Math.min(116, (available - CARD_GAP * 2) / 3));
+  }
+
+  private int cardY(int index) {
+    return TOP + index * (cardHeight() + CARD_GAP);
+  }
+
   @Override
   protected void init() {
     this.clearWidgets();
     boolean starterChosen = !LearningClient.starterSpell().isBlank();
-    int theory = LearningClient.theoryPoints();
+    String equipped = LearningClient.equippedSpell();
+    int progress = LearningClient.progressPoints();
+    int unlockedCount = unlockedSpells(starterChosen);
+    int cardH = cardHeight();
     for (int i = 0; i < SPELLS.size(); i++) {
       SpellDefinition spell = SPELLS.get(i);
-      int cardY = TOP + i * (CARD_H + CARD_GAP);
+      int cardY = cardY(i);
       int level = LearningClient.spellLevel(spell.id());
+      boolean trialHere =
+          LearningClient.isTrialActive() && spell.id().equals(LearningClient.trialSpell());
       String label;
       boolean active;
-      boolean choose = !starterChosen;
       boolean startTest = false;
-      if (choose) {
+      boolean choose = !starterChosen;
+      if (trialHere) {
+        label = "Test " + LearningClient.trialSuccesses() + "/" + LearningClient.trialRequired();
+        active = false;
+      } else if (choose) {
         label = "Choose starter";
         active = true;
       } else if (level >= SpellProgression.MAX_LEVEL) {
@@ -59,18 +75,18 @@ public final class SkillBookScreen extends Screen {
         active = false;
       } else {
         int target = SpellProgression.nextTargetLevel(level);
-        int required = SpellProgression.theoryRequired(target);
-        if (theory >= required) {
-          label = "Test Lv" + target;
+        int required = SpellProgression.progressRequired(level, unlockedCount);
+        if (progress >= required) {
+          label = level == 0 ? "Unlock test" : "Test Lv" + target;
           active = true;
           startTest = true;
         } else {
-          label = "Theory " + theory + "/" + required;
+          label = "Progress " + progress + "/" + required;
           active = false;
         }
       }
       final boolean doStartTest = startTest;
-      Button button =
+      Button action =
           Button.builder(
                   Component.literal(label),
                   b -> {
@@ -80,10 +96,28 @@ public final class SkillBookScreen extends Screen {
                       LearningClient.sendChooseSpell(spell.id());
                     }
                   })
-              .bounds(this.width - 138, cardY + 16, 108, 20)
+              .bounds(this.width - 138, cardY + 12, 108, 20)
               .build();
-      button.active = active;
-      this.addRenderableWidget(button);
+      action.active = active;
+      this.addRenderableWidget(action);
+
+      if (starterChosen && level > 0 && cardH >= 74) {
+        boolean isEquipped = spell.id().equals(equipped);
+        Button equip =
+            Button.builder(
+                    Component.literal(isEquipped ? "Equipped" : "Equip"),
+                    b -> LearningClient.sendEquipSpell(spell.id()))
+                .bounds(this.width - 138, cardY + 36, 108, 20)
+                .build();
+        equip.active = !isEquipped;
+        this.addRenderableWidget(equip);
+      }
+    }
+    if (LearningClient.isTrialActive()) {
+      this.addRenderableWidget(
+          Button.builder(Component.literal("Cancel test"), b -> LearningClient.cancelSkillTest())
+              .bounds(this.width - 196, this.height - 30, 90, 20)
+              .build());
     }
     this.addRenderableWidget(
         Button.builder(Component.literal("Close"), b -> this.onClose())
@@ -91,34 +125,72 @@ public final class SkillBookScreen extends Screen {
             .build());
   }
 
+  private static int unlockedSpells(boolean starterChosen) {
+    int count = 0;
+    for (SpellDefinition spell : SPELLS) {
+      if (LearningClient.spellLevel(spell.id()) > 0) {
+        count++;
+      }
+    }
+    if (count == 0 && starterChosen) {
+      count = 1;
+    }
+    return count;
+  }
+
   @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
-    int theory = LearningClient.theoryPoints();
-    g.drawCenteredString(this.font, "SKILL BOOK · Theory " + theory, this.width / 2, 10, GOLD);
+    int progress = LearningClient.progressPoints();
+    String title = "SKILL BOOK · Progress " + progress;
+    if (LearningClient.isTrialActive()) {
+      title +=
+          " · TEST "
+              + LearningClient.trialSuccesses()
+              + "/"
+              + LearningClient.trialRequired()
+              + " "
+              + LearningClient.shortSpellName(LearningClient.trialSpell());
+    }
+    g.drawCenteredString(this.font, title, this.width / 2, 8, GOLD);
     String starter = LearningClient.starterSpell();
+    String equipped = LearningClient.equippedSpell();
     String subtitle =
         starter.isBlank()
-            ? "Pick ONE starter spell. Theory + skill tests unlock and upgrade."
-            : "Starter: " + LearningClient.spellName(starter) + " · upgrade with theory + tests";
-    g.drawCenteredString(this.font, subtitle, this.width / 2, 22, GREY);
+            ? "Pick ONE free starter spell. Progress + skill tests unlock and upgrade."
+            : "Starter: "
+                + LearningClient.spellName(starter)
+                + " · Equipped: "
+                + LearningClient.spellName(equipped);
+    g.drawCenteredString(this.font, subtitle, this.width / 2, 20, GREY);
 
     String track = LearningClient.activeTrack();
     var pack = CATALOG.pack(track);
+    int unlockedCount = unlockedSpells(!starter.isBlank());
+    int cardH = cardHeight();
     for (int i = 0; i < SPELLS.size(); i++) {
       SpellDefinition spell = SPELLS.get(i);
-      int cardY = TOP + i * (CARD_H + CARD_GAP);
+      int cardY = cardY(i);
       int level = LearningClient.spellLevel(spell.id());
       boolean unlocked = level > 0;
-      g.fill(20, cardY, this.width - 20, cardY + CARD_H, 0xCC101624);
-      g.renderOutline(20, cardY, this.width - 40, CARD_H, unlocked ? 0xFF345078 : 0xFF3A2430);
+      boolean trialHere =
+          LearningClient.isTrialActive() && spell.id().equals(LearningClient.trialSpell());
+      g.fill(20, cardY, this.width - 20, cardY + cardH, 0xCC101624);
+      g.renderOutline(20, cardY, this.width - 40, cardH, unlocked ? 0xFF345078 : 0xFF3A2430);
 
-      String title =
+      String titleLine =
           spell.displayName()
               + (unlocked ? " · Lv " + level : " · LOCKED")
-              + (spell.id().equals(starter) ? " · starter" : "");
-      g.drawString(this.font, title, 30, cardY + 7, unlocked ? GREEN : GOLD, false);
-      g.drawString(this.font, spell.description(), 30, cardY + 19, GREY, false);
+              + (spell.id().equals(starter) ? " · starter" : "")
+              + (spell.id().equals(equipped) ? " · equipped" : "")
+              + (trialHere
+                  ? " · TEST "
+                      + LearningClient.trialSuccesses()
+                      + "/"
+                      + LearningClient.trialRequired()
+                  : "");
+      g.drawString(this.font, titleLine, 30, cardY + 6, unlocked ? GREEN : GOLD, false);
+      g.drawString(this.font, spell.description(), 30, cardY + 16, GREY, false);
 
       String requirement;
       int reqColor;
@@ -130,40 +202,46 @@ public final class SkillBookScreen extends Screen {
         reqColor = GREEN;
       } else {
         int target = SpellProgression.nextTargetLevel(level);
-        int reqTheory = SpellProgression.theoryRequired(target);
+        int reqProgress = SpellProgression.progressRequired(level, unlockedCount);
         int reqTrial = SpellProgression.trialRequired(target);
         requirement =
-            "Next Lv"
-                + target
-                + ": Theory "
-                + theory
+            (level == 0 ? "Unlock" : "Next Lv" + target)
+                + ": Progress "
+                + progress
                 + "/"
-                + reqTheory
+                + reqProgress
                 + " · test "
                 + reqTrial
                 + " words";
-        reqColor = theory >= reqTheory ? GREEN : GOLD;
+        reqColor = progress >= reqProgress ? GREEN : GOLD;
       }
-      g.drawString(this.font, requirement, 30, cardY + 31, reqColor, false);
+      g.drawString(this.font, requirement, 30, cardY + 26, reqColor, false);
       int previewLevel = unlocked ? level : 1;
       g.drawString(
           this.font,
           (unlocked ? "Effect: " : "At Lv1: ") + effectSummary(spell, previewLevel),
           30,
-          cardY + 43,
+          cardY + 36,
           CYAN,
           false);
 
-      String activators = "";
+      int activatorCount = 0;
       if (pack != null) {
         List<WordEntry> words = SpellProgression.activators(pack.words(), spell.id());
-        activators = words.stream().map(WordEntry::word).collect(Collectors.joining(", "));
+        activatorCount = words.size();
       }
-      String activatorLine = "Activator words: " + (activators.isBlank() ? "none" : activators);
+      String activatorLine =
+          activatorCount > 0
+              ? "Activators: "
+                  + activatorCount
+                  + " words in "
+                  + track.toUpperCase(Locale.ROOT)
+                  + " pack — recall them in the test"
+              : "Activators: none in active pack";
       int textWidth = Math.max(120, this.width - 30 - 128);
-      int y = cardY + 57;
+      int y = cardY + 48;
       for (var line : this.font.split(Component.literal(activatorLine), textWidth)) {
-        if (y > cardY + CARD_H - 10) {
+        if (y > cardY + cardH - 10) {
           g.drawString(this.font, "...", 30, y, RED, false);
           break;
         }
@@ -171,6 +249,13 @@ public final class SkillBookScreen extends Screen {
         y += 10;
       }
     }
+    g.drawString(
+        this.font,
+        "EN progress: mastered/3 + IELTS · DE: theory + mastered/4",
+        20,
+        this.height - 24,
+        GREY,
+        false);
     super.render(g, mouseX, mouseY, partialTick);
   }
 

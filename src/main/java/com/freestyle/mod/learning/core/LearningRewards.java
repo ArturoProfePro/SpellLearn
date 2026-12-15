@@ -24,7 +24,10 @@ public final class LearningRewards {
   public static final String PLACEHOLDER_LEVEL = "level";
   public static final String PLACEHOLDER_NODE = "node";
   public static final String PLACEHOLDER_SESSIONS = "sessions";
+  public static final String PLACEHOLDER_EXAM_POINTS = "exam_points";
   public static final String PLACEHOLDER_MISTAKES = "mistakes";
+  public static final String PLACEHOLDER_STREAK = "streak";
+  public static final String PLACEHOLDER_DAILY_GOAL = "daily_goal";
 
   private static final Pattern TOKEN = Pattern.compile("\\{([a-z_]+)}");
 

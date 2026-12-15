@@ -22,6 +22,7 @@ public final class Config {
   public static final ConfigValue<List<? extends String>> REWARD_THEORY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_SKILL_TEST_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_EXAM_COMMANDS;
+  public static final ConfigValue<List<? extends String>> REWARD_DAILY_GOAL_COMMANDS;
 
   private Config() {}
 
@@ -76,8 +77,13 @@ public final class Config {
     REWARD_EXAM_COMMANDS =
         b.comment(
                 "Server commands run when new IELTS sessions are imported (exam or practice).",
-                "Placeholders: {player} {uuid} {track} {sessions} {mistakes}")
+                "Placeholders: {player} {uuid} {track} {sessions} {exam_points} {mistakes}")
             .defineList("onExam", List.of(), Config::isString);
+    REWARD_DAILY_GOAL_COMMANDS =
+        b.comment(
+                "Server commands run once per day when the daily recall goal is reached.",
+                "Placeholders: {player} {uuid} {track} {streak} {daily_goal}")
+            .defineList("onDailyGoal", List.of(), Config::isString);
     b.pop();
     SPEC = b.build();
   }

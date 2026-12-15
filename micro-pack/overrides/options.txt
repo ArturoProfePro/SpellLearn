@@ -6,3 +6,4 @@ key_key.irons_spellbooks.spell_wheel:key.keyboard.b
 key_key.irons_spellbooks.spellbook_cast:key.keyboard.u
 key_key.cataclysm.chestplate_ability:key.keyboard.i
 key_key.cataclysm.boots_ability:key.keyboard.m
+key_key.ftbquests.quests:key.keyboard.z

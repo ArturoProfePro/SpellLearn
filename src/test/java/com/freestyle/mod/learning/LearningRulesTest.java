@@ -20,7 +20,28 @@ class LearningRulesTest {
     assertEquals(5, state.charges);
     assertEquals(1, stat.correct);
     assertEquals(1, stat.streak);
-    assertEquals(103L, stat.nextDay);
+    assertEquals(101L, stat.nextDay);
+    assertEquals(100L, stat.lastCorrectDay);
+  }
+
+  @Test
+  void streakGrowsAtMostOncePerCalendarDay() {
+    TrackState state = new TrackState();
+    WordStat stat = new WordStat();
+    LearningRules.applyCorrect(state, stat, 100L);
+    assertEquals(1, stat.streak);
+    LearningRules.applyCorrect(state, stat, 100L);
+    assertEquals(1, stat.streak, "same-day repeats must not inflate mastery");
+    LearningRules.applyCorrect(state, stat, 101L);
+    assertEquals(2, stat.streak);
+    assertEquals(104L, stat.nextDay);
+    LearningRules.applyCorrect(state, stat, 104L);
+    assertEquals(3, stat.streak);
+    assertEquals(110L, stat.nextDay);
+    assertEquals(1L, LearningRules.intervalDays(1));
+    assertEquals(3L, LearningRules.intervalDays(2));
+    assertEquals(6L, LearningRules.intervalDays(3));
+    assertEquals(14L, LearningRules.intervalDays(9));
   }
 
   @Test
@@ -88,6 +109,31 @@ class LearningRulesTest {
     assertEquals(0L, LearningRules.cooldownRemainingMs(state, 5_000L));
     assertEquals(0L, LearningRules.cooldownRemainingMs(state, 9_000L));
     assertEquals(0L, LearningRules.cooldownRemainingMs(null, 0L));
+  }
+
+  @Test
+  void dailyGoalFiresOnceAndBuildsDayStreak() {
+    TrackState state = new TrackState();
+    assertEquals(0, LearningRules.dailyCorrect(state, 10L));
+    for (int i = 0; i < 7; i++) {
+      assertFalse(LearningRules.recordDailyCorrect(state, "en", 10L));
+    }
+    assertTrue(LearningRules.recordDailyCorrect(state, "en", 10L));
+    assertEquals(1, state.dayStreak);
+    assertFalse(LearningRules.recordDailyCorrect(state, "en", 10L));
+    assertEquals(9, LearningRules.dailyCorrect(state, 10L));
+    assertEquals(0, LearningRules.dailyCorrect(state, 11L));
+
+    for (int i = 0; i < 7; i++) {
+      assertFalse(LearningRules.recordDailyCorrect(state, "en", 11L));
+    }
+    assertTrue(LearningRules.recordDailyCorrect(state, "en", 11L));
+    assertEquals(2, state.dayStreak);
+    for (int i = 0; i < 5; i++) {
+      LearningRules.recordDailyCorrect(state, "de", 15L);
+    }
+    assertEquals(1, state.dayStreak, "missing a day resets the streak");
+    assertEquals(5, LearningRules.dailyGoal("de"));
   }
 
   @Test

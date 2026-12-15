@@ -7,25 +7,21 @@ import java.util.List;
 /**
  * Pure skill-tree rules for the three action spells.
  *
- * <p>A new player picks one starter spell for free. Further unlocks/ranks require completed theory
- * nodes plus a passed activator-word test. Levels improve the spell effect and shorten cooldown.
+ * <p>A new player picks one starter spell for free. Further unlocks/ranks require progression
+ * points (mastered words for English; theory + mastery for German) plus a passed activator-word
+ * test. Levels improve the spell effect and shorten cooldown.
  */
 public final class SpellProgression {
   public static final int MAX_LEVEL = 3;
   public static final int STARTER_LEVEL = 1;
 
-  private static final int[] THEORY_REQUIRED = {0, 2, 5, 8};
+  private static final int[] PROGRESS_REQUIRED = {0, 2, 6, 10};
   private static final int[] TRIAL_REQUIRED = {0, 2, 3, 4};
 
   private SpellProgression() {}
 
   public static int clampLevel(int level) {
     return Math.max(1, Math.min(MAX_LEVEL, level));
-  }
-
-  public static int theoryRequired(int targetLevel) {
-    int target = Math.max(1, Math.min(MAX_LEVEL, targetLevel));
-    return THEORY_REQUIRED[target];
   }
 
   public static int trialRequired(int targetLevel) {
@@ -37,12 +33,44 @@ public final class SpellProgression {
     return Math.min(MAX_LEVEL, Math.max(0, currentLevel) + 1);
   }
 
-  public static boolean canStartTest(int currentLevel, int theoryPoints) {
+  /**
+   * Progress needed to start the next test. Unlocking a locked spell costs 2; the second locked
+   * spell costs 4 (one extra step per already unlocked spell). Rank-ups cost 6 and 10.
+   */
+  public static int progressRequired(int currentLevel, int unlockedSpells) {
+    if (currentLevel >= MAX_LEVEL) {
+      return Integer.MAX_VALUE;
+    }
+    int target = nextTargetLevel(currentLevel);
+    if (target == 1) {
+      return 2 + 2 * Math.max(0, unlockedSpells - 1);
+    }
+    return PROGRESS_REQUIRED[target];
+  }
+
+  public static boolean canStartTest(int currentLevel, int unlockedSpells, int progressPoints) {
     if (currentLevel >= MAX_LEVEL) {
       return false;
     }
-    int target = nextTargetLevel(currentLevel);
-    return theoryPoints >= theoryRequired(target);
+    return progressPoints >= progressRequired(currentLevel, unlockedSpells);
+  }
+
+  /**
+   * Chooses which spell a correct recall may auto-cast. Voice recall safely auto-casts Word Dash
+   * because the player sees the world; typed recall skips Dash so the player can close the recall
+   * screen and aim manually.
+   */
+  public static String autoCastSpell(
+      String tagSpell, int tagLevel, String equippedSpell, int equippedLevel, boolean allowDash) {
+    if (tagSpell != null && tagLevel > 0 && (allowDash || !"dash".equals(tagSpell))) {
+      return tagSpell;
+    }
+    if (equippedSpell != null
+        && equippedLevel > 0
+        && (allowDash || !"dash".equals(equippedSpell))) {
+      return equippedSpell;
+    }
+    return "";
   }
 
   public static int cooldownMs(int baseCooldownMs, int level) {
@@ -87,6 +115,16 @@ public final class SpellProgression {
   public static WordEntry firstActivator(List<WordEntry> words, String spellId) {
     List<WordEntry> list = activators(words, spellId);
     return list.isEmpty() ? null : list.get(0);
+  }
+
+  /** Rotates the first trial word so repeated tests cover more of the activator pool. */
+  public static WordEntry firstActivator(List<WordEntry> words, String spellId, long seed) {
+    List<WordEntry> list = activators(words, spellId);
+    if (list.isEmpty()) {
+      return null;
+    }
+    int start = (int) Math.floorMod(seed, list.size());
+    return list.get(start);
   }
 
   /** Next activator word after the current one (cyclic), used between skill-test prompts. */

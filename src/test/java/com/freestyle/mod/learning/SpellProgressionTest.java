@@ -16,10 +16,13 @@ class SpellProgressionTest {
   }
 
   @Test
-  void requirementsGrowByRank() {
-    assertEquals(2, SpellProgression.theoryRequired(1));
-    assertEquals(5, SpellProgression.theoryRequired(2));
-    assertEquals(8, SpellProgression.theoryRequired(3));
+  void requirementsGrowByRankAndUnlockedSpellCount() {
+    assertEquals(2, SpellProgression.progressRequired(0, 1));
+    assertEquals(4, SpellProgression.progressRequired(0, 2));
+    assertEquals(6, SpellProgression.progressRequired(1, 1));
+    assertEquals(6, SpellProgression.progressRequired(1, 3));
+    assertEquals(10, SpellProgression.progressRequired(2, 1));
+    assertEquals(10, SpellProgression.progressRequired(2, 3));
     assertEquals(2, SpellProgression.trialRequired(1));
     assertEquals(3, SpellProgression.trialRequired(2));
     assertEquals(4, SpellProgression.trialRequired(3));
@@ -30,14 +33,26 @@ class SpellProgressionTest {
   }
 
   @Test
-  void testStartsOnlyWhenTheoryEnoughAndNotMaxed() {
-    assertFalse(SpellProgression.canStartTest(0, 1));
-    assertTrue(SpellProgression.canStartTest(0, 2));
-    assertFalse(SpellProgression.canStartTest(1, 4));
-    assertTrue(SpellProgression.canStartTest(1, 5));
-    assertFalse(SpellProgression.canStartTest(2, 7));
-    assertTrue(SpellProgression.canStartTest(2, 8));
-    assertFalse(SpellProgression.canStartTest(3, 100));
+  void testStartsOnlyWhenProgressEnoughAndNotMaxed() {
+    assertFalse(SpellProgression.canStartTest(0, 1, 1));
+    assertTrue(SpellProgression.canStartTest(0, 1, 2));
+    assertFalse(SpellProgression.canStartTest(0, 2, 3));
+    assertTrue(SpellProgression.canStartTest(0, 2, 4));
+    assertFalse(SpellProgression.canStartTest(1, 1, 5));
+    assertTrue(SpellProgression.canStartTest(1, 1, 6));
+    assertFalse(SpellProgression.canStartTest(2, 3, 9));
+    assertTrue(SpellProgression.canStartTest(2, 3, 10));
+    assertFalse(SpellProgression.canStartTest(3, 3, 100));
+  }
+
+  @Test
+  void autoCastPrefersUnlockedTagSpellThenEquippedSpellAndSkipsTypedDash() {
+    assertEquals("haste", SpellProgression.autoCastSpell("haste", 1, "prospect", 1, false));
+    assertEquals("prospect", SpellProgression.autoCastSpell("dash", 1, "prospect", 2, false));
+    assertEquals("dash", SpellProgression.autoCastSpell("dash", 1, "prospect", 2, true));
+    assertEquals("", SpellProgression.autoCastSpell("dash", 1, "dash", 2, false));
+    assertEquals("", SpellProgression.autoCastSpell("haste", 0, "", 0, true));
+    assertEquals("haste", SpellProgression.autoCastSpell("haste", 1, "prospect", 0, true));
   }
 
   @Test
@@ -76,6 +91,9 @@ class SpellProgressionTest {
     List<WordEntry> prospects = SpellProgression.activators(words, "prospect");
     assertEquals(List.of("p1", "p2"), prospects.stream().map(WordEntry::id).toList());
     assertEquals("p1", SpellProgression.firstActivator(words, "prospect").id());
+    assertEquals("p1", SpellProgression.firstActivator(words, "prospect", 0L).id());
+    assertEquals("p2", SpellProgression.firstActivator(words, "prospect", 1L).id());
+    assertEquals("p1", SpellProgression.firstActivator(words, "prospect", 2L).id());
     assertEquals("p2", SpellProgression.nextActivator(words, "prospect", "p1").id());
     assertEquals("p1", SpellProgression.nextActivator(words, "prospect", "p2").id());
     assertEquals("p1", SpellProgression.nextActivator(words, "prospect", "unknown").id());

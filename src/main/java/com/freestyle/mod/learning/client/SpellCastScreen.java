@@ -93,9 +93,8 @@ public final class SpellCastScreen extends Screen {
     if (this.input != null) {
       this.input.setEditable(true);
       this.input.setFocused(true);
-      if (feedback.success()) {
-        this.input.setValue("");
-      }
+      // The server advances to another word on mistakes too, so never keep the old answer.
+      this.input.setValue("");
     }
     if (this.submit != null) {
       this.submit.active = true;
@@ -144,13 +143,22 @@ public final class SpellCastScreen extends Screen {
         LearningClient.isTrialActive()
             && this.track.equals(LearningClient.trialTrack())
             && this.view.spell().equals(LearningClient.trialSpell());
+    String equipped = LearningClient.equippedSpell();
+    String equipHint =
+        equipped.isBlank() || equipped.equals(this.view.spell())
+            ? ""
+            : " · R: "
+                + LearningClient.shortSpellName(equipped)
+                + " Lv"
+                + Math.max(1, LearningClient.spellLevel(equipped));
     String spellLine =
         this.track.toUpperCase()
             + " · "
             + LearningClient.spellName(this.view.spell())
             + (trialForSpell
                 ? " · SKILL TEST"
-                : (spellLevel > 0 ? " · Lv " + spellLevel : " · locked"));
+                : (spellLevel > 0 ? " · Lv " + spellLevel : " · locked"))
+            + equipHint;
     g.drawCenteredString(this.font, spellLine, cx, y + 14, 0xFF9FB0D6);
     g.drawCenteredString(this.font, "Word for: " + this.view.prompt(), cx, y + 34, 0xFFE6EAFF);
     long cooldown = LearningClient.isDebug() ? 0L : LearningClient.cooldownRemainingMs(this.track);
@@ -168,7 +176,8 @@ public final class SpellCastScreen extends Screen {
               + "/"
               + LearningClient.trialRequired()
               + " · "
-              + LearningClient.spellName(LearningClient.trialSpell()),
+              + LearningClient.spellName(LearningClient.trialSpell())
+              + " · cancel in /learn skills",
           cx,
           y + 59,
           0xFFFFD24A);

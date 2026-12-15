@@ -71,7 +71,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | Skills Book (выбор стартового спелла) | `/learn skills` |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
-| FTB Quests book | `/ftbquests open_book` |
+| FTB Quests book | `Z` (or `/ftbquests open_book`) |
 
 ## Как связана учёба и RPG
 
@@ -79,44 +79,80 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 
 ```toml
 [learningRewards]
-onMastery  = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000002"]
-onTheory   = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000003"]
-onSkillTest = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000004"]
-onExam     = ["puffish_skills points add {player} {track} 2", "ftbquests change_progress {player} complete 6100000000000005"]
+onMastery    = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000002"]
+onTheory     = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000003"]
+onSkillTest  = ["puffish_skills points add {player} {track} 1", "puffish_skills points add {player} irons_skills:magic1 1", "ftbquests change_progress {player} complete 6100000000000004"]
+onExam       = ["puffish_skills points add {player} {track} {exam_points}", "ftbquests change_progress {player} complete 6100000000000005"]
+onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
 ```
 
 Команды выполняются server-side с повышенными правами, выводятся в лог как
 `Learning reward command for <player>: ...`.
 
 Плейсхолдеры: `{player}`, `{uuid}`, `{track}` (`en`/`de`), `{word}`, `{word_text}`,
-`{spell}`, `{level}`, `{node}`, `{sessions}`, `{mistakes}`. Можно писать несколько команд через
-запятую в списке TOML или через перевод строки в одной строке.
+`{spell}`, `{level}`, `{node}`, `{sessions}`, `{exam_points}`, `{mistakes}`, `{streak}`,
+`{daily_goal}`. Можно писать несколько команд через запятую в списке TOML или через перевод
+строки в одной строке.
 
-Что происходит в игре:
+Что происходит в игре (все награды **идемпотентны** — повторное открытие теории или
+переосвоение слова не даёт бесконечных очков):
 
-1. **Mastery слова** (3 правильных ответа подряд) → +1 очко в ветку языка (`en`/`de`) и квест
-   «Master a word».
-2. **Теория** (`/learn theory`, `C`) → +1 очко в `de` и квест «Complete a theory topic».
-3. **Skill test спелла** (`/learn skills` → тест слов-активаторов) → +1 очко и квест
-   «Pass a spell skill test».
-4. **Новый IELTS-сеанс** (exam/writing/practice, импорт ошибок) → +2 очка в `en` и квест
-   «Complete an IELTS session».
+1. **Mastery слова** = 3 верных ответа в **разные календарные дни** (интервалы 1 → 3 → 6 → 9 → 12 →
+   14 дней). Первое mastery → +1 очко в ветку языка (`en`/`de`) и квест «Master a word».
+2. **Теория** (`/learn theory`): сначала отработай guided-слово клавишей `P`, затем `C` →
+   +1 очко в `de` и квест «Complete a theory topic».
+3. **Skill test спелла** (`/learn skills` → тест слов-активаторов) → +1 очко в ветку + 1 очко в
+   `irons_skills:magic1` (дерево магии Iron's Spells) и квест «Pass a spell skill test».
+4. **Новый IELTS-сеанс** (exam/writing/practice, импорт ошибок) → +2 очка за каждый новый сеанс
+   (`{exam_points}` = `sessions × 2`) и квест «Complete an IELTS session».
+5. **Дневная цель**: 8 верных recall для EN или 5 для DE → +1 очко, полное восстановление
+   зарядов и рост дневной серии (`streak`).
+
+### Прогрессия спеллов (без дедлока EN)
+
+- **EN (IELTS, practice-first, без теории):** progress = `mastered_words / 3 + imported IELTS sessions`.
+  Уже 1 сессия + 3 освоенных слова открывают второй спелл; 2 сессии + 6 слов — третий;
+  Lv2 нужен progress 6, Lv3 — 10.
+- **DE (ACQUIRE, теория + слова):** progress = `completed_theory_nodes + mastered_words / 4`.
+- **Стоимость тестов:** первый locked-спелл — 2 progress, второй — 4; Lv2 — 6; Lv3 — 10.
+  Skill test требует 2 / 3 / 4 слова-активатора, слова ротируются между попытками; ошибка
+  сбрасывает прогресс теста и переключает на другой активатор; тест можно отменить в
+  `/learn skills` или он отменится при смене трека.
+- **Equipped spell:** `R` всегда кастует выбранный («экипированный») спелл; выбор бесплатного
+  стартового спелла автоматически экипирует его; в `/learn skills` есть кнопка `Equip`.
+  Верный recall даёт +2 заряда и авто-каст: слово-тег, если его спелл открыт, иначе — equipped.
+  `Word Dash` не авто-кастится при typed-вводе (чтобы не улететь с открытым GUI), но срабатывает
+  при voice recall; сам Dash даёт 2с Slow Falling.
+- **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
+  **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
+  копированием ответа с экрана.
 
 Проверено live: завершение темы теории начислило `puffish_skills points add ArturoPro de 1`,
 очко появилось в Pufferfish's Skills, нода «Der / Die / Das» открылась и дала `+2 max health`
-(атрибут `22.0`), а FTB Quests автоматически закрыла соответствующий квест.
+(атрибут `22.0`), а FTB Quests автоматически закрыла соответствующий квест; выбор стартового
+спелла экипирует его и показывает в HUD `[R] Dash Lv1 ready`.
 
 ## Деревья Pufferfish's Skills
 
 Лежат в `config/puffish_skills/` (категории `en` и `de`, id `puffish_skills:en` /
 `puffish_skills:de`; в командах хватает короткого `en` / `de`):
 
-- **English — IELTS Guild** (ветки Speaking / Writing / Reading, 9 нод):
-  скорость спринта, здоровье, spell power, скорость копания, броня, мана, удача, скорость,
-  +10% опыта;
-- **Deutsch — Lernpfad** (ветки Artikel / Fälle / Verben, 9 нод):
-  здоровье, скорость, лечение, броня, урон, прочность брони, скорость копания, cooldown reduction,
-  мана.
+- **English — IELTS Guild** (ветки Speaking / Writing / Reading, 12 нод, стоимость 1/2/3/5 =
+  33 очка на дерево): скорость спринта, здоровье, spell power, скорость копания, броня, мана,
+  удача, скорость, +10% опыта; финальные ноды — Golden Tongue (+10% sprint & +1 luck),
+  Master Scribe (+20 mana & +5% cooldown reduction), Scholar's Insight (+8% XP & +1 armor);
+- **Deutsch — Lernpfad** (ветки Artikel / Fälle / Verben, 12 нод, 33 очка):
+  здоровье, скорость, лечение, броня, +10% ranged damage (Fälle, работает с луками и Iron's
+  Spells, т.к. legacy-баттл перехватывает ближний удар по мобу), прочность брони, скорость
+  копания, cooldown reduction, мана; финальные ноды — Genus-Profi (+8% healing & +2 max health),
+  Kasus-Meister (+15% ranged damage & +1 armor), Verb-Meister (+20 mana & +0.05 mana regen).
+- Контент: EN — 51 слово (включая IELTS Task 1/2 лексику: fluctuate, plummet, surge, mitigate,
+  detrimental, disparity и др.), DE — 38 слов/фраз (артикли, падежи, предлоги, Perfekt, модальные,
+  союзы, Komparativ, отделяемые приставки).
+- В `config/freestyle-common.toml` пака `autoChallenge = false`: мобы рядом не навязывают
+  английский IELTS-экзамен, особенно важно для немецкого трека; `peacefulCombat = true` можно
+  переключить в `false` для более опасных данжей (но помни: прямой удар по мобу всё равно
+  запускает legacy-баттл Freestyle, для боя используй Iron's Spells и лук).
 
 Точки можно тратить в окне Pufferfish's Skills (клавиша `O`). Дерево `irons_skills`
 (Magic I/II, Primary/Secondary School) из Dynamic Skill Trees качается опытом за касты Iron's
@@ -125,9 +161,14 @@ Spells; при желании его тоже можно питать от уч�
 
 ## FTB Quests
 
-Квест-бук «Learning Path» лежит в `config/ftbquests/quests/` (глава `learning.snbt`, 4 квеста
-цепочкой). Открыть: `/ftbquests open_book`. Квесты с галками (`checkmark`) закрываются хуками
-автоматически; редактирование/перезагрузка: `/ftbquests editing_mode true`,
+Квест-бук «Learning Path» лежит в `config/ftbquests/quests/` (глава `learning.snbt`, 4
+квеста-вехи). Ветки Mastery → Spell test / IELTS session и независимая ветка German theory;
+квесты имеют тип `custom` (галочку нельзя поставить вручную), закрываются только хуками
+`ftbquests change_progress`; награды выдаются автоматически (`default_autoclaim_rewards:
+"enabled"`): Master a word → Copper Spell Book, Theory topic → 2× Common Ink, Skill test →
+Gold Spell Book, IELTS session → 2× Rare Ink (живой тест: на входе в мир квест теории выдал
+2 Common Ink, команда завершения IELTS-квеста — 2 Rare Ink). Открыть: `Z` или
+`/ftbquests open_book`. Редактирование/перезагрузка: `/ftbquests editing_mode true`,
 `/ftbquests reload`.
 
 ## Сборка и перенос

@@ -25,6 +25,8 @@ public final class TheoryScreen extends Screen {
   private List<TheoryNode> nodes;
   private int selected;
   private boolean selectionInitialized;
+  private int textScroll;
+  private int maxTextScroll;
 
   public TheoryScreen(String track) {
     super(Component.literal("Theory Book"));
@@ -65,6 +67,8 @@ public final class TheoryScreen extends Screen {
       this.selectionInitialized = true;
     }
     this.selected = Math.max(0, Math.min(this.selected, this.nodes.size() - 1));
+    int step = Math.max(15, Math.min(22, (this.height - y - 46) / Math.max(1, this.nodes.size())));
+    int buttonHeight = Math.max(13, step - 2);
     for (int i = 0; i < this.nodes.size(); i++) {
       final int index = i;
       TheoryNode node = this.nodes.get(i);
@@ -76,9 +80,10 @@ public final class TheoryScreen extends Screen {
                   Component.literal(prefix + node.title()),
                   b -> {
                     this.selected = index;
+                    this.textScroll = 0;
                     this.init();
                   })
-              .bounds(x, y + i * 22, 250, 20)
+              .bounds(x, y + i * step, 250, buttonHeight)
               .build());
     }
     TheoryNode node = this.nodes.get(this.selected);
@@ -135,10 +140,22 @@ public final class TheoryScreen extends Screen {
     if ((key == 264 || key == 265) && !this.nodes.isEmpty()) {
       int direction = key == 264 ? 1 : -1;
       this.selected = Math.floorMod(this.selected + direction, this.nodes.size());
+      this.textScroll = 0;
       this.init();
       return true;
     }
     return super.keyPressed(key, scan, mods);
+  }
+
+  @Override
+  public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    if (this.maxTextScroll > 0 && mouseX >= 280) {
+      this.textScroll =
+          Math.max(
+              0, Math.min(this.maxTextScroll, this.textScroll - (int) Math.round(delta * 24.0)));
+      return true;
+    }
+    return super.mouseScrolled(mouseX, mouseY, delta);
   }
 
   @Override
@@ -161,8 +178,12 @@ public final class TheoryScreen extends Screen {
     Set<String> done = this.doneSet();
     TheoryNode node = this.nodes.get(this.selected);
     int x = 290;
-    int y = 48;
+    int panelTop = 48;
+    int panelBottom = this.height - 44;
     int width = Math.max(120, this.width - x - 10);
+    int startY = panelTop - this.textScroll;
+    int y = startY;
+    g.enableScissor(x - 2, panelTop - 2, this.width - 6, panelBottom + 2);
     for (var line : this.font.split(Component.literal(node.title()), width)) {
       g.drawString(this.font, line, x, y, 0xFFE6EAFF, true);
       y += 10;
@@ -193,6 +214,15 @@ public final class TheoryScreen extends Screen {
         g.drawString(this.font, line, x, y, GOLD, false);
         y += 10;
       }
+      if (!isDone) {
+        for (var line :
+            this.font.split(
+                Component.literal("Press [P] Practice and recall this word before [C] Mark done."),
+                width)) {
+          g.drawString(this.font, line, x, y, 0xFFE6EAFF, false);
+          y += 10;
+        }
+      }
       y += 2;
     }
     if (!node.summary().isBlank()) {
@@ -218,6 +248,15 @@ public final class TheoryScreen extends Screen {
           y += 10;
         }
       }
+    }
+    g.disableScissor();
+    int totalHeight = y - startY;
+    this.maxTextScroll = Math.max(0, totalHeight - (panelBottom - panelTop));
+    if (this.textScroll > this.maxTextScroll) {
+      this.textScroll = this.maxTextScroll;
+    }
+    if (this.maxTextScroll > 0) {
+      g.drawString(this.font, "wheel: scroll", this.width - 80, 28, GREY, false);
     }
     super.render(g, mouseX, mouseY, partialTick);
   }

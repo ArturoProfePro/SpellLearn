@@ -24,6 +24,18 @@
       [
         "read_2",
         "read_3"
+      ],
+      [
+        "speak_3",
+        "speak_4"
+      ],
+      [
+        "write_3",
+        "write_4"
+      ],
+      [
+        "read_3",
+        "read_4"
       ]
     ]
   }

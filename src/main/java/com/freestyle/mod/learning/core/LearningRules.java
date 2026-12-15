@@ -11,15 +11,35 @@ public final class LearningRules {
 
   public static void applyCorrect(TrackState state, WordStat stat, long day) {
     stat.correct++;
-    stat.streak++;
+    if (stat.lastStreakDay != day) {
+      stat.streak++;
+      stat.lastStreakDay = day;
+    }
     stat.lastDay = day;
-    stat.nextDay = day + Math.min(14L, 1L + stat.streak * 2L);
+    stat.lastCorrectDay = day;
+    stat.nextDay = day + intervalDays(stat.streak);
     state.charges = Math.min(MAX_CHARGES, state.charges + 2);
+  }
+
+  /** SM-2 lite interval tuned for a 14-day exam sprint and long-term maintenance. */
+  public static long intervalDays(int streak) {
+    if (streak <= 0) {
+      return 1L;
+    }
+    return switch (streak) {
+      case 1 -> 1L;
+      case 2 -> 3L;
+      case 3 -> 6L;
+      case 4 -> 9L;
+      case 5 -> 12L;
+      default -> 14L;
+    };
   }
 
   public static void applyWrong(TrackState state, WordStat stat, long day) {
     stat.wrong++;
     stat.streak = 0;
+    stat.lastStreakDay = Long.MIN_VALUE;
     stat.lastDay = day;
     stat.nextDay = day + 1L;
     state.charges = Math.max(0, state.charges - 1);
@@ -50,6 +70,37 @@ public final class LearningRules {
 
   public static boolean needsDailyRefresh(TrackState state, long today) {
     return state != null && state.day != Long.MIN_VALUE && state.day != today;
+  }
+
+  public static int dailyGoal(String trackId) {
+    return "en".equals(trackId) ? 8 : 5;
+  }
+
+  public static int dailyCorrect(TrackState state, long day) {
+    return state != null && state.dailyCountDay == day ? state.dailyCorrectCount : 0;
+  }
+
+  /**
+   * Records one successful recall for today's goal. Returns true exactly once on the attempt that
+   * completes the daily goal, updating the day streak.
+   */
+  public static boolean recordDailyCorrect(TrackState state, String trackId, long day) {
+    if (state == null) {
+      return false;
+    }
+    if (state.dailyCountDay != day) {
+      state.dailyCountDay = day;
+      state.dailyCorrectCount = 0;
+    }
+    state.dailyCorrectCount++;
+    int goal = dailyGoal(trackId);
+    if (state.dailyCorrectCount >= goal && state.lastGoalMetDay != day) {
+      boolean continued = state.lastGoalMetDay == day - 1 && state.dayStreak > 0;
+      state.dayStreak = continued ? state.dayStreak + 1 : 1;
+      state.lastGoalMetDay = day;
+      return true;
+    }
+    return false;
   }
 
   /**

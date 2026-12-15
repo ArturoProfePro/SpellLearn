@@ -17,7 +17,21 @@ import java.util.Set;
 public final class IeltsWordBridge {
   private IeltsWordBridge() {}
 
+  private static final int MAX_CATEGORY_WORDS = 2;
+
   public static List<String> fromMistakes(List<IeltsMistake> mistakes, LearningPack pack) {
+    return fromMistakes(mistakes, pack, java.util.Map.of());
+  }
+
+  /**
+   * Maps mistakes to words without flooding a category: exact text matches are always kept, but
+   * grammar-category matches are capped at two words per category, choosing the lowest-streak words
+   * first so stronger vocab is not reset en masse by one mistake.
+   */
+  public static List<String> fromMistakes(
+      List<IeltsMistake> mistakes,
+      LearningPack pack,
+      java.util.Map<String, Integer> streakByWordId) {
     if (mistakes == null || pack == null) {
       return List.of();
     }
@@ -33,10 +47,19 @@ public final class IeltsWordBridge {
       text.append(' ').append(mistake.reasonRu());
     }
     Set<String> textMatches = new LinkedHashSet<>(fromText(text.toString(), pack));
-    Set<String> out = new LinkedHashSet<>();
-    for (WordEntry word : pack.words()) {
-      if (textMatches.contains(word.id()) || matchesAnyCategory(word, categories)) {
-        out.add(word.id());
+    Set<String> out = new LinkedHashSet<>(textMatches);
+    for (String category : categories) {
+      List<WordEntry> matches = new ArrayList<>();
+      for (WordEntry word : pack.words()) {
+        if (!textMatches.contains(word.id()) && word.matchesErrorCategory(category)) {
+          matches.add(word);
+        }
+      }
+      matches.sort(
+          java.util.Comparator.comparingInt(
+              word -> streakByWordId == null ? 0 : streakByWordId.getOrDefault(word.id(), 0)));
+      for (int i = 0; i < Math.min(MAX_CATEGORY_WORDS, matches.size()); i++) {
+        out.add(matches.get(i).id());
       }
     }
     return List.copyOf(out);

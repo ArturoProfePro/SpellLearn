@@ -20,7 +20,13 @@ class LearningNetCodecTest {
             "haste",
             4,
             java.util.List.of("de-artikel", "de-faelle"),
-            2_500L);
+            2_500L,
+            20,
+            5,
+            3,
+            4,
+            8,
+            2);
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
     view.write(buf);
     LearningNet.TrackView decoded = LearningNet.TrackView.read(buf);
@@ -34,6 +40,12 @@ class LearningNetCodecTest {
     assertEquals(view.charges(), decoded.charges());
     assertEquals(java.util.List.of("de-artikel", "de-faelle"), decoded.theoryDone());
     assertEquals(2_500L, decoded.cooldownRemainingMs());
+    assertEquals(20, decoded.totalWords());
+    assertEquals(5, decoded.mastered());
+    assertEquals(3, decoded.due());
+    assertEquals(4, decoded.dailyCorrect());
+    assertEquals(8, decoded.dailyGoal());
+    assertEquals(2, decoded.dayStreak());
   }
 
   @Test
@@ -50,6 +62,7 @@ class LearningNetCodecTest {
             true,
             java.util.Map.of("haste", 2),
             "haste",
+            "prospect",
             5,
             "de",
             "prospect",
@@ -64,7 +77,8 @@ class LearningNetCodecTest {
     assertEquals(true, decodedSync.debug());
     assertEquals(2, decodedSync.spellLevels().get("haste"));
     assertEquals("haste", decodedSync.starterSpell());
-    assertEquals(5, decodedSync.theoryPoints());
+    assertEquals("prospect", decodedSync.equippedSpell());
+    assertEquals(5, decodedSync.progressPoints());
     assertEquals("de", decodedSync.trialTrack());
     assertEquals("prospect", decodedSync.trialSpell());
     assertEquals(1, decodedSync.trialSuccesses());
@@ -137,6 +151,16 @@ class LearningNetCodecTest {
     FriendlyByteBuf testBuf = new FriendlyByteBuf(Unpooled.buffer());
     test.write(testBuf);
     assertEquals("dash", LearningNet.StartSkillTest.read(testBuf).spellId());
+
+    LearningNet.CancelSkillTest cancelTest = new LearningNet.CancelSkillTest();
+    FriendlyByteBuf cancelTestBuf = new FriendlyByteBuf(Unpooled.buffer());
+    cancelTest.write(cancelTestBuf);
+    assertEquals(true, LearningNet.CancelSkillTest.read(cancelTestBuf) != null);
+
+    LearningNet.EquipSpell equip = new LearningNet.EquipSpell("haste");
+    FriendlyByteBuf equipBuf = new FriendlyByteBuf(Unpooled.buffer());
+    equip.write(equipBuf);
+    assertEquals("haste", LearningNet.EquipSpell.read(equipBuf).spellId());
   }
 
   @Test

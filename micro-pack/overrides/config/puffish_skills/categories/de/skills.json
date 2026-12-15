@@ -46,5 +46,20 @@
     "x": 192,
     "y": 128,
     "definition": "de_verben_3"
+  },
+  "artikel_4": {
+    "x": 288,
+    "y": -128,
+    "definition": "de_artikel_4"
+  },
+  "faelle_4": {
+    "x": 288,
+    "y": 0,
+    "definition": "de_faelle_4"
+  },
+  "verben_4": {
+    "x": 288,
+    "y": 128,
+    "definition": "de_verben_4"
   }
 }

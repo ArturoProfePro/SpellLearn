@@ -329,6 +329,113 @@
             "PASSIVE_MISSING_BE",
             "SV_AGREEMENT"
           ]
+        },
+        {
+          "id": "en-38",
+          "word": "fluctuate",
+          "prompt": "колебаться",
+          "example": "Sales fluctuated between 20 and 40 units.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-39",
+          "word": "plummet",
+          "prompt": "резко падать",
+          "example": "House prices plummeted after the crisis.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-40",
+          "word": "surge",
+          "prompt": "резко расти",
+          "example": "Demand for electric cars surged last year.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-41",
+          "word": "plateau",
+          "prompt": "выйти на плато / стабилизироваться",
+          "example": "The population plateaued at around 5 million.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-42",
+          "word": "proportion",
+          "prompt": "доля",
+          "example": "A large proportion of students commute by bus.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-43",
+          "word": "respectively",
+          "prompt": "соответственно",
+          "example": "Male and female rates were 20% and 30%, respectively.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-44",
+          "word": "exceed",
+          "prompt": "превышать",
+          "example": "Pollution levels exceeded the safe limit.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-45",
+          "word": "mitigate",
+          "prompt": "смягчать",
+          "example": "Governments should mitigate the effects of climate change.",
+          "spell": "prospect",
+          "errorCategories": [
+            "GERUND_INFINITIVE"
+          ]
+        },
+        {
+          "id": "en-46",
+          "word": "exacerbate",
+          "prompt": "усугублять",
+          "example": "High costs exacerbate inequality.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-47",
+          "word": "detrimental",
+          "prompt": "вредный",
+          "example": "Excessive traffic is detrimental to public health.",
+          "spell": "dash",
+          "errorCategories": [
+            "WORD_CHOICE"
+          ]
+        },
+        {
+          "id": "en-48",
+          "word": "ubiquitous",
+          "prompt": "вездесущий / повсеместный",
+          "example": "Smartphones have become ubiquitous in modern life.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-49",
+          "word": "disparity",
+          "prompt": "разрыв / неравенство",
+          "example": "There is a wide disparity between rural and urban incomes.",
+          "spell": "haste",
+          "errorCategories": [
+            "WORD_CHOICE"
+          ]
+        },
+        {
+          "id": "en-50",
+          "word": "viable",
+          "prompt": "жизнеспособный",
+          "example": "Public transport is a viable alternative to cars.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-51",
+          "word": "incentive",
+          "prompt": "стимул",
+          "example": "Tax breaks provide an incentive to buy electric cars.",
+          "spell": "prospect"
         }
       ]
     },
@@ -476,6 +583,132 @@
           "prompt": "прыгать",
           "example": "Er kann hoch springen.",
           "spell": "dash"
+        },
+        {
+          "id": "de-21",
+          "word": "mit dem Bus",
+          "prompt": "на автобусе (Dativ)",
+          "example": "Ich fahre mit dem Bus.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-22",
+          "word": "in der Schule",
+          "prompt": "в школе (где? Dativ)",
+          "example": "Ich bin in der Schule.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-23",
+          "word": "in die Schule",
+          "prompt": "в школу (куда? Akkusativ)",
+          "example": "Ich gehe in die Schule.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-24",
+          "word": "für den Freund",
+          "prompt": "для друга (Akkusativ)",
+          "example": "Das Geschenk ist für den Freund.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-25",
+          "word": "dem Hund",
+          "prompt": "собаке — Hund (Dativ)",
+          "example": "Ich gebe dem Hund Wasser.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-26",
+          "word": "schneller als",
+          "prompt": "быстрее, чем (Komparativ)",
+          "example": "Der Zug ist schneller als das Auto.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-27",
+          "word": "am schnellsten",
+          "prompt": "быстрее всех (Superlativ)",
+          "example": "Der Zug ist am schnellsten.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-28",
+          "word": "habe gelernt",
+          "prompt": "я выучил (Perfekt)",
+          "example": "Ich habe heute Deutsch gelernt.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-29",
+          "word": "bin gegangen",
+          "prompt": "я пошёл (Perfekt)",
+          "example": "Ich bin gestern ins Kino gegangen.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-30",
+          "word": "weil es regnet",
+          "prompt": "потому что идёт дождь (глагол в конце)",
+          "example": "Wir bleiben zu Hause, weil es regnet.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-31",
+          "word": "muss üben",
+          "prompt": "должен упражняться (Modalverb)",
+          "example": "Ich muss heute Deutsch üben.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-32",
+          "word": "kann schwimmen",
+          "prompt": "умею плавать (Modalverb)",
+          "example": "Ich kann gut schwimmen.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-33",
+          "word": "stehe auf",
+          "prompt": "встаю (отделяемая приставка)",
+          "example": "Ich stehe um sieben Uhr auf.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-34",
+          "word": "lerne Deutsch",
+          "prompt": "учу немецкий (Präsens)",
+          "example": "Ich lerne jeden Tag Deutsch.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-35",
+          "word": "verstehe die Frage",
+          "prompt": "понимаю вопрос (verstehen)",
+          "example": "Ich verstehe die Frage.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-36",
+          "word": "warte auf den Bus",
+          "prompt": "жду автобус (warten auf + Akkusativ)",
+          "example": "Wir warten auf den Bus.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-37",
+          "word": "den schnellen Zug",
+          "prompt": "быстрый поезд (Akkusativ, прилагательное)",
+          "example": "Ich sehe den schnellen Zug.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-38",
+          "word": "ein kleines Haus",
+          "prompt": "маленький дом (Nominativ, ein)",
+          "example": "Ein kleines Haus ist gemütlich.",
+          "spell": "prospect"
         }
       ]
     }

@@ -60,13 +60,20 @@ class LearningRewardsTest {
     values.put("player", "Dev");
     values.put("track", "en");
     values.put("sessions", "2");
+    values.put("exam_points", "4");
     values.put("mistakes", "5");
+    values.put("streak", "3");
+    values.put("daily_goal", "8");
     assertEquals(
-        List.of("puffish_skills points add Dev en 1", "ftbquests change_progress Dev complete 1"),
+        List.of(
+            "puffish_skills points add Dev en 4",
+            "ftbquests change_progress Dev complete 1",
+            "say Dev streak 3 / 8"),
         LearningRewards.expand(
             List.of(
-                "puffish_skills points add {player} {track} 1\n"
-                    + "ftbquests change_progress {player} complete 1"),
+                "puffish_skills points add {player} {track} {exam_points}\n"
+                    + "ftbquests change_progress {player} complete 1",
+                "say {player} streak {streak} / {daily_goal}"),
             values));
   }
 }

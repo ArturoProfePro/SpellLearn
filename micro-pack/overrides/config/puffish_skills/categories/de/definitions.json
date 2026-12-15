@@ -85,21 +85,21 @@
   },
   "de_faelle_2": {
     "title": "Akkusativ",
-    "description": "+1 attack damage",
+    "description": "+10% ranged damage",
     "cost": 2,
     "icon": {
       "type": "item",
       "data": {
-        "item": "minecraft:iron_sword"
+        "item": "minecraft:bow"
       }
     },
     "rewards": [
       {
         "type": "puffish_skills:attribute",
         "data": {
-          "attribute": "generic.attack_damage",
-          "value": 1,
-          "operation": "addition"
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.1,
+          "operation": "multiply_total"
         }
       }
     ]
@@ -126,7 +126,7 @@
     ]
   },
   "de_verben_1": {
-    "title": "Präsens",
+    "title": "Pr\u00e4sens",
     "description": "+8% mining speed",
     "cost": 1,
     "icon": {
@@ -183,6 +183,93 @@
         "data": {
           "attribute": "irons_spellbooks:max_mana",
           "value": 20,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_artikel_4": {
+    "title": "Genus-Profi",
+    "description": "+8% healing & +2 max health",
+    "cost": 5,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:heart_of_the_sea"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_faelle_4": {
+    "title": "Kasus-Meister",
+    "description": "+15% ranged damage & +1 armor",
+    "cost": 5,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:crossbow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_verben_4": {
+    "title": "Verb-Meister",
+    "description": "+20 max mana & +0.05 mana regen",
+    "cost": 5,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 20,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.05,
           "operation": "addition"
         }
       }

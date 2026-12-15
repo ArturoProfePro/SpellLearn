@@ -77,15 +77,14 @@ class IeltsWordBridgeTest {
     assertTrue(agreement.contains("en-28"), "agreement should target reduce");
 
     List<String> linking = fromCategory(en, "LINKING_COHESION");
+    assertTrue(linking.size() <= 2, "category matches are capped at 2 words per session");
     assertTrue(linking.contains("en-14"));
     assertTrue(linking.contains("en-22"));
-    assertTrue(linking.contains("en-23"));
-    assertTrue(linking.contains("en-24"));
 
     List<String> gerund = fromCategory(en, "GERUND_INFINITIVE");
+    assertTrue(gerund.size() <= 2);
     assertTrue(gerund.contains("en-17"));
     assertTrue(gerund.contains("en-25"));
-    assertTrue(gerund.contains("en-28"));
 
     List<String> task = fromCategory(en, "TASK_ACHIEVEMENT");
     assertEquals(List.of("en-30"), task);
@@ -105,6 +104,26 @@ class IeltsWordBridgeTest {
     long studentMatches = ids.stream().filter("en-27"::equals).count();
     assertEquals(1, studentMatches);
     assertTrue(ids.contains("en-28"));
+  }
+
+  @Test
+  void categoryMatchesPreferWordsWithLowerStreak() {
+    LearningPack en = LearningCatalog.loadDefault().pack("en");
+    IeltsMistake mistake = new IeltsMistake("LINKING_COHESION", "wrong", "right", "reason", 0F);
+    java.util.Map<String, Integer> streaks =
+        java.util.Map.of(
+            "en-14", 3,
+            "en-22", 2,
+            "en-23", 0,
+            "en-24", 1,
+            "en-32", 5,
+            "en-33", 4,
+            "en-34", 3);
+    List<String> ids = IeltsWordBridge.fromMistakes(List.of(mistake), en, streaks);
+    assertTrue(ids.contains("en-23"));
+    assertTrue(ids.contains("en-24"));
+    assertFalse(ids.contains("en-14"));
+    assertFalse(ids.contains("en-22"));
   }
 
   @Test

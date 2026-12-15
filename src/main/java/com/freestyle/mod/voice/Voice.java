@@ -118,6 +118,30 @@ public final class Voice {
     return List.copyOf(out);
   }
 
+  /** Joins all recognized tokens (including multi-word phrases) back into one answer string. */
+  public static String joinWords(List<Word> words) {
+    if (words == null || words.isEmpty()) {
+      return "";
+    }
+    List<String> finals = new ArrayList<>();
+    List<String> all = new ArrayList<>();
+    for (Word word : words) {
+      if (word == null || word.text() == null) {
+        continue;
+      }
+      String text = word.text().strip();
+      if (text.isEmpty()) {
+        continue;
+      }
+      all.add(text);
+      if (!word.partial()) {
+        finals.add(text);
+      }
+    }
+    List<String> chosen = finals.isEmpty() ? all : finals;
+    return String.join(" ", chosen).strip();
+  }
+
   public static final class Recognizer implements AutoCloseable {
     private final Pointer rec;
 

@@ -77,7 +77,9 @@ public final class LearningScreen extends Screen {
             .bounds(350, btnY, 76, 20)
             .build());
     this.addRenderableWidget(
-        Button.builder(Component.literal("Skills"), b -> LearningClient.openSkillBook())
+        Button.builder(
+                Component.literal(LearningClient.starterSpell().isBlank() ? "Skills ★" : "Skills"),
+                b -> LearningClient.openSkillBook())
             .bounds(20, this.height - 30, 76, 20)
             .build());
     this.addRenderableWidget(
@@ -190,6 +192,16 @@ public final class LearningScreen extends Screen {
               + LearningClient.spellName(view.spell());
       g.drawString(this.font, title, 20, y, color, false);
       String secondLine = "    Say: " + view.prompt() + "   [" + view.track() + "]";
+      if (view.dailyGoal() > 0) {
+        secondLine += "  ·  today " + view.dailyCorrect() + "/" + view.dailyGoal();
+      }
+      if (view.dayStreak() > 0) {
+        secondLine += "  ·  streak " + view.dayStreak();
+      }
+      if (view.totalWords() > 0) {
+        secondLine +=
+            "  ·  mastered " + view.mastered() + "/" + view.totalWords() + "  ·  due " + view.due();
+      }
       List<TheoryNode> theoryNodes = THEORY.forTrack(view.track());
       if (!theoryNodes.isEmpty()) {
         Set<String> done = new HashSet<>(view.theoryDone());

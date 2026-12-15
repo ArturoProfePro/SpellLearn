@@ -20,4 +20,23 @@ class VoiceGrammarTest {
     assertTrue(Voice.normalizeGrammar(List.of()).isEmpty());
     assertTrue(Voice.normalizeGrammar(java.util.Arrays.asList(null, " ")).isEmpty());
   }
+
+  @Test
+  void joinsMultiWordPhraseTokensForVoiceRecall() {
+    List<Voice.Word> words =
+        List.of(
+            new Voice.Word("mit", 0.0, 0.2, 1.0F, false),
+            new Voice.Word("dem", 0.2, 0.4, 1.0F, false),
+            new Voice.Word("bus", 0.4, 0.7, 1.0F, false));
+    assertEquals("mit dem bus", Voice.joinWords(words));
+    assertEquals("", Voice.joinWords(List.of()));
+    assertEquals(
+        "warte auf den bus",
+        Voice.joinWords(
+            List.of(
+                new Voice.Word("warte", 0.0, 0.3, 0.8F, true),
+                new Voice.Word("auf", 0.3, 0.5, 0.8F, true),
+                new Voice.Word("den", 0.5, 0.7, 0.8F, true),
+                new Voice.Word("bus", 0.7, 0.9, 0.8F, true))));
+  }
 }

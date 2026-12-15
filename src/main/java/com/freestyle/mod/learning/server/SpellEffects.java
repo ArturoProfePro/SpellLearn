@@ -37,6 +37,8 @@ final class SpellEffects {
     player.setDeltaMovement(
         look.x * speed, Math.max(0.12, player.getDeltaMovement().y), look.z * speed);
     player.hurtMarked = true;
+    // A short slow-fall window makes reflexive dashes near ledges much less punishing.
+    player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false, true));
     player
         .serverLevel()
         .playSound(
@@ -82,7 +84,9 @@ final class SpellEffects {
     int radius = SpellProgression.prospectRadius(rank);
     int count = 0;
     BlockPos nearest = null;
+    BlockPos nearestRare = null;
     double nearestDist = Double.MAX_VALUE;
+    double nearestRareDist = Double.MAX_VALUE;
 
     for (BlockPos pos :
         BlockPos.betweenClosed(
@@ -98,29 +102,55 @@ final class SpellEffects {
         nearestDist = dist;
         nearest = pos.immutable();
       }
+      if (isRareOre(path) && dist < nearestRareDist) {
+        nearestRareDist = dist;
+        nearestRare = pos.immutable();
+      }
     }
 
-    if (nearest == null) {
+    BlockPos target = rank >= 3 && nearestRare != null ? nearestRare : nearest;
+    if (target == null) {
       player.displayClientMessage(
           Component.literal("[Prospector] No ores within " + radius + " blocks."), false);
       return;
     }
 
-    BlockPos target = nearest;
+    double dx = target.getX() + 0.5 - player.getX();
+    double dy = target.getY() + 0.5 - (player.getY() + 1.0);
+    double dz = target.getZ() + 0.5 - player.getZ();
+    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    String oreName = level.getBlockState(target).getBlock().getName().getString();
+    String vertical = dy > 1.0 ? " ↑" : (dy < -1.0 ? " ↓" : "");
     player.displayClientMessage(
         Component.literal(
-            "[Prospector] Ores nearby: "
+            "[Prospector] "
                 + count
-                + " · nearest "
+                + " ores · "
+                + oreName
+                + " "
+                + Math.round(dist)
+                + "m "
+                + compass(dx, dz)
+                + vertical
+                + " ("
                 + target.getX()
                 + " "
                 + target.getY()
                 + " "
                 + target.getZ()
-                + " ("
-                + Math.round(Math.sqrt(nearestDist))
-                + "m)"),
+                + ")"),
         false);
+
+    // A short particle trail helps the player look in the right direction before digging.
+    Vec3 start = player.getEyePosition();
+    Vec3 end = new Vec3(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+    int steps = 12;
+    for (int i = 1; i <= steps; i++) {
+      double t = i / (double) (steps + 1);
+      Vec3 point = start.lerp(end, t);
+      level.sendParticles(
+          ParticleTypes.ELECTRIC_SPARK, point.x, point.y, point.z, 1, 0.02, 0.02, 0.02, 0.0);
+    }
     level.sendParticles(
         ParticleTypes.ELECTRIC_SPARK,
         target.getX() + 0.5,
@@ -131,5 +161,25 @@ final class SpellEffects {
         0.2,
         0.2,
         0.02);
+  }
+
+  private static boolean isRareOre(String path) {
+    return path.contains("diamond")
+        || path.contains("emerald")
+        || path.contains("ancient_debris")
+        || path.contains("gold");
+  }
+
+  private static String compass(double dx, double dz) {
+    if (Math.abs(dx) < 0.01 && Math.abs(dz) < 0.01) {
+      return "here";
+    }
+    double angle = Math.toDegrees(Math.atan2(dx, -dz));
+    if (angle < 0) {
+      angle += 360.0;
+    }
+    String[] names = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    int index = (int) Math.round(angle / 45.0) % names.length;
+    return names[index];
   }
 }

@@ -10,54 +10,78 @@
 	quests: [
 		{
 			description: [
-				"Answer one vocabulary prompt correctly three times in a row."
+				"Reach word mastery: answer correctly on three different days."
 				"Use /learn type or /learn voice, or fight a mob for an IELTS test."
 				"The LearningService reward hook completes this quest automatically."
 			]
 			icon: "minecraft:writable_book"
 			id: "6100000000000002"
 			tasks: [{
+				enable_button: false
 				id: "6200000000000002"
-				type: "checkmark"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				command: "give @p irons_spellbooks:copper_spell_book 1"
+				elevate_perms: true
+				id: "6300000000000002"
+				type: "command"
 			}]
 			title: "Master a word"
 			x: 0.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["6100000000000002"]
 			description: [
 				"Open /learn theory and complete a topic (German theory book)."
 				"Each finished theory node grants a Pufferfish's Skills point."
+				"This branch is independent: IELTS progress does not wait for German theory."
 			]
 			icon: "minecraft:book"
 			id: "6100000000000003"
 			tasks: [{
+				enable_button: false
 				id: "6200000000000003"
-				type: "checkmark"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				command: "give @p irons_spellbooks:common_ink 2"
+				elevate_perms: true
+				id: "6300000000000003"
+				type: "command"
 			}]
 			title: "Complete a theory topic"
-			x: 1.5d
-			y: 0.0d
-		}
+			x: 0.0d
+			y: 2.0d
+		},
 		{
-			dependencies: ["6100000000000003"]
+			dependencies: ["6100000000000002"]
 			description: [
-				"Open /learn skills, spend theory points and pass a spell skill test."
+				"Open /learn skills, earn progress from mastery/IELTS, and pass a skill test."
 				"Activator words come from your active vocabulary pack."
 			]
 			icon: "minecraft:enchanted_book"
 			id: "6100000000000004"
 			tasks: [{
+				enable_button: false
 				id: "6200000000000004"
-				type: "checkmark"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				command: "give @p irons_spellbooks:gold_spell_book 1"
+				elevate_perms: true
+				id: "6300000000000004"
+				type: "command"
 			}]
 			title: "Pass a spell skill test"
-			x: 3.0d
+			x: 2.5d
 			y: 0.0d
-		}
+		},
 		{
-			dependencies: ["6100000000000004"]
+			dependencies: ["6100000000000002"]
 			description: [
 				"Finish an IELTS practice exam or writing session."
 				"New mistakes are imported automatically by /learn sync."
@@ -66,12 +90,20 @@
 			icon: "minecraft:emerald"
 			id: "6100000000000005"
 			tasks: [{
+				enable_button: false
 				id: "6200000000000005"
-				type: "checkmark"
+				max_progress: 1L
+				type: "custom"
+			}]
+			rewards: [{
+				command: "give @p irons_spellbooks:rare_ink 2"
+				elevate_perms: true
+				id: "6300000000000005"
+				type: "command"
 			}]
 			title: "Complete an IELTS session"
-			x: 4.5d
-			y: 0.0d
+			x: 2.5d
+			y: 2.0d
 		}
 	]
 	title: "Learning Path"

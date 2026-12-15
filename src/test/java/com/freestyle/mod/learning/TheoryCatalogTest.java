@@ -62,12 +62,12 @@ class TheoryCatalogTest {
     assertTrue(byId.get("de-adjektiv").prerequisites().contains("de-faelle"));
     assertTrue(byId.get("de-adjektiv").prerequisites().contains("de-artikel"));
     assertTrue(byId.get("de-praefixe").prerequisites().contains("de-verben"));
-    assertEquals("de-12", byId.get("de-adjektiv").practiceWordId());
-    assertEquals("de-17", byId.get("de-praefixe").practiceWordId());
+    assertEquals("de-37", byId.get("de-adjektiv").practiceWordId());
+    assertEquals("de-33", byId.get("de-praefixe").practiceWordId());
     assertTrue(byId.get("de-fragen").prerequisites().contains("de-wortstellung"));
     assertTrue(byId.get("de-komparativ").prerequisites().contains("de-adjektiv"));
     assertEquals("de-15", byId.get("de-fragen").practiceWordId());
-    assertEquals("de-12", byId.get("de-komparativ").practiceWordId());
+    assertEquals("de-26", byId.get("de-komparativ").practiceWordId());
     assertNull(catalog.find("de", "missing-node"));
 
     var dePack = com.freestyle.mod.learning.content.LearningCatalog.loadDefault().pack("de");

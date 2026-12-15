@@ -91,11 +91,18 @@ L_Ender's Cataclysm, Jade, Embeddium, FerriteCore, ModernFix. Точный сп�
 Связка учёбы и RPG:
 
 - награды задаются серверными командами в `[learningRewards]` файла `config/freestyle-common.toml`
-  (`onMastery`, `onTheory`, `onSkillTest`, `onExam`; плейсхолдеры `{player}`, `{track}`, `{word}`,
-  `{spell}`, `{level}`, `{node}`, `{sessions}`, `{mistakes}`);
-- mastery слова / теория / skill test / новый IELTS-сеанс → очки
-  `puffish_skills points add` в ветку `en`/`de` + автозакрытие квеста FTB Quests;
+  (`onMastery`, `onTheory`, `onSkillTest`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
+  `{track}`, `{word}`, `{spell}`, `{level}`, `{node}`, `{sessions}`, `{exam_points}`, `{mistakes}`,
+  `{streak}`, `{daily_goal}`); награды идемпотентны, теорию нельзя прокликать без guided practice;
+- mastery слова (3 верных ответа в разные дни) / теория / skill test / новый IELTS-сеанс /
+  дневная цель → очки `puffish_skills points add` в ветку `en`/`de` + автозакрытие квеста
+  FTB Quests (квесты типа `custom`);
 - Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
+- прогрессия спеллов: EN — `mastered/3 + IELTS sessions`, DE — `theory + mastered/4`;
+  `R` кастует экипированный спелл (в `/learn skills` есть `Equip`), авто-каст берёт слово-тег или
+  equipped, Dash не авто-кастится при typed-вводе и даёт Slow Falling;
+- дневные цели: EN 8 верных recall, DE 5 → бонусное очко, полное восстановление зарядов и
+  дневная серия; ошибка показывает ответ и сразу меняет слово (без фарма зарядов);
 - пересобрать пак и `.mrpack`: `python3 tools/build_micro_pack.py`
   (`build/micro-pack/FreestyleRPG-1.0.0.mrpack`).
 
@@ -132,7 +139,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (212 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (221 тест).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -169,8 +176,10 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn theory` — немецкий theory/quest book: 12 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
-- `/learn skills` — Skill Book: один бесплатный стартовый спелл, апгрейды Lv2/Lv3 за очки теории
-  и сданный skill test из слов-активаторов; `/learn stats` показывает теорию;
+- `/learn skills` — Skill Book: один бесплатный стартовый спелл, прокачка за progress
+  (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test из
+  слов-активаторов; кнопки `Equip`/`Cancel test`, прогресс и дневная серия видны в HUD/Codex;
+  `/learn stats` показывает теорию, сегодняшнюю цель и streak;
 - `/learn cast` — быстрый каст активного спелла (или `R`);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
   импорт session-aware: старые examples не переимпортируются, только новые/повторные mistakes;
@@ -184,10 +193,13 @@ reference/                 — исходный refmap и служебные ф�
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова;
 - `K` — открыть Learning Codex (внутри `L` — Skill Book, `T` — теория, `G` — программа);
-- `L` в Codex — Skill Book; награды за вехи настраиваются в `config/freestyle-common.toml`.
+- `L` в Codex — Skill Book; награды за вехи настраиваются в `config/freestyle-common.toml`;
+- `O` — Pufferfish's Skills в микро-паке, `Z` — FTB Quests; в Theory Book текст скроллится
+  колесом мыши, а `C` (Mark done) требует сначала верно отработать guided-слово через `P`.
 
-Контент: `src/main/resources/assets/freestyle/learning/packs.json` (37 английских слов с
-grammar-тегами и 20 немецких).
+Контент: `src/main/resources/assets/freestyle/learning/packs.json` (51 английское слово с
+grammar-тегами и IELTS Task 1/2 лексикой + 38 немецких слов/фраз с артиклями, падежами,
+предлогами, Perfekt и модальными конструкциями).
 Заряды: 0..5, quick cast тратит 1, успешный recall даёт +2. Action-спеллы: `Word Dash`,
 `Haste Rune`, `Prospector's Chant`. Подробная архитектура и текущий статус —
 `docs/LEARNING_ENGINE_CONTEXT.md`.

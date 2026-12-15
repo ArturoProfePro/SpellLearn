@@ -46,5 +46,20 @@
     "x": 192,
     "y": 128,
     "definition": "en_read_3"
+  },
+  "speak_4": {
+    "x": 288,
+    "y": -128,
+    "definition": "en_speak_4"
+  },
+  "write_4": {
+    "x": 288,
+    "y": 0,
+    "definition": "en_write_4"
+  },
+  "read_4": {
+    "x": 288,
+    "y": 128,
+    "definition": "en_read_4"
   }
 }

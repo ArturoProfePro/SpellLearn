@@ -38,7 +38,8 @@ public final class LearningClient {
   private static volatile boolean listening;
   private static volatile Thread voiceThread;
   private static String starterSpell = "";
-  private static int theoryPoints;
+  private static String equippedSpell = "";
+  private static int progressPoints;
   private static String trialTrack = "";
   private static String trialSpell = "";
   private static int trialSuccesses;
@@ -66,7 +67,11 @@ public final class LearningClient {
       SPELL_LEVELS.putAll(sync.spellLevels());
     }
     starterSpell = sync.starterSpell() == null ? "" : sync.starterSpell();
-    theoryPoints = sync.theoryPoints();
+    equippedSpell = sync.equippedSpell() == null ? "" : sync.equippedSpell();
+    if (equippedSpell.isBlank()) {
+      equippedSpell = starterSpell;
+    }
+    progressPoints = sync.progressPoints();
     trialTrack = sync.trialTrack() == null ? "" : sync.trialTrack();
     trialSpell = sync.trialSpell() == null ? "" : sync.trialSpell();
     trialSuccesses = sync.trialSuccesses();
@@ -115,7 +120,8 @@ public final class LearningClient {
     listening = false;
     SPELL_LEVELS.clear();
     starterSpell = "";
-    theoryPoints = 0;
+    equippedSpell = "";
+    progressPoints = 0;
     trialTrack = "";
     trialSpell = "";
     trialSuccesses = 0;
@@ -190,6 +196,14 @@ public final class LearningClient {
     }
     LearningNet.toServer(new LearningNet.StartSkillTest(spellId));
     Minecraft.getInstance().setScreen(new SpellCastScreen(view));
+  }
+
+  public static void cancelSkillTest() {
+    LearningNet.toServer(new LearningNet.CancelSkillTest());
+  }
+
+  public static void sendEquipSpell(String spellId) {
+    LearningNet.toServer(new LearningNet.EquipSpell(spellId));
   }
 
   private static boolean blockedByBattle() {
@@ -277,7 +291,12 @@ public final class LearningClient {
                 byte[] buffer = new byte[640];
                 List<Voice.Word> last = List.of();
                 long until = System.currentTimeMillis() + 3_500L;
+                long quietUntil = -1L;
+                boolean finalHeard = false;
                 while (System.currentTimeMillis() < until) {
+                  if (quietUntil > 0 && System.currentTimeMillis() >= quietUntil) {
+                    break;
+                  }
                   int available = line.available();
                   if (available <= 0) {
                     Thread.sleep(20L);
@@ -290,22 +309,23 @@ public final class LearningClient {
                   List<Voice.Word> got = recognizer.feed(buffer, read);
                   if (got != null && !got.isEmpty()) {
                     last = got;
+                    for (Voice.Word word : got) {
+                      if (!word.partial()) {
+                        finalHeard = true;
+                        // Wait briefly for possible continuation of a multi-word phrase.
+                        quietUntil = System.currentTimeMillis() + 450L;
+                        break;
+                      }
+                    }
                   }
                 }
-                List<Voice.Word> finalWords = recognizer.flush();
-                if (finalWords != null && !finalWords.isEmpty()) {
-                  last = finalWords;
-                }
-                String said = "";
-                for (Voice.Word word : last) {
-                  if (!word.partial()) {
-                    said = word.text();
+                if (!finalHeard) {
+                  List<Voice.Word> finalWords = recognizer.flush();
+                  if (finalWords != null && !finalWords.isEmpty()) {
+                    last = finalWords;
                   }
                 }
-                if (said.isBlank() && !last.isEmpty()) {
-                  said = last.get(last.size() - 1).text();
-                }
-                String result = said;
+                String result = Voice.joinWords(last);
                 mc.execute(
                     () -> {
                       if (mc.player == null || mc.getConnection() == null) {
@@ -481,8 +501,24 @@ public final class LearningClient {
     return starterSpell;
   }
 
-  public static int theoryPoints() {
-    return theoryPoints;
+  public static String equippedSpell() {
+    return equippedSpell == null || equippedSpell.isBlank() ? starterSpell : equippedSpell;
+  }
+
+  public static int progressPoints() {
+    return progressPoints;
+  }
+
+  public static String shortSpellName(String spell) {
+    if (spell == null) {
+      return "Spell";
+    }
+    return switch (spell) {
+      case "dash" -> "Dash";
+      case "haste" -> "Haste";
+      case "prospect" -> "Prospect";
+      default -> spellName(spell);
+    };
   }
 
   public static String trialSpell() {
@@ -533,20 +569,26 @@ public final class LearningClient {
     Minecraft mc = Minecraft.getInstance();
     int x = 6;
     int y = 6;
-    int w = 230;
-    int h = 50;
+    int w = 250;
+    boolean trialHere = isTrialActive() && trialTrack.equals(view.track());
+    boolean listen = listening();
+    int h = 50 + (trialHere ? 12 : 0) + (listen ? 12 : 0);
     g.fill(x, y, x + w, y + h, 0xC8101624);
     g.renderOutline(x, y, w, h, 0xFF345078);
     String head =
         "LEARN"
             + (debug ? " [DEBUG]" : "")
             + " · "
-            + view.title()
+            + view.track().toUpperCase(java.util.Locale.ROOT)
             + " · "
             + view.charges()
-            + " charges";
+            + " charges"
+            + (view.dailyGoal() > 0
+                ? " · today " + view.dailyCorrect() + "/" + view.dailyGoal()
+                : "")
+            + (view.dayStreak() > 0 ? " · streak " + view.dayStreak() : "");
     g.drawString(mc.font, clip(mc, head, w - 10), x + 5, y + 5, GOLD, false);
-    String prompt = "Say: " + view.prompt();
+    String prompt = "Word: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
     long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
     String hint;
@@ -554,14 +596,35 @@ public final class LearningClient {
       hint = "Choose starter: /learn skills";
     } else if (debug) {
       hint = "[R] debug cast · [V] voice · [K] codex";
-    } else if (cooldown > 0) {
-      hint = "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · [K] codex";
     } else {
-      hint = "[R] cast · [V] voice · [K] codex";
+      String equipped = equippedSpell();
+      int equippedLevel = Math.max(1, spellLevel(equipped));
+      String state = cooldown > 0 ? "CD " + ((cooldown + 999L) / 1000L) + "s" : "ready";
+      hint =
+          "[R] "
+              + shortSpellName(equipped)
+              + " Lv"
+              + equippedLevel
+              + " "
+              + state
+              + " · [V] voice · [K] codex";
     }
     g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
-    if (listening()) {
-      g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);
+    int extraY = y + 43;
+    if (trialHere) {
+      String trial =
+          "SKILL TEST "
+              + trialSuccesses
+              + "/"
+              + trialRequired
+              + " · "
+              + spellName(trialSpell)
+              + " · cancel in Skills";
+      g.drawString(mc.font, clip(mc, trial, w - 10), x + 5, extraY, GOLD, false);
+      extraY += 12;
+    }
+    if (listen) {
+      g.drawString(mc.font, "LISTENING...", x + 5, extraY, GREEN, false);
     }
   }
 
