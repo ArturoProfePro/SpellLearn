@@ -173,15 +173,16 @@ net     -> api/core records + Forge networking
 
 `src/main/resources/assets/freestyle/learning/packs.json`:
 
-- `en` — 30 английских слов;
+- `en` — 37 английских слов;
 - `de` — 20 немецких слов;
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - опционально `errorCategories` — нормализованные IELTS-категории для grammar-pattern adapter:
   `ARTICLE_A_AN`, `WORD_CHOICE`, `LINKING_COHESION`, `GERUND_INFINITIVE`, `PASSIVE_MISSING_BE`,
   `SV_AGREEMENT`, `TENSE_ASPECT`, `SPELLING`, `TASK_ACHIEVEMENT`;
 - `spell` ∈ `dash`, `haste`, `prospect`;
-- новые английские слова закрывают грамматические ошибки: `society`, `although`, `however`,
-  `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`.
+- новые английские слова закрывают грамматические ошибки и legacy typos: `society`, `although`,
+  `however`, `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`,
+  `rehabilitation`, `according`, `addition`, `instance`, `among`, `threat`, `educate`.
 
 Дополнительно `theory.json` содержит 10 немецких theory-нод с ветками:
 артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
@@ -252,8 +253,10 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `IeltsMistakeTracker.recordSession` (файлы на диске) → `IeltsMistakeImport` delta →
   `IeltsWordBridge` → целевые English words; вторая реальная сессия импортирует только 1 новый
   mistake и не возвращает старые;
-- `IeltsWordBridge` находит `enviroment` → `environment`, `sociaty` → `society` и импортирует
-  IELTS-ошибки в word priority;
+- `IeltsWordBridge` находит `enviroment` → `environment`, `sociaty` → `society`,
+  `rehabilitaion` → `rehabilitation`, `accoding` → `according`, `amon` → `among`, `tret` → `threat`,
+  `in addiction` → `addition`, `fot instance` → `instance` и импортирует IELTS-ошибки в word priority;
+  live-проверено после расширения: `EN · total 37 · new 37`;
 - `IeltsMistakeImport` строит fingerprint counts по immutable полям example (category/date/skill/
   quote/fix/reason) и отдаёт только unseen delta; повторный пример из той же сессии отличается
   count-ом, старые examples при новой сессии не переимпортируются; `ieltsCategoryCounts` хранит
@@ -283,7 +286,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **201/201 passed, 0 failed** (48 suites).
+Тесты: **202/202 passed, 0 failed** (48 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

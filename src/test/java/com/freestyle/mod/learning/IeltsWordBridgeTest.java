@@ -43,11 +43,25 @@ class IeltsWordBridgeTest {
   }
 
   @Test
+  void legacyOfflineDetectorTyposMapToNewRefineWords() {
+    LearningPack en = LearningCatalog.loadDefault().pack("en");
+    List<String> ids =
+        IeltsWordBridge.fromText("rehabilitaion accoding amon tret in addiction fot instance", en);
+    assertTrue(ids.contains("en-31"), "rehabilitation");
+    assertTrue(ids.contains("en-32"), "according");
+    assertTrue(ids.contains("en-33"), "addition");
+    assertTrue(ids.contains("en-34"), "instance");
+    assertTrue(ids.contains("en-35"), "among");
+    assertTrue(ids.contains("en-36"), "threat");
+  }
+
+  @Test
   void grammarCategoriesBringTargetedWordsWithoutTextMatches() {
     LearningPack en = LearningCatalog.loadDefault().pack("en");
 
     List<String> passive = fromCategory(en, "PASSIVE_MISSING_BE");
     assertTrue(passive.contains("en-26"), "passive mistakes should target punish");
+    assertTrue(passive.contains("en-37"), "passive mistakes should target educate");
 
     List<String> agreement = fromCategory(en, "SV_AGREEMENT");
     assertTrue(agreement.contains("en-27"), "agreement should target student");

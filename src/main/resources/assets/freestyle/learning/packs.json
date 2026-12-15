@@ -5,36 +5,342 @@
       "title": "English — Active Recall",
       "language": "en",
       "words": [
-        {"id":"en-01","word":"environment","prompt":"окружающая среда","example":"We must protect the environment.","spell":"prospect","errorCategories":["ARTICLE_A_AN"]},
-        {"id":"en-02","word":"receive","prompt":"получать","example":"I receive a letter every week.","spell":"haste"},
-        {"id":"en-03","word":"necessary","prompt":"необходимый","example":"Water is necessary for life.","spell":"haste"},
-        {"id":"en-04","word":"business","prompt":"бизнес","example":"She runs a small business.","spell":"prospect","errorCategories":["WORD_CHOICE"]},
-        {"id":"en-05","word":"separate","prompt":"отдельный","example":"Keep the two lists separate.","spell":"dash"},
-        {"id":"en-06","word":"definitely","prompt":"определённо","example":"I will definitely come.","spell":"haste"},
-        {"id":"en-07","word":"government","prompt":"правительство","example":"The government announced a new plan.","spell":"prospect"},
-        {"id":"en-08","word":"occurred","prompt":"произошло","example":"The accident occurred at night.","spell":"dash","errorCategories":["TENSE_ASPECT"]},
-        {"id":"en-09","word":"embarrass","prompt":"смущать","example":"Do not embarrass your friend.","spell":"haste"},
-        {"id":"en-10","word":"accommodate","prompt":"размещать","example":"The hotel can accommodate fifty guests.","spell":"prospect"},
-        {"id":"en-11","word":"rhythm","prompt":"ритм","example":"The rhythm of the song is simple.","spell":"dash"},
-        {"id":"en-12","word":"conscience","prompt":"совесть","example":"His conscience told him to help.","spell":"prospect"},
-        {"id":"en-13","word":"weird","prompt":"странный","example":"That was a weird dream.","spell":"dash"},
-        {"id":"en-14","word":"because","prompt":"потому что","example":"I stayed home because it rained.","spell":"haste","errorCategories":["LINKING_COHESION"]},
-        {"id":"en-15","word":"friend","prompt":"друг","example":"My friend lives next door.","spell":"dash"},
-        {"id":"en-16","word":"language","prompt":"язык","example":"English is a global language.","spell":"prospect","errorCategories":["ARTICLE_A_AN"]},
-        {"id":"en-17","word":"practice","prompt":"практика","example":"Daily practice makes perfect.","spell":"haste","errorCategories":["GERUND_INFINITIVE"]},
-        {"id":"en-18","word":"believe","prompt":"верить","example":"I believe in you.","spell":"dash"},
-        {"id":"en-19","word":"achieve","prompt":"достигать","example":"You can achieve your goal.","spell":"haste"},
-        {"id":"en-20","word":"success","prompt":"успех","example":"Hard work leads to success.","spell":"prospect"},
-        {"id":"en-21","word":"society","prompt":"общество","example":"Society benefits from better public transport.","spell":"prospect","errorCategories":["SPELLING","ARTICLE_A_AN"]},
-        {"id":"en-22","word":"although","prompt":"хотя / несмотря на то что","example":"Although the cost is high, the long-term benefit is clear.","spell":"haste","errorCategories":["LINKING_COHESION"]},
-        {"id":"en-23","word":"however","prompt":"однако","example":"However, the data also shows a small decline.","spell":"prospect","errorCategories":["LINKING_COHESION"]},
-        {"id":"en-24","word":"therefore","prompt":"поэтому / следовательно","example":"The cost fell; therefore, demand increased.","spell":"haste","errorCategories":["LINKING_COHESION"]},
-        {"id":"en-25","word":"invest","prompt":"инвестировать","example":"Governments should invest in public transport.","spell":"prospect","errorCategories":["GERUND_INFINITIVE","WORD_CHOICE"]},
-        {"id":"en-26","word":"punish","prompt":"наказывать","example":"Offenders should be punished fairly.","spell":"dash","errorCategories":["PASSIVE_MISSING_BE"]},
-        {"id":"en-27","word":"student","prompt":"студент","example":"Many students need affordable housing.","spell":"dash","errorCategories":["SV_AGREEMENT"]},
-        {"id":"en-28","word":"reduce","prompt":"сокращать","example":"The government should reduce plastic waste.","spell":"prospect","errorCategories":["GERUND_INFINITIVE","SV_AGREEMENT"]},
-        {"id":"en-29","word":"increase","prompt":"увеличивать(ся)","example":"The number of cyclists increased steadily.","spell":"haste","errorCategories":["TENSE_ASPECT"]},
-        {"id":"en-30","word":"overview","prompt":"обзор / общая картина","example":"The overview shows a clear upward trend.","spell":"prospect","errorCategories":["TASK_ACHIEVEMENT"]}
+        {
+          "id": "en-01",
+          "word": "environment",
+          "prompt": "окружающая среда",
+          "example": "We must protect the environment.",
+          "spell": "prospect",
+          "errorCategories": [
+            "ARTICLE_A_AN"
+          ]
+        },
+        {
+          "id": "en-02",
+          "word": "receive",
+          "prompt": "получать",
+          "example": "I receive a letter every week.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-03",
+          "word": "necessary",
+          "prompt": "необходимый",
+          "example": "Water is necessary for life.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-04",
+          "word": "business",
+          "prompt": "бизнес",
+          "example": "She runs a small business.",
+          "spell": "prospect",
+          "errorCategories": [
+            "WORD_CHOICE"
+          ]
+        },
+        {
+          "id": "en-05",
+          "word": "separate",
+          "prompt": "отдельный",
+          "example": "Keep the two lists separate.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-06",
+          "word": "definitely",
+          "prompt": "определённо",
+          "example": "I will definitely come.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-07",
+          "word": "government",
+          "prompt": "правительство",
+          "example": "The government announced a new plan.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-08",
+          "word": "occurred",
+          "prompt": "произошло",
+          "example": "The accident occurred at night.",
+          "spell": "dash",
+          "errorCategories": [
+            "TENSE_ASPECT"
+          ]
+        },
+        {
+          "id": "en-09",
+          "word": "embarrass",
+          "prompt": "смущать",
+          "example": "Do not embarrass your friend.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-10",
+          "word": "accommodate",
+          "prompt": "размещать",
+          "example": "The hotel can accommodate fifty guests.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-11",
+          "word": "rhythm",
+          "prompt": "ритм",
+          "example": "The rhythm of the song is simple.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-12",
+          "word": "conscience",
+          "prompt": "совесть",
+          "example": "His conscience told him to help.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-13",
+          "word": "weird",
+          "prompt": "странный",
+          "example": "That was a weird dream.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-14",
+          "word": "because",
+          "prompt": "потому что",
+          "example": "I stayed home because it rained.",
+          "spell": "haste",
+          "errorCategories": [
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-15",
+          "word": "friend",
+          "prompt": "друг",
+          "example": "My friend lives next door.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-16",
+          "word": "language",
+          "prompt": "язык",
+          "example": "English is a global language.",
+          "spell": "prospect",
+          "errorCategories": [
+            "ARTICLE_A_AN"
+          ]
+        },
+        {
+          "id": "en-17",
+          "word": "practice",
+          "prompt": "практика",
+          "example": "Daily practice makes perfect.",
+          "spell": "haste",
+          "errorCategories": [
+            "GERUND_INFINITIVE"
+          ]
+        },
+        {
+          "id": "en-18",
+          "word": "believe",
+          "prompt": "верить",
+          "example": "I believe in you.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-19",
+          "word": "achieve",
+          "prompt": "достигать",
+          "example": "You can achieve your goal.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-20",
+          "word": "success",
+          "prompt": "успех",
+          "example": "Hard work leads to success.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-21",
+          "word": "society",
+          "prompt": "общество",
+          "example": "Society benefits from better public transport.",
+          "spell": "prospect",
+          "errorCategories": [
+            "SPELLING",
+            "ARTICLE_A_AN"
+          ]
+        },
+        {
+          "id": "en-22",
+          "word": "although",
+          "prompt": "хотя / несмотря на то что",
+          "example": "Although the cost is high, the long-term benefit is clear.",
+          "spell": "haste",
+          "errorCategories": [
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-23",
+          "word": "however",
+          "prompt": "однако",
+          "example": "However, the data also shows a small decline.",
+          "spell": "prospect",
+          "errorCategories": [
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-24",
+          "word": "therefore",
+          "prompt": "поэтому / следовательно",
+          "example": "The cost fell; therefore, demand increased.",
+          "spell": "haste",
+          "errorCategories": [
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-25",
+          "word": "invest",
+          "prompt": "инвестировать",
+          "example": "Governments should invest in public transport.",
+          "spell": "prospect",
+          "errorCategories": [
+            "GERUND_INFINITIVE",
+            "WORD_CHOICE"
+          ]
+        },
+        {
+          "id": "en-26",
+          "word": "punish",
+          "prompt": "наказывать",
+          "example": "Offenders should be punished fairly.",
+          "spell": "dash",
+          "errorCategories": [
+            "PASSIVE_MISSING_BE"
+          ]
+        },
+        {
+          "id": "en-27",
+          "word": "student",
+          "prompt": "студент",
+          "example": "Many students need affordable housing.",
+          "spell": "dash",
+          "errorCategories": [
+            "SV_AGREEMENT"
+          ]
+        },
+        {
+          "id": "en-28",
+          "word": "reduce",
+          "prompt": "сокращать",
+          "example": "The government should reduce plastic waste.",
+          "spell": "prospect",
+          "errorCategories": [
+            "GERUND_INFINITIVE",
+            "SV_AGREEMENT"
+          ]
+        },
+        {
+          "id": "en-29",
+          "word": "increase",
+          "prompt": "увеличивать(ся)",
+          "example": "The number of cyclists increased steadily.",
+          "spell": "haste",
+          "errorCategories": [
+            "TENSE_ASPECT"
+          ]
+        },
+        {
+          "id": "en-30",
+          "word": "overview",
+          "prompt": "обзор / общая картина",
+          "example": "The overview shows a clear upward trend.",
+          "spell": "prospect",
+          "errorCategories": [
+            "TASK_ACHIEVEMENT"
+          ]
+        },
+        {
+          "id": "en-31",
+          "word": "rehabilitation",
+          "prompt": "реабилитация",
+          "example": "Prison should focus on rehabilitation, not only punishment.",
+          "spell": "prospect",
+          "errorCategories": [
+            "SPELLING"
+          ]
+        },
+        {
+          "id": "en-32",
+          "word": "according",
+          "prompt": "согласно / в соответствии с",
+          "example": "According to the chart, internet use rises with age.",
+          "spell": "haste",
+          "errorCategories": [
+            "SPELLING",
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-33",
+          "word": "addition",
+          "prompt": "дополнение / кроме того",
+          "example": "In addition, education creates new opportunities.",
+          "spell": "prospect",
+          "errorCategories": [
+            "SPELLING",
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-34",
+          "word": "instance",
+          "prompt": "пример / случай",
+          "example": "For instance, public transport reduces traffic.",
+          "spell": "dash",
+          "errorCategories": [
+            "SPELLING",
+            "LINKING_COHESION"
+          ]
+        },
+        {
+          "id": "en-35",
+          "word": "among",
+          "prompt": "среди",
+          "example": "Among young people, games are the most popular activity.",
+          "spell": "haste",
+          "errorCategories": [
+            "SPELLING"
+          ]
+        },
+        {
+          "id": "en-36",
+          "word": "threat",
+          "prompt": "угроза",
+          "example": "Plastic waste is a serious threat to the ocean.",
+          "spell": "dash",
+          "errorCategories": [
+            "SPELLING",
+            "PRONUNCIATION"
+          ]
+        },
+        {
+          "id": "en-37",
+          "word": "educate",
+          "prompt": "обучать / воспитывать",
+          "example": "Schools should educate students about healthy habits.",
+          "spell": "haste",
+          "errorCategories": [
+            "PASSIVE_MISSING_BE",
+            "SV_AGREEMENT"
+          ]
+        }
       ]
     },
     {
@@ -42,26 +348,146 @@
       "title": "Deutsch — Theorie + Wortschatz",
       "language": "de",
       "words": [
-        {"id":"de-01","word":"Apfel","prompt":"яблоко (der)","example":"Der Apfel ist rot.","spell":"haste"},
-        {"id":"de-02","word":"Haus","prompt":"дом (das)","example":"Das Haus ist alt.","spell":"prospect"},
-        {"id":"de-03","word":"Wasser","prompt":"вода (das)","example":"Das Wasser ist kalt.","spell":"prospect"},
-        {"id":"de-04","word":"Buch","prompt":"книга (das)","example":"Ich lese ein Buch.","spell":"haste"},
-        {"id":"de-05","word":"Baum","prompt":"дерево (der)","example":"Der Baum ist hoch.","spell":"prospect"},
-        {"id":"de-06","word":"Schule","prompt":"школа (die)","example":"Die Schule beginnt um acht.","spell":"haste"},
-        {"id":"de-07","word":"Freund","prompt":"друг (der)","example":"Mein Freund kommt heute.","spell":"dash"},
-        {"id":"de-08","word":"Leben","prompt":"жизнь (das)","example":"Das Leben ist schön.","spell":"haste"},
-        {"id":"de-09","word":"Zeit","prompt":"время (die)","example":"Ich habe keine Zeit.","spell":"dash"},
-        {"id":"de-10","word":"Welt","prompt":"мир (die)","example":"Die Welt ist groß.","spell":"prospect"},
-        {"id":"de-11","word":"Sprache","prompt":"язык (die)","example":"Deutsch ist eine schöne Sprache.","spell":"haste"},
-        {"id":"de-12","word":"schnell","prompt":"быстрый","example":"Der Zug ist schnell.","spell":"dash"},
-        {"id":"de-13","word":"lernen","prompt":"учиться","example":"Ich lerne jeden Tag.","spell":"haste"},
-        {"id":"de-14","word":"üben","prompt":"упражняться","example":"Wir müssen Grammatik üben.","spell":"haste"},
-        {"id":"de-15","word":"finden","prompt":"находить","example":"Ich kann den Schlüssel finden.","spell":"prospect"},
-        {"id":"de-16","word":"suchen","prompt":"искать","example":"Wir suchen einen Weg.","spell":"prospect"},
-        {"id":"de-17","word":"entdecken","prompt":"открывать/обнаруживать","example":"Wir entdecken eine Höhle.","spell":"prospect"},
-        {"id":"de-18","word":"zeigen","prompt":"показывать","example":"Zeig mir den Weg.","spell":"dash"},
-        {"id":"de-19","word":"laufen","prompt":"бежать/идти","example":"Ich laufe zum Dorf.","spell":"dash"},
-        {"id":"de-20","word":"springen","prompt":"прыгать","example":"Er kann hoch springen.","spell":"dash"}
+        {
+          "id": "de-01",
+          "word": "Apfel",
+          "prompt": "яблоко (der)",
+          "example": "Der Apfel ist rot.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-02",
+          "word": "Haus",
+          "prompt": "дом (das)",
+          "example": "Das Haus ist alt.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-03",
+          "word": "Wasser",
+          "prompt": "вода (das)",
+          "example": "Das Wasser ist kalt.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-04",
+          "word": "Buch",
+          "prompt": "книга (das)",
+          "example": "Ich lese ein Buch.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-05",
+          "word": "Baum",
+          "prompt": "дерево (der)",
+          "example": "Der Baum ist hoch.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-06",
+          "word": "Schule",
+          "prompt": "школа (die)",
+          "example": "Die Schule beginnt um acht.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-07",
+          "word": "Freund",
+          "prompt": "друг (der)",
+          "example": "Mein Freund kommt heute.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-08",
+          "word": "Leben",
+          "prompt": "жизнь (das)",
+          "example": "Das Leben ist schön.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-09",
+          "word": "Zeit",
+          "prompt": "время (die)",
+          "example": "Ich habe keine Zeit.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-10",
+          "word": "Welt",
+          "prompt": "мир (die)",
+          "example": "Die Welt ist groß.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-11",
+          "word": "Sprache",
+          "prompt": "язык (die)",
+          "example": "Deutsch ist eine schöne Sprache.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-12",
+          "word": "schnell",
+          "prompt": "быстрый",
+          "example": "Der Zug ist schnell.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-13",
+          "word": "lernen",
+          "prompt": "учиться",
+          "example": "Ich lerne jeden Tag.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-14",
+          "word": "üben",
+          "prompt": "упражняться",
+          "example": "Wir müssen Grammatik üben.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-15",
+          "word": "finden",
+          "prompt": "находить",
+          "example": "Ich kann den Schlüssel finden.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-16",
+          "word": "suchen",
+          "prompt": "искать",
+          "example": "Wir suchen einen Weg.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-17",
+          "word": "entdecken",
+          "prompt": "открывать/обнаруживать",
+          "example": "Wir entdecken eine Höhle.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-18",
+          "word": "zeigen",
+          "prompt": "показывать",
+          "example": "Zeig mir den Weg.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-19",
+          "word": "laufen",
+          "prompt": "бежать/идти",
+          "example": "Ich laufe zum Dorf.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-20",
+          "word": "springen",
+          "prompt": "прыгать",
+          "example": "Er kann hoch springen.",
+          "spell": "dash"
+        }
       ]
     }
   ]

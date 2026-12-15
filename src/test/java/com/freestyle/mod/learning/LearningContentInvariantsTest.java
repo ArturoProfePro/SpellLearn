@@ -108,6 +108,6 @@ class LearningContentInvariantsTest {
       }
     }
     assertTrue(tagged >= 10, "English pack should link grammar categories to words");
-    assertEquals(30, en.words().size());
+    assertEquals(37, en.words().size());
   }
 }
