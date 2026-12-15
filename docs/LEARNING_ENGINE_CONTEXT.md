@@ -149,7 +149,9 @@ net     -> api/core records + Forge networking
   `0/10`, 10 кнопок без наложений, новая тема Adjektiv показывает перенос title, `STATUS: LOCKED`,
   `Finish first: de-artikel, de-faelle`, guided practice `быстрый`; ранее проверены title-wrap
   `Падежи` и guided practice `друг (der)`;
-- `LearningClient` HUD/voice;
+- `LearningClient` HUD/voice; HUD показывает `[R] cast · [V] voice · [K] codex` (в debug —
+  `[R] debug cast`, в cooldown — `Cooldown Ns`), а длинный head/prompt/hint обрезается по ширине
+  панели;
 - typed recall: server-authoritative, immediate feedback; live-проверено: неверный `enviroment`
   → `Not quite. Correct answer: environment` (charges 3→2), затем Backspace и верный
   `environment` → `Correct: environment. +2 charges · Prospector's Chant cast` (charges 2→4);

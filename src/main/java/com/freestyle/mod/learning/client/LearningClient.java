@@ -438,17 +438,17 @@ public final class LearningClient {
             + " · "
             + view.charges()
             + " charges";
-    g.drawString(mc.font, head, x + 5, y + 5, GOLD, false);
+    g.drawString(mc.font, clip(mc, head, w - 10), x + 5, y + 5, GOLD, false);
     String prompt = "Say: " + view.prompt();
     g.drawString(mc.font, clip(mc, prompt, w - 10), x + 5, y + 18, 0xFFE6EAFF, false);
     long cooldown = debug ? 0L : cooldownRemainingMs(view.track());
     String hint =
         debug
-            ? "[R] debug cast · [V] voice · /learn"
+            ? "[R] debug cast · [V] voice · [K] codex"
             : cooldown > 0
-                ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · /learn"
-                : "[R] cast · [V] voice · /learn";
-    g.drawString(mc.font, hint, x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
+                ? "Cooldown " + ((cooldown + 999L) / 1000L) + "s · [V] voice · [K] codex"
+                : "[R] cast · [V] voice · [K] codex";
+    g.drawString(mc.font, clip(mc, hint, w - 10), x + 5, y + 32, cooldown > 0 ? GOLD : GREY, false);
     if (listening()) {
       g.drawString(mc.font, "LISTENING...", x + 5, y + 43, GREEN, false);
     }
