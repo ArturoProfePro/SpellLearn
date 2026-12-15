@@ -16,13 +16,25 @@ public record WordEntry(
     String prompt,
     String example,
     String spell,
-    List<String> errorCategories) {
+    List<String> errorCategories,
+    List<String> accept) {
   public WordEntry {
     errorCategories = errorCategories == null ? List.of() : List.copyOf(errorCategories);
+    accept = accept == null ? List.of() : List.copyOf(accept);
+  }
+
+  public WordEntry(
+      String id,
+      String word,
+      String prompt,
+      String example,
+      String spell,
+      List<String> errorCategories) {
+    this(id, word, prompt, example, spell, errorCategories, List.of());
   }
 
   public WordEntry(String id, String word, String prompt, String example, String spell) {
-    this(id, word, prompt, example, spell, List.of());
+    this(id, word, prompt, example, spell, List.of(), List.of());
   }
 
   public boolean matchesErrorCategory(String normalizedCategory) {

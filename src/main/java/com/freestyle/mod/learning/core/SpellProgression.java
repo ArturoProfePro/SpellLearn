@@ -112,6 +112,51 @@ public final class SpellProgression {
     return List.copyOf(out);
   }
 
+  /** Activators the player has already recalled correctly at least once. */
+  public static List<WordEntry> seenActivators(
+      List<WordEntry> words, String spellId, TrackState state) {
+    List<WordEntry> out = new ArrayList<>();
+    for (WordEntry word : activators(words, spellId)) {
+      WordStat stat = state == null ? null : state.words.get(word.id());
+      if (stat != null && stat.correct >= 1) {
+        out.add(word);
+      }
+    }
+    return List.copyOf(out);
+  }
+
+  /** Keeps an in-progress trial word across midnight; falls back to the first available word. */
+  public static String trialActivatorId(List<WordEntry> pool, String currentId) {
+    if (pool == null || pool.isEmpty()) {
+      return "";
+    }
+    if (currentId != null) {
+      for (WordEntry word : pool) {
+        if (word.id().equals(currentId)) {
+          return currentId;
+        }
+      }
+    }
+    return pool.get(0).id();
+  }
+
+  /** Pins the active trial word to today so word-planner day rollover cannot break a test. */
+  public static void keepTrialWord(
+      TrackState state, List<WordEntry> allWords, String spellId, long day) {
+    if (state == null || spellId == null || spellId.isBlank()) {
+      return;
+    }
+    List<WordEntry> pool = seenActivators(allWords, spellId, state);
+    if (pool.isEmpty()) {
+      pool = activators(allWords, spellId);
+    }
+    String id = trialActivatorId(pool, state.wordId);
+    if (!id.isBlank()) {
+      state.day = day;
+      state.wordId = id;
+    }
+  }
+
   public static WordEntry firstActivator(List<WordEntry> words, String spellId) {
     List<WordEntry> list = activators(words, spellId);
     return list.isEmpty() ? null : list.get(0);

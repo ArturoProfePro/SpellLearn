@@ -110,5 +110,16 @@ class LearningContentInvariantsTest {
     assertTrue(tagged >= 10, "English pack should link grammar categories to words");
     assertEquals(51, en.words().size());
     assertEquals(38, LearningCatalog.loadDefault().pack("de").words().size());
+    WordEntry according = en.word("en-32");
+    assertNotNull(according);
+    assertTrue(according.accept().contains("according to"));
+    WordEntry instance = en.word("en-34");
+    assertNotNull(instance);
+    assertTrue(instance.accept().contains("for instance"));
+    var de = LearningCatalog.loadDefault().pack("de");
+    assertNotNull(de);
+    assertEquals("der Apfel", de.word("de-01").word());
+    assertEquals("яблоко", de.word("de-01").prompt());
+    assertTrue(de.word("de-28").accept().contains("ich habe gelernt"));
   }
 }

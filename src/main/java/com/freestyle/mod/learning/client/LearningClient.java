@@ -1,5 +1,6 @@
 package com.freestyle.mod.learning.client;
 
+import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.client.ClientBattle;
 import com.freestyle.mod.client.ClientConfig;
@@ -11,6 +12,8 @@ import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.net.LearningNet;
 import com.freestyle.mod.voice.Mic;
 import com.freestyle.mod.voice.Voice;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -275,6 +278,7 @@ public final class LearningClient {
     List<String> grammar = new ArrayList<>();
     for (var word : pack.words()) {
       grammar.add(word.word());
+      grammar.addAll(word.accept());
     }
 
     listening = true;
@@ -326,6 +330,7 @@ public final class LearningClient {
                   }
                 }
                 String result = Voice.joinWords(last);
+                float confidence = Voice.averageConfidence(last);
                 mc.execute(
                     () -> {
                       if (mc.player == null || mc.getConnection() == null) {
@@ -334,6 +339,12 @@ public final class LearningClient {
                       if (result.isBlank()) {
                         Notices.add(
                             Component.literal("[Learning] I did not hear a word."), GOLD, 4);
+                      } else if (confidence < 0.65F) {
+                        Notices.add(
+                            Component.literal(
+                                "[Learning] I did not quite catch that. Try again clearly."),
+                            GOLD,
+                            4);
                       } else {
                         sendAttempt(view.track(), view.wordId(), result, 1);
                       }
@@ -469,6 +480,14 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.Reset());
   }
 
+  public static void resetConfirmHint() {
+    Notices.add(
+        Component.literal(
+            "[Learning] Reset erases words, spells and theory. Type /learn reset confirm to continue."),
+        GOLD,
+        8);
+  }
+
   public static void sendTheoryProgress(String track, String nodeId, boolean completed) {
     LearningNet.toServer(new LearningNet.TheoryProgress(track, nodeId, completed));
   }
@@ -507,6 +526,22 @@ public final class LearningClient {
 
   public static int progressPoints() {
     return progressPoints;
+  }
+
+  public static String examCountdown() {
+    try {
+      String raw = Config.IELTS_EXAM_DATE.get();
+      if (raw == null || raw.isBlank()) {
+        return "";
+      }
+      long days = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(raw.strip()));
+      if (days < 0 || days > 3650) {
+        return "";
+      }
+      return days == 0 ? "EXAM DAY" : "D-" + days;
+    } catch (Throwable ignored) {
+      return "";
+    }
   }
 
   public static String shortSpellName(String spell) {
@@ -569,14 +604,15 @@ public final class LearningClient {
     Minecraft mc = Minecraft.getInstance();
     int x = 6;
     int y = 6;
-    int w = 250;
+    int w = 270;
     boolean trialHere = isTrialActive() && trialTrack.equals(view.track());
     boolean listen = listening();
     int h = 50 + (trialHere ? 12 : 0) + (listen ? 12 : 0);
     g.fill(x, y, x + w, y + h, 0xC8101624);
     g.renderOutline(x, y, w, h, 0xFF345078);
+    String countdown = "en".equals(view.track()) ? examCountdown() : "";
     String head =
-        "LEARN"
+        (countdown.isBlank() ? "LEARN" : countdown)
             + (debug ? " [DEBUG]" : "")
             + " · "
             + view.track().toUpperCase(java.util.Locale.ROOT)

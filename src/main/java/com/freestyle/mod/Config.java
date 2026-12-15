@@ -18,6 +18,7 @@ public final class Config {
   public static final BooleanValue LOYALTY_ENABLED;
   public static final DoubleValue LOYALTY_LINE_CHANCE;
   public static final BooleanValue IELTS_MODE;
+  public static final ConfigValue<String> IELTS_EXAM_DATE;
   public static final ConfigValue<List<? extends String>> REWARD_MASTERY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_THEORY_COMMANDS;
   public static final ConfigValue<List<? extends String>> REWARD_SKILL_TEST_COMMANDS;
@@ -57,6 +58,9 @@ public final class Config {
         b.comment(
                 "Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.")
             .define("ieltsMode", true);
+    IELTS_EXAM_DATE =
+        b.comment("Optional IELTS exam date (YYYY-MM-DD) shown as a D-N countdown in HUD/Codex.")
+            .define("ieltsExamDate", "");
     b.push("learningRewards");
     REWARD_MASTERY_COMMANDS =
         b.comment(

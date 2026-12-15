@@ -65,15 +65,6 @@ public final class IeltsWordBridge {
     return List.copyOf(out);
   }
 
-  private static boolean matchesAnyCategory(WordEntry word, Set<String> categories) {
-    for (String category : categories) {
-      if (word.matchesErrorCategory(category)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   public static List<String> fromText(String text, LearningPack pack) {
     if (text == null || text.isBlank() || pack == null) {
       return List.of();

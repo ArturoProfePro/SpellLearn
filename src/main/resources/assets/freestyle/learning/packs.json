@@ -68,6 +68,9 @@
           "spell": "dash",
           "errorCategories": [
             "TENSE_ASPECT"
+          ],
+          "accept": [
+            "happened"
           ]
         },
         {
@@ -181,6 +184,9 @@
           "spell": "haste",
           "errorCategories": [
             "LINKING_COHESION"
+          ],
+          "accept": [
+            "though"
           ]
         },
         {
@@ -253,6 +259,9 @@
           "spell": "haste",
           "errorCategories": [
             "TENSE_ASPECT"
+          ],
+          "accept": [
+            "rise"
           ]
         },
         {
@@ -280,6 +289,9 @@
           "spell": "haste",
           "errorCategories": [
             "LINKING_COHESION"
+          ],
+          "accept": [
+            "according to"
           ]
         },
         {
@@ -290,16 +302,22 @@
           "spell": "prospect",
           "errorCategories": [
             "LINKING_COHESION"
+          ],
+          "accept": [
+            "in addition"
           ]
         },
         {
           "id": "en-34",
           "word": "instance",
-          "prompt": "пример / случай",
+          "prompt": "пример / случай (for ___)",
           "example": "For instance, public transport reduces traffic.",
           "spell": "dash",
           "errorCategories": [
             "LINKING_COHESION"
+          ],
+          "accept": [
+            "for instance"
           ]
         },
         {
@@ -342,14 +360,20 @@
           "word": "plummet",
           "prompt": "резко падать",
           "example": "House prices plummeted after the crisis.",
-          "spell": "dash"
+          "spell": "dash",
+          "accept": [
+            "plunge"
+          ]
         },
         {
           "id": "en-40",
           "word": "surge",
           "prompt": "резко расти",
           "example": "Demand for electric cars surged last year.",
-          "spell": "haste"
+          "spell": "haste",
+          "accept": [
+            "soar"
+          ]
         },
         {
           "id": "en-41",
@@ -446,78 +470,78 @@
       "words": [
         {
           "id": "de-01",
-          "word": "Apfel",
-          "prompt": "яблоко (der)",
+          "word": "der Apfel",
+          "prompt": "яблоко",
           "example": "Der Apfel ist rot.",
           "spell": "haste"
         },
         {
           "id": "de-02",
-          "word": "Haus",
-          "prompt": "дом (das)",
+          "word": "das Haus",
+          "prompt": "дом",
           "example": "Das Haus ist alt.",
           "spell": "prospect"
         },
         {
           "id": "de-03",
-          "word": "Wasser",
-          "prompt": "вода (das)",
+          "word": "das Wasser",
+          "prompt": "вода",
           "example": "Das Wasser ist kalt.",
           "spell": "prospect"
         },
         {
           "id": "de-04",
-          "word": "Buch",
-          "prompt": "книга (das)",
+          "word": "das Buch",
+          "prompt": "книга",
           "example": "Ich lese ein Buch.",
           "spell": "haste"
         },
         {
           "id": "de-05",
-          "word": "Baum",
-          "prompt": "дерево (der)",
+          "word": "der Baum",
+          "prompt": "дерево",
           "example": "Der Baum ist hoch.",
           "spell": "prospect"
         },
         {
           "id": "de-06",
-          "word": "Schule",
-          "prompt": "школа (die)",
+          "word": "die Schule",
+          "prompt": "школа",
           "example": "Die Schule beginnt um acht.",
           "spell": "haste"
         },
         {
           "id": "de-07",
-          "word": "Freund",
-          "prompt": "друг (der)",
+          "word": "der Freund",
+          "prompt": "друг",
           "example": "Mein Freund kommt heute.",
           "spell": "dash"
         },
         {
           "id": "de-08",
-          "word": "Leben",
-          "prompt": "жизнь (das)",
+          "word": "das Leben",
+          "prompt": "жизнь",
           "example": "Das Leben ist schön.",
           "spell": "haste"
         },
         {
           "id": "de-09",
-          "word": "Zeit",
-          "prompt": "время (die)",
+          "word": "die Zeit",
+          "prompt": "время",
           "example": "Ich habe keine Zeit.",
           "spell": "dash"
         },
         {
           "id": "de-10",
-          "word": "Welt",
-          "prompt": "мир (die)",
+          "word": "die Welt",
+          "prompt": "мир",
           "example": "Die Welt ist groß.",
           "spell": "prospect"
         },
         {
           "id": "de-11",
-          "word": "Sprache",
-          "prompt": "язык (die)",
+          "word": "die Sprache",
+          "prompt": "язык",
           "example": "Deutsch ist eine schöne Sprache.",
           "spell": "haste"
         },
@@ -603,7 +627,10 @@
           "word": "in die Schule",
           "prompt": "в школу (куда? Akkusativ)",
           "example": "Ich gehe in die Schule.",
-          "spell": "dash"
+          "spell": "dash",
+          "accept": [
+            "zur Schule"
+          ]
         },
         {
           "id": "de-24",
@@ -638,14 +665,20 @@
           "word": "habe gelernt",
           "prompt": "я выучил (Perfekt)",
           "example": "Ich habe heute Deutsch gelernt.",
-          "spell": "haste"
+          "spell": "haste",
+          "accept": [
+            "ich habe gelernt"
+          ]
         },
         {
           "id": "de-29",
           "word": "bin gegangen",
           "prompt": "я пошёл (Perfekt)",
           "example": "Ich bin gestern ins Kino gegangen.",
-          "spell": "dash"
+          "spell": "dash",
+          "accept": [
+            "ich bin gegangen"
+          ]
         },
         {
           "id": "de-30",
@@ -659,49 +692,70 @@
           "word": "muss üben",
           "prompt": "должен упражняться (Modalverb)",
           "example": "Ich muss heute Deutsch üben.",
-          "spell": "haste"
+          "spell": "haste",
+          "accept": [
+            "ich muss üben"
+          ]
         },
         {
           "id": "de-32",
           "word": "kann schwimmen",
           "prompt": "умею плавать (Modalverb)",
           "example": "Ich kann gut schwimmen.",
-          "spell": "haste"
+          "spell": "haste",
+          "accept": [
+            "ich kann schwimmen"
+          ]
         },
         {
           "id": "de-33",
           "word": "stehe auf",
           "prompt": "встаю (отделяемая приставка)",
           "example": "Ich stehe um sieben Uhr auf.",
-          "spell": "dash"
+          "spell": "dash",
+          "accept": [
+            "ich stehe auf"
+          ]
         },
         {
           "id": "de-34",
           "word": "lerne Deutsch",
           "prompt": "учу немецкий (Präsens)",
           "example": "Ich lerne jeden Tag Deutsch.",
-          "spell": "haste"
+          "spell": "haste",
+          "accept": [
+            "ich lerne Deutsch"
+          ]
         },
         {
           "id": "de-35",
           "word": "verstehe die Frage",
           "prompt": "понимаю вопрос (verstehen)",
           "example": "Ich verstehe die Frage.",
-          "spell": "prospect"
+          "spell": "prospect",
+          "accept": [
+            "ich verstehe die Frage"
+          ]
         },
         {
           "id": "de-36",
           "word": "warte auf den Bus",
           "prompt": "жду автобус (warten auf + Akkusativ)",
           "example": "Wir warten auf den Bus.",
-          "spell": "prospect"
+          "spell": "prospect",
+          "accept": [
+            "ich warte auf den Bus"
+          ]
         },
         {
           "id": "de-37",
           "word": "den schnellen Zug",
           "prompt": "быстрый поезд (Akkusativ, прилагательное)",
           "example": "Ich sehe den schnellen Zug.",
-          "spell": "dash"
+          "spell": "dash",
+          "accept": [
+            "einen schnellen Zug"
+          ]
         },
         {
           "id": "de-38",

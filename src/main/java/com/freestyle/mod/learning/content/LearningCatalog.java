@@ -70,6 +70,17 @@ public final class LearningCatalog {
               }
             }
           }
+          List<String> accepted = new ArrayList<>();
+          if (w.has("accept") && w.get("accept").isJsonArray()) {
+            for (JsonElement alt : w.getAsJsonArray("accept")) {
+              if (alt.isJsonPrimitive()) {
+                String value = alt.getAsString().strip();
+                if (!value.isEmpty() && !accepted.contains(value)) {
+                  accepted.add(value);
+                }
+              }
+            }
+          }
           words.add(
               new WordEntry(
                   w.get("id").getAsString(),
@@ -77,7 +88,8 @@ public final class LearningCatalog {
                   w.get("prompt").getAsString(),
                   w.has("example") ? w.get("example").getAsString() : "",
                   w.has("spell") ? w.get("spell").getAsString() : "dash",
-                  categories));
+                  categories,
+                  accepted));
         }
         out.put(id, new LearningPack(id, title, language, words));
       }

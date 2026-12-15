@@ -39,4 +39,17 @@ class VoiceGrammarTest {
                 new Voice.Word("den", 0.5, 0.7, 0.8F, true),
                 new Voice.Word("bus", 0.7, 0.9, 0.8F, true))));
   }
+
+  @Test
+  void computesAverageConfidenceForVoiceGate() {
+    assertEquals(0.0F, Voice.averageConfidence(List.of()), 0.0001F);
+    assertEquals(
+        0.75F,
+        Voice.averageConfidence(
+            List.of(
+                new Voice.Word("mit", 0.0, 0.2, 0.9F, false),
+                new Voice.Word("dem", 0.2, 0.4, 0.5F, false),
+                new Voice.Word("bus", 0.4, 0.6, 0.85F, false))),
+        0.0001F);
+  }
 }

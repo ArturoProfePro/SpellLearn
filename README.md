@@ -94,9 +94,10 @@ L_Ender's Cataclysm, Jade, Embeddium, FerriteCore, ModernFix. Точный сп�
   (`onMastery`, `onTheory`, `onSkillTest`, `onExam`, `onDailyGoal`; плейсхолдеры `{player}`,
   `{track}`, `{word}`, `{spell}`, `{level}`, `{node}`, `{sessions}`, `{exam_points}`, `{mistakes}`,
   `{streak}`, `{daily_goal}`); награды идемпотентны, теорию нельзя прокликать без guided practice;
-- mastery слова (3 верных ответа в разные дни) / теория / skill test / новый IELTS-сеанс /
-  дневная цель → очки `puffish_skills points add` в ветку `en`/`de` + автозакрытие квеста
-  FTB Quests (квесты типа `custom`);
+- mastery слова (3 верных ответа в разные дни, только когда `nextDay <= day`) / теория /
+  skill test / новый IELTS-сеанс / дневная цель → очки `puffish_skills points add` в ветку
+  `en`/`de` + автозакрытие квеста FTB Quests (квесты типа `custom`); все награды идут через
+  `rewardLedger` и не повторяются после `/learn reset confirm`;
 - Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
 - прогрессия спеллов: EN — `mastered/3 + IELTS sessions`, DE — `theory + mastered/4`;
   `R` кастует экипированный спелл (в `/learn skills` есть `Equip`), авто-каст берёт слово-тег или
@@ -139,7 +140,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (221 тест).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (224 теста).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -178,8 +179,12 @@ reference/                 — исходный refmap и служебные ф�
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
 - `/learn skills` — Skill Book: один бесплатный стартовый спелл, прокачка за progress
   (EN: `mastered/3 + IELTS sessions`; DE: `theory + mastered/4`) и сданный skill test из
-  слов-активаторов; кнопки `Equip`/`Cancel test`, прогресс и дневная серия видны в HUD/Codex;
-  `/learn stats` показывает теорию, сегодняшнюю цель и streak;
+  **уже виденных** слов-активаторов; кнопки `Equip`/`Cancel test`, прогресс и дневная серия видны
+  в HUD/Codex; тест переживает смену дня/входа; `/learn stats` показывает теорию, сегодняшнюю
+  цель и streak; при наличии `ieltsExamDate` в конфиге HUD/Codex показывают `D-N` до экзамена;
+- ответы принимают `accept`-альтернативы (`according to`, `for instance`, `ich habe gelernt` и
+  т.д.), игнорируют хвостовую пунктуацию/кавычки; немецкие существительные требуют артикль
+  (`der Apfel`, `das Haus`, ...);
 - `/learn cast` — быстрый каст активного спелла (или `R`);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
   импорт session-aware: старые examples не переимпортируются, только новые/повторные mistakes;
@@ -187,9 +192,11 @@ reference/                 — исходный refmap и служебные ф�
   подтягивают целевые слова через `errorCategories`;
 - `/learn mobs` — Mob Codex с ролями и threat-грейдами;
 - `/learn stats` — сводка mastery/review по активному треку;
-- `/learn reset` — сброс learning-прогресса (debug);
+- `/learn reset` — показать предупреждение; `/learn reset confirm` — сбросить learning-прогресс
+  (журнал уже выданных наград `rewardLedger` сохраняется, чтобы нельзя было фармить очки);
 - `/learn voice` — голосовое вспоминание (Vosk; grammar нормализуется в lowercase, EN/DE;
-  не проверяет spelling, только слово/произношение);
+  не проверяет spelling, только слово/произношение; многословные фразы склеиваются, при низком
+  `conf < 0.65` ответ не отправляется и заряд не штрафуется);
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова;
 - `K` — открыть Learning Codex (внутри `L` — Skill Book, `T` — теория, `G` — программа);

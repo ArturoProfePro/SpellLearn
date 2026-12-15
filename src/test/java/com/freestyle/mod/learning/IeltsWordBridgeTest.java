@@ -36,10 +36,10 @@ class IeltsWordBridgeTest {
   void shortWordsDoNotUseLargeEditDistance() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
     LearningPack de = catalog.pack("de");
-    List<String> ids = IeltsWordBridge.fromText("Apfel Haus", de);
+    List<String> ids = IeltsWordBridge.fromText("schnell lernen", de);
     assertEquals(2, ids.size());
-    assertTrue(ids.contains("de-01"));
-    assertTrue(ids.contains("de-02"));
+    assertTrue(ids.contains("de-12"));
+    assertTrue(ids.contains("de-13"));
   }
 
   @Test

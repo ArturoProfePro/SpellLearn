@@ -22,6 +22,7 @@ public final class LearningProfile {
   public String trialSpell = "";
   public int trialSuccesses;
   public int trialRequired;
+  public java.util.Set<String> rewardLedger = new java.util.HashSet<>();
   public Map<String, TrackState> tracks = new HashMap<>();
 
   public TrackState track(String id) {
@@ -86,7 +87,22 @@ public final class LearningProfile {
     if (this.trialSpell == null) {
       this.trialSpell = "";
     }
-    for (TrackState state : this.tracks.values()) {
+    if (this.rewardLedger == null) {
+      this.rewardLedger = new java.util.HashSet<>();
+    }
+    for (Map.Entry<String, Integer> spellEntry : this.spellLevels.entrySet()) {
+      String spellId = spellEntry.getKey();
+      int level = spellEntry.getValue() == null ? 0 : spellEntry.getValue();
+      for (int l = 2; l <= level; l++) {
+        this.rewardLedger.add("skill:" + spellId + ":" + l);
+      }
+      if (!spellId.equals(this.starterSpell)) {
+        this.rewardLedger.add("skill:" + spellId + ":1");
+      }
+    }
+    for (Map.Entry<String, TrackState> entry : this.tracks.entrySet()) {
+      String trackId = entry.getKey();
+      TrackState state = entry.getValue();
       if (state.words == null) {
         state.words = new HashMap<>();
       }
@@ -101,9 +117,19 @@ public final class LearningProfile {
       }
       // Idempotent migration: already-completed theory was rewarded before this marker existed.
       state.theoryRewarded.addAll(state.theoryDone);
-      for (WordStat stat : state.words.values()) {
-        if (stat != null && stat.streak >= 3) {
+      for (String nodeId : state.theoryRewarded) {
+        this.rewardLedger.add("theory:" + trackId + ":" + nodeId);
+      }
+      for (Map.Entry<String, WordStat> wordEntry : state.words.entrySet()) {
+        WordStat stat = wordEntry.getValue();
+        if (stat == null) {
+          continue;
+        }
+        if (stat.streak >= 3) {
           stat.masteryRewarded = true;
+        }
+        if (stat.masteryRewarded) {
+          this.rewardLedger.add("mastery:" + trackId + ":" + wordEntry.getKey());
         }
       }
     }

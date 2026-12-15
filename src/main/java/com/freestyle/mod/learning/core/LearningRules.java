@@ -10,15 +10,24 @@ public final class LearningRules {
   private LearningRules() {}
 
   public static void applyCorrect(TrackState state, WordStat stat, long day) {
+    recordEvidenceCorrect(stat, day);
+    state.charges = Math.min(MAX_CHARGES, state.charges + 2);
+  }
+
+  /**
+   * Updates word evidence only (no charges): streak and next review advance only when the word was
+   * actually due, so early bonus repeats cannot manufacture mastery ahead of schedule.
+   */
+  public static void recordEvidenceCorrect(WordStat stat, long day) {
     stat.correct++;
-    if (stat.lastStreakDay != day) {
+    boolean due = stat.nextDay == Long.MIN_VALUE || stat.nextDay <= day;
+    if (due && stat.lastStreakDay != day) {
       stat.streak++;
       stat.lastStreakDay = day;
+      stat.nextDay = day + intervalDays(stat.streak);
     }
     stat.lastDay = day;
     stat.lastCorrectDay = day;
-    stat.nextDay = day + intervalDays(stat.streak);
-    state.charges = Math.min(MAX_CHARGES, state.charges + 2);
   }
 
   /** SM-2 lite interval tuned for a 14-day exam sprint and long-term maintenance. */
@@ -37,12 +46,16 @@ public final class LearningRules {
   }
 
   public static void applyWrong(TrackState state, WordStat stat, long day) {
+    recordEvidenceWrong(stat, day);
+    state.charges = Math.max(0, state.charges - 1);
+  }
+
+  public static void recordEvidenceWrong(WordStat stat, long day) {
     stat.wrong++;
     stat.streak = 0;
     stat.lastStreakDay = Long.MIN_VALUE;
     stat.lastDay = day;
     stat.nextDay = day + 1L;
-    state.charges = Math.max(0, state.charges - 1);
   }
 
   public static boolean canCast(TrackState state, long nowMs) {

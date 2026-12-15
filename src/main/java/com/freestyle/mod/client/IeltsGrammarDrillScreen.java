@@ -142,12 +142,10 @@ public final class IeltsGrammarDrillScreen extends Screen {
     this.completed = true;
     int total = Math.max(1, this.items.size());
     this.finalBand = this.correctCount == total ? 85 : (this.correctCount * 2 >= total ? 70 : 45);
-    if (!this.missed.isEmpty()) {
-      Minecraft mc = Minecraft.getInstance();
-      String pKey = mc != null && mc.player != null ? mc.player.getUUID().toString() : "";
-      IeltsMistakeTracker.recordSession(
-          null, pKey, "Grammar Drill", "Micro-Drill", this.finalBand, this.missed);
-    }
+    Minecraft mc = Minecraft.getInstance();
+    String pKey = mc != null && mc.player != null ? mc.player.getUUID().toString() : "";
+    IeltsMistakeTracker.recordSession(
+        null, pKey, "Grammar Drill", "Micro-Drill", this.finalBand, this.missed);
     if (!this.resultSent && this.examId >= 0) {
       this.resultSent = true;
       String summary = "Grammar Fix Drill · " + this.correctCount + "/" + total + " fixed";

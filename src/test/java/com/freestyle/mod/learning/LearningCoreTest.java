@@ -50,6 +50,14 @@ class LearningCoreTest {
     assertTrue(AnswerNormalizer.matches("  ÜBEN ", "üben"));
     assertTrue(AnswerNormalizer.matches("environment", "ENVIRONMENT"));
     assertTrue(AnswerNormalizer.matches("der Apfel", "der   apfel"));
+    assertTrue(AnswerNormalizer.matches("weil es regnet.", "weil es regnet"));
+    assertTrue(AnswerNormalizer.matches("\"environment\"!", "environment"));
+    assertTrue(
+        AnswerNormalizer.matchesAny(
+            "according to", "according", java.util.List.of("according to")));
+    assertTrue(
+        AnswerNormalizer.matchesAnySpoken(
+            "According to!", "according", java.util.List.of("according to")));
     assertFalse(AnswerNormalizer.matches("enviroment", "environment"));
   }
 
@@ -237,8 +245,12 @@ class LearningCoreTest {
     profile.trialSpell = "dash";
     profile.trialSuccesses = 1;
     profile.trialRequired = 3;
+    profile.rewardLedger.add("theory:de:de-artikel");
     profile.track("en").charges = 5;
     profile.resetProgress();
+    assertTrue(
+        profile.rewardLedger.contains("theory:de:de-artikel"),
+        "reward ledger must survive progress reset");
     assertTrue(profile.tracks.isEmpty());
     assertEquals(0, profile.lastIeltsSessions);
     assertTrue(profile.ieltsExampleCounts.isEmpty());
@@ -269,6 +281,7 @@ class LearningCoreTest {
     profile.trialSpell = "prospect";
     profile.trialSuccesses = 2;
     profile.trialRequired = 3;
+    profile.rewardLedger.add("skill:dash:2");
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -303,6 +316,7 @@ class LearningCoreTest {
     assertEquals("prospect", decoded.trialSpell);
     assertEquals(2, decoded.trialSuccesses);
     assertEquals(3, decoded.trialRequired);
+    assertTrue(decoded.rewardLedger.contains("skill:dash:2"));
   }
 
   @Test
@@ -335,12 +349,18 @@ class LearningCoreTest {
   void profileCodecMigratesRewardMarkersForAlreadyMasteredProgress() {
     LearningProfile decoded =
         LearningProfileCodec.decode(
-            "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,"
+            "{\"activeTrack\":\"de\",\"starterSpell\":\"dash\","
+                + "\"spellLevels\":{\"dash\":2,\"haste\":1},"
+                + "\"tracks\":{\"de\":{\"charges\":4,"
                 + "\"theoryDone\":[\"de-artikel\"],"
                 + "\"words\":{\"de-01\":{\"streak\":3},\"de-02\":{\"streak\":1}}}}}");
     TrackState state = decoded.track("de");
     assertTrue(state.theoryRewarded.contains("de-artikel"));
     assertTrue(state.stat("de-01").masteryRewarded);
     org.junit.jupiter.api.Assertions.assertFalse(state.stat("de-02").masteryRewarded);
+    assertTrue(decoded.rewardLedger.contains("theory:de:de-artikel"));
+    assertTrue(decoded.rewardLedger.contains("mastery:de:de-01"));
+    assertTrue(decoded.rewardLedger.contains("skill:dash:2"));
+    assertTrue(decoded.rewardLedger.contains("skill:haste:1"));
   }
 }

@@ -45,6 +45,21 @@ class LearningRulesTest {
   }
 
   @Test
+  void earlyBonusRepeatDoesNotAdvanceStreakOrNextReview() {
+    TrackState state = new TrackState();
+    WordStat stat = new WordStat();
+    stat.correct = 1;
+    stat.streak = 1;
+    stat.nextDay = 110L;
+    stat.lastStreakDay = 100L;
+    LearningRules.applyCorrect(state, stat, 105L);
+    assertEquals(2, stat.correct);
+    assertEquals(1, stat.streak, "early fallback practice must not manufacture mastery");
+    assertEquals(110L, stat.nextDay);
+    assertEquals(105L, stat.lastCorrectDay);
+  }
+
+  @Test
   void wrongAnswerNeverMakesChargesNegativeAndResetsStreak() {
     TrackState state = new TrackState();
     state.charges = 0;

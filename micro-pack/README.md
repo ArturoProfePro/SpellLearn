@@ -125,7 +125,15 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
   при voice recall; сам Dash даёт 2с Slow Falling.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
   **меняет слово на другое** (проваленное вернётся по SRS-интервалу позже) — нет фарма зарядов
-  копированием ответа с экрана.
+  копированием ответа с экрана; досрочный бонусный повтор не приближает mastery
+  (`streak` растёт только при `nextDay <= day`).
+- **Ответы:** принимаются `accept`-варианты (`according to`, `for instance`, `ich habe gelernt`),
+  хвостовая пунктуация/кавычки игнорируются; немецкие существительные требуют артикль
+  (`der Apfel`, `das Haus`); `/learn reset` требует `confirm`, а журнал наград `rewardLedger`
+  не стирается, поэтому фармить Pufferfish-очки ресетом нельзя. Skill test стартует только по
+  уже виденным словам-активаторам, переживает полночь/перезаход, а голос с `conf < 0.65`
+  переспрашивает без штрафа. В `config/freestyle-common.toml` можно задать
+  `ieltsExamDate = "2026-12-29"` для `D-N` в HUD/Codex (уже включено в паке).
 
 Проверено live: завершение темы теории начислило `puffish_skills points add ArturoPro de 1`,
 очко появилось в Pufferfish's Skills, нода «Der / Die / Das» открылась и дала `+2 max health`

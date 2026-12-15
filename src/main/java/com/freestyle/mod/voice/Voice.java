@@ -118,6 +118,23 @@ public final class Voice {
     return List.copyOf(out);
   }
 
+  /** Average recognition confidence for a candidate answer (0 if nothing was heard). */
+  public static float averageConfidence(List<Word> words) {
+    if (words == null || words.isEmpty()) {
+      return 0.0F;
+    }
+    float sum = 0.0F;
+    int count = 0;
+    for (Word word : words) {
+      if (word == null || word.text() == null || word.text().isBlank()) {
+        continue;
+      }
+      sum += Math.max(0.0F, Math.min(1.0F, word.conf()));
+      count++;
+    }
+    return count == 0 ? 0.0F : sum / count;
+  }
+
   /** Joins all recognized tokens (including multi-word phrases) back into one answer string. */
   public static String joinWords(List<Word> words) {
     if (words == null || words.isEmpty()) {

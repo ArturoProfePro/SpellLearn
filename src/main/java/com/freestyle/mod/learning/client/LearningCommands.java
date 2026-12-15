@@ -126,9 +126,16 @@ public final class LearningCommands {
         Commands.literal("reset")
             .executes(
                 c -> {
-                  LearningClient.resetProgress();
+                  LearningClient.resetConfirmHint();
                   return 1;
-                }));
+                })
+            .then(
+                Commands.literal("confirm")
+                    .executes(
+                        c -> {
+                          LearningClient.resetProgress();
+                          return 1;
+                        })));
     root.then(
         Commands.literal("help")
             .executes(

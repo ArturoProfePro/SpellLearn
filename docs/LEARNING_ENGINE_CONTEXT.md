@@ -126,7 +126,7 @@ net     -> api/core records + Forge networking
   выбирает открытый слово-тег, иначе equipped; typed Dash не авто-кастится (сообщение «ready —
   press R»), voice может; Dash даёт 2с Slow Falling;
 - SRS/мастерство: `WordPlanner` учитывает `nextDay` (не повторяет future-слова в тот же день),
-  приоритет: due ошибки > due повторение > fresh > due mastered; при ошибке слово сразу меняется
+  приоритет: due ошибки > due повторение > due mastered > fresh; при ошибке слово сразу меняется
   на другое (`chooseExcluding`), чтобы нельзя было скопировать ответ; `streak` растёт не чаще
   раза в календарный день (`lastStreakDay`), интервалы `1/3/6/9/12/14` дней; mastery = streak 3;
 - дневные цели: EN 8 верных recall/день, DE 5; при достижении — полное восстановление зарядов,
@@ -161,6 +161,9 @@ net     -> api/core records + Forge networking
   `/learn type`, `/learn theory`, `/learn skills`, `/learn sync`, `/learn mobs`, `/learn stats`,
   `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически
   при входе и раз в минуту;
+- `/learn reset` без `confirm` только показывает предупреждение; `/learn reset confirm`
+  сбрасывает прогресс, но сохраняет `rewardLedger` (журнал выданных наград);
+- `ieltsExamDate` в конфиге (`YYYY-MM-DD`) включает `D-N`-обратный отсчёт в HUD/Codex;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
@@ -222,9 +225,12 @@ net     -> api/core records + Forge networking
 
 - `en` — 51 английское слово (37 базовых + 14 IELTS Task 1/2: fluctuate, plummet, surge,
   plateau, proportion, respectively, exceed, mitigate, exacerbate, detrimental, ubiquitous,
-  disparity, viable, incentive);
+  disparity, viable, incentive); у неоднозначных есть `accept` (`according to`, `for instance`,
+  `though`, `happened`, `rise`, `soar`, `plunge`);
 - `de` — 38 немецких слов/фраз (20 базовых + 18 фраз на артикли/падежи/предлоги/Perfekt/
-  модальные/союзы/Komparativ/прилагательные/отделяемые приставки);
+  модальные/союзы/Komparativ/прилагательные/отделяемые приставки); существительные требуют
+  артикль (`der Apfel`, `das Haus`, ...), у фраз есть `accept` с `ich ...`/`zur Schule` и т.п.;
+  `AnswerNormalizer` снимает хвостовую пунктуацию и кавычки;
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
 - опционально `errorCategories` — нормализованные IELTS-категории для grammar-pattern adapter:
   `ARTICLE_A_AN`, `WORD_CHOICE`, `LINKING_COHESION`, `GERUND_INFINITIVE`, `PASSIVE_MISSING_BE`,
@@ -336,8 +342,15 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
 - SRS/anti-exploit инварианты: future-слова не повторяются в тот же день; due-ошибки приоритетнее
-  fresh и due-mastered; `streak` растёт максимум раз в день; ошибка исключает текущее слово из
-  следующего промпта; mastery/theory награды одноразовые (`masteryRewarded`/`theoryRewarded`);
+  due-повторения, due-mastered и fresh; `streak` растёт максимум раз в день и только когда
+  `nextDay <= day` (досрочный fallback-повтор не приближает mastery); ошибка исключает текущее
+  слово из следующего промпта; mastery/theory/skill/daily-goal награды одноразовые через
+  `rewardLedger`, который `/learn reset confirm` не очищает (`masteryRewarded`/`theoryRewarded`
+  мигрируют в ledger идемпотентно); IELTS Grammar Drill записывает сессию даже при 0 ошибок;
+  voice threshold `avg(conf) >= 0.65`; skill test стартует только при достатке виденных
+  активаторов (`correct >= 1`) и переживает смену дня (`SpellProgression.keepTrialWord`);
+  результаты trial-попыток пишутся в `WordStat` через evidence-методы без лишних зарядов;
+  `accept` проверяется через `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
   `IELTS`-импорт не сбрасывает streak уже mastered слов; daily goal срабатывает один раз в день
   и строит `dayStreak`;
 - `SpellProgression`: пороги progress `2/4/6/10`, `autoCastSpell` (tag → equipped, typed Dash
@@ -395,7 +408,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **221/221 passed, 0 failed** (50 suites).
+Тесты: **224/224 passed, 0 failed** (50 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

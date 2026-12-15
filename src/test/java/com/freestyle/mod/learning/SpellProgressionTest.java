@@ -100,4 +100,22 @@ class SpellProgressionTest {
     assertNull(SpellProgression.firstActivator(words, "missing"));
     assertNull(SpellProgression.nextActivator(List.of(), "prospect", "p1"));
   }
+
+  @Test
+  void trialWordSurvivesDayRolloverAndUsesOnlySeenActivators() {
+    WordEntry p1 = word("p1", "prospect");
+    WordEntry p2 = word("p2", "prospect");
+    WordEntry h1 = word("h1", "haste");
+    com.freestyle.mod.learning.core.TrackState state =
+        new com.freestyle.mod.learning.core.TrackState();
+    state.stat("p2").correct = 1;
+    List<WordEntry> seen = SpellProgression.seenActivators(List.of(p1, p2, h1), "prospect", state);
+    assertEquals(List.of("p2"), seen.stream().map(WordEntry::id).toList());
+    state.day = 100L;
+    state.wordId = "p2";
+    SpellProgression.keepTrialWord(state, List.of(p1, p2, h1), "prospect", 101L);
+    assertEquals(101L, state.day);
+    assertEquals("p2", state.wordId, "active activator stays pinned after midnight");
+    assertEquals("p2", SpellProgression.trialActivatorId(seen, "other"));
+  }
 }

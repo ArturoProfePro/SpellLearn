@@ -17,6 +17,8 @@ loyaltyEnabled = true
 loyaltyLineChance = 0.6
 #Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.
 ieltsMode = true
+#Optional IELTS exam date (YYYY-MM-DD) shown as a D-N countdown in HUD/Codex.
+ieltsExamDate = "2026-12-29"
 
 [learningRewards]
 	#Server commands run when a word reaches mastery (streak 3). One command per list entry or newline.

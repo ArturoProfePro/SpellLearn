@@ -171,7 +171,14 @@ public final class LearningScreen extends Screen {
   @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
-    g.drawCenteredString(this.font, "LEARNING CODEX", this.width / 2, 12, GOLD);
+    boolean hasEn = LearningClient.views().stream().anyMatch(v -> "en".equals(v.track()));
+    String countdown = hasEn ? LearningClient.examCountdown() : "";
+    g.drawCenteredString(
+        this.font,
+        countdown.isBlank() ? "LEARNING CODEX" : "LEARNING CODEX · " + countdown,
+        this.width / 2,
+        12,
+        GOLD);
     g.drawCenteredString(
         this.font,
         "↑↓ track · P practice · L skills · T theory · S/M/G · ESC",
