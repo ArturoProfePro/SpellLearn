@@ -4,8 +4,9 @@
 `freestyle-1.0.0.jar`: учёба даёт очки навыков, навыки дают реальные статы и доступ к магии,
 а исследование мира (данжи, боссы, Better Combat) — мотивацию учиться дальше.
 
-**13 основных модов + 13 обязательных библиотек + наш мод = 27 jar**, без тяжёлой генерации и
-лишних механик.
+**13 основных модов + 15 QoL-модов + 17 обязательных библиотек + наш мод = 46 jar**.
+В паке есть JEI с аддонами, набор удобств для инвентаря/крафта/перемещений и обучающая глава
+FTB Quests «Гайд по паку» на 20 квестов.
 
 ## Где лежит готовый инстанс
 
@@ -33,7 +34,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | **Pufferfish's Attributes** | 0.8.4 | Статы для навыков (скорость, реген, лечение, опыт и т.д.) |
 | **Iron's Spells 'n Spellbooks** | 1.20.1-3.16.4 | Настоящие заклинания, мана, книги, школы магии |
 | **Iron's Spells Dynamic Skill Trees** | 1.1.0 | 4 дерева магии в Pufferfish's Skills (XP за каст Iron's Spells) |
-| **FTB Quests** | 2001.4.22 | Квест-бук «Learning Path»; квесты закрываются нашими хуками |
+| **FTB Quests** | 2001.4.22 | Квест-бук: «Learning Path» (авто-квесты) + «Гайд по паку» (20 обучающих квестов) |
 | **Better Combat** | 1.9.0+1.20.1 | Приятная лёгкая боёвка |
 | **Simply Swords** | 1.70.2-1.20.1 | Оружие и уникальные эффекты под Better Combat |
 | **Dungeons and Taverns** | 3.0.3.f+mod | Данжи и таверны в генерации мира |
@@ -42,6 +43,26 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | **Embeddium** | 0.3.31+mc1.20.1 | Оптимизация рендера |
 | **FerriteCore** | 6.0.1 | Оптимизация памяти |
 | **ModernFix** | 5.28.9+mc1.20.1 | Быстрый запуск и оптимизации |
+
+## QoL и удобства (15)
+
+| Мод | Версия | Зачем |
+|---|---|---|
+| **JEI** | 15.75.0.244 | Все предметы и рецепты: `R` — рецепт, `U` — применение, `A` — закладка |
+| **JER** (Just Enough Resources) | 1.4.0.247 | Вкладки JEI с рудами, дропом мобов и сундуков |
+| **JEP** (Just Enough Professions) | 3.0.1 | Профессии жителей и их сделки в JEI |
+| **Mouse Tweaks** | 1.20.1-2.25.1-forge | Протяжка ЛКМ/ПКМ и колесо мыши для быстрой работы с инвентарём |
+| **AppleSkin** | 2.5.1+mc1.20.1 | Показывает насыщение и точную пищевую ценность |
+| **Controlling** | 12.0.2 | Поиск и удобный список конфликтов клавиш |
+| **Waystones** | 14.1.21+forge-1.20.1 | Активируемые точки телепорта, Warp Scroll/Stone |
+| **Nature's Compass** | 1.20.1-1.12.0-forge | Поиск биомов по названию |
+| **Explorer's Compass** | 1.20.1-1.4.0-forge | Поиск структур (данжи, храмы, крепости) |
+| **Jade Addons** | 5.5.1+forge | Расширенные подсказки Jade для других модов |
+| **Carry On** | 2.1.2.7 | Перенос сундуков, печек и верстаков без поломки |
+| **Polymorph** | 0.49.11+1.20.1 | Выбор рецепта, если несколько модов дают один предмет |
+| **Crafting Tweaks** | 18.2.9+forge-1.20.1 | Кнопки поворота, балансировки и очистки сетки крафта |
+| **Sophisticated Backpacks** | 1.20.1-3.26.27.2293 | Рюкзак с апгрейдами (Pickup, Crafting, Feeding и др.) |
+| **Comforts** | 6.4.0+1.20.1 | Спальные мешки и гамаки для походного сна |
 
 > В исходном предложении был «Iron's Spellbooks Compat», но отдельного мода с таким названием
 > для Forge 1.20.1 на Modrinth нет. Вместо него поставлен реальный совместимый аддон
@@ -52,7 +73,8 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 Библиотеки (ставятся автоматически): Pufferfish's Unofficial Additions 2.2.4, Architectury API
 9.2.14, Iron's Lib 1.20.1-2.4.0, GeckoLib 4.8.6, Curios API 5.14.1, playerAnimator
 1.0.2-rc1, Cloth Config 11.1.165, Simply Tooltips 0.1.5, Fzzy Config 0.7.7, Kotlin for Forge
-4.13.0, Lionfish API 3.0, FTB Library 2001.2.13, FTB Teams 2001.3.2.
+4.13.0, Lionfish API 3.0, FTB Library 2001.2.13, FTB Teams 2001.3.2, MezzConfig 0.7.4,
+Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 
 Почему Forge **47.4.29**: свежий Iron's Spells и FTB Library требуют Forge `47.4.0+` / `47.3+`.
 Точные ссылки, версии, SHA1/SHA512 закреплены в `micro-pack/manifest.json`.
@@ -71,7 +93,8 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 | Skills Book (выбор стартового спелла) | `/learn skills` |
 | Iron's spell wheel / cast spellbook | `B` / `U` |
 | Cataclysm chestplate / boots ability | `I` / `M` |
-| FTB Quests book | `Z` (or `/ftbquests open_book`) |
+| FTB Quests book | `Z` (или `/ftbquests open_book`) |
+| JEI: рецепт / применение / закладка | `R` / `U` / `A` (курсор на предмете в интерфейсе; в мире `R` — quick cast, `U` — каст Iron's Spells) |
 
 ## Как связана учёба и RPG
 
@@ -135,10 +158,13 @@ onDailyGoal  = ["puffish_skills points add {player} {track} 1"]
   переспрашивает без штрафа. В `config/freestyle-common.toml` можно задать
   `ieltsExamDate = "2026-12-29"` для `D-N` в HUD/Codex (уже включено в паке).
 
-Проверено live: завершение темы теории начислило `puffish_skills points add ArturoPro de 1`,
-очко появилось в Pufferfish's Skills, нода «Der / Die / Das» открылась и дала `+2 max health`
-(атрибут `22.0`), а FTB Quests автоматически закрыла соответствующий квест; выбор стартового
-спелла экипирует его и показывает в HUD `[R] Dash Lv1 ready`.
+Проверено live (тестовый инстанс + production dedicated server): загружается 52 мода
+(46 jar + jar-in-jar), JEI работает в инвентаре, FTB Quests грузит 2 главы / 24 квеста и
+корректно синхронизирует их на клиент; завершение темы теории начислило
+`puffish_skills points add ArturoPro de 1`, очко появилось в Pufferfish's Skills, нода
+«Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
+автоматически закрыла соответствующий квест; выбор стартового спелла экипирует его и
+показывает в HUD `[R] Dash Lv1 ready`.
 
 ## Деревья Pufferfish's Skills
 
@@ -169,15 +195,29 @@ Spells; при желании его тоже можно питать от уч�
 
 ## FTB Quests
 
-Квест-бук «Learning Path» лежит в `config/ftbquests/quests/` (глава `learning.snbt`, 4
-квеста-вехи). Ветки Mastery → Spell test / IELTS session и независимая ветка German theory;
-квесты имеют тип `custom` (галочку нельзя поставить вручную), закрываются только хуками
-`ftbquests change_progress`; награды выдаются автоматически (`default_autoclaim_rewards:
-"enabled"`): Master a word → Copper Spell Book, Theory topic → 2× Common Ink, Skill test →
-Gold Spell Book, IELTS session → 2× Rare Ink (живой тест: на входе в мир квест теории выдал
-2 Common Ink, команда завершения IELTS-квеста — 2 Rare Ink). Открыть: `Z` или
-`/ftbquests open_book`. Редактирование/перезагрузка: `/ftbquests editing_mode true`,
-`/ftbquests reload`.
+Квест-бук лежит в `config/ftbquests/quests/` и состоит из двух глав:
+
+- **Learning Path** (`learning.snbt`, 4 квеста-вехи): Mastery → Spell test / IELTS session и
+  независимая ветка German theory. Квесты имеют тип `custom` (галочку нельзя поставить вручную)
+  и закрываются хуками `ftbquests change_progress`. Награды — штатные `item`-награды FTB Quests
+  (иконка + название предмета вместо сырого `Command: give ...`, автовыдача
+  `default_autoclaim_rewards: "enabled"`): Master a word → Copper Spell Book, Theory topic →
+  2× Common Ink, Skill test → Gold Spell Book, IELTS session → 2× Rare Ink.
+- **Гайд по паку** (`mod_guide.snbt`, 20 обучающих квестов на русском): три колонки-ветки —
+  интерфейс/QoL (JEI, JER/JEP, Jade, Mouse Tweaks/AppleSkin, Crafting Tweaks/Polymorph,
+  Controlling/Searchables, Embeddium/FerriteCore/ModernFix), учёба и RPG (Pufferfish's Skills,
+  Learning RPG, Iron's Spells, Dynamic Skill Trees, Better Combat/Simply Swords,
+  Cataclysm/Dungeons and Taverns) и мир/хранение (Sophisticated Backpacks, Comforts,
+  Waystones, Nature's/Explorer's Compass, Carry On). Задания `checkmark`: открой квест, нажми
+  галочку в разделе Tasks и забери награду; награды тоже `item` (Bread, Torches, Emeralds,
+  Backpack, Sleeping Bag, Warp Stone, компасы, Iron Longsword, Golden Apple и др.).
+
+Всего 2 главы / 24 квеста (id глав `6100000000000001` и `7100000000000001`). Открыть: `Z` или
+`/ftbquests open_book`. Живой тест: клиент прочитал `14221 bytes, 69 objects`, книга открывается
+по `Z`, квест-галочка завершилась с тостом `Quest completed!`, награда пришла настоящим
+предметом (`Reward Collected! Bread`), а вкладка Rewards показывает иконку/тултип предмета
+(например, Rare Ink → «Can Craft Rare Scrolls», Iron's Spells 'n Spellbooks). Редактирование:
+`/ftbquests editing_mode true`; после изменения файлов квестов надёжнее перезапустить мир.
 
 ## Сборка и перенос
 

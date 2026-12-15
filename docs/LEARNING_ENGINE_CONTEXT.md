@@ -252,8 +252,11 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 
 ### Микро-пак FreestyleRPG
 
-- `micro-pack/manifest.json` — закреплённые 13 основных модов + 13 библиотек + локальный
-  `freestyle-1.0.0.jar`; Forge `47.4.29`, Minecraft `1.20.1`; Modrinth CDN + FTB maven.
+- `micro-pack/manifest.json` — закреплённые 13 основных модов + 15 QoL-модов + 17 библиотек +
+  локальный `freestyle-1.0.0.jar` (46 jar / 52 mod-контейнера с jar-in-jar); Forge `47.4.29`,
+  Minecraft `1.20.1`; Modrinth CDN + FTB maven. QoL: JEI, JER, JEP, Mouse Tweaks, AppleSkin,
+  Controlling, Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph,
+  Crafting Tweaks, Sophisticated Backpacks, Comforts.
 - `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: mastery/theory/skill test →
   +1 очко `puffish_skills points add {player} {track} 1`, skill test дополнительно +1 в
   `irons_skills:magic1`, exam → `{exam_points}` = sessions×2, daily goal → +1 очко; плюс
@@ -264,20 +267,32 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   Pufferfish Attributes/Iron's атрибутами; конфиг версии 3; мод грузит их без ошибок (live:
   `Mod configuration loaded successfully!`, `irons_skills` data pack loaded, категории
   `puffish_skills:en`/`de` видны в Skills UI).
-- `micro-pack/overrides/config/ftbquests/quests/` — глава `Learning Path` (4 `custom`-квеста:
-  mastery → spell test / IELTS session и независимая German theory ветка) с command-наградами
-  Iron's Spells (Copper/ Gold Spell Book, Common/Rare Ink), `default_autoclaim_rewards: enabled`;
-  id `6100000000000002..5` (16 hex, < `Long.MAX_VALUE`); live: загрузка 4 квестов и 4 наград
-  (14 objects), автозачисление Common Ink на входе и Rare Ink после `change_progress`.
+- `micro-pack/overrides/config/ftbquests/quests/` — две главы:
+  - `Learning Path` (`learning.snbt`, 4 `custom`-квеста: mastery → spell test / IELTS session
+    и независимая German theory ветка) со штатными `item`-наградами Iron's Spells
+    (Copper/Gold Spell Book, 2× Common/Rare Ink) вместо command-наград; `type: "item"`,
+    `count` для стаков; `default_autoclaim_rewards: enabled`; id `6100000000000002..5`;
+  - `Гайд по паку` (`mod_guide.snbt`, 20 квестов на русском: интерфейс/QoL, учёба/RPG,
+    мир/хранение) с `checkmark`-заданиями (клик по галочке в Tasks) и `item`-наградами
+    (Bread, Torches, Emeralds, Backpack, Sleeping Bag, Warp Stone, компасы, Iron Longsword,
+    Golden Apple и др.); id `7100000000000100..0113`; всего 2 главы / 24 квеста;
+  - live: production server и тестовый клиент — `Loaded 1 chapter groups, 2 chapters, 24
+    quests`, клиент `Read 14221 bytes, 69 objects`, книга открывается по `Z`, галочка
+    завершает квест (`Quest completed!`), item-награда приходит предметом
+    (`Reward Collected! Bread`), вкладка Rewards показывает иконку/тултип (Rare Ink).
 - `micro-pack/overrides/config/puffish_skills/categories/de/definitions.json` — `de_faelle_2`
   даёт `+10% ranged damage` вместо бесполезного melee attack damage; `en/category.json`
   синхронизирован с реальными наградами.
 - `micro-pack/overrides/options.txt` — разведены конфликты клавиш (Pufferfish `O`, Iron's wheel
   `B`, spellbook cast `U`, Cataclysm chest/boots `I`/`M`, FTB Quests `Z`), `enableVsync:false`
-  (на XWayland иначе зависает `glfwSwapBuffers`), `onboardAccessibility:false`.
+  (на XWayland иначе зависает `glfwSwapBuffers`), `onboardAccessibility:false`; JEI `R`/`U`/`A`
+  работают в контексте GUI_HOVER и не мешают `R`/`U` в мире.
 - `tools/build_micro_pack.py` — скачивает/проверяет хеши, ставит инстанс ElyPrism
   `FreestyleRPG`, собирает `build/micro-pack/FreestyleRPG-1.0.0.mrpack`, пишет `LOCKFILES.txt`.
-- Live-проверено в `FreestyleRPG`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
+- Live-проверено (обновление QoL): 52 мода загружено (46 jar + jar-in-jar), JEI работает в
+  инвентаре, FTB Quests синхронизирует обе главы (2 chapters / 24 quests / 69 objects) и
+  выдаёт item-награды; production dedicated server с 46 jar стартует без ошибок.
+  Ранее live-проверено в `FreestyleRPG`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
   `O` — Pufferfish's Skills, теория начислила очко `de`, нода «Der / Die / Das» открылась
   (`+2 max health`, атрибут `22.0`, `Points left: 1→0`), FTB-квест закрылся хуком
   (`Progress has been changed!`), FTB-книга открывается (`/ftbquests open_book`).

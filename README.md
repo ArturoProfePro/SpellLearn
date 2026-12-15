@@ -75,7 +75,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleDev -a Art
 
 ## Микро-пак FreestyleRPG (Forge 47.4.29)
 
-Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 13 библиотек + наш jar**.
+Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 15 QoL-модов + 17 библиотек + наш jar = 46 jar**.
 Инстанс ElyPrism: `FreestyleRPG` (Minecraft 1.20.1, Forge 47.4.29).
 
 ```bash
@@ -84,9 +84,12 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a Art
 
 Состав: Pufferfish's Skills + Attributes (свои деревья `English — IELTS Guild` и
 `Deutsch — Lernpfad`), Iron's Spells 'n Spellbooks + Dynamic Skill Trees, FTB Quests
-(квест-бук `Learning Path`), Better Combat + Simply Swords, Dungeons and Taverns,
-L_Ender's Cataclysm, Jade, Embeddium, FerriteCore, ModernFix. Точный список, ссылки, клавиши и
-настройка — в `micro-pack/README.md`.
+(две главы: `Learning Path` и обучающая `Гайд по паку` на 20 квестов), Better Combat +
+Simply Swords, Dungeons and Taverns, L_Ender's Cataclysm, Jade, Embeddium, FerriteCore,
+ModernFix, а также QoL-набор: JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling/Searchables,
+Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph, Crafting Tweaks,
+Sophisticated Backpacks, Comforts. Точный список, ссылки, клавиши и настройка — в
+`micro-pack/README.md`.
 
 Связка учёбы и RPG:
 
@@ -98,6 +101,9 @@ L_Ender's Cataclysm, Jade, Embeddium, FerriteCore, ModernFix. Точный сп�
   skill test / новый IELTS-сеанс / дневная цель → очки `puffish_skills points add` в ветку
   `en`/`de` + автозакрытие квеста FTB Quests (квесты типа `custom`); все награды идут через
   `rewardLedger` и не повторяются после `/learn reset confirm`;
+- FTB Quests выдаёт награды штатными `item`-наградами (иконка и название предмета, а не
+  `Command: give ...`); вторая глава `Гайд по паку` — 20 обучающих квестов с галочками по всем
+  модам и QoL-механикам пака;
 - Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
 - прогрессия спеллов: EN — `mastered/3 + IELTS sessions`, DE — `theory + mastered/4`;
   `R` кастует экипированный спелл (в `/learn skills` есть `Equip`), авто-каст берёт слово-тег или
@@ -201,8 +207,9 @@ reference/                 — исходный refmap и служебные ф�
 - `V` — голосовое вспоминание слова;
 - `K` — открыть Learning Codex (внутри `L` — Skill Book, `T` — теория, `G` — программа);
 - `L` в Codex — Skill Book; награды за вехи настраиваются в `config/freestyle-common.toml`;
-- `O` — Pufferfish's Skills в микро-паке, `Z` — FTB Quests; в Theory Book текст скроллится
-  колесом мыши, а `C` (Mark done) требует сначала верно отработать guided-слово через `P`.
+- `O` — Pufferfish's Skills в микро-паке, `Z` — FTB Quests, `R`/`U`/`A` — JEI
+  (рецепт/применение/закладка при курсоре на предмете в интерфейсе); в Theory Book текст
+  скроллится колесом мыши, а `C` (Mark done) требует сначала верно отработать guided-слово через `P`.
 
 Контент: `src/main/resources/assets/freestyle/learning/packs.json` (51 английское слово с
 grammar-тегами и IELTS Task 1/2 лексикой + 38 немецких слов/фраз с артиклями, падежами,

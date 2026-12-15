@@ -1,0 +1,430 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "mod_guide"
+	group: ""
+	icon: "ftbquests:book"
+	id: "7100000000000001"
+	order_index: 1
+	quest_links: [ ]
+	quests: [
+		{
+			description: [
+				"Это учебная RPG-сборка: учишь английский и немецкий → получаешь очки Pufferfish's Skills и награды FTB Quests → открываешь магию Iron's Spells и становишься сильнее.",
+				"",
+				"Клавиши: Z — этот квест-бук, O — дерево навыков, K — Learning Codex, B — колесо заклинаний Iron's Spells, U — каст из книги.",
+				"Учёба: /learn type — печатать, /learn voice — говорить (V), /learn theory — немецкая теория, /learn skills — стартовый спелл и skill test.",
+				"В главе Learning Path 4 квеста: они закрываются сами, когда ты учишься, и дают награды.",
+				"",
+				"Этот журнал — FTB Quests. В гайде задания-галочки: открой квест, нажми на галочку в разделе Tasks — и забери награду (она выдаётся автоматически)."
+			]
+			icon: "ftbquests:book"
+			id: "7100000000000100"
+			tasks: [{
+				id: "7200000000000100"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 4
+				id: "7300000000000100"
+				item: "minecraft:bread"
+				type: "item"
+			}]
+			title: "Старт: как устроен пак"
+			x: 0.0d
+			y: 0.0d
+		},
+		{
+			dependencies: ["7100000000000100"]
+			description: [
+				"Just Enough Items (JEI) показывает все предметы и рецепты пака.",
+				"Открой инвентарь и наведи курсор на предмет: R (или ЛКМ) — как скрафтить, U (или ПКМ) — где использовать.",
+				"Строка поиска внизу справа: нажми на неё или Ctrl+F и введи название. A — добавить предмет в закладки слева.",
+				"Клик по ингредиенту в рецепте открывает его собственный рецепт."
+			]
+			icon: "minecraft:crafting_table"
+			id: "7100000000000101"
+			tasks: [{
+				id: "7200000000000101"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 8
+				id: "7300000000000101"
+				item: "minecraft:torch"
+				type: "item"
+			}]
+			title: "JEI: все рецепты и предметы"
+			x: 0.0d
+			y: 2.0d
+		},
+		{
+			dependencies: ["7100000000000101"]
+			description: [
+				"Just Enough Resources (JER) добавляет в JEI вкладки с рудами, растениями, дропом мобов и сундуков. Наведи на предмет и нажми U, чтобы увидеть источники.",
+				"Just Enough Professions (JEP) показывает профессии жителей и их сделки: смотри вкладку профессий в JEI."
+			]
+			icon: "minecraft:emerald"
+			id: "7100000000000102"
+			tasks: [{
+				id: "7200000000000102"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 3
+				id: "7300000000000102"
+				item: "minecraft:emerald"
+				type: "item"
+			}]
+			title: "JER + JEP: дроп и профессии"
+			x: 0.0d
+			y: 4.0d
+		},
+		{
+			dependencies: ["7100000000000102"]
+			description: [
+				"Jade показывает плашку сверху экрана: что за блок или моб перед тобой, его состояние, здоровье и инструмент.",
+				"Jade Addons расширяет подсказки для блоков и сущностей из других модов.",
+				"Посмотри на любой блок или моба и найди плашку Jade."
+			]
+			icon: "minecraft:spyglass"
+			id: "7100000000000103"
+			tasks: [{
+				id: "7200000000000103"
+				type: "checkmark"
+			}]
+			title: "Jade и Jade Addons: инфо о блоке"
+			x: 0.0d
+			y: 6.0d
+		},
+		{
+			dependencies: ["7100000000000103"]
+			description: [
+				"Mouse Tweaks: удерживай ЛКМ с предметом и веди по слотам — подберёшь/переместишь одинаковые предметы; Shift+ЛКМ с протяжкой — быстрый shift-клик; колесо мыши над стеком — перекидывать предметы; ПКМ с протяжкой — раскладывать по одному.",
+				"AppleSkin: показывает насыщение и сколько еды восстановит предмет; удерживай Shift на еде, чтобы увидеть детали."
+			]
+			icon: "minecraft:apple"
+			id: "7100000000000104"
+			tasks: [{
+				id: "7200000000000104"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 4
+				id: "7300000000000104"
+				item: "minecraft:apple"
+				type: "item"
+			}]
+			title: "Mouse Tweaks + AppleSkin"
+			x: 0.0d
+			y: 8.0d
+		},
+		{
+			dependencies: ["7100000000000104"]
+			description: [
+				"Crafting Tweaks добавляет кнопки у сетки крафта: повернуть, разложить по стакам, очистить сетку и забрать всё.",
+				"Polymorph: если у нескольких модов есть рецепт одного предмета, над результатом появляется кнопка выбора. Нажми её, чтобы выбрать нужный рецепт."
+			]
+			icon: "minecraft:crafting_table"
+			id: "7100000000000105"
+			tasks: [{
+				id: "7200000000000105"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 16
+				id: "7300000000000105"
+				item: "minecraft:oak_planks"
+				type: "item"
+			}]
+			title: "Crafting Tweaks + Polymorph"
+			x: 0.0d
+			y: 10.0d
+		},
+		{
+			dependencies: ["7100000000000105"]
+			description: [
+				"Esc → Options → Controls → Key Binds.",
+				"Controlling добавляет поиск и удобный список конфликтов клавиш; Searchables добавляет поле поиска в меню настроек.",
+				"Проверь важные клавиши: R/V/K — Freestyle, B/U — Iron's Spells, O — Pufferfish's Skills, Z — FTB Quests."
+			]
+			icon: "minecraft:lever"
+			id: "7100000000000106"
+			tasks: [{
+				id: "7200000000000106"
+				type: "checkmark"
+			}]
+			title: "Controlling + Searchables: клавиши"
+			x: 0.0d
+			y: 12.0d
+		},
+		{
+			dependencies: ["7100000000000106"]
+			description: [
+				"Эти моды работают автоматически: Embeddium оптимизирует рендер, FerriteCore — память, ModernFix — загрузку и совместимость.",
+				"VSync выключен в options.txt: на XWayland с ним игра может зависнуть. На обычном X11 можно включить обратно в настройках графики."
+			]
+			icon: "minecraft:feather"
+			id: "7100000000000107"
+			tasks: [{
+				id: "7200000000000107"
+				type: "checkmark"
+			}]
+			title: "Embeddium + FerriteCore + ModernFix"
+			x: 0.0d
+			y: 14.0d
+		},
+		{
+			dependencies: ["7100000000000100"]
+			description: [
+				"Открой дерево навыков клавишей O.",
+				"Две ветки — English (IELTS Guild) и Deutsch (Lernpfad) — дают скорость, здоровье, ману, урон, удачу и другие статы через Pufferfish's Attributes.",
+				"Очки приходят за учёбу: mastery слов, теория, skill test, IELTS-сессии и дневная цель (см. Learning Path).",
+				"Трать очки в узлах; финальные узлы открываются после прокачки ветки."
+			]
+			icon: "minecraft:experience_bottle"
+			id: "7100000000000108"
+			tasks: [{
+				id: "7200000000000108"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 3
+				id: "7300000000000108"
+				item: "minecraft:experience_bottle"
+				type: "item"
+			}]
+			title: "Pufferfish's Skills: точки и статы"
+			x: -4.0d
+			y: 2.0d
+		},
+		{
+			dependencies: ["7100000000000108"]
+			description: [
+				"K — открыть Learning Codex: слова, теория, заклинания и статистика.",
+				"/learn type — печатать ответ; /learn voice или V — сказать голосом; /learn theory — немецкая теория; /learn skills — стартовый спелл и skill test.",
+				"Ошибка сразу показывает правильный ответ и меняет слово; верный ответ даёт заряды и авто-каст.",
+				"Награды Pufferfish's Skills и FTB Quests настраиваются в config/freestyle-common.toml."
+			]
+			icon: "minecraft:writable_book"
+			id: "7100000000000109"
+			tasks: [{
+				id: "7200000000000109"
+				type: "checkmark"
+			}]
+			title: "Learning RPG: учёба = сила"
+			x: -4.0d
+			y: 4.0d
+		},
+		{
+			dependencies: ["7100000000000109"]
+			description: [
+				"Iron's Spells добавляет заклинания, ману, книги заклинаний, свитки и школы магии.",
+				"B — колесо заклинаний, U — каст из книги. Стартовый спелл выбирается в /learn skills; книги и чернила дают квесты Learning Path.",
+				"Inscription Table и Scroll Forge помогают создавать и улучшать заклинания; лут и боссы дают новые книги.",
+				"Мана восстанавливается со временем; атрибуты из Pufferfish's Skills усиливают магию."
+			]
+			icon: "irons_spellbooks:copper_spell_book"
+			id: "710000000000010a"
+			tasks: [{
+				id: "720000000000010a"
+				type: "checkmark"
+			}]
+			rewards: [{
+				count: 4
+				id: "730000000000010a"
+				item: "irons_spellbooks:arcane_essence"
+				type: "item"
+			}]
+			title: "Iron's Spells: магия и книги"
+			x: -4.0d
+			y: 6.0d
+		},
+		{
+			dependencies: ["710000000000010a"]
+			description: [
+				"Аддон Iron's Spells Dynamic Skill Trees добавляет в Pufferfish's Skills отдельные ветки магии: Magic I/II, Primary/Secondary School.",
+				"Они качаются опытом заклинателя: кастуй заклинания — и ветка растёт.",
+				"Skill test также даёт +1 очко в irons_skills:magic1 (так настроено в хуках пака)."
+			]
+			icon: "minecraft:amethyst_shard"
+			id: "710000000000010b"
+			tasks: [{
+				id: "720000000000010b"
+				type: "checkmark"
+			}]
+			title: "Dynamic Skill Trees: ветка Iron's"
+			x: -4.0d
+			y: 8.0d
+		},
+		{
+			dependencies: ["710000000000010b"]
+			description: [
+				"Better Combat меняет ближний бой: у оружия есть замах, дуга и тайминги; Simply Swords добавляет длинные мечи, рапиры и уникальные способности.",
+				"В этом паке прямой удар по мобу может запустить legacy-экзамен IELTS, а Iron's Spells и лук работают надёжнее. Для спокойной игры стоят autoChallenge=false и peacefulCombat=true.",
+				"Забери Iron Longsword в награду — попробуй его, когда захочешь сражаться."
+			]
+			icon: "simplyswords:iron_longsword"
+			id: "710000000000010c"
+			tasks: [{
+				id: "720000000000010c"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "730000000000010c"
+				item: "simplyswords:iron_longsword"
+				type: "item"
+			}]
+			title: "Better Combat + Simply Swords"
+			x: -4.0d
+			y: 10.0d
+		},
+		{
+			dependencies: ["710000000000010c"]
+			description: [
+				"Dungeons and Taverns добавляет в генерацию мира данжи и таверны — исследуй их для лута и приключений.",
+				"L_Ender's Cataclysm — высокоуровневые структуры и боссы с уникальной экипировкой. Это поздний контент: сначала прокачай магию и навыки.",
+				"У брони Cataclysm есть активные способности: I — нагрудник, M — ботинки. Смотри описание предметов."
+			]
+			icon: "minecraft:nether_star"
+			id: "710000000000010d"
+			tasks: [{
+				id: "720000000000010d"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "730000000000010d"
+				item: "minecraft:golden_apple"
+				type: "item"
+			}]
+			title: "Cataclysm + Dungeons and Taverns"
+			x: -4.0d
+			y: 12.0d
+		},
+		{
+			dependencies: ["7100000000000100"]
+			description: [
+				"Рюкзак — переносной сундук с апгрейдами. Скрафти его или забери награду этого квеста.",
+				"Открывай рюкзак ПКМ по нему в руке или поставь на землю и открой. Апгрейды ставятся в специальные слоты: Pickup подбирает предметы, Crafting даёт верстак, Feeding кормит и т.д.",
+				"Улучшения можно вынимать и переставлять между рюкзаками."
+			]
+			icon: "sophisticatedbackpacks:backpack"
+			id: "710000000000010e"
+			tasks: [{
+				id: "720000000000010e"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "730000000000010e"
+				item: "sophisticatedbackpacks:backpack"
+				type: "item"
+			}]
+			title: "Sophisticated Backpacks: рюкзак"
+			x: 4.0d
+			y: 2.0d
+		},
+		{
+			dependencies: ["710000000000010e"]
+			description: [
+				"Comforts добавляет спальные мешки и гамаки — можно переспать ночь в походе, не ставя кровать.",
+				"Спальный мешок ставится Shift+ПКМ (или используется сразу, если включён autoUse). Для постоянной точки возрождения используй кровать.",
+				"Забери спальный мешок в награду и попробуй поставить его ночью."
+			]
+			icon: "comforts:sleeping_bag_red"
+			id: "710000000000010f"
+			tasks: [{
+				id: "720000000000010f"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "730000000000010f"
+				item: "comforts:sleeping_bag_red"
+				type: "item"
+			}]
+			title: "Comforts: походный сон"
+			x: 4.0d
+			y: 4.0d
+		},
+		{
+			dependencies: ["710000000000010f"]
+			description: [
+				"Waystones добавляет каменные Waystone, которые можно найти в мире или скрафтить (рецепт смотри в JEI).",
+				"Активируй Waystone ПКМ, чтобы открыть сеть телепортов. Активированные Waystone позволяют прыгать между ними; зажми ПКМ с Warp Stone, чтобы выбрать точку и телепортироваться (тратит опыт).",
+				"Забери Warp Stone в награду."
+			]
+			icon: "waystones:waystone"
+			id: "7100000000000110"
+			tasks: [{
+				id: "7200000000000110"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "7300000000000110"
+				item: "waystones:warp_stone"
+				type: "item"
+			}]
+			title: "Waystones: сеть телепортов"
+			x: 4.0d
+			y: 6.0d
+		},
+		{
+			dependencies: ["7100000000000110"]
+			description: [
+				"Nature's Compass ищет биом по названию и показывает направление и расстояние.",
+				"Возьми компас в руку, нажми ПКМ, выбери биом — и иди по указателю. Забери компас в награду."
+			]
+			icon: "naturescompass:naturescompass"
+			id: "7100000000000111"
+			tasks: [{
+				id: "7200000000000111"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "7300000000000111"
+				item: "naturescompass:naturescompass"
+				type: "item"
+			}]
+			title: "Nature's Compass: поиск биомов"
+			x: 4.0d
+			y: 8.0d
+		},
+		{
+			dependencies: ["7100000000000111"]
+			description: [
+				"Explorer's Compass ищет структуры из ванилы и модов: крепости, храмы, данжи и другие.",
+				"ПКМ по компасу, выбери структуру — компас покажет направление. Забери его в награду."
+			]
+			icon: "explorerscompass:explorerscompass"
+			id: "7100000000000112"
+			tasks: [{
+				id: "7200000000000112"
+				type: "checkmark"
+			}]
+			rewards: [{
+				id: "7300000000000112"
+				item: "explorerscompass:explorerscompass"
+				type: "item"
+			}]
+			title: "Explorer's Compass: поиск структур"
+			x: 4.0d
+			y: 10.0d
+		},
+		{
+			dependencies: ["7100000000000112"]
+			description: [
+				"Carry On позволяет поднимать сундуки, печки, верстаки и другие блоки с инвентарём, не ломая их.",
+				"Подойди к блоку, зажми Shift и нажми ПКМ пустой рукой — блок окажется в руках. ПКМ поставит его обратно."
+			]
+			icon: "minecraft:chest"
+			id: "7100000000000113"
+			tasks: [{
+				id: "7200000000000113"
+				type: "checkmark"
+			}]
+			title: "Carry On: перенос блоков"
+			x: 4.0d
+			y: 12.0d
+		}
+	]
+	title: "Гайд по паку"
+}

@@ -23,10 +23,9 @@
 				type: "custom"
 			}]
 			rewards: [{
-				command: "give @p irons_spellbooks:copper_spell_book 1"
-				elevate_perms: true
 				id: "6300000000000002"
-				type: "command"
+				item: "irons_spellbooks:copper_spell_book"
+				type: "item"
 			}]
 			title: "Master a word"
 			x: 0.0d
@@ -47,10 +46,10 @@
 				type: "custom"
 			}]
 			rewards: [{
-				command: "give @p irons_spellbooks:common_ink 2"
-				elevate_perms: true
+				count: 2
 				id: "6300000000000003"
-				type: "command"
+				item: "irons_spellbooks:common_ink"
+				type: "item"
 			}]
 			title: "Complete a theory topic"
 			x: 0.0d
@@ -71,10 +70,9 @@
 				type: "custom"
 			}]
 			rewards: [{
-				command: "give @p irons_spellbooks:gold_spell_book 1"
-				elevate_perms: true
 				id: "6300000000000004"
-				type: "command"
+				item: "irons_spellbooks:gold_spell_book"
+				type: "item"
 			}]
 			title: "Pass a spell skill test"
 			x: 2.5d
@@ -96,10 +94,10 @@
 				type: "custom"
 			}]
 			rewards: [{
-				command: "give @p irons_spellbooks:rare_ink 2"
-				elevate_perms: true
+				count: 2
 				id: "6300000000000005"
-				type: "command"
+				item: "irons_spellbooks:rare_ink"
+				type: "item"
 			}]
 			title: "Complete an IELTS session"
 			x: 2.5d
