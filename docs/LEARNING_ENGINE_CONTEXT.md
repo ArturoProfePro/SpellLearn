@@ -148,9 +148,9 @@ net     -> api/core records + Forge networking
   длинный title и guided line переносятся по ширине панели; в заголовке `THEORY BOOK · DE · X/12`;
   при открытии книги авто-выбирается первая доступная незавершённая тема
   (`TheoryProgress.recommendedIndex`), если все завершены — первая; live-проверено: заголовок
-  `0/10`, 10 кнопок без наложений, новая тема Adjektiv показывает перенос title, `STATUS: LOCKED`,
-  `Finish first: de-artikel, de-faelle`, guided practice `быстрый`; ранее проверены title-wrap
-  `Падежи` и guided practice `друг (der)`;
+  `0/12`, 12 кнопок без наложений (включая `Вопросы: W-слова...` и `Сравнение: Komparativ...`),
+  title-wrap `Падежи` на 2 строки, `STATUS: LOCKED`, guided practice `друг (der)`; ранее проверены
+  Adjektiv (`de-artikel, de-faelle`, guided `быстрый`) и guided practice `друг (der)`;
 - `LearningClient` HUD/voice; HUD показывает `[R] cast · [V] voice · [K] codex` (в debug —
   `[R] debug cast`, в cooldown — `Cooldown Ns`), а длинный head/prompt/hint обрезается по ширине
   панели;
