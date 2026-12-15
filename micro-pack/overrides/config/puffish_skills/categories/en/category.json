@@ -1,0 +1,13 @@
+{
+  "unlocked_by_default": true,
+  "title": "English — IELTS Guild",
+  "description": "Earn points by mastering words, passing skill tests and completing IELTS sessions.",
+  "extra_description": "Speaking: speed and health · Writing: mining and spell power · Reading: luck, movement and mana",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:writable_book"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/adventure.png"
+}

@@ -1,0 +1,50 @@
+{
+  "speak_1": {
+    "x": 0,
+    "y": -128,
+    "definition": "en_speak_1",
+    "root": true
+  },
+  "speak_2": {
+    "x": 96,
+    "y": -128,
+    "definition": "en_speak_2"
+  },
+  "speak_3": {
+    "x": 192,
+    "y": -128,
+    "definition": "en_speak_3"
+  },
+  "write_1": {
+    "x": 0,
+    "y": 0,
+    "definition": "en_write_1",
+    "root": true
+  },
+  "write_2": {
+    "x": 96,
+    "y": 0,
+    "definition": "en_write_2"
+  },
+  "write_3": {
+    "x": 192,
+    "y": 0,
+    "definition": "en_write_3"
+  },
+  "read_1": {
+    "x": 0,
+    "y": 128,
+    "definition": "en_read_1",
+    "root": true
+  },
+  "read_2": {
+    "x": 96,
+    "y": 128,
+    "definition": "en_read_2"
+  },
+  "read_3": {
+    "x": 192,
+    "y": 128,
+    "definition": "en_read_3"
+  }
+}

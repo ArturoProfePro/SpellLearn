@@ -1,0 +1,50 @@
+{
+  "artikel_1": {
+    "x": 0,
+    "y": -128,
+    "definition": "de_artikel_1",
+    "root": true
+  },
+  "artikel_2": {
+    "x": 96,
+    "y": -128,
+    "definition": "de_artikel_2"
+  },
+  "artikel_3": {
+    "x": 192,
+    "y": -128,
+    "definition": "de_artikel_3"
+  },
+  "faelle_1": {
+    "x": 0,
+    "y": 0,
+    "definition": "de_faelle_1",
+    "root": true
+  },
+  "faelle_2": {
+    "x": 96,
+    "y": 0,
+    "definition": "de_faelle_2"
+  },
+  "faelle_3": {
+    "x": 192,
+    "y": 0,
+    "definition": "de_faelle_3"
+  },
+  "verben_1": {
+    "x": 0,
+    "y": 128,
+    "definition": "de_verben_1",
+    "root": true
+  },
+  "verben_2": {
+    "x": 96,
+    "y": 128,
+    "definition": "de_verben_2"
+  },
+  "verben_3": {
+    "x": 192,
+    "y": 128,
+    "definition": "de_verben_3"
+  }
+}

@@ -1,8 +1,10 @@
 package com.freestyle.mod;
 
+import java.util.List;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import net.minecraftforge.common.ForgeConfigSpec.Builder;
+import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
 import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
 import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
@@ -16,6 +18,10 @@ public final class Config {
   public static final BooleanValue LOYALTY_ENABLED;
   public static final DoubleValue LOYALTY_LINE_CHANCE;
   public static final BooleanValue IELTS_MODE;
+  public static final ConfigValue<List<? extends String>> REWARD_MASTERY_COMMANDS;
+  public static final ConfigValue<List<? extends String>> REWARD_THEORY_COMMANDS;
+  public static final ConfigValue<List<? extends String>> REWARD_SKILL_TEST_COMMANDS;
+  public static final ConfigValue<List<? extends String>> REWARD_EXAM_COMMANDS;
 
   private Config() {}
 
@@ -50,6 +56,33 @@ public final class Config {
         b.comment(
                 "Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.")
             .define("ieltsMode", true);
+    b.push("learningRewards");
+    REWARD_MASTERY_COMMANDS =
+        b.comment(
+                "Server commands run when a word reaches mastery (streak 3). One command per list entry or newline.",
+                "Placeholders: {player} {uuid} {track} {word} {word_text} {spell} {level} {node} {sessions} {mistakes}",
+                "Example for Pufferfish's Skills: puffish_skills points add {player} {track} 1")
+            .defineList("onMastery", List.of(), Config::isString);
+    REWARD_THEORY_COMMANDS =
+        b.comment(
+                "Server commands run when a theory node is completed.",
+                "Placeholders: {player} {uuid} {track} {node}")
+            .defineList("onTheory", List.of(), Config::isString);
+    REWARD_SKILL_TEST_COMMANDS =
+        b.comment(
+                "Server commands run when a spell skill test is passed.",
+                "Placeholders: {player} {uuid} {track} {spell} {level}")
+            .defineList("onSkillTest", List.of(), Config::isString);
+    REWARD_EXAM_COMMANDS =
+        b.comment(
+                "Server commands run when new IELTS sessions are imported (exam or practice).",
+                "Placeholders: {player} {uuid} {track} {sessions} {mistakes}")
+            .defineList("onExam", List.of(), Config::isString);
+    b.pop();
     SPEC = b.build();
+  }
+
+  private static boolean isString(Object value) {
+    return value instanceof String;
   }
 }

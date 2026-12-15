@@ -1,0 +1,33 @@
+#Mobs deal no damage to players: they battle instead. Lava, falls and the rest stay vanilla.
+peacefulCombat = true
+#A mob that targets a player closer than 6 blocks challenges them to a battle on its own.
+autoChallenge = true
+#Allow swear words among the rhyme targets.
+mat = true
+#After a COLD win (90%+) snow covers the battle spot. Only air gets snow, water becomes ice.
+coldSnow = true
+#After this many wins over one mob type, mobs of that type are scared: they die of fear instead of battling.
+#Range: 1 ~ 100
+progressionWins = 5
+#Loyalty: losses lower it, wins raise it. Low loyalty means more damage on a loss and ruder mobs.
+loyaltyEnabled = true
+#Chance that a mob uses a loyalty line (respect / low / bottom) instead of its own intro or win line.
+#Range: 0.0 ~ 1.0
+loyaltyLineChance = 0.6
+#Turn mobs into IELTS Speaking examiners (Band 5.5-7.5). Toggle in-game with /fri ielts on|off.
+ieltsMode = true
+
+[learningRewards]
+	#Server commands run when a word reaches mastery (streak 3). One command per list entry or newline.
+	#Placeholders: {player} {uuid} {track} {word} {word_text} {spell} {level} {node} {sessions} {mistakes}
+	#Example for Pufferfish's Skills: puffish_skills points add {player} {track} 1
+	onMastery = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000002"]
+	#Server commands run when a theory node is completed.
+	#Placeholders: {player} {uuid} {track} {node}
+	onTheory = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000003"]
+	#Server commands run when a spell skill test is passed.
+	#Placeholders: {player} {uuid} {track} {spell} {level}
+	onSkillTest = ["puffish_skills points add {player} {track} 1", "ftbquests change_progress {player} complete 6100000000000004"]
+	#Server commands run when new IELTS sessions are imported (exam or practice).
+	#Placeholders: {player} {uuid} {track} {sessions} {mistakes}
+	onExam = ["puffish_skills points add {player} {track} 2", "ftbquests change_progress {player} complete 6100000000000005"]

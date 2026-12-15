@@ -1,0 +1,30 @@
+# Freestyle Learning RPG 1.0.0
+# Minecraft 1.20.1 · Forge 47.4.29
+# role	file	version	sha256
+core	puffish_skills-0.19.2-1.20-forge.jar	0.19.2	b5df0b2d3561486076bdfa9318cf143d05b3eab0ccb93a009b396eee1312ca8d
+core	puffish_attributes-0.8.4-1.20-forge.jar	0.8.4	ab9441b520b8d3a5dd6fbd054a96b0e38edffeeafdec4d88773374ac42061084
+core	irons_spellbooks-1.20.1-3.16.4.jar	1.20.1-3.16.4	fcb035bb4041d4d9b0288da31ee770535c51aa6fa1f79476428e50a116dba20c
+core	irons_spells_dynamic_skilltree_1.1.0.jar	1.1.0	07ecb47f5a374879f72239dec136ee8f7c08366384507d32aedb6419afe1e07e
+core	bettercombat-forge-1.9.0+1.20.1.jar	1.9.0+1.20.1-forge	49c69dccf2c641246b4e3deca81ebac21f0ee119e81fc713b838b8e33569eea1
+core	simplyswords-forge-neoforge-1.70.2-1.20.1.jar	1.70.2-1.20.1	642e385ffda914f1b9411f0a457fe5fb5e05aa160dc44392dec9a549c2bcec21
+core	dungeons-and-taverns-3.0.3.f.jar	3.0.3.f+mod	251b531ff2882c61a4c2eba3bd7b1683aa22b6c2d459e27bfde04a2948c99e1e
+core	L_Enders_Cataclysm-3.31.jar	3.31	c29dcf940168208517b72f2d9965828b106a6b94cbea55d5001558c69a27b362
+core	Jade-1.20.1-Forge-11.13.3.jar	11.13.3+forge	a632c77975e5aedff6322b0072f8b0db3f5d4bf914df6bdcc87d1aea4d5f55f4
+core	embeddium-0.3.31+mc1.20.1.jar	0.3.31+mc1.20.1	eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb
+core	ferritecore-6.0.1-forge.jar	6.0.1	9c2c9396a49e796d88497758caa4637d2bcbb433c318e2dd9cebcffbaf0f6c54
+core	modernfix-forge-5.28.9+mc1.20.1.jar	5.28.9+mc1.20.1	2f328aac0c3f1610cb09ee1d995d20b744b0fecf2b213502bb64a179ba7bb23a
+library	pufferfish_unofficial_additions-1.20.1-2.2.4-all.jar	2.2.4	e0de9cabd9d52f0b5bc56439ddfdd99dcfa78cebd81d722db7bbd46a0bd3e4b1
+library	architectury-9.2.14-forge.jar	9.2.14+forge	218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af
+library	irons_lib-1.20.1-2.4.0.jar	1.20.1-2.4.0	61cd9edddb7838365dcddb9bd0cfafd0d4361de89ea9abbfe6f5d54c6b69a70d
+library	geckolib-forge-1.20.1-4.8.6.jar	4.8.6	6a7b96faf47ff6f925a0934795a3a61fca098fb82881f5be5b48bb6e18ab4019
+library	curios-forge-5.14.1+1.20.1.jar	5.14.1+1.20.1	1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f
+library	player-animation-lib-forge-1.0.2-rc1+1.20.jar	1.0.2-rc1+1.20-forge	90d9965cb9efdbda29fdc5610be3914cf7008bf5c392ff34f7ab25f96a852691
+library	cloth-config-11.1.165-forge.jar	11.1.165+forge	fa3ffb5129951f8ad5066fe3f2a9003b491e2f82c5aae2094045f4b65421c4fc
+library	SimplyTooltips-forge-0.1.5-1.20.1.jar	0.1.5-1.20.1	a50357b4982132522f48afc6fa625c453359390f8180e4c72f6288ecd46dee3c
+library	fzzy_config-0.7.7+1.20.1+forge.jar	0.7.7+1.20.1+forge	c4acf6fd3ce66ff28050dd9fdbff25c407f98a4911311ff3f59d651acccc9575
+library	kotlinforforge-4.13.0-all.jar	4.13.0	519df112f1341b6d715c53a86700ce9ae448b6ce48ca9f5b67c470344d9d3e5e
+library	lionfishapi-3.0.jar	3.0	d2fdaf7e9bc53fde7da4a86ab17018a3ed6c16fc2d46de5054e5a83e2bef7871
+core	ftb-quests-forge-2001.4.22.jar	2001.4.22	9ea9d159a78a2724cfe0457b024680fdb52a2126eff9cfa5280a30578f647a68
+library	ftb-library-forge-2001.2.13.jar	2001.2.13	41810281b65336265cae2c88412022d02f2f0a3f28c66a06173d86f98acf14a7
+library	ftb-teams-forge-2001.3.2.jar	2001.3.2	b1cb4d82ea9f137a87e12a7aaf3329619294b56f7d70337dfd557a76e10b6e07
+local	freestyle-1.0.0.jar	1.0.0	ab65bb94e94766033a34718df584475db5898bcf2c084783dbcd95debd895004

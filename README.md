@@ -73,6 +73,32 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleDev -a Art
 инстанс, что ElyPrism. Для быстрой проверки без ElyPrism используй `./gradlew runClient` или
 `./gradlew runServer`.
 
+## Микро-пак FreestyleRPG (Forge 47.4.29)
+
+Собран лёгкий RPG-микро-пак вокруг learning-мода: **13 основных модов + 13 библиотек + наш jar**.
+Инстанс ElyPrism: `FreestyleRPG` (Minecraft 1.20.1, Forge 47.4.29).
+
+```bash
+elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a ArturoPro
+```
+
+Состав: Pufferfish's Skills + Attributes (свои деревья `English — IELTS Guild` и
+`Deutsch — Lernpfad`), Iron's Spells 'n Spellbooks + Dynamic Skill Trees, FTB Quests
+(квест-бук `Learning Path`), Better Combat + Simply Swords, Dungeons and Taverns,
+L_Ender's Cataclysm, Jade, Embeddium, FerriteCore, ModernFix. Точный список, ссылки, клавиши и
+настройка — в `micro-pack/README.md`.
+
+Связка учёбы и RPG:
+
+- награды задаются серверными командами в `[learningRewards]` файла `config/freestyle-common.toml`
+  (`onMastery`, `onTheory`, `onSkillTest`, `onExam`; плейсхолдеры `{player}`, `{track}`, `{word}`,
+  `{spell}`, `{level}`, `{node}`, `{sessions}`, `{mistakes}`);
+- mastery слова / теория / skill test / новый IELTS-сеанс → очки
+  `puffish_skills points add` в ветку `en`/`de` + автозакрытие квеста FTB Quests;
+- Pufferfish-деревья дают реальные атрибуты (здоровье, скорость, броня, spell power, мана и т.д.);
+- пересобрать пак и `.mrpack`: `python3 tools/build_micro_pack.py`
+  (`build/micro-pack/FreestyleRPG-1.0.0.mrpack`).
+
 ## Структура
 
 ```
@@ -106,7 +132,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (203 теста).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (212 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -143,6 +169,9 @@ reference/                 — исходный refmap и служебные ф�
 - `/learn theory` — немецкий theory/quest book: 12 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
+- `/learn skills` — Skill Book: один бесплатный стартовый спелл, апгрейды Lv2/Lv3 за очки теории
+  и сданный skill test из слов-активаторов; `/learn stats` показывает теорию;
+- `/learn cast` — быстрый каст активного спелла (или `R`);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);
   импорт session-aware: старые examples не переимпортируются, только новые/повторные mistakes;
   грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
@@ -154,7 +183,8 @@ reference/                 — исходный refmap и служебные ф�
   не проверяет spelling, только слово/произношение);
 - `R` — быстрый каст action-спелла, если есть заряды;
 - `V` — голосовое вспоминание слова;
-- `K` — открыть Learning Codex.
+- `K` — открыть Learning Codex (внутри `L` — Skill Book, `T` — теория, `G` — программа);
+- `L` в Codex — Skill Book; награды за вехи настраиваются в `config/freestyle-common.toml`.
 
 Контент: `src/main/resources/assets/freestyle/learning/packs.json` (37 английских слов с
 grammar-тегами и 20 немецких).
@@ -176,6 +206,7 @@ grammar-тегами и 20 немецких).
 /learn debug on    # бесплатные касты для проверки эффектов
 /learn debug off
 /learn theory      # немецкий theory book
+/learn skills      # дерево/книга навыков и тесты спеллов
 ```
 
 ## Записи голоса

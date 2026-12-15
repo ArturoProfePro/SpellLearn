@@ -1,0 +1,30 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "artikel_1",
+        "artikel_2"
+      ],
+      [
+        "artikel_2",
+        "artikel_3"
+      ],
+      [
+        "faelle_1",
+        "faelle_2"
+      ],
+      [
+        "faelle_2",
+        "faelle_3"
+      ],
+      [
+        "verben_1",
+        "verben_2"
+      ],
+      [
+        "verben_2",
+        "verben_3"
+      ]
+    ]
+  }
+}

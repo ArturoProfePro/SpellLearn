@@ -1,0 +1,13 @@
+{
+  "unlocked_by_default": true,
+  "title": "Deutsch — Lernpfad",
+  "description": "Punkte durch gemeisterte Wörter, Theorie und Skill-Tests sammeln.",
+  "extra_description": "Artikel: Leben und Tempo · Fälle: Rüstung und Schaden · Verben: Bergbau, Abklingzeit und Mana",
+  "icon": {
+    "type": "item",
+    "data": {
+      "item": "minecraft:book"
+    }
+  },
+  "background": "textures/gui/advancements/backgrounds/stone.png"
+}

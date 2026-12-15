@@ -1,0 +1,30 @@
+{
+  "normal": {
+    "bidirectional": [
+      [
+        "speak_1",
+        "speak_2"
+      ],
+      [
+        "speak_2",
+        "speak_3"
+      ],
+      [
+        "write_1",
+        "write_2"
+      ],
+      [
+        "write_2",
+        "write_3"
+      ],
+      [
+        "read_1",
+        "read_2"
+      ],
+      [
+        "read_2",
+        "read_3"
+      ]
+    ]
+  }
+}

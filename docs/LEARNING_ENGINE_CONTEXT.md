@@ -3,7 +3,8 @@
 > Рабочая память для продолжения после сброса контекста.
 > Ветка: `feat/modular-learning-core`
 > Дата обновления: 2026-12-15
-> Статус: модульный learning-слой + английский/немецкий + action-спеллы.
+> Статус: модульный learning-слой + английский/немецкий + action-спеллы + spell progression,
+> reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
 > IELTS legacy-мод не переписан, но изолирован от нового слоя.
 
 ---
@@ -81,7 +82,13 @@ net     -> api/core records + Forge networking
 - `WordPlanner` — ежедневный выбор слова с приоритетом ошибок;
 - `LearningRules` — инварианты зарядов/кулдауна/статистики;
 - `LearningProgram` — назначение программы игрока: пустой Set = оба трека (default), иначе
-  только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек).
+  только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек);
+- `SpellProgression` — уровни спеллов 1..3: пороги теории (lvl1/2/3 → 0/2/5/8 очков),
+  `trialRequired` (активаторов 0/2/3/4), scaling `dashVelocity`/`hasteSeconds`/`prospectRadius`,
+  cooldown reduction, выбор слов-активаторов и следующего слова;
+- `LearningRewards` — pure-логика хука наград: подстановка плейсхолдеров
+  `{player}`, `{uuid}`, `{track}`, `{word}`, `{word_text}`, `{spell}`, `{level}`, `{node}`,
+  `{sessions}`, `{mistakes}`, разбиение многострочных шаблонов, игнор пустых строк и `#`.
 
 ### 2.3 Content
 
@@ -105,7 +112,15 @@ net     -> api/core records + Forge networking
   `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
-- `SpellEffects` — реализация `dash`, `haste`, `prospect`;
+- `SpellEffects` — реализация `dash`, `haste`, `prospect` с учётом уровня спелла;
+- Spell progression: стартовый спелл выбирается один раз (`ChooseSpell`); Lv1 бесплатно, Lv2/Lv3
+  требуют `theoryPoints` (5/8) и сдачи skill test (`StartSkillTest`) из `trialRequired` (3/4)
+  слов-активаторов; ошибка в тесте сбрасывает прогресс, верный ответ ведёт к следующему
+  активатору; после сдачи уровень повышается, эффект и cooldown скейлятся;
+- reward hooks: `Config.REWARD_*_COMMANDS` (списки строк `[learningRewards]`) выполняются
+  server-side с permission 4 на `onMastery` (переход streak 3), `onTheory`, `onSkillTest`,
+  `onExam` (новые IELTS-сессии при импорте); команды логируются, ошибки не ломают learning-flow;
+  `BattleManager` не тронут;
 - баттлы/IELTS не изменяются.
 
 ### 2.5 Net
@@ -113,7 +128,10 @@ net     -> api/core records + Forge networking
 Отдельный канал `freestyle:learning`, version `1`:
 
 - S2C `Sync` / `Feedback`;
-- C2S `Attempt` / `Cast` / `SetTrack` / `SetProgram` / `TheoryProgress` / `Stats` / `Reset`.
+- C2S `Attempt` / `Cast` / `SetTrack` / `SetProgram` / `TheoryProgress` / `Stats` / `Reset` /
+  `ChooseSpell` (id 13) / `StartSkillTest` (id 14) / `Practice` / `Arena` / `SetDebug` etc.;
+- `Sync` дополнительно несёт `spellLevels`, `starterSpell`, `theoryPoints`, `trialTrack`,
+  `trialSpell`, `trialSuccesses`, `trialRequired` (есть 3-арг compat-конструктор).
 
 `TrackView` не содержит правильное слово: только `wordId`, `prompt`, `spell`, `charges`,
 `theoryDone` (ids завершённых theory-нод для quest book), `cooldownRemainingMs` (клиент считает
@@ -123,16 +141,19 @@ net     -> api/core records + Forge networking
 
 - `/learn` — кодекс;
 - `/learn en|de`, `/learn program en|de|both` (без аргумента — показать текущую), `/learn help`,
-  `/learn type`, `/learn theory`, `/learn sync`, `/learn mobs`, `/learn stats`, `/learn reset`,
-  `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически при входе и раз
-  в минуту;
+  `/learn type`, `/learn theory`, `/learn skills`, `/learn sync`, `/learn mobs`, `/learn stats`,
+  `/learn reset`, `/learn voice`, `/learn cast`; новые IELTS-сессии импортируются автоматически
+  при входе и раз в минуту;
 - `/learn arena` — debug-площадка (пол, свет, лектерн); доступна OP или
   singleplayer-владельцу мира;
 - `/learn debug on|off` — свободные касты для проверки эффектов, сохраняется в профиле;
   включение debug и `/learn arena` требуют OP на dedicated server (в singleplayer доступно),
   выключение debug разрешено всегда;
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
-- `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
+- `LearningScreen`, `SpellCastScreen`, `TheoryScreen`, `SkillBookScreen`;
+- `SkillBookScreen`: 3 спелла с уровнем/эффектом/cooldown/активаторами, выбор одного стартового
+  спелла, кнопка `Test LvN` при достатке теории, статус `MAX`/`Theory X/Y`, обновление по Sync;
+  в `SpellCastScreen` показывается `SKILL TEST` для активного trial-спелла;
 - `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу и клавиша `G` циклат
   программу (`both → en → de → both`), экран авто-обновляется после server Sync; в строке трека
   с theory показывается прогресс `theory 0/12` (live-скриншот Codex);
@@ -200,6 +221,30 @@ net     -> api/core records + Forge networking
 (после Adjektiv). У нод есть `prerequisites` и `practiceWordId`
 (связанное слово из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это
 quest-book/ACQUIRE-слой; английский theory не навязывает, а теория не гейтит practice/спеллы.
+
+### Микро-пак FreestyleRPG
+
+- `micro-pack/manifest.json` — закреплённые 13 основных модов + 13 библиотек + локальный
+  `freestyle-1.0.0.jar`; Forge `47.4.29`, Minecraft `1.20.1`; Modrinth CDN + FTB maven.
+- `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: mastery/theory/skill test →
+  +1 очко `puffish_skills points add {player} {track} 1`, exam → +2; плюс
+  `ftbquests change_progress {player} complete <questId>`.
+- `micro-pack/overrides/config/puffish_skills/` — свои деревья `en` (Speaking/Writing/Reading)
+  и `de` (Artikel/Fälle/Verben) по 9 нод с Pufferfish Attributes/Iron's атрибутами; конфиг
+  версии 3; мод грузит их без ошибок (live: `Mod configuration loaded successfully!`,
+  `irons_skills` data pack loaded, категории `puffish_skills:en`/`de` видны в Skills UI).
+- `micro-pack/overrides/config/ftbquests/quests/` — глава `Learning Path` (4 checkmark-квеста
+  цепочкой); id `6100000000000002..5` (16 hex, < `Long.MAX_VALUE`); live: загрузка 4 квестов,
+  `change_progress` из хука завершил квест при завершении теории.
+- `micro-pack/overrides/options.txt` — разведены конфликты клавиш (Pufferfish `O`, Iron's wheel
+  `B`, spellbook cast `U`, Cataclysm chest/boots `I`/`M`), `enableVsync:false` (на XWayland
+  иначе зависает `glfwSwapBuffers`), `onboardAccessibility:false`.
+- `tools/build_micro_pack.py` — скачивает/проверяет хеши, ставит инстанс ElyPrism
+  `FreestyleRPG`, собирает `build/micro-pack/FreestyleRPG-1.0.0.mrpack`, пишет `LOCKFILES.txt`.
+- Live-проверено в `FreestyleRPG`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
+  `O` — Pufferfish's Skills, теория начислила очко `de`, нода «Der / Die / Das» открылась
+  (`+2 max health`, атрибут `22.0`, `Points left: 1→0`), FTB-квест закрылся хуком
+  (`Progress has been changed!`), FTB-книга открывается (`/ftbquests open_book`).
 
 ---
 
@@ -298,12 +343,13 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **203/203 passed, 0 failed** (48 suites).
+Тесты: **212/212 passed, 0 failed** (50 suites).
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
 внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (12 нод) и все learning-классы
-(`LearningProgram`, `TheoryProgress`, `LearningService`, `SpellCastScreen` и т.д.).
+(`LearningProgram`, `TheoryProgress`, `LearningService`, `SpellProgression`, `LearningRewards`,
+`SkillBookScreen`, `SpellCastScreen` и т.д.).
 
 Dedicated server smoke test: `timeout 90s ./gradlew runServer` после всех learning-изменений
 дошёл до `Done (3.437s)! For help, type "help"` без ошибок learning-слоя; процесс убит
@@ -422,7 +468,8 @@ git checkout feat/modular-learning-core
 ```
 
 Последние commits: `62223b1` (engine), `03c4562` (module boundary test),
-`ee8a093` (README + test count).
+`ee8a093` (README + test count), `a1cde6d` (IELTS focus tags),
+`669f26e` (spell skill-tree progression + Skill Book).
 
 ---
 

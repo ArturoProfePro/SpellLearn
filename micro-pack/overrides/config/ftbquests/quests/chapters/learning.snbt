@@ -1,0 +1,78 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: "rsquare"
+	filename: "learning"
+	group: ""
+	icon: "minecraft:book"
+	id: "6100000000000001"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			description: [
+				"Answer one vocabulary prompt correctly three times in a row."
+				"Use /learn type or /learn voice, or fight a mob for an IELTS test."
+				"The LearningService reward hook completes this quest automatically."
+			]
+			icon: "minecraft:writable_book"
+			id: "6100000000000002"
+			tasks: [{
+				id: "6200000000000002"
+				type: "checkmark"
+			}]
+			title: "Master a word"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6100000000000002"]
+			description: [
+				"Open /learn theory and complete a topic (German theory book)."
+				"Each finished theory node grants a Pufferfish's Skills point."
+			]
+			icon: "minecraft:book"
+			id: "6100000000000003"
+			tasks: [{
+				id: "6200000000000003"
+				type: "checkmark"
+			}]
+			title: "Complete a theory topic"
+			x: 1.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6100000000000003"]
+			description: [
+				"Open /learn skills, spend theory points and pass a spell skill test."
+				"Activator words come from your active vocabulary pack."
+			]
+			icon: "minecraft:enchanted_book"
+			id: "6100000000000004"
+			tasks: [{
+				id: "6200000000000004"
+				type: "checkmark"
+			}]
+			title: "Pass a spell skill test"
+			x: 3.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["6100000000000004"]
+			description: [
+				"Finish an IELTS practice exam or writing session."
+				"New mistakes are imported automatically by /learn sync."
+				"The reward hook completes this quest when new sessions arrive."
+			]
+			icon: "minecraft:emerald"
+			id: "6100000000000005"
+			tasks: [{
+				id: "6200000000000005"
+				type: "checkmark"
+			}]
+			title: "Complete an IELTS session"
+			x: 4.5d
+			y: 0.0d
+		}
+	]
+	title: "Learning Path"
+}

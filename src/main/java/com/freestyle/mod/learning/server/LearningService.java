@@ -1,5 +1,6 @@
 package com.freestyle.mod.learning.server;
 
+import com.freestyle.mod.Config;
 import com.freestyle.mod.FreestyleMod;
 import com.freestyle.mod.battle.IeltsMistake;
 import com.freestyle.mod.battle.IeltsMistakeTracker;
@@ -16,6 +17,7 @@ import com.freestyle.mod.learning.core.IeltsImportPolicy;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.LearningProgram;
+import com.freestyle.mod.learning.core.LearningRewards;
 import com.freestyle.mod.learning.core.LearningRules;
 import com.freestyle.mod.learning.core.LearningStats;
 import com.freestyle.mod.learning.core.SpellProgression;
@@ -33,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -455,6 +458,7 @@ public final class LearningService {
       }
       return;
     }
+    int newSessions = snapshot.totalSessions() - Math.max(0, profile.lastIeltsSessions);
 
     List<IeltsMistakeImport.Entry> allEntries = IeltsMistakeImport.entries(snapshot);
     List<IeltsMistake> mistakes =
@@ -472,6 +476,7 @@ public final class LearningService {
             Component.literal("[Learning] No new IELTS mistakes mapped to English words yet."),
             false);
       }
+      this.runExamRewards(player, newSessions, 0);
       return;
     }
 
@@ -489,6 +494,7 @@ public final class LearningService {
     player.displayClientMessage(
         Component.literal("[Learning] IELTS mistakes imported: " + ids.size() + " word(s)."),
         false);
+    this.runExamRewards(player, newSessions, ids.size());
   }
 
   public void onReset(ServerPlayer player) {
@@ -633,6 +639,10 @@ public final class LearningService {
               state.charges,
               false,
               ""));
+      this.runRewards(
+          player,
+          Config.REWARD_THEORY_COMMANDS.get(),
+          Map.of("track", packet.track(), "node", node.id()));
       return;
     }
 
@@ -730,6 +740,7 @@ public final class LearningService {
 
     WordStat stat = state.stat(current.id());
     stat.lastDay = day;
+    boolean wasMastered = stat.streak >= 3;
     boolean cast = false;
     String message;
 
@@ -776,6 +787,16 @@ public final class LearningService {
             cast,
             current.spell()));
     this.sync(player);
+    if (success && !wasMastered && stat.streak >= 3) {
+      this.runRewards(
+          player,
+          Config.REWARD_MASTERY_COMMANDS.get(),
+          Map.of(
+              "track", packet.track(),
+              "word", current.id(),
+              "word_text", current.word(),
+              "spell", current.spell()));
+    }
   }
 
   private boolean isTrialAttempt(LearningProfile profile, String track, WordEntry current) {
@@ -799,12 +820,14 @@ public final class LearningService {
     int required =
         profile.trialRequired > 0 ? profile.trialRequired : SpellProgression.trialRequired(target);
     String message;
+    boolean passed = false;
     if (success) {
       profile.trialSuccesses++;
       if (profile.trialSuccesses >= required) {
         profile.spellLevels.put(spell, target);
         profile.clearTrial();
         state.wordId = "";
+        passed = true;
         message = "Skill test passed: " + this.spellLabel(spell, target) + "!";
       } else {
         WordEntry next = SpellProgression.nextActivator(pack.words(), spell, current.id());
@@ -836,6 +859,15 @@ public final class LearningService {
             false,
             current.spell()));
     this.sync(player);
+    if (passed) {
+      this.runRewards(
+          player,
+          Config.REWARD_SKILL_TEST_COMMANDS.get(),
+          Map.of(
+              "track", packet.track(),
+              "spell", spell,
+              "level", String.valueOf(target)));
+    }
   }
 
   public void onCast(ServerPlayer player, LearningNet.Cast packet) {
@@ -973,6 +1005,46 @@ public final class LearningService {
 
   private String spellLabel(String spellId, int level) {
     return this.spells.displayName(spellId) + " Lv" + SpellProgression.clampLevel(level);
+  }
+
+  private void runExamRewards(ServerPlayer player, int sessions, int mistakes) {
+    if (sessions <= 0) {
+      return;
+    }
+    this.runRewards(
+        player,
+        Config.REWARD_EXAM_COMMANDS.get(),
+        Map.of(
+            "track", "en",
+            "sessions", String.valueOf(sessions),
+            "mistakes", String.valueOf(mistakes)));
+  }
+
+  private void runRewards(
+      ServerPlayer player, List<? extends String> templates, Map<String, String> extras) {
+    if (templates == null || templates.isEmpty()) {
+      return;
+    }
+    Map<String, String> values = new HashMap<>();
+    values.put(LearningRewards.PLACEHOLDER_PLAYER, player.getGameProfile().getName());
+    values.put(LearningRewards.PLACEHOLDER_UUID, player.getUUID().toString());
+    values.putAll(extras);
+    List<String> commands = LearningRewards.expand(templates, values);
+    for (String command : commands) {
+      try {
+        CommandSourceStack source =
+            player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        player.server.getCommands().performPrefixedCommand(source, command);
+        FreestyleMod.LOGGER.info(
+            "Learning reward command for {}: {}", player.getGameProfile().getName(), command);
+      } catch (RuntimeException e) {
+        FreestyleMod.LOGGER.warn(
+            "Learning reward command failed for {}: {}",
+            player.getGameProfile().getName(),
+            command,
+            e);
+      }
+    }
   }
 
   private int theoryPoints(LearningProfile profile) {

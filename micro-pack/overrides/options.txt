@@ -1,0 +1,8 @@
+version:3465
+onboardAccessibility:false
+enableVsync:false
+key_key.puffish_skills.open:key.keyboard.o
+key_key.irons_spellbooks.spell_wheel:key.keyboard.b
+key_key.irons_spellbooks.spellbook_cast:key.keyboard.u
+key_key.cataclysm.chestplate_ability:key.keyboard.i
+key_key.cataclysm.boots_ability:key.keyboard.m
