@@ -1,7 +1,12 @@
 package com.freestyle.mod.learning.client;
 
+import com.freestyle.mod.learning.api.TheoryNode;
+import com.freestyle.mod.learning.content.TheoryCatalog;
+import com.freestyle.mod.learning.core.TheoryProgress;
 import com.freestyle.mod.learning.net.LearningNet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -11,6 +16,7 @@ import net.minecraft.network.chat.Component;
 public final class LearningScreen extends Screen {
   private static final int GOLD = 0xFFFFD24A;
   private static final int GREY = 0xFF9FB0D6;
+  private static final TheoryCatalog THEORY = TheoryCatalog.loadDefault();
 
   public LearningScreen() {
     super(Component.literal("Learning Codex"));
@@ -175,13 +181,17 @@ public final class LearningScreen extends Screen {
               + " charges  ·  "
               + LearningClient.spellName(view.spell());
       g.drawString(this.font, title, 20, y, color, false);
-      g.drawString(
-          this.font,
-          "    Say: " + view.prompt() + "   [" + view.track() + "]",
-          20,
-          y + 11,
-          GREY,
-          false);
+      String secondLine = "    Say: " + view.prompt() + "   [" + view.track() + "]";
+      List<TheoryNode> theoryNodes = THEORY.forTrack(view.track());
+      if (!theoryNodes.isEmpty()) {
+        Set<String> done = new HashSet<>(view.theoryDone());
+        secondLine +=
+            "  ·  theory "
+                + TheoryProgress.completedCount(theoryNodes, done)
+                + "/"
+                + theoryNodes.size();
+      }
+      g.drawString(this.font, secondLine, 20, y + 11, GREY, false);
       y += 40;
     }
     if (LearningClient.views().isEmpty()) {

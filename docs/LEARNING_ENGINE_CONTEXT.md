@@ -134,7 +134,8 @@ net     -> api/core records + Forge networking
 - `R` = quick cast; `V` = voice recall; `K` = Learning Codex;
 - `LearningScreen`, `SpellCastScreen`, `TheoryScreen`;
 - `LearningScreen`: кнопка `Program: both|en|de` в правом верхнем углу и клавиша `G` циклат
-  программу (`both → en → de → both`), экран авто-обновляется после server Sync;
+  программу (`both → en → de → both`), экран авто-обновляется после server Sync; в строке трека
+  с theory показывается прогресс `theory 0/12` (live-скриншот Codex);
 - `SpellCastScreen.onSync` обновляет prompt/charges после server Sync, не только после
   `onFeedback` (иначе после успешного recall экран показывал старое слово до переоткрытия);
 - immediate feedback показывает `message` (без дублирования expected, если оно уже в message)
