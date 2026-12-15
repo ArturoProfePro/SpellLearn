@@ -140,7 +140,7 @@ reference/                 — исходный refmap и служебные ф�
   `/learn program` без аргумента показывает текущую программу;
 - `/learn help` — краткая подсказка по клавишам и командам;
 - `/learn type` — typed recall;
-- `/learn theory` — немецкий theory/quest book: 10 тем с ветками/prerequisites, persisted прогресс,
+- `/learn theory` — немецкий theory/quest book: 12 тем с ветками/prerequisites, persisted прогресс,
   у каждой темы своё guided-practice слово (`Practice`/`P` открывает typed recall именно его),
   `C` — отметить/переоткрыть тему; (`↑/↓` — темы);
 - `/learn sync` — импортировать ошибки IELTS в English word priority (также автоматически при входе);

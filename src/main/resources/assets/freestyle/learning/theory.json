@@ -197,6 +197,46 @@
             "Wir entdecken eine neue Höhle.",
             "Hast du heute eingekauft?"
           ]
+        },
+        {
+          "id": "de-fragen",
+          "title": "Вопросы: W-слова и порядок слов",
+          "summary": "В вопросе с вопросительным словом глагол остаётся на втором месте.",
+          "prerequisites": [
+            "de-wortstellung"
+          ],
+          "practiceWordId": "de-15",
+          "paragraphs": [
+            "В вопросе с W-словом (wer, was, wo, wann, wie, warum, wohin, woher) вопросительное слово стоит первым, а спрягаемый глагол — вторым: Wo wohnst du? Wann lernst du Deutsch?",
+            "В вопросе без вопросительного слова глагол выходит на первое место: Wohnst du in Berlin? Lernst du jeden Tag?",
+            "В ответе сохраняется тот же порядок, что в утверждении: Ich wohne in Berlin. Ich lerne jeden Tag Deutsch.",
+            "Сравни: Wohin gehst du? (куда) — Ich gehe in die Schule. Wo bist du? (где) — Ich bin in der Schule."
+          ],
+          "examples": [
+            "Wo findest du den Schlüssel?",
+            "Wann lernst du Deutsch?",
+            "Wohnst du in Berlin?"
+          ]
+        },
+        {
+          "id": "de-komparativ",
+          "title": "Сравнение: Komparativ и Superlativ",
+          "summary": "Сравнительная степень образуется через -er + als, превосходная — через am -sten или der/die/das -ste.",
+          "prerequisites": [
+            "de-adjektiv"
+          ],
+          "practiceWordId": "de-12",
+          "paragraphs": [
+            "Komparativ: прилагательное + -er + als: Der Zug ist schneller als das Auto. Im Sommer ist es wärmer als im Winter.",
+            "Superlativ: am + -sten или определённый артикль + -ste: Der Zug ist am schnellsten. Das ist der schnellste Zug.",
+            "Нерегулярные формы нужно запомнить: gut → besser → am besten; viel → mehr → am meisten; gern → lieber → am liebsten.",
+            "После als существительное/местоимение стоит в Nominativ, потому что мы сравниваем два подлежащих: Mein Bruder ist größer als ich."
+          ],
+          "examples": [
+            "Der Zug ist schneller als das Auto.",
+            "Das ist das schnellste Haus.",
+            "Im Sommer ist es wärmer."
+          ]
         }
       ]
     }

@@ -145,7 +145,7 @@ net     -> api/core records + Forge networking
   `P`/кнопка Practice — guided typed recall конкретного `practiceWordId` темы через C2S `Practice`
   (сервер пиннит `state.wordId` на сегодня и синкает prompt; после верного ответа обычный planner
   продолжает); closed/locked тема показывает, что закончить первым, Practice не блокируется теорией;
-  длинный title и guided line переносятся по ширине панели; в заголовке `THEORY BOOK · DE · X/10`;
+  длинный title и guided line переносятся по ширине панели; в заголовке `THEORY BOOK · DE · X/12`;
   при открытии книги авто-выбирается первая доступная незавершённая тема
   (`TheoryProgress.recommendedIndex`), если все завершены — первая; live-проверено: заголовок
   `0/10`, 10 кнопок без наложений, новая тема Adjektiv показывает перенос title, `STATUS: LOCKED`,
@@ -188,10 +188,11 @@ net     -> api/core records + Forge networking
   `however`, `therefore`, `invest`, `punish`, `student`, `reduce`, `increase`, `overview`,
   `rehabilitation`, `according`, `addition`, `instance`, `among`, `threat`, `educate`.
 
-Дополнительно `theory.json` содержит 10 немецких theory-нод с ветками:
+Дополнительно `theory.json` содержит 12 немецких theory-нод с ветками:
 артикли → падежи → предлоги и артикли → порядок слов → глаголы → модальные глаголы/Perfekt,
-плюс союзы после порядка слов, Adjektivdeklination (после артиклей/падежей) и отделяемые/
-неотделяемые приставки (после глаголов). У нод есть `prerequisites` и `practiceWordId`
+плюс союзы после порядка слов, Adjektivdeklination (после артиклей/падежей), отделяемые/
+неотделяемые приставки (после глаголов), W-вопросы (после порядка слов) и Komparativ/Superlativ
+(после Adjektiv). У нод есть `prerequisites` и `practiceWordId`
 (связанное слово из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это
 quest-book/ACQUIRE-слой; английский theory не навязывает, а теория не гейтит practice/спеллы.
 
@@ -236,8 +237,8 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - **boundary test**: `api`/`core`/`content` не импортируют Minecraft; `api` не зависит от core/content;
   `core` не зависит от server/client/net; `content` зависит только от api;
 - `LearningNet.TrackView`/`Feedback`/`TheoryProgress` проходят round-trip через `FriendlyByteBuf`;
-- German theory загружается (10 нод), prerequisites существуют, граф ацикличен, ветки есть;
-  Adjektiv/Präfixe имеют корректные prerequisites и guided-practice words;
+- German theory загружается (12 нод), prerequisites существуют, граф ацикличен, ветки есть;
+  Adjektiv/Präfixe/Fragen/Komparativ имеют корректные prerequisites и guided-practice words;
 - `TheoryProgress`: нода открывается только после всех prerequisites, completed count игнорирует
   stale ids, переоткрытие каскадно снимает зависимые ноды; English theory пустая (не навязываем);
 - профиль сохраняет `theoryDone`, старый JSON без этого поля мигрирует в пустой Set;
@@ -315,7 +316,7 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
    (6 mistakes, 5 категорий: SV_AGREEMENT×2, GERUND_INFINITIVE, ARTICLE_A_AN, PASSIVE_MISSING_BE,
    SPELLING) → `/learn sync` импортировал 8 words, stats `EN · total 30 · new 22 · due 8`.
    Осталось: аналогичный live-прогон Speaking с голосом/судьёй.
-2. **German theory/quest book**: 10 theory-нод, ветки/prerequisites, persisted progress, guided
+2. **German theory/quest book**: 12 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
 3. **Program assignment per player**: `/learn program en|de|both` работает (persisted `programTracks`,
