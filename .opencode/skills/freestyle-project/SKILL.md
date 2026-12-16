@@ -5,7 +5,7 @@ description: Use BEFORE any work on the FreestyleRPG Minecraft learning mod, mic
 
 # FreestyleRPG project context
 
-First read these files in `<PROJECT_ROOT>`:
+First read these files in the repository root:
 
 1. `docs/PROJECT_VISION.md` — the product idea and hard invariants.
 2. `docs/LEARNING_ENGINE_CONTEXT.md` — architecture, tests, current state.
@@ -50,8 +50,11 @@ First read these files in `<PROJECT_ROOT>`:
 ## Practical workflow
 
 - Java 17: `JAVA_HOME=/usr/lib/jvm/java-17-temurin PATH=/usr/lib/jvm/java-17-temurin/bin:$PATH ./gradlew spotlessApply test lint build`
-- Pack: `python3 tools/build_micro_pack.py`; sync changed configs/options/jar to FreestyleRPG,
-  FreestyleMP and `<SERVER_DIR>`; restart/verify live.
+- Gate: `git config core.hooksPath .githooks` (policy_check + tests/lint + AI review); never bypass.
+- Pack: `python3 tools/build_micro_pack.py --no-install` builds `.mrpack`, TLauncher `.zip`,
+  `SHA256SUMS`. Local deploy: copy the jar + changed overrides into your Prism instances and
+  dedicated server dir (adapt paths via env/placeholders), restart/verify live.
+- Read `AGENTS.md` for the full agent workflow, repo map and release checklist.
 - Keep quests (`micro-pack/overrides/config/ftbquests/quests/chapters/*.snbt`), docs
   (`README.md`, `micro-pack/README.md`, `micro-pack/INSTALL.md`, `docs/LEARNING_ENGINE_CONTEXT.md`)
   in sync with behavior.

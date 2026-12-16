@@ -1,16 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-license = "All Rights Reserved — © 2026 VKM. See LICENSE.txt."
+license = "Proprietary — © 2026 VKM. See LICENSE.txt."
 
 [[mods]]
 modId = "freestyle"
 version = "1.0.0"
-displayName = "IELTS Exam Mod"
+displayName = "FreestyleRPG"
 authors = "VKM"
 displayURL = "https://t.me/vkmmods_bot"
 description = '''
-Minecraft turns every mob encounter into an IELTS Academic exam.
-Train Listening, Reading, Writing (Task 1 & Task 2), and Speaking with AI examiner feedback, error debugging, and neural TTS.
+Universal learning-through-Minecraft RPG: permanent EN (IELTS), DE (Deutsch B1→B2 Vlad Popov) or Polyglot race.
+Mob melee starts exams; words power Iron's Spells through the equipped spellbook; one unified Pufferfish's Skills tree.
 '''
 
 [[dependencies.freestyle]]

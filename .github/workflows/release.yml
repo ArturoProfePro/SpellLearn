@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Policy and tests
+        run: |
+          python3 tools/policy_check.py
+          ./gradlew spotlessCheck test lint build --no-daemon
+      - name: Build modpack artifacts
+        run: python3 tools/build_micro_pack.py --no-install
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            build/libs/freestyle-*.jar \
+            build/micro-pack/FreestyleRPG-*.mrpack \
+            build/micro-pack/FreestyleRPG-TLauncher-*.zip \
+            build/micro-pack/SHA256SUMS \
+            --title "FreestyleRPG $TAG" \
+            --generate-notes

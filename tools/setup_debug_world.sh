@@ -17,4 +17,4 @@ rm -rf "$dst"
 cp -a "$src" "$dst"
 printf 'Debug world ready: %s\n' "$dst"
 printf 'Run: ./gradlew runClient -PdebugWorld\n'
-printf 'Then in game: /learn arena and /learn debug on\n'
+printf 'Then in game (operator): /learn-debug arena and /learn-debug debug on\n'

@@ -2,15 +2,20 @@
 """Builds and installs the Freestyle Learning RPG micro-pack.
 
 Usage:
-  python3 tools/build_micro_pack.py                 # download/verify, install, build .mrpack
-  python3 tools/build_micro_pack.py --no-mrpack     # only install into the Prism instance
-  python3 tools/build_micro_pack.py --no-install    # only build the .mrpack
+  python3 tools/build_micro_pack.py                 # download/verify, install, build all artifacts
+  python3 tools/build_micro_pack.py --no-install    # build .mrpack + TLauncher zip + SHA256SUMS only
+  python3 tools/build_micro_pack.py --no-mrpack     # skip .mrpack
+  python3 tools/build_micro_pack.py --no-tlauncher  # skip TLauncher zip
+
+Environment:
+  PRISM_ROOT  override the Prism/ElyPrism data directory used for --prism-root
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import shutil
 import urllib.request
@@ -23,7 +28,10 @@ MANIFEST_PATH = ROOT / "micro-pack" / "manifest.json"
 OVERRIDES_DIR = ROOT / "micro-pack" / "overrides"
 CACHE_DIR = ROOT / "build" / "pack-cache"
 DEFAULT_INSTANCE = "FreestyleRPG"
-DEFAULT_PRISM_ROOT = Path.home() / ".local/share/ElyPrismLauncher"
+DEFAULT_PRISM_ROOT = Path(
+    os.environ.get("PRISM_ROOT", Path.home() / ".local/share/ElyPrismLauncher")
+)
+README_TLAUNCHER = ROOT / "micro-pack" / "README-TLauncher.txt"
 USER_AGENT = "freestyle-micro-pack-builder/1.0"
 
 
@@ -206,6 +214,42 @@ def build_mrpack(
     return output
 
 
+def build_tlauncher(
+    manifest: dict,
+    resolved: list[tuple[dict, Path]],
+    output: Path,
+) -> Path:
+    """Builds a plain .minecraft archive for TLauncher (mods + overrides + README)."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if not README_TLAUNCHER.is_file():
+        raise RuntimeError(f"Missing {README_TLAUNCHER}")
+    readme = README_TLAUNCHER.read_bytes()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for entry, source in resolved:
+            zf.write(source, Path("mods") / entry["file"])
+        for source_file in sorted(OVERRIDES_DIR.rglob("*")):
+            if source_file.is_file():
+                zf.write(source_file, source_file.relative_to(OVERRIDES_DIR))
+        zf.writestr("README-TLauncher.txt", readme)
+    print(f"Built {output} ({output.stat().st_size / (1024 * 1024):.1f} MB)")
+    return output
+
+
+def write_checksums(manifest: dict, outputs: list[Path]) -> Path:
+    """Writes build/micro-pack/SHA256SUMS for the built artifacts."""
+    out_dir = ROOT / "build" / "micro-pack"
+    jar = ROOT / "build" / "libs" / f"freestyle-{manifest['version']}.jar"
+    files = [jar if jar.is_file() else None, *outputs]
+    lines = []
+    for path in files:
+        if path is not None and path.is_file():
+            lines.append(f"{sha256(path)}  {path.name}")
+    target = out_dir / "SHA256SUMS"
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {target}")
+    return target
+
+
 def write_manifest_summary(manifest: dict, resolved: list[tuple[dict, Path]]) -> None:
     lines = [
         f"# {manifest['name']} {manifest['version']}",
@@ -226,8 +270,14 @@ def main() -> None:
     parser.add_argument("--prism-root", type=Path, default=DEFAULT_PRISM_ROOT)
     parser.add_argument("--instance", default=DEFAULT_INSTANCE)
     parser.add_argument("--mrpack", type=Path, default=ROOT / "build" / "micro-pack" / "FreestyleRPG-1.0.0.mrpack")
+    parser.add_argument(
+        "--tlauncher",
+        type=Path,
+        default=ROOT / "build" / "micro-pack" / "FreestyleRPG-TLauncher-1.0.0.zip",
+    )
     parser.add_argument("--no-install", action="store_true")
     parser.add_argument("--no-mrpack", action="store_true")
+    parser.add_argument("--no-tlauncher", action="store_true")
     parser.add_argument("--refresh-local", action="store_true")
     args = parser.parse_args()
 
@@ -236,8 +286,12 @@ def main() -> None:
     write_manifest_summary(manifest, resolved)
     if not args.no_install:
         install_instance(args.prism_root, args.instance, manifest, resolved)
+    outputs: list[Path] = []
     if not args.no_mrpack:
-        build_mrpack(manifest, resolved, args.mrpack)
+        outputs.append(build_mrpack(manifest, resolved, args.mrpack))
+    if not args.no_tlauncher:
+        outputs.append(build_tlauncher(manifest, resolved, args.tlauncher))
+    write_checksums(manifest, outputs)
 
 
 if __name__ == "__main__":

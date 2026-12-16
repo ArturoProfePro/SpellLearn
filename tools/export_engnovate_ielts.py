@@ -3,17 +3,25 @@
 
 from __future__ import annotations
 
+import argparse
 import html as html_lib
 import json
+import os
 import re
 from pathlib import Path
 
-SITE_DIR = Path("<ENGNOVATE_DIR>/site")
-TRAINER_WRITING = Path("<ENGNOVATE_DIR>/data/trainer/writing_prompts.json")
-OUT_CONFIG = Path(
-    "~/.local/share/ElyPrismLauncher/instances/FreestyleDev/minecraft/config/ielts-offline"
-).expanduser()
-OUT_RES = Path("<PROJECT_ROOT>/src/main/resources/assets/freestyle/ielts")
+ROOT = Path(__file__).resolve().parents[1]
+SITE_DIR = Path(
+    os.environ.get("ENGNOVATE_SITE_DIR", ROOT / "external/engnovate/site")
+)
+TRAINER_WRITING = Path(
+    os.environ.get(
+        "ENGNOVATE_WRITING_JSON",
+        ROOT / "external/engnovate/writing_prompts.json",
+    )
+)
+OUT_CONFIG: Path | None = None
+OUT_RES = ROOT / "src/main/resources/assets/freestyle/ielts"
 
 MAX_READING_SECTIONS = 420
 MAX_LISTENING_SECTIONS = 320
@@ -353,38 +361,70 @@ def build_listening_packs() -> list[dict]:
     return exams
 
 
-def main() -> int:
-    OUT_CONFIG.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> int:
+    global SITE_DIR, TRAINER_WRITING, OUT_CONFIG, OUT_RES
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site-dir", type=Path, default=SITE_DIR)
+    parser.add_argument("--trainer-writing", type=Path, default=TRAINER_WRITING)
+    parser.add_argument(
+        "--out-config",
+        type=Path,
+        default=Path(os.environ["IELTS_CONFIG_DIR"]) if os.environ.get("IELTS_CONFIG_DIR") else None,
+        help="optional launcher config/ielts-offline directory (env IELTS_CONFIG_DIR)",
+    )
+    parser.add_argument("--out-res", type=Path, default=OUT_RES)
+    args = parser.parse_args(argv)
+    SITE_DIR = args.site_dir if args.site_dir.is_absolute() else ROOT / args.site_dir
+    TRAINER_WRITING = (
+        args.trainer_writing
+        if args.trainer_writing.is_absolute()
+        else ROOT / args.trainer_writing
+    )
+    OUT_CONFIG = (
+        args.out_config
+        if args.out_config is None or args.out_config.is_absolute()
+        else ROOT / args.out_config
+    )
+    OUT_RES = args.out_res if args.out_res.is_absolute() else ROOT / args.out_res
+    if not SITE_DIR.is_dir():
+        raise SystemExit(f"Engnovate site dir not found: {SITE_DIR} (pass --site-dir)")
+    if OUT_CONFIG is not None:
+        OUT_CONFIG.mkdir(parents=True, exist_ok=True)
     OUT_RES.mkdir(parents=True, exist_ok=True)
+
+    def write_config(name: str, text: str) -> None:
+        if OUT_CONFIG is not None:
+            (OUT_CONFIG / name).write_text(text, encoding="utf-8")
 
     reading = build_reading_packs()
     listening = build_listening_packs()
     writing_res = OUT_RES / "writing_fallback.json"
     if writing_res.exists():
         # Preserve enriched Task 1 DATA cards & Sprint targetWords in writing_fallback.json
-        (OUT_CONFIG / "ielts_writing.json").write_text(
-            writing_res.read_text(encoding="utf-8"), encoding="utf-8"
-        )
+        write_config("ielts_writing.json", writing_res.read_text(encoding="utf-8"))
         writing = json.loads(writing_res.read_text(encoding="utf-8"))
     else:
+        if not TRAINER_WRITING.is_file():
+            raise SystemExit(
+                f"Writing source not found: {TRAINER_WRITING} (pass --trainer-writing)"
+            )
         writing = json.loads(TRAINER_WRITING.read_text(encoding="utf-8"))
-        (OUT_CONFIG / "ielts_writing.json").write_text(
-            json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        writing_res.write_text(
-            json.dumps(writing, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        text = json.dumps(writing, ensure_ascii=False, indent=2)
+        write_config("ielts_writing.json", text)
+        writing_res.write_text(text, encoding="utf-8")
 
-    # Write compact JSON to both launcher config and embedded JAR resources so host & friends share full banks
-    (OUT_CONFIG / "ielts_reading.json").write_text(
-        json.dumps(reading, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    # Write compact JSON to embedded JAR resources and optional launcher config so host & friends share full banks
+    write_config(
+        "ielts_reading.json",
+        json.dumps(reading, ensure_ascii=False, separators=(",", ":")),
     )
     (OUT_RES / "reading_fallback.json").write_text(
         json.dumps(reading, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
 
-    (OUT_CONFIG / "ielts_listening.json").write_text(
-        json.dumps(listening, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    write_config(
+        "ielts_listening.json",
+        json.dumps(listening, ensure_ascii=False, separators=(",", ":")),
     )
     listening_jar = [
         x if str(x.get("audioPath", "")).startswith("http") else {**x, "audioPath": ""}

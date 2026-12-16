@@ -22,7 +22,7 @@ ElyPrism:
 Запуск:
 
 ```bash
-elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a ArturoPro
+elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a <profile>
 ```
 
 Инстанс уже содержит все моды, конфиги, два дерева Pufferfish's Skills, квест-бук FTB Quests
@@ -194,7 +194,7 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 Проверено live (тестовый инстанс + production dedicated server): загружается 52 мода
 (46 jar + jar-in-jar; e4mc только на клиенте), JEI работает в инвентаре, FTB Quests грузит 2 главы / 26 квестов и
 корректно синхронизирует их на клиент; завершение темы теории начислило
-`puffish_skills points add ArturoPro freestyle 1`, очко появилось в Pufferfish's Skills, нода
+`puffish_skills points add <player> freestyle 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
 автоматически закрыла соответствующий квест; Spellbook Grimoire показывает заклинания книги и закреплённые слова,
 сложность, эффекты и звёзды уровней; Codex/Theory/Bestiary/Ritual оформлены в RPG-стиле;

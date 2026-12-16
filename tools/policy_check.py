@@ -292,6 +292,65 @@ def check_spellbook_sync() -> None:
         fail("LearningClient must request a fresh sync when opening Codex/Grimoire")
 
 
+def check_agent_docs_and_release() -> None:
+    required_files = (
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "CHANGELOG.md",
+        ".gitattributes",
+        ".github/copilot-instructions.md",
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "micro-pack/README-TLauncher.txt",
+    )
+    for rel in required_files:
+        if not (ROOT / rel).is_file():
+            fail(f"missing production/agent file: {rel}")
+    for rel in (
+        "README.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "docs/DEVELOPMENT.md",
+        "docs/PROJECT_VISION.md",
+        "docs/LEARNING_ENGINE_CONTEXT.md",
+        "tools",
+        "micro-pack/README.md",
+        "micro-pack/INSTALL.md",
+        "micro-pack/README-TLauncher.txt",
+    ):
+        target = ROOT / rel
+        files = [target] if target.is_file() else list(target.rglob("*"))
+        for f in files:
+            if not f.is_file() or f.suffix in {".png", ".ogg", ".jar", ".zip"}:
+                continue
+            try:
+                text = f.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            if ("/" + "home/") in text:
+                fail(f"{f.relative_to(ROOT)} contains a machine-specific absolute home path")
+    packer = read("tools/build_micro_pack.py")
+    for required in ("def build_tlauncher(", "def write_checksums(", "SHA256SUMS", "README-TLauncher.txt"):
+        if required not in packer:
+            fail(f"tools/build_micro_pack.py missing release step: {required}")
+    ci = read(".github/workflows/ci.yml")
+    for required in ("tools/policy_check.py", "./gradlew spotlessCheck test lint build"):
+        if required not in ci:
+            fail(f"CI workflow missing step: {required}")
+    for lang in ("en_us", "ru_ru", "de_de"):
+        path = ROOT / f"src/main/resources/assets/freestyle/lang/{lang}.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            fail(f"invalid lang JSON {path.name}: {exc}")
+            continue
+        if any(key.startswith("freestyle.tablet.") for key in data):
+            fail(f"{lang}.json still contains removed rap-battle tablet keys")
+
+
 def check_quests_and_docs() -> None:
     chapters = ROOT / "micro-pack/overrides/config/ftbquests/quests/chapters"
     for snbt in chapters.glob("*.snbt"):
@@ -321,6 +380,7 @@ def main() -> int:
     check_pack()
     check_bestiary()
     check_spellbook_sync()
+    check_agent_docs_and_release()
     check_quests_and_docs()
     if errors:
         print("POLICY CHECK FAILED:")

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.jar binary
+*.zip binary
+*.mrpack binary
+*.ogg binary
+*.png binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.wav binary
+gradlew text eol=lf
+gradlew.bat text eol=crlf

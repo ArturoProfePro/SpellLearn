@@ -1,4 +1,4 @@
-Third-party components bundled with Freestyle Battle
+Third-party components bundled with FreestyleRPG
 
 Vosk speech recognition library (libvosk for Windows, Linux and macOS) and the models
 vosk-model-small-ru-0.22 and vosk-model-small-en-us-0.15
@@ -10,7 +10,7 @@ MinGW-w64 runtime libraries (libstdc++-6, libgcc_s_seh-1, libwinpthread-1)
 shipped with libvosk for Windows: GCC Runtime Library Exception (libstdc++, libgcc),
 MIT/ZPL license (winpthreads).
 
-These components are not covered by the Freestyle Battle license (LICENSE.txt).
+These components are not covered by the FreestyleRPG license (LICENSE.txt).
 
 --------------------------------------------------------------------------------
 

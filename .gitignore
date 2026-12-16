@@ -38,3 +38,12 @@ friend-pack.zip
 analysis/
 __pycache__/
 *.pyc
+
+# Local/private reference corpora and credentials
+reference-corpora/
+external/
+.env
+.env.*
+*.local
+*-client.properties
+*-server.properties

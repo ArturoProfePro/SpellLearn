@@ -6,13 +6,16 @@ every IeltsBankTest constraint (4 lines/round, <=48 chars/line, ^[a-z]+$ targets
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import random
 import re
 from pathlib import Path
 
-BANK = Path("<PROJECT_ROOT>/src/main/resources/assets/freestyle/ielts/prompts_en.json")
-VOCAB_JSON = Path("<ENGNOVATE_DIR>/data/trainer/vocab.json")
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_BANK = ROOT / "src/main/resources/assets/freestyle/ielts/prompts_en.json"
+DEFAULT_VOCAB = ROOT / "external/engnovate/trainer/vocab.json"
 
 EXAMINERS = {
     1: ["Examiner Cloud [P1 · 5.5]", "Examiner Sparrow [P1 · 5.5]", "Examiner Fox [P1 · 5.5]", "Examiner Owl [P1 · 5.5]", "Examiner Rabbit [P1 · 5.5]"],
@@ -122,10 +125,10 @@ PART3_TOPICS = [
 ]
 
 
-def load_deck_words() -> list[str]:
-    if not VOCAB_JSON.exists():
+def load_deck_words(vocab_path: Path) -> list[str]:
+    if not vocab_path.exists():
         return []
-    items = json.loads(VOCAB_JSON.read_text(encoding="utf-8"))
+    items = json.loads(vocab_path.read_text(encoding="utf-8"))
     words: list[str] = []
     for it in items:
         w = re.sub(r"[^a-z]", "", str(it.get("word", "")).strip().lower())
@@ -152,15 +155,27 @@ def make_lines(header: str, l1: str, l2: str, l3: str) -> list[str]:
     return [x if x else "Speak clearly." for x in out]
 
 
-def main() -> int:
-    data = json.loads(BANK.read_text(encoding="utf-8"))
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bank", type=Path, default=DEFAULT_BANK)
+    parser.add_argument(
+        "--vocab",
+        type=Path,
+        default=Path(os.environ.get("IELTS_VOCAB_JSON", DEFAULT_VOCAB)),
+    )
+    args = parser.parse_args(argv)
+    bank_path = args.bank if args.bank.is_absolute() else ROOT / args.bank
+    vocab_path = args.vocab if args.vocab.is_absolute() else ROOT / args.vocab
+    if not bank_path.is_file():
+        raise SystemExit(f"Speaking bank not found: {bank_path}")
+    data = json.loads(bank_path.read_text(encoding="utf-8"))
     tiers = data["tiers"]
     existing_ids: set[str] = set()
     for t_list in tiers.values():
         for p in t_list:
             existing_ids.add(p["id"])
 
-    deck_words = load_deck_words()
+    deck_words = load_deck_words(vocab_path)
     rng = random.Random(20261214)
 
     # Helper to add safely if id not present
@@ -232,7 +247,7 @@ def main() -> int:
         ]
         add_prompt(5, f"p3boss_{idx+1}_{re.sub(r'[^a-z]+', '', p3[0].lower())}", f"Boss: {p3[0]}", f"Final Exam Boss: {p3[0]}.", rounds)
 
-    BANK.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    bank_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     counts = {k: len(v) for k, v in tiers.items()}
     print("Speaking bank counts per tier:", counts, "TOTAL=", sum(counts.values()))
     return 0

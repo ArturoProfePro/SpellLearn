@@ -1,130 +1,107 @@
 # Разработка
 
-Краткая шпаргалка для работы с проектом, если Java — не основной язык.
+Практическая шпаргалка для контрибьюторов и ИИ-агентов. Полный свод правил —
+[`../AGENTS.md`](../AGENTS.md) и [`PROJECT_VISION.md`](PROJECT_VISION.md).
 
-## Главные команды
+## Требования и быстрый старт
 
-```bash
-JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew build   # собрать jar
-JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew test    # прогнать тесты
-JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew runClient
-```
-
-`build` также запускает тесты, Spotless и Checkstyle. Если не хочешь каждый раз проверять всё:
+- JDK **17**, Python 3.11+.
+- Один раз после клонирования: `git config core.hooksPath .githooks`.
+- Для локального AI-review в pre-commit нужен `opencode` CLI (модель переопределяется
+  `PRECOMMIT_AI_MODEL`); без него хук намеренно блокирует коммит.
 
 ```bash
-./gradlew compileJava   # только компиляция
-./gradlew test          # только тесты
-./gradlew spotlessApply # автоформатирование
+export JAVA_HOME=/usr/lib/jvm/java-17-temurin
+export PATH="$JAVA_HOME/bin:$PATH"
+
+./gradlew compileJava                  # быстрая компиляция
+./gradlew spotlessApply                # форматирование Java/misc
+./gradlew spotlessCheck test lint      # формат, JUnit 5, Checkstyle
+./gradlew build                        # jar -> build/libs/freestyle-1.0.0.jar
+python3 tools/policy_check.py          # детерминированные проверки инвариантов
+python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA256SUMS
 ```
 
-## Куда что класть
+## Архитектура
 
-- Новая игровая логика, не зависящая от Minecraft, — в `com.freestyle.mod.battle` или новый
-  подпакет. Такие классы проще всего покрывать JUnit-тестами.
-- Клиентские экраны и HUD — в `com.freestyle.mod.client`.
-- Серверные события и менеджеры — в `com.freestyle.mod.server`.
-- Сетевые пакеты — в `com.freestyle.mod.net`.
-- Новые миксины — в `com.freestyle.mod.mixin`, затем добавить класс в `freestyle.mixins.json`.
-- Тексты и переводы — в `src/main/resources/assets/freestyle/lang/*.json`.
-- Контент (куплеты, рифмы, биты) — в `src/main/resources/assets/freestyle/`.
+- `com.freestyle.mod.learning` — универсальный learning-движок:
+  - `core`: `LearnerRace` (`en`/`de`/`both`), `LearningProfile` с приватными `EnglishDomain` и
+    `GermanDomain`, `WordBindings`, планировщики слов/теории;
+  - `content`: каталоги `packs.json`, `theory.json`, `course_de_b1_b2.json`;
+  - `adapter/ielts`: импорт ошибок IELTS в словарь;
+  - `server`: `LearningService` (синк, награды, экзамены), `IronSpellsBridge` (reflection к
+    Iron's Spells/Curios), `BestiaryProgress`, `LearningDebugCommands` (`/learn-debug`);
+  - `net`: `LearningNet` (SimpleChannel, `VERSION = 7`, пакеты `Sync`, `SyncRequest` id 24,
+    `BestiaryRequest/Response` 22/23, `ChooseRace` 21 и др.);
+  - `client`: Codex, Grimoire, SpellCast, Theory/Course, MobGrade, RaceSelect, API screens.
+- `com.freestyle.mod.battle` — логика IELTS/Deutsch: банки, скоринг, ошибки, тайминги, `Verses`/
+  `RhymeBank` (исторические хелперы, используемые тестами/старым контентом).
+- `com.freestyle.mod.client` / `server` — Minecraft-экраны и события; `BattleManager` —
+  серверный цикл экзаменов/боёв, `WorldSetup` — настройки мира и расовый setup, `AiJudge`/`Groq` —
+  AI-судья (fallback `content → reasoning_content → reasoning`).
+- `voice/` и `audio/` — Vosk-распознавание с бандлом моделей и TTS/аудио.
 
-## Как добавить настройку
+Границы модулей закреплены `LearningModuleBoundaryTest`: `learning.api/core/content` не должны
+импортировать Minecraft; `learning` не должен импортировать legacy `BattleManager`, а
+`BattleManager` не должен импортировать `learning`.
 
-Настройки мода уже собраны в `Config.java`:
+## Как добавить изменение
 
-1. Добавь поле `BooleanValue` / `IntValue` / `DoubleValue`.
-2. Опиши его в `static { ... }` через `builder.define(...)`.
-3. Используй значение в логике через `.get()`.
-4. Перезапусти клиент/сервер — Forge создаст `config/freestyle-common.toml`.
+1. Java-логика: сервер — источник правды; клиент отправляет intent, сервер валидирует, сохраняет
+   в `PlayerPersisted.freestyle_learning` и шлёт `Sync`.
+2. Меняешь сетевой пакет — подними `LearningNet.VERSION`, обнови `LearningNetCodecTest` и
+   `docs/LEARNING_ENGINE_CONTEXT.md`.
+3. Добавляешь поле/API профиля — держи домены приватными и добавь жёсткий JUnit-тест в
+   `LearnerRaceTest`/`LearningModuleBoundaryTest`.
+4. UI: проверяй скриншотами вживую при GUI scale 4 (`480×270`); компактные отступы, перенос/
+   масштабирование текста, кнопки без наложений.
+5. Контент:
+   - Deutsch: редактируй `content/Deutsch-B1-B2-Plan.md`, затем
+     `python3 tools/generate_deutsch_course.py` (не править только JSON вручную);
+   - IELTS speaking: `tools/expand_ielts_speaking_bank.py` / `expand_speaking_dynamic.py`;
+   - внешние IELTS банки: `tools/export_engnovate_ielts.py` (пути через `--site-dir`/env,
+     внешние корпуса не коммитятся);
+   - дерево: `tools/generate_rpg_tree.py` → 203 узла / 274 ребра в
+     `micro-pack/overrides/config/puffish_skills/`.
+6. Квесты: `micro-pack/overrides/config/ftbquests/quests/chapters/*.snbt`; награды только
+   нативные `item`, не `command`/`xp`.
+7. Обнови доки (`README.md`, `docs/*`, `micro-pack/README.md`/`INSTALL.md`), `policy_check.py`
+   и тесты, если меняется инвариант. Прогони полный pre-commit.
 
-## Как добавить тест
+## Сборка и релиз
 
-1. Создай класс в `src/test/java/com/freestyle/mod/...` с суффиксом `Test`.
-2. Поставь `@Test` на метод.
-3. Используй `assertEquals`, `assertTrue`, `assertNotNull` из JUnit 5.
-4. Запусти `./gradlew test`.
+```bash
+python3 tools/build_micro_pack.py --no-install
+```
 
-Тесты не должны запускать Minecraft-клиент. Если класс тянет `ResourceLocation`, `Component` и
-подобное — часто это работает, но лучше выносить чистую логику в отдельный класс.
+Собирает:
+- `build/micro-pack/FreestyleRPG-1.0.0.mrpack` (Prism/Modrinth);
+- `build/micro-pack/FreestyleRPG-TLauncher-1.0.0.zip` (TLauncher);
+- `build/micro-pack/SHA256SUMS`;
+- обновляет `micro-pack/LOCKFILES.txt`.
 
-## Проверка в игре
+Локальная установка: `python3 tools/build_micro_pack.py` (Prism root по умолчанию
+`~/.local/share/ElyPrismLauncher` или переменная `PRISM_ROOT`). Для деплоя на сервер копируй jar
+и изменённые overrides в каталог сервера, перезапусти и проверь лог (Pufferfish, 26 квестов,
+отсутствие ошибок). Пути и профили в документации — через плейсхолдеры, не хардкодь личные
+директории.
 
-- `./gradlew runClient` — dev-клиент, отдельная папка `run/`, не ElyPrism.
-- Для ElyPrism: собери jar и положи в `minecraft/mods` инстанса **1.20.1 + Forge 47.x**.
-- Логи ElyPrism: `~/.local/share/ElyPrismLauncher/instances/<instance>/minecraft/logs/latest.log`.
-- Логи dev-клиента: `run/logs/latest.log`.
+## Тесты и отладка
 
-### Если ElyPrism не ставит Forge 1.20.1
+- `./gradlew test` — 260+ тестов, включая `LearningModuleBoundaryTest`,
+  `SpellbookSyncEndToEndTest`, `IeltsRefineEndToEndTest`, `IeltsWritingPacingTest`,
+  `WorldSetupTest`.
+- Локальный клиент: `./gradlew runClient` (папка `run/`); сервер: `./gradlew runServer`.
+- Отладочные команды (permission 2): `/learn-debug info|race reset|set|debug on|off|arena|reset|charges|track|wins set|reset|bestiary`.
+- Зависший экзамен: клиент отправляет abort при закрытии Reading/Listening/Writing, сервер
+  снимает `ActiveExam` по таймауту (`ExpiringMap`: 70/45/90 мин), `/learn-debug reset` помогает
+  оператору. Подробнее — `docs/LEARNING_ENGINE_CONTEXT.md`.
 
-Ошибка `Processor failed, invalid outputs` для `client-...-slim.jar` / `client-...-extra.jar` —
-это не мод. Установщик Forge 1.20.1 сверяет SHA1, и на Java 17 хеши не совпадают. Запусти
-установщик Forge на **Java 8** (игра при этом всё равно работает на Java 17), либо используй
-уже подготовленный инстанс `FreestyleDev`.
+## Полезные заметки
 
-## Языки
-
-Язык баттла берётся из клиента игрока (`Options → Language`): `en`, `de`, `ru`.
-Немецкий пак лежит в `assets/freestyle/{lang,rhymes,verses}/de*`, модель Vosk —
-`vosk-model-small-de-0.15`. Между игроками действует обычный PvP без рэп-баттла.
-В дуо у каждого свой трек слов-целей; куплеты моба пока на языке хоста. Если добавляешь новый язык — смотри
-`Lang.of`, `Verses.fallback`, `RhymeBank.groups`, `BattleManager.progress`, `Loyalty.pool`,
-`Voice.MODELS` и `BattleManager.startDuo` (смешанный трек слов).
-
-## Записи голоса
-
-`save_audio=true` в `config/freestyle-client.properties` сохраняет твой ход в
-`config/freestyle-recordings/*.wav`. Если ты хостишь мир — `ServerJudge` сохраняет все
-полученные записи в `config/freestyle-recordings/server/*.wav`. На выделенном сервере флаг
-берётся из `config/freestyle-server.properties`. По умолчанию выключено. AI-судья всё равно
-отправляет аудио в выбранный API.
-
-## Полезные места в текущем коде
-
-- `FreestyleMod` — регистрация конфига, сетевых пакетов, событий.
-- `server/BattleManager` — основной цикл баттла.
-- `battle/BattlePlan` — план боя (моб, тир, язык, раунды).
-- `battle/RhymeBank` — подбор рифмующихся слов.
-- `battle/Round` — тайминги, попадания, оценки, очки.
-- `battle/Verses`, `battle/Progress` — тексты куплетов и прогрессия.
-- `voice/Voice`, `voice/Mic`, `voice/LibVosk` — распознавание речи.
-- `client/Session`, `client/ClientBattle` — клиентская сессия боя.
-- `server/AiJudge` — судейство баттлов с мобами.
-
-## Банк вопросов IELTS Speaking
-
-- `src/main/resources/assets/freestyle/ielts/prompts_en.json` — 10 промптов на каждый tier
-  (всего 50). Формулировки оригинальные, в стиле Part 1 / Part 2 / Part 3.
-- `IeltsBank.RECENT_KEEP = 8`: последние 8 ID на каждый tier не повторяются.
-- История хранится в NBT игрока (`PlayerPersisted`, ключи `freestyle_ielts_recent_1..5`),
-  поэтому перезапуск игры не сбрасывает разнообразие.
-- `IeltsBank.hasPromptId()` проверяет, что все `speakingIds` из `daily_plan.json` существуют;
-  это покрыто `IeltsBankTest.everyDailyPlanSpeakingPromptExists`.
-- Добавить новую пачку вопросов: отредактируй `tools/expand_ielts_speaking_bank.py`, запусти
-  `python3 tools/expand_ielts_speaking_bank.py`, затем `./gradlew test`.
-
-## Зависший экзамен и «бессмертие»
-
-Если экран экзамена закрылся, а сервер не получил результат, игрок остаётся в состоянии
-`busy`: мобы не могут начать баттл, а входящий урон отменяется. Это выглядит как бессмертие.
-Защита теперь трёхуровневая:
-
-1. **Клиент:** `Reading`, `Listening` и `Writing` всегда отправляют `aborted`, если экран
-   закрывается до результата. Особенно важно для Writing: раньше закрытие во время
-   `awaitingVerdict` не отправляло ничего.
-2. **Серверный watchdog:** `ActiveExam` и `BossGauntlet` живут в `ExpiringMap`. Reading/Writing
-   истекают через 70 минут, Listening — через 45, босс-экзамен — через 90. Просроченное
-   состояние снимается, мобу возвращается AI, игрок освобождается.
-3. **Ручной сброс:** `/ielts reset` (или `/ielts unstick`) очищает баттл, экзамен и
-   босс-экзамен игрока. Также состояние очищается на death/respawn/смене измерения.
-
-Тесты на эту механику: `ExpiringMapTest`, `IeltsExamTimeoutsTest`, `IeltsDailyPlanTest`,
-`IeltsSkillTest`.
-
-## Осторожно
-
-- Не переименовывай строки `m_7515_` и `m_7975_` в `client/MobRap.java`: это SRG-имена для
-  `ObfuscationReflectionHelper`.
-- Не меняй `@Shadow`-поля в миксинах без сверки с официальными именами Minecraft.
-- После изменения миксинов обязательно пересобери проект — refmap генерируется автоматически.
-- Большие бинарники (`*.ogg`, модели Vosk) не стоит коммитить в обычный git без LFS.
+- Не переименовывай SRG-методы (`m_7515_`, `m_7975_`) в `MobRap.java` и `@Shadow`-поля миксинов
+  без сверки с official mappings.
+- Большие бинарники (Vosk-модели, `.ogg`) уже в git; не добавляй `dist/`, `build/`, логи,
+  скачанные архивы и ключи.
+- API-ключи хранятся только в пользовательских `config/freestyle-client.properties` /
+  `freestyle-server.properties`; никогда не логируй и не коммить их.
