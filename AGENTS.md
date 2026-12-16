@@ -203,6 +203,9 @@ screenshots.
 - Do not remove/rename existing public commands, keys, config fields, network packet IDs or docs
   that external guides rely on unless the task explicitly requires a migration and updates all
   docs/quests/tests/policy.
+- Production jars must contain `freestyle.refmap.json`; Gradle build caching is disabled in
+  `gradle.properties` because Mixin APT writes the refmap under `build/tmp` and cache restores can
+  otherwise drop it (causing dedicated-server Mixin failures). CI checks the jar contents.
 - Keep code formatted (`spotlessApply`), imports clean, comments concise and behavior tested.
 - When you finish, report: what changed, how it was tested (including live UI screenshot locations),
   and any remaining risks. If a required check cannot run (e.g. missing `opencode`), report it — do

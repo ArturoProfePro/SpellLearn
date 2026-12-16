@@ -105,6 +105,11 @@ jar {
             'Implementation-Vendor'   : mod_authors
         ])
     }
+    // Mixin APT writes the remapped refmap under build/tmp; bundle it directly and make it
+    // part of jar inputs so Gradle build-cache restores can never produce a jar without it.
+    dependsOn tasks.named('compileJava')
+    from(layout.buildDirectory.file('tmp/compileJava/freestyle.refmap.json'))
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     finalizedBy 'reobfJar'
 }
 

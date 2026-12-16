@@ -332,6 +332,12 @@ def check_agent_docs_and_release() -> None:
                 continue
             if ("/" + "home/") in text:
                 fail(f"{f.relative_to(ROOT)} contains a machine-specific absolute home path")
+    gradle = read("build.gradle")
+    if "tmp/compileJava/freestyle.refmap.json" not in gradle:
+        fail("build.gradle must bundle the Mixin APT refmap into the production jar")
+    props = read("gradle.properties")
+    if "org.gradle.caching=false" not in props:
+        fail("gradle.properties must disable build caching to keep Mixin refmap generation reliable")
     packer = read("tools/build_micro_pack.py")
     for required in ("def build_tlauncher(", "def write_checksums(", "SHA256SUMS", "README-TLauncher.txt"):
         if required not in packer:

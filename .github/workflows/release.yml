@@ -24,6 +24,8 @@ jobs:
         run: |
           python3 tools/policy_check.py
           ./gradlew spotlessCheck test lint build --no-daemon
+      - name: Verify production jar contains Mixin refmap
+        run: jar tf build/libs/freestyle-*.jar | grep -qx freestyle.refmap.json
       - name: Build modpack artifacts
         run: python3 tools/build_micro_pack.py --no-install
       - name: Publish GitHub Release

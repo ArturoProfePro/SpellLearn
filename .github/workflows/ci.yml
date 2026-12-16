@@ -19,6 +19,8 @@ jobs:
         run: python3 tools/policy_check.py
       - name: Format, tests, lint, build
         run: ./gradlew spotlessCheck test lint build --no-daemon
+      - name: Verify production jar contains Mixin refmap
+        run: jar tf build/libs/freestyle-*.jar | grep -qx freestyle.refmap.json
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
