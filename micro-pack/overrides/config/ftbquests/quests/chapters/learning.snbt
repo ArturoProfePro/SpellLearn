@@ -116,7 +116,7 @@
 			dependencies: ["6100000000000002"]
 			description: [
 				"Доведи слово до мастерства: 3 правильных ответа в разные календарные дни.",
-				"Мастерство даёт +1 очко в единое дерево freestyle (хук onMastery) и считается автоматически.",
+				"Мастерство даёт +1 очко в единое дерево spelllearn (хук onMastery) и считается автоматически.",
 				"Награда: Enchanted Spell Book (Diamond Spell Book) — 10 слотов, уже с 6 заклинаниями."
 			]
 			icon: "irons_spellbooks:diamond_spell_book"
@@ -189,7 +189,7 @@
 			description: [
 				"Deutsch-режим: открой Codex (K), затем Programm (T), и заверши урок или сдай немецкий экзамен на мобе — урок засчитается.",
 				"Для EN-режима теория не обязательна: IELTS-практика идёт отдельно.",
-				"За завершённый урок/экзамен дают очко в единое дерево Pufferfish's Skills (freestyle) и 2× Common Ink для Scroll Forge."
+				"За завершённый урок/экзамен дают очко в единое дерево Pufferfish's Skills (spelllearn) и 2× Common Ink для Scroll Forge."
 			]
 			icon: "minecraft:book"
 			id: "6100000000000003"

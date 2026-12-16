@@ -103,7 +103,7 @@ def main() -> int:
     payload = build_payload(staged)
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     vision = (ROOT / "docs/PROJECT_VISION.md").read_text(encoding="utf-8")[:12000]
-    prompt = f"""You are the independent read-only AI pre-commit reviewer for FreestyleRPG.
+    prompt = f"""You are the independent read-only AI pre-commit reviewer for SpellLearn.
 Answer immediately from the material in this message. Do NOT call tools, do NOT read or modify
 files, and do NOT run commands: everything needed is included below.
 

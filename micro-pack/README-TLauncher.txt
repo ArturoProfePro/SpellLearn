@@ -1,4 +1,4 @@
-FreestyleRPG 1.0.0 — установка через TLauncher (Forge 1.20.1)
+SpellLearn 1.0.0 — установка через TLauncher (Forge 1.20.1)
 
 1. В TLauncher установи/выбери версию Minecraft 1.20.1 с Forge.
    Нужен Forge 47.4.x (в паке 47.4.29; минимум 47.4.0) и Java 17.
@@ -20,4 +20,4 @@ H — AI Settings (также в главном меню/паузе/создан
 Единственная игровая команда — /learn.
 Для отладки/тестов оператору (permission 2) доступна /learn-debug race reset|set <en|de|both> [player], debug on/off, arena, reset, charges, track, wins set|reset, bestiary, info.
 
-Исходники и новые версии: https://github.com/ArturoProfePro/FreestyleRPG
+Исходники и новые версии: https://github.com/ArturoProfePro/SpellLearn

@@ -1,0 +1,8 @@
+{
+  "judge.drumroll": {
+    "sounds": [{"name": "spelllearn:judge/drumroll", "stream": false}]
+  },
+  "judge.boom": {
+    "sounds": [{"name": "spelllearn:judge/boom", "stream": false}]
+  }
+}

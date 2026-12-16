@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-BANK = Path(__file__).resolve().parents[1] / "src/main/resources/assets/freestyle/ielts/prompts_en.json"
+BANK = Path(__file__).resolve().parents[1] / "src/main/resources/assets/spelllearn/ielts/prompts_en.json"
 
 EXAMINERS = {
     1: [

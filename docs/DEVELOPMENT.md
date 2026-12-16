@@ -17,14 +17,14 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew compileJava                  # быстрая компиляция
 ./gradlew spotlessApply                # форматирование Java/misc
 ./gradlew spotlessCheck test lint      # формат, JUnit 5, Checkstyle
-./gradlew build                        # jar -> build/libs/freestyle-1.0.0.jar
+./gradlew build                        # jar -> build/libs/spelllearn-1.0.0.jar
 python3 tools/policy_check.py          # детерминированные проверки инвариантов
 python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA256SUMS
 ```
 
 ## Архитектура
 
-- `com.freestyle.mod.learning` — универсальный learning-движок:
+- `com.spelllearn.mod.learning` — универсальный learning-движок:
   - `core`: `LearnerRace` (`en`/`de`/`both`), `LearningProfile` с приватными `EnglishDomain` и
     `GermanDomain`, `WordBindings`, планировщики слов/теории;
   - `content`: каталоги `packs.json`, `theory.json`, `course_de_b1_b2.json`;
@@ -34,12 +34,16 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
   - `net`: `LearningNet` (SimpleChannel, `VERSION = 7`, пакеты `Sync`, `SyncRequest` id 24,
     `BestiaryRequest/Response` 22/23, `ChooseRace` 21 и др.);
   - `client`: Codex, Grimoire, SpellCast, Theory/Course, MobGrade, RaceSelect, API screens.
-- `com.freestyle.mod.battle` — логика IELTS/Deutsch: банки, скоринг, ошибки, тайминги, `Verses`/
+- `com.spelllearn.mod.battle` — логика IELTS/Deutsch: банки, скоринг, ошибки, тайминги, `Verses`/
   `RhymeBank` (исторические хелперы, используемые тестами/старым контентом).
-- `com.freestyle.mod.client` / `server` — Minecraft-экраны и события; `BattleManager` —
+- `com.spelllearn.mod.client` / `server` — Minecraft-экраны и события; `BattleManager` —
   серверный цикл экзаменов/боёв, `WorldSetup` — настройки мира и расовый setup, `AiJudge`/`Groq` —
   AI-судья (fallback `content → reasoning_content → reasoning`).
 - `voice/` и `audio/` — Vosk-распознавание с бандлом моделей и TTS/аудио.
+- `migration/LegacyMigration` — односторонняя совместимость со старыми данными FreestyleRPG:
+  ключи `PlayerPersisted` (`freestyle_*` → `spelllearn_*`), конфиги/каталоги `freestyle-*` →
+  `spelllearn-*`, `spelllearn_world` и прогресс Pufferfish
+  (`puffish_skills:freestyle` → `puffish_skills:spelllearn`). Покрыто `LegacyMigrationTest`.
 
 Границы модулей закреплены `LearningModuleBoundaryTest`: `learning.api/core/content` не должны
 импортировать Minecraft; `learning` не должен импортировать legacy `BattleManager`, а
@@ -48,7 +52,7 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
 ## Как добавить изменение
 
 1. Java-логика: сервер — источник правды; клиент отправляет intent, сервер валидирует, сохраняет
-   в `PlayerPersisted.freestyle_learning` и шлёт `Sync`.
+   в `PlayerPersisted.spelllearn_learning` и шлёт `Sync`.
 2. Меняешь сетевой пакет — подними `LearningNet.VERSION`, обнови `LearningNetCodecTest` и
    `docs/LEARNING_ENGINE_CONTEXT.md`.
 3. Добавляешь поле/API профиля — держи домены приватными и добавь жёсткий JUnit-тест в
@@ -75,8 +79,8 @@ python3 tools/build_micro_pack.py --no-install
 ```
 
 Собирает:
-- `build/micro-pack/FreestyleRPG-1.0.0.mrpack` (Prism/Modrinth);
-- `build/micro-pack/FreestyleRPG-TLauncher-1.0.0.zip` (TLauncher);
+- `build/micro-pack/SpellLearn-1.0.0.mrpack` (Prism/Modrinth);
+- `build/micro-pack/SpellLearn-TLauncher-1.0.0.zip` (TLauncher);
 - `build/micro-pack/SHA256SUMS`;
 - обновляет `micro-pack/LOCKFILES.txt`.
 
@@ -103,5 +107,5 @@ python3 tools/build_micro_pack.py --no-install
   без сверки с official mappings.
 - Большие бинарники (Vosk-модели, `.ogg`) уже в git; не добавляй `dist/`, `build/`, логи,
   скачанные архивы и ключи.
-- API-ключи хранятся только в пользовательских `config/freestyle-client.properties` /
-  `freestyle-server.properties`; никогда не логируй и не коммить их.
+- API-ключи хранятся только в пользовательских `config/spelllearn-client.properties` /
+  `spelllearn-server.properties`; никогда не логируй и не коммить их.

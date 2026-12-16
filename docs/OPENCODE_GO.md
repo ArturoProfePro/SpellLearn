@@ -23,7 +23,7 @@
 Этого достаточно: URL `https://opencode.ai/inference/go/openai/v1` и аудио-режим `chat`
 подставляются автоматически. Поле «Свой API» для OpenCode больше не нужно.
 
-Или в `config/freestyle-client.properties` (клиент) / `config/freestyle-server.properties`
+Или в `config/spelllearn-client.properties` (клиент) / `config/spelllearn-server.properties`
 (выделенный сервер):
 
 ```properties

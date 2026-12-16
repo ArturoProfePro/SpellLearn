@@ -1,15 +1,15 @@
 {
-  "name": "Freestyle Learning RPG",
+  "name": "SpellLearn",
   "version": "1.0.0",
   "minecraft": "1.20.1",
   "forge": "47.4.29",
   "description": "Forge 1.20.1 learning RPG pack: study points feed Pufferfish's Skills trees, Iron's Spells provides real magic, JEI + QoL mods smooth the UI, the unified Path-of-Exile-like skill tree, and FTB Quests teaches the pack.",
   "localMods": [
     {
-      "file": "freestyle-1.0.0.jar",
-      "name": "Freestyle Learning",
+      "file": "spelllearn-1.0.0.jar",
+      "name": "SpellLearn",
       "role": "local",
-      "path": "build/libs/freestyle-1.0.0.jar",
+      "path": "build/libs/spelllearn-1.0.0.jar",
       "source": "local"
     }
   ],

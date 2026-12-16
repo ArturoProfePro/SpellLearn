@@ -21,7 +21,7 @@ TRAINER_WRITING = Path(
     )
 )
 OUT_CONFIG: Path | None = None
-OUT_RES = ROOT / "src/main/resources/assets/freestyle/ielts"
+OUT_RES = ROOT / "src/main/resources/assets/spelllearn/ielts"
 
 MAX_READING_SECTIONS = 420
 MAX_LISTENING_SECTIONS = 320

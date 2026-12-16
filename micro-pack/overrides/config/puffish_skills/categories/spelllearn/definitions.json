@@ -1,0 +1,5279 @@
+{
+  "hub_def": {
+    "title": "SpellLearn — Path of Word & Magic",
+    "description": "Root of the unified Path. +2 generic.max health · +5 max mana · +3% spell power. Unlock branches with learning points and Iron's spell casting XP.",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:netherite_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "en_gateway_def": {
+    "title": "Wordbound Initiate",
+    "description": "+3% experience · +5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_spine_def": {
+    "title": "English — IELTS Guild — Core",
+    "description": "+2% spell power · +1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_speech_r1_def": {
+    "title": "Speech 1",
+    "description": "+3% sprinting speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_speech_r2_def": {
+    "title": "Speech 2",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_speech_r3_def": {
+    "title": "Speech 3",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_speech_r4_def": {
+    "title": "Speech 4",
+    "description": "+3% sprinting speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_speech_r5_def": {
+    "title": "Speech 5",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_speech_r6_def": {
+    "title": "Speech 6",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bell"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_speech_notable_def": {
+    "title": "Golden Tongue",
+    "description": "+5% sprinting speed · +2 generic.max health · +3% spell power",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.05,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "en_speech_keystone_def": {
+    "title": "Voice of Command",
+    "description": "+10% spell power · +4 generic.max health · +5% sprinting speed",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.05,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "en_writing_r1_def": {
+    "title": "Writing 1",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_writing_r2_def": {
+    "title": "Writing 2",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_writing_r3_def": {
+    "title": "Writing 3",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_writing_r4_def": {
+    "title": "Writing 4",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_writing_r5_def": {
+    "title": "Writing 5",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_writing_r6_def": {
+    "title": "Writing 6",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:writable_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_writing_notable_def": {
+    "title": "Master Scribe",
+    "description": "+8% mining speed · +2 generic.armor · +15 max mana",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 15,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "en_writing_keystone_def": {
+    "title": "Grand Archivist",
+    "description": "+8% mana regen · +10% cooldown reduction · +25 max mana",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:gold_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 25,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "en_reading_r1_def": {
+    "title": "Reading 1",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_reading_r2_def": {
+    "title": "Reading 2",
+    "description": "+3% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.03,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "en_reading_r3_def": {
+    "title": "Reading 3",
+    "description": "+4% experience",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_reading_r4_def": {
+    "title": "Reading 4",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "en_reading_r5_def": {
+    "title": "Reading 5",
+    "description": "+3% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.03,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "en_reading_r6_def": {
+    "title": "Reading 6",
+    "description": "+4% experience",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:spyglass"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "en_reading_notable_def": {
+    "title": "Scholar's Insight",
+    "description": "+2 generic.luck · +6% generic.movement speed · +8% experience",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:enchanted_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.06,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "en_reading_keystone_def": {
+    "title": "Enlightened Mind",
+    "description": "+15% experience · +3 generic.armor · +6% generic.movement speed",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:experience_bottle"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 3,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.06,
+          "operation": "multiply_base"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "de_gateway_def": {
+    "title": "Sprachschüler",
+    "description": "+2 generic.max health · +3% healing",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_spine_def": {
+    "title": "Deutsch — Lernpfad — Core",
+    "description": "+2% spell power · +1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_artikel_r1_def": {
+    "title": "Artikel 1",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_artikel_r2_def": {
+    "title": "Artikel 2",
+    "description": "+3% healing",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_artikel_r3_def": {
+    "title": "Artikel 3",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "de_artikel_r4_def": {
+    "title": "Artikel 4",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_artikel_r5_def": {
+    "title": "Artikel 5",
+    "description": "+3% healing",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_artikel_r6_def": {
+    "title": "Artikel 6",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:name_tag"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "de_artikel_notable_def": {
+    "title": "Artikel-Meister",
+    "description": "+4 generic.max health · +8% healing · +4% generic.movement speed",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.04,
+          "operation": "multiply_base"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "de_artikel_keystone_def": {
+    "title": "Meister der Sprache",
+    "description": "+15% healing · +10% cooldown reduction · +4 generic.max health",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 4,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "de_faelle_r1_def": {
+    "title": "Fälle 1",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_faelle_r2_def": {
+    "title": "Fälle 2",
+    "description": "+4% ranged damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_faelle_r3_def": {
+    "title": "Fälle 3",
+    "description": "+1 generic.armor toughness",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_faelle_r4_def": {
+    "title": "Fälle 4",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_faelle_r5_def": {
+    "title": "Fälle 5",
+    "description": "+4% ranged damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_faelle_r6_def": {
+    "title": "Fälle 6",
+    "description": "+1 generic.armor toughness",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_faelle_notable_def": {
+    "title": "Kasus-Meister",
+    "description": "+2 generic.armor · +8% ranged damage · +2 generic.armor toughness",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "de_faelle_keystone_def": {
+    "title": "Königliche Salve",
+    "description": "+20% ranged damage · +5% generic.movement speed · +2 generic.armor",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.2,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.05,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "de_verben_r1_def": {
+    "title": "Verben 1",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_verben_r2_def": {
+    "title": "Verben 2",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_verben_r3_def": {
+    "title": "Verben 3",
+    "description": "+1% mana regen",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_verben_r4_def": {
+    "title": "Verben 4",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "de_verben_r5_def": {
+    "title": "Verben 5",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_verben_r6_def": {
+    "title": "Verben 6",
+    "description": "+1% mana regen",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "de_verben_notable_def": {
+    "title": "Verb-Meister",
+    "description": "+8% mining speed · +15 max mana · +3% mana regen",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 15,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "de_verben_keystone_def": {
+    "title": "Unendlicher Fokus",
+    "description": "+30 max mana · +15% mining speed · +5% cooldown reduction",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:diamond_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 30,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "combat_gateway_def": {
+    "title": "Battle Adept",
+    "description": "+3% melee damage · +1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:melee_damage",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_spine_def": {
+    "title": "Combat — Steel & Shot — Core",
+    "description": "+2% spell power · +1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_blade_r1_def": {
+    "title": "Blade 1",
+    "description": "+4% melee damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:melee_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_blade_r2_def": {
+    "title": "Blade 2",
+    "description": "+2% generic.attack speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "combat_blade_r3_def": {
+    "title": "Blade 3",
+    "description": "+0.5 generic.attack damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_damage",
+          "value": 0.5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_blade_r4_def": {
+    "title": "Blade 4",
+    "description": "+4% melee damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:melee_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_blade_r5_def": {
+    "title": "Blade 5",
+    "description": "+2% generic.attack speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "combat_blade_r6_def": {
+    "title": "Blade 6",
+    "description": "+0.5 generic.attack damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_damage",
+          "value": 0.5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_blade_notable_def": {
+    "title": "Sword Saint",
+    "description": "+10% melee damage · +5% generic.attack speed · +1 generic.attack damage",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:diamond_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:melee_damage",
+          "value": 0.1,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_speed",
+          "value": 0.05,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_damage",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "combat_blade_keystone_def": {
+    "title": "Unbroken Blades",
+    "description": "+20% melee damage · +4 generic.max health · +8% generic.attack speed",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:netherite_sword"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:melee_damage",
+          "value": 0.2,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.attack_speed",
+          "value": 0.08,
+          "operation": "multiply_base"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "combat_volley_r1_def": {
+    "title": "Volley 1",
+    "description": "+4% ranged damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_volley_r2_def": {
+    "title": "Volley 2",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "combat_volley_r3_def": {
+    "title": "Volley 3",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_volley_r4_def": {
+    "title": "Volley 4",
+    "description": "+4% ranged damage",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_volley_r5_def": {
+    "title": "Volley 5",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "combat_volley_r6_def": {
+    "title": "Volley 6",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_volley_notable_def": {
+    "title": "Deadeye",
+    "description": "+10% ranged damage · +4% generic.movement speed · +1 generic.luck",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:crossbow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.1,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.04,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "combat_volley_keystone_def": {
+    "title": "Storm of Arrows",
+    "description": "+20% ranged damage · +8% sprinting speed · +2 generic.luck",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:arrow"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:ranged_damage",
+          "value": 0.2,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "combat_bulwark_r1_def": {
+    "title": "Bulwark 1",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_r2_def": {
+    "title": "Bulwark 2",
+    "description": "+1 generic.armor toughness",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_r3_def": {
+    "title": "Bulwark 3",
+    "description": "+3% resistance",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:resistance",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_r4_def": {
+    "title": "Bulwark 4",
+    "description": "+1 generic.armor",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_r5_def": {
+    "title": "Bulwark 5",
+    "description": "+1 generic.armor toughness",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_r6_def": {
+    "title": "Bulwark 6",
+    "description": "+3% resistance",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:resistance",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "combat_bulwark_notable_def": {
+    "title": "Iron Wall",
+    "description": "+3 generic.armor · +2 generic.armor toughness · +6% resistance",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:shield"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 3,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor_toughness",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:resistance",
+          "value": 0.06,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "combat_bulwark_keystone_def": {
+    "title": "Unbreakable",
+    "description": "+4 generic.max health · +4 generic.armor · +10% resistance",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:netherite_chestplate"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:resistance",
+          "value": 0.1,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "survival_gateway_def": {
+    "title": "Pathfinder",
+    "description": "+2 generic.max health · +2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "survival_spine_def": {
+    "title": "Survival — Body & Fortune — Core",
+    "description": "+2% spell power · +1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r1_def": {
+    "title": "Vitality 1",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r2_def": {
+    "title": "Vitality 2",
+    "description": "+3% healing",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r3_def": {
+    "title": "Vitality 3",
+    "description": "+5% natural regeneration",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:natural_regeneration",
+          "value": 0.05,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r4_def": {
+    "title": "Vitality 4",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r5_def": {
+    "title": "Vitality 5",
+    "description": "+3% healing",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_vitality_r6_def": {
+    "title": "Vitality 6",
+    "description": "+5% natural regeneration",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:natural_regeneration",
+          "value": 0.05,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_vitality_notable_def": {
+    "title": "Second Wind",
+    "description": "+3 generic.max health · +8% healing · +10% natural regeneration",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:enchanted_golden_apple"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 3,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:natural_regeneration",
+          "value": 0.1,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "survival_vitality_keystone_def": {
+    "title": "Undying Will",
+    "description": "+6 generic.max health · +12% healing · +25% natural regeneration",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:totem_of_undying"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 6,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:healing",
+          "value": 0.12,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:natural_regeneration",
+          "value": 0.25,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "survival_agility_r1_def": {
+    "title": "Agility 1",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "survival_agility_r2_def": {
+    "title": "Agility 2",
+    "description": "+3% sprinting speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_agility_r3_def": {
+    "title": "Agility 3",
+    "description": "+3% jump",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:jump",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_agility_r4_def": {
+    "title": "Agility 4",
+    "description": "+2% generic.movement speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.02,
+          "operation": "multiply_base"
+        }
+      }
+    ]
+  },
+  "survival_agility_r5_def": {
+    "title": "Agility 5",
+    "description": "+3% sprinting speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_agility_r6_def": {
+    "title": "Agility 6",
+    "description": "+3% jump",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:feather"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:jump",
+          "value": 0.03,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_agility_notable_def": {
+    "title": "Windstep",
+    "description": "+5% generic.movement speed · +8% sprinting speed · +5% jump",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:rabbit_foot"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.05,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:jump",
+          "value": 0.05,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "survival_agility_keystone_def": {
+    "title": "Worldwalker",
+    "description": "+10% generic.movement speed · +15% sprinting speed · +3 generic.luck",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:elytra"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.movement_speed",
+          "value": 0.1,
+          "operation": "multiply_base"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:sprinting_speed",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 3,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "survival_fortune_r1_def": {
+    "title": "Fortune 1",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "survival_fortune_r2_def": {
+    "title": "Fortune 2",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_fortune_r3_def": {
+    "title": "Fortune 3",
+    "description": "+4% experience",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_fortune_r4_def": {
+    "title": "Fortune 4",
+    "description": "+1 generic.luck",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "survival_fortune_r5_def": {
+    "title": "Fortune 5",
+    "description": "+4% mining speed",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_fortune_r6_def": {
+    "title": "Fortune 6",
+    "description": "+4% experience",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:emerald"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.04,
+          "operation": "multiply_total"
+        }
+      }
+    ]
+  },
+  "survival_fortune_notable_def": {
+    "title": "Treasure Hunter",
+    "description": "+2 generic.luck · +8% mining speed · +8% experience",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:diamond"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 2,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.08,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "survival_fortune_keystone_def": {
+    "title": "Fortuna's Favor",
+    "description": "+4 generic.luck · +15% experience · +10% mining speed",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:nether_star"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.luck",
+          "value": 4,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:experience",
+          "value": 0.15,
+          "operation": "multiply_total"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "puffish_attributes:mining_speed",
+          "value": 0.1,
+          "operation": "multiply_total"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_gateway_def": {
+    "title": "Arcane Initiate",
+    "description": "+3% spell power · +5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:netherite_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_spine_def": {
+    "title": "Iron's Magic — Arcane Codex — Core",
+    "description": "+2% spell power · +1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:netherite_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r1_def": {
+    "title": "Mana 1",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r2_def": {
+    "title": "Mana 2",
+    "description": "+1% mana regen",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r3_def": {
+    "title": "Mana 3",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r4_def": {
+    "title": "Mana 4",
+    "description": "+5 max mana",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r5_def": {
+    "title": "Mana 5",
+    "description": "+1% mana regen",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_r6_def": {
+    "title": "Mana 6",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:mana_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_mana_notable_def": {
+    "title": "Arcane Reservoir",
+    "description": "+15 max mana · +4% mana regen · +3% spell power",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:diamond_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 15,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.04,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_mana_keystone_def": {
+    "title": "Infinite Wellspring",
+    "description": "+30 max mana · +8% mana regen · +5% cooldown reduction",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:netherite_spell_book"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:max_mana",
+          "value": 30,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:mana_regen",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_precision_r1_def": {
+    "title": "Precision 1",
+    "description": "+1% cooldown reduction",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_r2_def": {
+    "title": "Precision 2",
+    "description": "+2% cast time reduction",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cast_time_reduction",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_r3_def": {
+    "title": "Precision 3",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_r4_def": {
+    "title": "Precision 4",
+    "description": "+1% cooldown reduction",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_r5_def": {
+    "title": "Precision 5",
+    "description": "+2% cast time reduction",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cast_time_reduction",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_r6_def": {
+    "title": "Precision 6",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:cooldown_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_precision_notable_def": {
+    "title": "Arcane Flow",
+    "description": "+5% cooldown reduction · +5% cast time reduction · +3% spell power",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_essence"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cast_time_reduction",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_precision_keystone_def": {
+    "title": "Timeless Caster",
+    "description": "+10% cooldown reduction · +10% cast time reduction · +5% spell power",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:legendary_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cooldown_reduction",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:cast_time_reduction",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_ward_r1_def": {
+    "title": "Ward 1",
+    "description": "+1% spell resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_resist",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_r2_def": {
+    "title": "Ward 2",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_r3_def": {
+    "title": "Ward 3",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_r4_def": {
+    "title": "Ward 4",
+    "description": "+1% spell resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_resist",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_r5_def": {
+    "title": "Ward 5",
+    "description": "+1% spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_r6_def": {
+    "title": "Ward 6",
+    "description": "+1 generic.max health",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:protection_upgrade_orb"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ward_notable_def": {
+    "title": "Arcane Bulwark",
+    "description": "+5% spell resist · +5% spell power · +2 generic.max health",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.max_health",
+          "value": 2,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_ward_keystone_def": {
+    "title": "Unbending Ward",
+    "description": "+10% spell resist · +8% spell power · +4 generic.armor",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_ingot"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_resist",
+          "value": 0.1,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "generic.armor",
+          "value": 4,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_fire_r1_def": {
+    "title": "Fire 1",
+    "description": "+1% fire spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_r2_def": {
+    "title": "Fire 2",
+    "description": "+2% fire magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_r3_def": {
+    "title": "Fire 3",
+    "description": "+2% fire spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_r4_def": {
+    "title": "Fire 4",
+    "description": "+3% fire magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_r5_def": {
+    "title": "Fire 5",
+    "description": "+1% fire spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_r6_def": {
+    "title": "Fire 6",
+    "description": "+2% fire magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_fire_notable_def": {
+    "title": "Pyromancer's Heart",
+    "description": "+5% fire spell power · +5% fire magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:fire_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_fire_keystone_def": {
+    "title": "Fire Ascendant",
+    "description": "+8% fire spell power · +8% fire magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:fire_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_ice_r1_def": {
+    "title": "Ice 1",
+    "description": "+1% ice spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_r2_def": {
+    "title": "Ice 2",
+    "description": "+2% ice magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_r3_def": {
+    "title": "Ice 3",
+    "description": "+2% ice spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_r4_def": {
+    "title": "Ice 4",
+    "description": "+3% ice magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_r5_def": {
+    "title": "Ice 5",
+    "description": "+1% ice spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_r6_def": {
+    "title": "Ice 6",
+    "description": "+2% ice magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ice_notable_def": {
+    "title": "Cryomancer's Heart",
+    "description": "+5% ice spell power · +5% ice magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ice_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_ice_keystone_def": {
+    "title": "Ice Ascendant",
+    "description": "+8% ice spell power · +8% ice magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ice_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_lightning_r1_def": {
+    "title": "Lightning 1",
+    "description": "+1% lightning spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_r2_def": {
+    "title": "Lightning 2",
+    "description": "+2% lightning magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_r3_def": {
+    "title": "Lightning 3",
+    "description": "+2% lightning spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_r4_def": {
+    "title": "Lightning 4",
+    "description": "+3% lightning magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_r5_def": {
+    "title": "Lightning 5",
+    "description": "+1% lightning spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_r6_def": {
+    "title": "Lightning 6",
+    "description": "+2% lightning magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_lightning_notable_def": {
+    "title": "Stormcaller's Heart",
+    "description": "+5% lightning spell power · +5% lightning magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:lightning_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_lightning_keystone_def": {
+    "title": "Lightning Ascendant",
+    "description": "+8% lightning spell power · +8% lightning magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:lightning_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_holy_r1_def": {
+    "title": "Holy 1",
+    "description": "+1% holy spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_r2_def": {
+    "title": "Holy 2",
+    "description": "+2% holy magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_r3_def": {
+    "title": "Holy 3",
+    "description": "+2% holy spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_r4_def": {
+    "title": "Holy 4",
+    "description": "+3% holy magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_r5_def": {
+    "title": "Holy 5",
+    "description": "+1% holy spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_r6_def": {
+    "title": "Holy 6",
+    "description": "+2% holy magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_holy_notable_def": {
+    "title": "Lightbringer's Heart",
+    "description": "+5% holy spell power · +5% holy magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:holy_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_holy_keystone_def": {
+    "title": "Holy Ascendant",
+    "description": "+8% holy spell power · +8% holy magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:holy_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_nature_r1_def": {
+    "title": "Nature 1",
+    "description": "+1% nature spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_r2_def": {
+    "title": "Nature 2",
+    "description": "+2% nature magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_r3_def": {
+    "title": "Nature 3",
+    "description": "+2% nature spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_r4_def": {
+    "title": "Nature 4",
+    "description": "+3% nature magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_r5_def": {
+    "title": "Nature 5",
+    "description": "+1% nature spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_r6_def": {
+    "title": "Nature 6",
+    "description": "+2% nature magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_nature_notable_def": {
+    "title": "Grovekeeper's Heart",
+    "description": "+5% nature spell power · +5% nature magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:nature_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_nature_keystone_def": {
+    "title": "Nature Ascendant",
+    "description": "+8% nature spell power · +8% nature magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:nature_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_blood_r1_def": {
+    "title": "Blood 1",
+    "description": "+1% blood spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_r2_def": {
+    "title": "Blood 2",
+    "description": "+2% blood magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_r3_def": {
+    "title": "Blood 3",
+    "description": "+2% blood spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_r4_def": {
+    "title": "Blood 4",
+    "description": "+3% blood magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_r5_def": {
+    "title": "Blood 5",
+    "description": "+1% blood spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_r6_def": {
+    "title": "Blood 6",
+    "description": "+2% blood magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_blood_notable_def": {
+    "title": "Sanguine Heart",
+    "description": "+5% blood spell power · +5% blood magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:blood_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_blood_keystone_def": {
+    "title": "Blood Ascendant",
+    "description": "+8% blood spell power · +8% blood magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:blood_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_ender_r1_def": {
+    "title": "Ender 1",
+    "description": "+1% ender spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_r2_def": {
+    "title": "Ender 2",
+    "description": "+2% ender magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_r3_def": {
+    "title": "Ender 3",
+    "description": "+2% ender spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_r4_def": {
+    "title": "Ender 4",
+    "description": "+3% ender magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_r5_def": {
+    "title": "Ender 5",
+    "description": "+1% ender spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_r6_def": {
+    "title": "Ender 6",
+    "description": "+2% ender magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_ender_notable_def": {
+    "title": "Voidwalker's Heart",
+    "description": "+5% ender spell power · +5% ender magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:ender_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_ender_keystone_def": {
+    "title": "Ender Ascendant",
+    "description": "+8% ender spell power · +8% ender magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:ender_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_evocation_r1_def": {
+    "title": "Evocation 1",
+    "description": "+1% evocation spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_r2_def": {
+    "title": "Evocation 2",
+    "description": "+2% evocation magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_r3_def": {
+    "title": "Evocation 3",
+    "description": "+2% evocation spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_r4_def": {
+    "title": "Evocation 4",
+    "description": "+3% evocation magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_r5_def": {
+    "title": "Evocation 5",
+    "description": "+1% evocation spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_r6_def": {
+    "title": "Evocation 6",
+    "description": "+2% evocation magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_evocation_notable_def": {
+    "title": "Archsummoner's Heart",
+    "description": "+5% evocation spell power · +5% evocation magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:evocation_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_evocation_keystone_def": {
+    "title": "Evocation Ascendant",
+    "description": "+8% evocation spell power · +8% evocation magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:evocation_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  },
+  "magic_eldritch_r1_def": {
+    "title": "Eldritch 1",
+    "description": "+1% eldritch spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_r2_def": {
+    "title": "Eldritch 2",
+    "description": "+2% eldritch magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_r3_def": {
+    "title": "Eldritch 3",
+    "description": "+2% eldritch spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_spell_power",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_r4_def": {
+    "title": "Eldritch 4",
+    "description": "+3% eldritch magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_magic_resist",
+          "value": 0.03,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_r5_def": {
+    "title": "Eldritch 5",
+    "description": "+1% eldritch spell power",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_spell_power",
+          "value": 0.01,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_r6_def": {
+    "title": "Eldritch 6",
+    "description": "+2% eldritch magic resist",
+    "cost": 1,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:epic_ink"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_magic_resist",
+          "value": 0.02,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "magic_eldritch_notable_def": {
+    "title": "Eldritch Ascendant",
+    "description": "+5% eldritch spell power · +5% eldritch magic resist",
+    "cost": 3,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_spell_power",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_magic_resist",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "goal"
+      }
+    }
+  },
+  "magic_eldritch_keystone_def": {
+    "title": "Eldritch Ascendant",
+    "description": "+8% eldritch spell power · +8% eldritch magic resist",
+    "cost": 6,
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "irons_spellbooks:arcane_rune"
+      }
+    },
+    "rewards": [
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_spell_power",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "irons_spellbooks:eldritch_magic_resist",
+          "value": 0.08,
+          "operation": "addition"
+        }
+      }
+    ],
+    "frame": {
+      "type": "advancement",
+      "data": {
+        "frame": "challenge"
+      }
+    }
+  }
+}

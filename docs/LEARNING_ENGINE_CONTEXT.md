@@ -4,7 +4,7 @@
 > Ветка: `feat/modular-learning-core`
 > Дата обновления: 2026-12-16
 > Статус: универсальный learning-движок + режимы EN IELTS / DE Deutsch B1→B2, динамический
-> Grimoire, интегрированные моб-экзамены, reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
+> Grimoire, интегрированные моб-экзамены, reward hooks и микро-пак SpellLearn (Forge 47.4.29).
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
 
 
@@ -41,7 +41,7 @@
   текст в `reasoning_content`/`reasoning` при `finish_reason=stop` — раньше это давало
   `no text: stop` и «ИИ не подключён». `Groq.completionText` теперь берёт `content`, затем
   `reasoning_content`, затем `reasoning`; `GroqTest.completionTextFallsBackToReasoningFieldsFromOpenCode`
-  покрывает оба формата. Ключ OpenCode в `config/freestyle-client.properties` должен быть
+  покрывает оба формата. Ключ OpenCode в `config/spelllearn-client.properties` должен быть
   `oc_sk_...`, модель — `mimo-v2.6-flash` (регистр важен; `MiMo-V2.6-Flash` отклоняется HTTP 400).
 - **Бестиарий всех мобов (`M`):** `LearningNet.BestiaryRequest` (id 22) → сервер
   `LearningService.onBestiaryRequest` перебирает `ForgeRegistries.ENTITY_TYPES`, создаёт
@@ -49,7 +49,7 @@
   (включая villagers/golems и модовых; `EntityType.getBaseClass()` всегда возвращает `Entity`),
   кэширует список и отдаёт `BestiaryResponse` (id 23) со списком `BestiaryEntry(mobId, tier, wins,
   required, hostile)`; `required = Progress.maxWins(tier, Config.PROGRESSION_WINS)`, `wins` из
-  `BattleManager.winsFor` (`freestyle_wins`), `remaining = max(0, required-wins)`. UI
+  `BattleManager.winsFor` (`spelllearn_wins`), `remaining = max(0, required-wins)`. UI
   `MobGradeScreen` показывает локализованное имя, registry id, threat/role (fallback-грейд по
   tier для неизвестных модовых мобов), `wins/required`, `left N`/`DONE`, общий счётчик
   `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 7`.
@@ -67,7 +67,7 @@
   `track <en|de> [player]` (только раса `both`), `wins set <mob> <n> [player]`,
   `wins reset [player]`, `bestiary [player]`, `info [player]`. `race reset` очищает домены и
   возвращает экран выбора расы; `race set` принудительно фиксирует расу для теста; `wins set`
-  пишет `freestyle_wins` через `BestiaryProgress` и обновляет бестиарий. Игровая команда остаётся
+  пишет `spelllearn_wins` через `BestiaryProgress` и обновляет бестиарий. Игровая команда остаётся
   одна — `/learn`.
 - **Pre-commit шлюз:** `.githooks/pre-commit` (`core.hooksPath=.githooks`) запускает
   `tools/policy_check.py` (удалённые классы/команды, API расы/инкапсуляция, UI/AGENTS, микро-пак,
@@ -82,9 +82,9 @@
 
 ---
 
-## 0. Актуальное состояние (2026-12-15, после фидбэка: без фристайла, команд и AI-настройки)
+## 0. Актуальное состояние (2026-12-15, после фидбэка: без старой рэп-системы, команд и AI-настройки)
 
-- **Система фристайла/рэп-баттла вычеркнута из игры.** English-программа всегда идёт через
+- **Старая система рэп-баттла вычеркнута из игры.** English-программа всегда идёт через
   IELTS (`WorldSetup.ielts()` = true), немецкая — через Deutsch-программу. Старые `BattleLog`,
   `TabletScreen`, градусы `-20°/-60°`, PIG, OFFLINE-полоса, Loyalty и куплеты-«баттлы» больше
   не показываются и не пишутся. Клавиша `J` открывает новый `ExamHistoryScreen`: серверный
@@ -99,7 +99,7 @@
   Раса выбирается один раз при первом входе; `G` больше не переключает программы.
 - **AI настраивается до/вне мира.** `ApiScreen` открывается кнопкой `AI Settings` в главном
   меню (`TitleScreen`), меню паузы (`PauseScreen`), при создании мира (`CreateWorldScreen`)
-  через `ScreenEvent.Init.Post`, а также из Codex по `H` и Mods → Freestyle → Config. В
+  через `ScreenEvent.Init.Post`, а также из Codex по `H` и Mods → SpellLearn → Config. В
   `ApiScreen` есть кнопка микрофона; сохранение вызывает `JudgeConfig.load()` сразу, даже когда
   мир ещё не создан, поэтому «Проверить» работает из меню/создания мира.
 - **Раса = постоянный режим игры (см. раздел 0B).** При первом входе выбирается `LearnerRace`:
@@ -137,8 +137,8 @@
   без `audioPath` (раньше был экран «Audio file missing (offline mode)»). Тест:
   `IeltsTextSanitizerTest`.
 - **Контекст проекта:** `docs/PROJECT_VISION.md`, репозиторный `AGENTS.md`, skill
-  `freestyle-project` (`~/.config/opencode/skills/freestyle-project/SKILL.md` и
-  `.opencode/skills/freestyle-project/SKILL.md`).
+  `spelllearn-project` (`~/.config/opencode/skills/spelllearn-project/SKILL.md` и
+  `.opencode/skills/spelllearn-project/SKILL.md`).
 
 
 ## 0A. Актуальное состояние (2026-12-15, Iron's spellbook voice-cast + единое дерево)
@@ -160,20 +160,20 @@
 - **Grimoire** (`GrimoireScreen`, `L` в Codex) показывает заклинания экипированной книги,
   их уровень/описание Iron's и динамическое слово-активатор; если книги нет — инструкция
   надеть её в Curios (`G`) или держать в руке. `SkillBookScreen` удалён.
-- **Единое дерево Pufferfish `freestyle` (~203 узла, 274 связи, PoE-стиль)** генерируется
+- **Единое дерево Pufferfish `spelllearn` (~203 узла, 274 связи, PoE-стиль)** генерируется
   `tools/generate_rpg_tree.py`: ветки English (Speech/Writing/Reading), Deutsch
   (Artikel/Fälle/Verben), Combat (Blade/Volley/Bulwark), Survival (Vitality/Agility/Fortune),
   Iron's Magic Core (Mana/Precision/Ward) и 9 школ (Fire/Ice/Lightning/Holy/Nature/Blood/Ender/
   Evocation/Eldritch). В каждом колесе 6 малых узлов + notable (cost 3) + keystone (cost 6);
-  корень `hub` (cost 1, `starting_points = 1`). Учебные хуки дают очки в `freestyle`
+  корень `hub` (cost 1, `starting_points = 1`). Учебные хуки дают очки в `spelllearn`
   (`onMastery/onTheory/onSpellCast/onExam/onDailyGoal`), а `experience.json` с источником
   `pufferfish_unofficial_additions:spell_casting` даёт уровни/очки за каст Iron's заклинаний.
 - **Аддон `irons_spells_dynamic_skilltree` удалён из манифеста** (46 jar / 52 мод-контейнера);
-  его магические атрибуты перенесены в `freestyle`, `pufferfish_unofficial_additions` оставлен.
+  его магические атрибуты перенесены в `spelllearn`, `pufferfish_unofficial_additions` оставлен.
   Старые `config/puffish_skills/categories/en` и `de` удалены; `config.json` содержит
-  `["freestyle"]`. Тест `RpgTreeConfigTest` проверяет атрибуты/связность/размер дерева.
+  `["spelllearn"]`. Тест `RpgTreeConfigTest` проверяет атрибуты/связность/размер дерева.
 - **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
-  (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
+  (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `spelllearn`.
 - **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
   всего 260 тестов (см. актуальный прогон ниже).
 
@@ -205,7 +205,7 @@ learning/RPG слой, который:
 Пакеты:
 
 ```text
-com.freestyle.mod.learning
+com.spelllearn.mod.learning
   api/       контракты и records: ExerciseType, SpellCatalog, MobGrades,
              LearningPack/WordEntry; ноль Minecraft imports
   core/      профиль, правила, планировщик слов, нормализация, LearningStore
@@ -263,7 +263,7 @@ net     -> api/core records + Forge networking
 
 ### 2.3 Content
 
-- `LearningCatalog` — загрузка `/assets/freestyle/learning/packs.json` с сохранением порядка
+- `LearningCatalog` — загрузка `/assets/spelllearn/learning/packs.json` с сохранением порядка
   треков из JSON (`en`, `de`) для стабильного Codex/sync/fallback;
 - `LearningPack` и `WordEntry`.
 
@@ -275,7 +275,7 @@ net     -> api/core records + Forge networking
   назначенных треков и делает sync, если `TrackState.day` устарел (HUD/Codex получают новое
   слово без relog); покрыто тестом;
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
-  `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
+  `PlayerPersisted.spelllearn_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
   и реально удаляет профиль из cache (раньше `save` возвращал его обратно); onStopping
   persist-ит онлайн-профили перед `cache.clear()`; sync отдаёт только домены выбранной расы;
   SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются server-side;
@@ -320,7 +320,7 @@ net     -> api/core records + Forge networking
 
 ### 2.5 Net
 
-Отдельный канал `freestyle:learning`, version `3` (добавлены exam history packets):
+Отдельный канал `spelllearn:learning`, version `3` (добавлены exam history packets):
 
 - S2C `Sync` / `Feedback`;
 - C2S `Attempt` / `Cast` (debug) / `VoiceCast` (id 17, track + распознанное слово) / `SetTrack` /
@@ -413,10 +413,10 @@ net     -> api/core records + Forge networking
 
 - `content/Deutsch-B1-B2-Plan.md` — исходная программа (24 недели, 20 уроков, 2 пробных
   экзамена, приложения A–F); `tools/generate_deutsch_course.py` парсит её в
-  `src/main/resources/assets/freestyle/learning/course_de_b1_b2.json` (20 lessons, 5 extras,
+  `src/main/resources/assets/spelllearn/learning/course_de_b1_b2.json` (20 lessons, 5 extras,
   24 plan rows, ~450 vocab items, listening questions/answers pairs, speaking tasks/phrases)
   и при `--audio` генерирует немецкие OGG через Piper (`de_DE-thorsten-medium`, 20 файлов в
-  `assets/freestyle/learning/course/audio/`, ~5.7 МБ).
+  `assets/spelllearn/learning/course/audio/`, ~5.7 МБ).
 - `CourseCatalog` (content) загружает JSON без Minecraft-зависимостей; `CourseCatalogTest`
   проверяет 20 уроков (8 B1 + 10 B2 + 2 C1), 24 строки плана, 5 extras, непустые listening
   вопросы/ответы/транскрипты, наличие OGG-ресурсов, speaking tasks/phrases и словарь.
@@ -432,7 +432,7 @@ net     -> api/core records + Forge networking
 
 ## 3. Текущий контент
 
-`src/main/resources/assets/freestyle/learning/packs.json`:
+`src/main/resources/assets/spelllearn/learning/packs.json`:
 
 - `en` — 52 английских слова (51 базовое/IELTS + `remedy`; включая IELTS Task 1/2: fluctuate,
   plummet, surge, plateau, proportion, respectively, exceed, mitigate, exacerbate, detrimental,
@@ -463,16 +463,16 @@ net     -> api/core records + Forge networking
 (связанное слово из `de` пака); progress хранится в `TrackState.theoryDone` и профиле. Это
 quest-book/ACQUIRE-слой; английский theory не навязывает, а теория не гейтит practice/спеллы.
 
-### Микро-пак FreestyleRPG
+### Микро-пак SpellLearn
 
 - `micro-pack/manifest.json` — закреплённые 12 основных модов + 16 QoL-модов + 17 библиотек +
-  локальный `freestyle-1.0.0.jar` (46 jar / 52 mod-контейнера с jar-in-jar; e4mc 6.2.3 —
+  локальный `spelllearn-1.0.0.jar` (46 jar / 52 mod-контейнера с jar-in-jar; e4mc 6.2.3 —
   singleplayer-only, env client required / server unsupported); Forge `47.4.29`,
   Minecraft `1.20.1`; Modrinth CDN + FTB maven. QoL: JEI, JER, JEP, Mouse Tweaks, AppleSkin,
   Controlling, Waystones, Nature's/Explorer's Compass, Jade Addons, Carry On, Polymorph,
   Crafting Tweaks, Sophisticated Backpacks, Comforts, e4mc.
-- `micro-pack/overrides/config/freestyle-common.toml` — reward hooks: `onFirstCorrect` (квест
-  610...2), mastery/theory/onSpellCast → +1 очко `puffish_skills points add {player} freestyle 1`,
+- `micro-pack/overrides/config/spelllearn-common.toml` — reward hooks: `onFirstCorrect` (квест
+  610...2), mastery/theory/onSpellCast → +1 очко `puffish_skills points add {player} spelllearn 1`,
   exam → `{exam_points}` = sessions×2,
   daily goal → +1 очко и квест 610...7; плюс `ftbquests change_progress {player} complete
   <questId>`; `autoChallenge = false`, `peacefulCombat = true`.
@@ -499,11 +499,11 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   (на XWayland иначе зависает `glfwSwapBuffers`), `onboardAccessibility:false`; JEI `R`/`U`/`A`
   работают в контексте GUI_HOVER и не мешают `R`/`U` в мире.
 - `tools/build_micro_pack.py` — скачивает/проверяет хеши, ставит инстанс ElyPrism
-  `FreestyleRPG`, собирает `build/micro-pack/FreestyleRPG-1.0.0.mrpack`, пишет `LOCKFILES.txt`.
+  `SpellLearn`, собирает `build/micro-pack/SpellLearn-1.0.0.mrpack`, пишет `LOCKFILES.txt`.
 - Live-проверено (обновление QoL): 52 мода загружено (46 jar + jar-in-jar), JEI работает в
   инвентаре, FTB Quests синхронизирует обе главы (2 chapters / 26 quests) и
   выдаёт item-награды; production dedicated server с 46 jar стартует без ошибок.
-  Ранее live-проверено в `FreestyleRPG`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
+  Ранее live-проверено в `SpellLearn`: 31 мод загружен, мир создаётся, `K` открывает наш Codex,
   `O` — Pufferfish's Skills, теория начислила очко `de`, нода «Der / Die / Das» открылась
   (`+2 max health`, атрибут `22.0`, `Points left: 1→0`), FTB-квест закрылся хуком
   (`Progress has been changed!`), FTB-книга открывается (`/ftbquests open_book`).
@@ -580,7 +580,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   приоритет ошибкам, слоты сложности Easy/Medium/Hard, ротация от предыдущего слова,
   предпочтение старым spell-тегам), `boundSpellForWord`, `boundWord`, `WordDifficulty`;
   `Sync.spellBindings`/`Sync.spellLevels` codec round-trip; `VoiceCast`/`Cast` codec round-trip;
-- `RpgTreeConfigTest`: единая категория `freestyle`, 203 узла, 274 связи, все атрибуты Iron's/
+- `RpgTreeConfigTest`: единая категория `spelllearn`, 203 узла, 274 связи, все атрибуты Iron's/
   Pufferfish валидны, граф связный от корня `hub`, `experience.json` использует
   `pufferfish_unofficial_additions:spell_casting`;
 - контент: EN 52 слова, DE 52 слова/фразы, по 4 слова на legacy-тег; все 12 DE theory
@@ -639,8 +639,8 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 Тесты: **260/260 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
-Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
-внутри есть `assets/freestyle/learning/packs.json`, `theory.json` (12 нод) и все learning-классы
+Полный `./gradlew build` прошёл; jar: `build/libs/spelllearn-1.0.0.jar` (~231 MB),
+внутри есть `assets/spelllearn/learning/packs.json`, `theory.json` (12 нод) и все learning-классы
 (`LearningProgram`, `TheoryProgress`, `LearningService`, `WordBindings`, `LearningRewards`,
 `GrimoireScreen`, `SpellCastScreen` и т.д.).
 

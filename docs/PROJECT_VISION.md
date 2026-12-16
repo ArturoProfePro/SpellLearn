@@ -1,8 +1,8 @@
-# FreestyleRPG — идея проекта и инварианты
+# SpellLearn — идея проекта и инварианты
 
 > Этот файл — главный источник смысла проекта. Читать перед любыми изменениями кода,
 > контента, квестов, UI и документации. При сбросе/сжатии контекста сначала прочитать
-> этот файл и `docs/LEARNING_ENGINE_CONTEXT.md`, затем `AGENTS.md`/skill `freestyle-project`.
+> этот файл и `docs/LEARNING_ENGINE_CONTEXT.md`, затем `AGENTS.md`/skill `spelllearn-project`.
 
 ## Суть проекта
 
@@ -53,19 +53,19 @@
 
 ## Что уже есть (кратко)
 
-- Forge 1.20.1 мод `Freestyle Learning` + микро-пак `FreestyleRPG` (46 jar).
+- Forge 1.20.1 мод `SpellLearn` + микро-пак `SpellLearn` (46 jar).
 - Legacy `BattleManager`/IELTS-цикл: моб-экзамены, босс-гаунтлеты, награды/штрафы.
-- Модульный learning-слой: `PlayerPersisted.freestyle_learning`, server-authoritative,
+- Модульный learning-слой: `PlayerPersisted.spelllearn_learning`, server-authoritative,
   EN/DE active recall, SRS, заряды 0..5, дневные цели, голосовой каст Iron's заклинаний из
   экипированной книги (R + слово), единое Path-of-Exile-подобное дерево Pufferfish's Skills
-  `freestyle` (~203 узла: English/Deutsch, Combat/Survival, Iron's Magic + 9 школ),
+  `spelllearn` (~203 узла: English/Deutsch, Combat/Survival, Iron's Magic + 9 школ),
   FTB Quests Learning Path + гайд по паку.
 - Deutsch B1→B2 контент Vlad Popov: 24-недельный план, 20 уроков (B1/B2/C1-мост),
   словарь, конспекты, упражнения, 20 listening OGG, speaking-задания, extras (exam_b1,
   exam_b2, plan, a2, appendices). Этот контент — основа немецкого режима, а не отдельная
   «вкладка курса».
 - PvP между игроками — только ванильный (рэп-баттл в PvP удалён).
-- **Система фристайла/рэп-баттла вычеркнута из игрового цикла.** English-режим всегда использует
+- **Система рэп-баттла вычеркнута из игрового цикла.** English-режим всегда использует
   IELTS-экзамены, немецкий — Deutsch-экзамены; старые градусы `-20°/-60°`, PIG, OFFLINE-полоса,
   Loyalty и куплеты-«баттлы» не показываются. История экзаменов (`J`) показывает реальные
   результаты: IELTS Band / немецкий процент, PASS/FAIL, навык, тему/заметку, моба/экзаменатора и дату.
@@ -75,7 +75,7 @@
 ## Инварианты (не ломать)
 
 1. **Server-authoritative**: профиль обучения и прогресс языка/программы хранятся в
-   `PlayerPersisted.freestyle_learning`; клиент не выставляет себе ответы/награды.
+   `PlayerPersisted.spelllearn_learning`; клиент не выставляет себе ответы/награды.
 2. **Никаких новых мобов/энкаунтеров**; не переписывать legacy `BattleManager` целиком без
    необходимости; IELTS-цикл для English-режима сохраняется.
 3. **PvP только ванильный**; никакого IELTS/рэп-баттла между игроками.
@@ -106,10 +106,10 @@
     `race reset|set <en|de|both> [player]`, `debug on|off [player]`, `arena`, `reset [player]`,
     `charges <0..5> [player]`, `track <en|de> [player]`, `wins set <mob> <n> [player]`,
     `wins reset [player]`, `bestiary [player]`, `info [player]`. Обычным игрокам оно недоступно.
-12. **Единое дерево и Iron's Magic**: Pufferfish's Skills содержит одну категорию `freestyle`
+12. **Единое дерево и Iron's Magic**: Pufferfish's Skills содержит одну категорию `spelllearn`
     (~203 узла, генерируется `tools/generate_rpg_tree.py`), объединяющую English/Deutsch,
     Combat/Survival и Iron's Magic (Mana/Precision/Ward + 9 школ). Отдельный аддон Dynamic
-    Skill Trees не используется; его магические пассивки и опыт каста встроены в `freestyle`.
+    Skill Trees не используется; его магические пассивки и опыт каста встроены в `spelllearn`.
 13. **Раса навсегда и домены изолированы**: `LearnerRace` — единственный источник правды о
     допустимых треках; `EnglishDomain`/`GermanDomain` приватны, запрещённые удаляются при
     выборе расы, чужие награды/треки/пакеты отклоняются сервером; `SetProgram` всегда
@@ -124,13 +124,13 @@
     (`tools/ai_precommit_review.py`); при `VERDICT: BLOCK` коммит запрещён. Важные нюансы
     (раса/домены, правила мобов/магии, UI, квесты/доки, утечки ключей) должны быть в чек-листе.
 16. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
-    экране создания мира, кодексе (`H`) и Mods → Freestyle → Config; экран настроек сохраняет
+    экране создания мира, кодексе (`H`) и Mods → SpellLearn → Config; экран настроек сохраняет
     ключи/модель/прокси/микрофон и перезагружает конфиг судьи сразу (в singleplayer — без
     необходимости создавать мир).
 
 ## Техническая карта
 
-- `src/main/java/com/freestyle/mod/learning/` — learning engine:
+- `src/main/java/com/spelllearn/mod/learning/` — learning engine:
   - `core/` — `LearnerRace` (постоянная раса/программа), `LearningProfile` (persisted, приватные
     `EnglishDomain`/`GermanDomain`, race-scoped reward ledger), `LearningProfileCodec` (v2 +
     миграция v1), `LearningProgram` (legacy-хелперы режима), `WordBindings`, `LearningRules`,
@@ -155,7 +155,7 @@
     `BestiaryRequest`/`BestiaryResponse` id 22/23, `SyncRequest` id 24 для обновления книги,
     feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного
-    `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без freestyle-очков);
+    `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без старых очков);
     старый `BattleLog`/`TabletScreen` удалены.
   - `client/ApiScreen` — настройки ИИ/микрофона (доступны из меню, создания мира, `H` в кодексе
     и Forge Mods Config).
@@ -174,13 +174,13 @@
     pre-commit шлюз (детерминированные инварианты + тесты/lint + независимое ИИ-ревью).
   - `server/Groq.completionText` — извлечение ответа ИИ с fallback на `reasoning_content`/
     `reasoning` для OpenCode Go.
-  - `tools/generate_rpg_tree.py` — генератор единого дерева `config/puffish_skills/categories/freestyle`.
-  - `micro-pack/overrides/config/freestyle-common.toml` — `peacefulCombat`, `autoChallenge`,
+  - `tools/generate_rpg_tree.py` — генератор единого дерева `config/puffish_skills/categories/spelllearn`.
+  - `micro-pack/overrides/config/spelllearn-common.toml` — `peacefulCombat`, `autoChallenge`,
     `ieltsMode`, `[learningRewards]`.
   - `micro-pack/overrides/options.txt` — клавиши (R/V/K voice, B/U Iron's Spells, G Curios,
     O Pufferfish, Z FTB Quests; следить за конфликтами с backpack/Chat/etc).
   - `micro-pack/overrides/config/ftbquests/quests/chapters/{learning,mod_guide}.snbt`.
-  - `micro-pack/overrides/config/puffish_skills/categories/{en,de}/`.
+  - `micro-pack/overrides/config/puffish_skills/categories/spelllearn/`.
 - Документация:
   - `README.md` — обзор, команды, тесты.
   - `docs/LEARNING_ENGINE_CONTEXT.md` — подробная архитектура и текущее состояние.

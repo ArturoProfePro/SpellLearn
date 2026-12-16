@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "freestyle:shame",
-    "freestyle:fear"
+    "spelllearn:shame",
+    "spelllearn:fear"
   ]
 }

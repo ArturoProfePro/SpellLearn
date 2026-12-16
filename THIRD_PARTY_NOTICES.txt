@@ -1,4 +1,4 @@
-Third-party components bundled with FreestyleRPG
+Third-party components bundled with SpellLearn
 
 Vosk speech recognition library (libvosk for Windows, Linux and macOS) and the models
 vosk-model-small-ru-0.22 and vosk-model-small-en-us-0.15
@@ -10,7 +10,7 @@ MinGW-w64 runtime libraries (libstdc++-6, libgcc_s_seh-1, libwinpthread-1)
 shipped with libvosk for Windows: GCC Runtime Library Exception (libstdc++, libgcc),
 MIT/ZPL license (winpthreads).
 
-These components are not covered by the FreestyleRPG license (LICENSE.txt).
+These components are not covered by the SpellLearn license (LICENSE.txt).
 
 --------------------------------------------------------------------------------
 

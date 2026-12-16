@@ -1,4 +1,4 @@
-# FreestyleRPG 1.0.0 — установка и первый запуск
+# SpellLearn 1.0.0 — установка и первый запуск
 
 ## 1. Что нужно
 
@@ -9,18 +9,18 @@
 
 ## 2. Установка сборки
 
-1. Скачай файл **`FreestyleRPG-1.0.0.mrpack`** (около 231 МБ).
+1. Скачай файл **`SpellLearn-1.0.0.mrpack`** (около 231 МБ).
 2. Открой Prism Launcher.
-3. Нажми **Add Instance → Import** (или «Импорт из zip»), выбери `FreestyleRPG-1.0.0.mrpack`.
+3. Нажми **Add Instance → Import** (или «Импорт из zip»), выбери `SpellLearn-1.0.0.mrpack`.
    - Для ElyPrismLauncher из терминала:
-     `elyprismlauncher -d ~/.local/share/ElyPrismLauncher -I FreestyleRPG-1.0.0.mrpack`
+     `elyprismlauncher -d ~/.local/share/ElyPrismLauncher -I SpellLearn-1.0.0.mrpack`
 4. Лаунчер сам скачает Minecraft **1.20.1**, Forge **47.4.29** и моды.
-5. Выбери появившийся инстанс **FreestyleRPG** и запусти.
+5. Выбери появившийся инстанс **SpellLearn** и запусти.
 6. Создай новый мир. Первый запуск может занять 1–2 минуты (загрузка модов и моделей голоса).
 
 ## 3. Что внутри
 
-- **52 мода**: Pufferfish's Skills + Attributes (одно большое дерево `freestyle` на ~203 узла в стиле
+- **52 мода**: Pufferfish's Skills + Attributes (одно большое дерево `spelllearn` на ~203 узла в стиле
   Path of Exile), Iron's Spells 'n Spellbooks, FTB Quests, Better Combat + Simply Swords,
   Dungeons and Taverns, L_Ender's Cataclysm,
   JEI + JER/JEP, Mouse Tweaks, AppleSkin, Controlling, Waystones, компасы, Jade, Carry On,
@@ -43,7 +43,7 @@
 | Клавиша / команда | Что делает |
 |---|---|
 | `Z` | FTB Quests (квест-бук) |
-| `O` | Pufferfish's Skills: единое дерево `freestyle` (~203 узла, PoE-стиль) |
+| `O` | Pufferfish's Skills: единое дерево `spelllearn` (~203 узла, PoE-стиль) |
 | `K` | Learning Codex в RPG-стиле: треки, дневная цель, заряды, переходы в Grimoire/теорию/бестиарий |
 | `M` в Codex | Bestiary всех мобов: роль/threat, прогресс и сколько экзаменов осталось до полного mastery вида |
 | `/learn-debug ...` (оператор) | Отладка/тесты: `race reset/set`, `debug on/off`, `arena`, `reset`, `charges`, `track`, `wins set/reset`, `bestiary`, `info` |
@@ -63,7 +63,7 @@
 
 ### Как работают заклинания
 
-- Кастомных навыков Freestyle больше нет — вся магия идёт через **Iron's Spells**.
+- Кастомных навыков SpellLearn больше нет — вся магия идёт через **Iron's Spells**.
 - Экипируй книгу Iron's Spells (`G` Curios или держи в руке). Каждое заклинание книги получает
   динамическое слово-активатор из активного трека; список и смену привязок смотри в Grimoire (`L`).
 - **Каст только голосом:** нажми `R`, произнеси закреплённое слово по памяти — подсказка слова не
@@ -74,7 +74,7 @@
 - Слова-привязки динамически меняются от твоих ошибок и прогресса (после ошибки, mastery и
   импорта ошибок IELTS); актуальные привязки всегда в Grimoire.
 - **Дерево `O`** объединяет английские/немецкие учебные ветки, Combat, Survival/Fortune и
-  Iron's Magic (Mana/Precision/Ward + 9 школ): очки дают учебные действия (`freestyle`) и
+  Iron's Magic (Mana/Precision/Ward + 9 школ): очки дают учебные действия (`spelllearn`) и
   каст Iron's заклинаний (опыт), трать их в колёсах/notable/keystone.
 
 ## 5. Полезные заметки

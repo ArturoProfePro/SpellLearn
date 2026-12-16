@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_BANK = ROOT / "src/main/resources/assets/freestyle/ielts/prompts_en.json"
+DEFAULT_BANK = ROOT / "src/main/resources/assets/spelllearn/ielts/prompts_en.json"
 DEFAULT_VOCAB = ROOT / "external/engnovate/trainer/vocab.json"
 
 EXAMINERS = {

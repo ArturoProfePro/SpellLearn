@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds and installs the Freestyle Learning RPG micro-pack.
+"""Builds and installs the SpellLearn micro-pack.
 
 Usage:
   python3 tools/build_micro_pack.py                 # download/verify, install, build all artifacts
@@ -27,12 +27,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "micro-pack" / "manifest.json"
 OVERRIDES_DIR = ROOT / "micro-pack" / "overrides"
 CACHE_DIR = ROOT / "build" / "pack-cache"
-DEFAULT_INSTANCE = "FreestyleRPG"
+DEFAULT_INSTANCE = "SpellLearn"
 DEFAULT_PRISM_ROOT = Path(
     os.environ.get("PRISM_ROOT", Path.home() / ".local/share/ElyPrismLauncher")
 )
 README_TLAUNCHER = ROOT / "micro-pack" / "README-TLauncher.txt"
-USER_AGENT = "freestyle-micro-pack-builder/1.0"
+USER_AGENT = "spelllearn-micro-pack-builder/1.0"
 
 
 def sha256(path: Path) -> str:
@@ -94,7 +94,7 @@ def ensure_instance(prism_root: Path, instance: str, manifest: dict) -> Path:
     minecraft_dir = instance_dir / "minecraft"
     minecraft_dir.mkdir(parents=True, exist_ok=True)
 
-    template_dir = instances_dir / "FreestyleDev"
+    template_dir = instances_dir / "SpellLearnDev"
     instance_cfg = instance_dir / "instance.cfg"
     if not instance_cfg.exists():
         lines = [
@@ -238,7 +238,7 @@ def build_tlauncher(
 def write_checksums(manifest: dict, outputs: list[Path]) -> Path:
     """Writes build/micro-pack/SHA256SUMS for the built artifacts."""
     out_dir = ROOT / "build" / "micro-pack"
-    jar = ROOT / "build" / "libs" / f"freestyle-{manifest['version']}.jar"
+    jar = ROOT / "build" / "libs" / f"spelllearn-{manifest['version']}.jar"
     files = [jar if jar.is_file() else None, *outputs]
     lines = []
     for path in files:
@@ -269,11 +269,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--prism-root", type=Path, default=DEFAULT_PRISM_ROOT)
     parser.add_argument("--instance", default=DEFAULT_INSTANCE)
-    parser.add_argument("--mrpack", type=Path, default=ROOT / "build" / "micro-pack" / "FreestyleRPG-1.0.0.mrpack")
+    parser.add_argument("--mrpack", type=Path, default=ROOT / "build" / "micro-pack" / "SpellLearn-1.0.0.mrpack")
     parser.add_argument(
         "--tlauncher",
         type=Path,
-        default=ROOT / "build" / "micro-pack" / "FreestyleRPG-TLauncher-1.0.0.zip",
+        default=ROOT / "build" / "micro-pack" / "SpellLearn-TLauncher-1.0.0.zip",
     )
     parser.add_argument("--no-install", action="store_true")
     parser.add_argument("--no-mrpack", action="store_true")

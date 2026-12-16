@@ -1,6 +1,6 @@
-# Contributing to FreestyleRPG
+# Contributing to SpellLearn
 
-Thanks for helping improve FreestyleRPG! This project is developed with both human contributors and
+Thanks for helping improve SpellLearn! This project is developed with both human contributors and
 AI coding agents. The canonical rules are in [`AGENTS.md`](AGENTS.md); read it and
 [`docs/PROJECT_VISION.md`](docs/PROJECT_VISION.md) before opening a PR.
 

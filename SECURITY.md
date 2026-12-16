@@ -4,7 +4,7 @@ Do not open public issues for security vulnerabilities or leaked API keys.
 
 - Report vulnerabilities privately via GitHub Security Advisories for this repository.
 - Never commit API keys (`oc_sk_...`, Gemini/Groq/OpenRouter keys, `api_key`, `token`, etc.) or
-  personal config files (`freestyle-client.properties`, `freestyle-server.properties`).
+  personal config files (`spelllearn-client.properties`, `spelllearn-server.properties`).
 - The mod stores AI credentials only in user/server config files, never in source or player NBT.
 - If a key was exposed, revoke/rotate it immediately with the provider.
 

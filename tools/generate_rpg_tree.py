@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates the unified Path-of-Exile-like FreestyleRPG skill tree.
+"""Generates the unified Path-of-Exile-like SpellLearn skill tree.
 
 The tree combines the old English/Deutsch learning passives, the Iron's Spells magic
 passives (mana, cooldown, spell power, school powers, resistances) and RPG combat/survival
-stats into one large Pufferfish's Skills category: ``freestyle``.
+stats into one large Pufferfish's Skills category: ``spelllearn``.
 
 Run from the repository root:
   python3 tools/generate_rpg_tree.py
@@ -16,7 +16,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "micro-pack" / "overrides" / "config" / "puffish_skills" / "categories" / "freestyle"
+OUT = ROOT / "micro-pack" / "overrides" / "config" / "puffish_skills" / "categories" / "spelllearn"
 
 # ---------------------------------------------------------------------------
 # Attribute helpers
@@ -844,7 +844,7 @@ def build() -> TreeBuilder:
     )
     hub_def = tree.add_definition(
         "hub_def",
-        "FreestyleRPG — Path of Word & Magic",
+        "SpellLearn — Path of Word & Magic",
         "Root of the unified Path. "
             + combined_description(hub_rewards)
             + ". Unlock branches with learning points and Iron's spell casting XP.",
@@ -921,7 +921,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     category = {
         "unlocked_by_default": True,
-        "title": "FreestyleRPG — Path of Word & Magic",
+        "title": "SpellLearn — Path of Word & Magic",
         "description": "One unified passive tree: English/Deutsch learning, RPG combat and survival, and Iron's Spells magic.",
         "extra_description": (
             "Earn points from mastery, theories, exams, daily goals and Iron's spell casting. "

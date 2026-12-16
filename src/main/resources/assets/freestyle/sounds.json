@@ -1,8 +1,0 @@
-{
-  "judge.drumroll": {
-    "sounds": [{"name": "freestyle:judge/drumroll", "stream": false}]
-  },
-  "judge.boom": {
-    "sounds": [{"name": "freestyle:judge/boom", "stream": false}]
-  }
-}

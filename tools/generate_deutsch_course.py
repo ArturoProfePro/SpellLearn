@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "content" / "Deutsch-B1-B2-Plan.md"
-OUT_JSON = ROOT / "src" / "main" / "resources" / "assets" / "freestyle" / "learning" / "course_de_b1_b2.json"
-AUDIO_DIR = ROOT / "src" / "main" / "resources" / "assets" / "freestyle" / "learning" / "course" / "audio"
+OUT_JSON = ROOT / "src" / "main" / "resources" / "assets" / "spelllearn" / "learning" / "course_de_b1_b2.json"
+AUDIO_DIR = ROOT / "src" / "main" / "resources" / "assets" / "spelllearn" / "learning" / "course" / "audio"
 DEFAULT_PIPER_MODEL = Path.home() / ".local/share/piper-voices/de_DE-thorsten-medium.onnx"
 
 # Speaking tasks added by the mod for lessons whose source has no explicit E. Sprechen block.

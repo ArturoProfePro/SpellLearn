@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic repository policy gate for the FreestyleRPG pre-commit hook."""
+"""Deterministic repository policy gate for the SpellLearn pre-commit hook."""
 from __future__ import annotations
 
 import json
@@ -26,11 +26,11 @@ def read(path: str) -> str:
 
 def check_forbidden_sources() -> None:
     forbidden_files = [
-        "src/main/java/com/freestyle/mod/learning/api/SpellCatalog.java",
-        "src/main/java/com/freestyle/mod/learning/api/SpellDefinition.java",
-        "src/main/java/com/freestyle/mod/learning/client/SkillBookScreen.java",
-        "src/main/java/com/freestyle/mod/learning/core/SpellProgression.java",
-        "src/main/java/com/freestyle/mod/learning/server/SpellEffects.java",
+        "src/main/java/com/spelllearn/mod/learning/api/SpellCatalog.java",
+        "src/main/java/com/spelllearn/mod/learning/api/SpellDefinition.java",
+        "src/main/java/com/spelllearn/mod/learning/client/SkillBookScreen.java",
+        "src/main/java/com/spelllearn/mod/learning/core/SpellProgression.java",
+        "src/main/java/com/spelllearn/mod/learning/server/SpellEffects.java",
     ]
     for rel in forbidden_files:
         if (ROOT / rel).exists():
@@ -48,7 +48,7 @@ def check_forbidden_sources() -> None:
                 fail(f"{path.relative_to(ROOT)}: {label}")
     # Player-facing command must stay /learn; old roots stay removed.
     cmd_text = read(
-        "src/main/java/com/freestyle/mod/learning/client/LearningCommands.java"
+        "src/main/java/com/spelllearn/mod/learning/client/LearningCommands.java"
     )
     for cmd in ("/fri", "/ielts", "/voice"):
         if re.search(rf'literal\("{cmd[1:]}"\)', cmd_text):
@@ -57,13 +57,104 @@ def check_forbidden_sources() -> None:
         fail("debug commands must be server-side operator-only, not in player LearningCommands")
 
 
+def check_project_identity() -> None:
+    props = read("gradle.properties")
+    for line in ("mod_id=spelllearn", "mod_group_id=com.spelllearn"):
+        if line not in props:
+            fail(f"gradle.properties missing SpellLearn identity: {line}")
+    if "rootProject.name = 'spelllearn'" not in read("settings.gradle"):
+        fail("settings.gradle must use rootProject.name = 'spelllearn'")
+    mods = read("src/main/resources/META-INF/mods.toml")
+    if 'modId = "spelllearn"' not in mods or 'displayName = "SpellLearn"' not in mods:
+        fail("mods.toml must declare modId spelllearn and displayName SpellLearn")
+    if not (ROOT / "src/main/java/com/spelllearn/mod/SpellLearnMod.java").is_file():
+        fail("missing main class com.spelllearn.mod.SpellLearnMod")
+    for legacy_path in (
+        "src/main/java/com/freestyle",
+        "src/test/java/com/freestyle",
+        "src/main/resources/assets/freestyle",
+        "src/main/resources/data/freestyle",
+        "src/main/resources/freestyle-vosk",
+        "src/main/resources/freestyle.mixins.json",
+        "micro-pack/overrides/config/freestyle-common.toml",
+        "micro-pack/overrides/config/puffish_skills/categories/freestyle",
+    ):
+        if (ROOT / legacy_path).exists():
+            fail(f"legacy Freestyle path still exists: {legacy_path}")
+    mixins = read("src/main/resources/spelllearn.mixins.json")
+    if '"package": "com.spelllearn.mod.mixin"' not in mixins:
+        fail("spelllearn.mixins.json must target com.spelllearn.mod.mixin")
+    if '"refmap": "spelllearn.refmap.json"' not in mixins:
+        fail("spelllearn.mixins.json must reference spelllearn.refmap.json")
+    for path in (ROOT / "src/main/java").rglob("*.java"):
+        if path.name == "LegacyMigration.java":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"com\.freestyle|FreestyleMod|FreestyleRPG|freestyle_|freestyle-", text):
+            fail(f"{path.relative_to(ROOT)}: legacy Freestyle namespace leaked into active code")
+    for path in (ROOT / "src/main/resources").rglob("*"):
+        if not path.is_file() or path.suffix in {".ogg", ".zip", ".jar", ".png", ".so", ".dll", ".dylib"}:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        if "freestyle" in text.lower():
+            fail(f"{path.relative_to(ROOT)}: legacy Freestyle namespace leaked into resources")
+
+
+def check_legacy_migration() -> None:
+    migration = read("src/main/java/com/spelllearn/mod/migration/LegacyMigration.java")
+    for required in (
+        "freestyle_learning",
+        "freestyle_wins",
+        "freestyle_setup",
+        "freestyle_world",
+        "freestyle-client.properties",
+        "freestyle-server.properties",
+        "freestyle-common.toml",
+        "migratePufferfishConfig",
+        "migratePufferfishSkills",
+        "puffish_skills",
+        "spelllearn",
+    ):
+        if required not in migration:
+            fail(f"LegacyMigration missing compatibility mapping: {required}")
+    mod = read("src/main/java/com/spelllearn/mod/SpellLearnMod.java")
+    if "LegacyMigration.migrateStartup" not in mod:
+        fail("SpellLearnMod must run LegacyMigration.migrateStartup before config registration")
+    learning = read("src/main/java/com/spelllearn/mod/learning/server/LearningService.java")
+    if "LegacyMigration.migratePlayer" not in learning:
+        fail("LearningService must migrate legacy player profile data lazily")
+    world = read("src/main/java/com/spelllearn/mod/server/WorldSetup.java")
+    for required in (
+        "LegacyMigration.migratePlayer",
+        "LegacyMigration.LEGACY_WORLD_DATA",
+        "LegacyMigration.migratePufferfishSkills",
+    ):
+        if required not in world:
+            fail(f"WorldSetup missing migration hook: {required}")
+    bestiary = read("src/main/java/com/spelllearn/mod/learning/server/BestiaryProgress.java")
+    if "LegacyMigration.migratePlayer" not in bestiary:
+        fail("BestiaryProgress must migrate legacy spelllearn_wins before reading")
+    for path, call in (
+        ("src/main/java/com/spelllearn/mod/client/ClientConfig.java", "LegacyMigration.migrateClientConfig"),
+        ("src/main/java/com/spelllearn/mod/server/JudgeConfig.java", "LegacyMigration.migrateServerConfig"),
+    ):
+        if call not in read(path):
+            fail(f"{path} must migrate legacy properties config before reading")
+    test = ROOT / "src/test/java/com/spelllearn/mod/migration/LegacyMigrationTest.java"
+    if not test.is_file():
+        fail("missing LegacyMigrationTest for renamed persistent keys/config files")
+
+
 def check_race_invariants() -> None:
-    profile = read("src/main/java/com/freestyle/mod/learning/core/LearningProfile.java")
-    race = read("src/main/java/com/freestyle/mod/learning/core/LearnerRace.java")
+    profile = read("src/main/java/com/spelllearn/mod/learning/core/LearningProfile.java")
+    race = read("src/main/java/com/spelllearn/mod/learning/core/LearnerRace.java")
     service = read(
-        "src/main/java/com/freestyle/mod/learning/server/LearningService.java"
+        "src/main/java/com/spelllearn/mod/learning/server/LearningService.java"
     )
-    net = read("src/main/java/com/freestyle/mod/learning/net/LearningNet.java")
+    net = read("src/main/java/com/spelllearn/mod/learning/net/LearningNet.java")
     for required in (
         "public boolean chooseRace(",
         "public boolean raceChosen()",
@@ -84,8 +175,8 @@ def check_race_invariants() -> None:
             fail(f"LearningProfile must encapsulate field: {required}")
     if "programTracks" in profile:
         fail("LearningProfile must not retain legacy mutable programTracks")
-    english_domain = read("src/main/java/com/freestyle/mod/learning/core/EnglishDomain.java")
-    german_domain = read("src/main/java/com/freestyle/mod/learning/core/GermanDomain.java")
+    english_domain = read("src/main/java/com/spelllearn/mod/learning/core/EnglishDomain.java")
+    german_domain = read("src/main/java/com/spelllearn/mod/learning/core/GermanDomain.java")
     for required in (
         "private TrackState track",
         "private int lastIeltsSessions",
@@ -132,10 +223,10 @@ def check_race_invariants() -> None:
     if "race" not in re.search(r"public record Sync\((.*?)\)", net, re.S).group(1):
         fail("LearningNet.Sync must carry the chosen race")
     screen = read(
-        "src/main/java/com/freestyle/mod/learning/client/RaceSelectScreen.java"
+        "src/main/java/com/spelllearn/mod/learning/client/RaceSelectScreen.java"
     )
     if "ChooseRace" not in read(
-        "src/main/java/com/freestyle/mod/learning/client/LearningClient.java"
+        "src/main/java/com/spelllearn/mod/learning/client/LearningClient.java"
     ):
         fail("LearningClient must send ChooseRace")
     if "shouldCloseOnEsc" not in screen or "return false" not in screen:
@@ -144,9 +235,9 @@ def check_race_invariants() -> None:
 
 def check_debug_commands() -> None:
     debug = read(
-        "src/main/java/com/freestyle/mod/learning/server/LearningDebugCommands.java"
+        "src/main/java/com/spelllearn/mod/learning/server/LearningDebugCommands.java"
     )
-    mod = read("src/main/java/com/freestyle/mod/FreestyleMod.java")
+    mod = read("src/main/java/com/spelllearn/mod/SpellLearnMod.java")
     for required in (
         'literal("learn-debug")',
         "source.hasPermission(2)",
@@ -164,7 +255,7 @@ def check_debug_commands() -> None:
         if f'literal("{sub}")' not in debug:
             fail(f"LearningDebugCommands missing subcommand: {sub}")
     if "LearningDebugCommands::onRegister" not in mod:
-        fail("FreestyleMod must register LearningDebugCommands on the Forge event bus")
+        fail("SpellLearnMod must register LearningDebugCommands on the Forge event bus")
     docs = read("README.md") + read("docs/PROJECT_VISION.md") + read("AGENTS.md")
     if "/learn-debug" not in docs:
         fail("docs must document operator-only /learn-debug commands")
@@ -177,10 +268,10 @@ def check_ui_rules() -> None:
             fail(f"AGENTS.md is missing standardized rule keyword: {needle}")
     # Existing core screens must keep explicit bounded-width text draws and compact layout.
     codex = read(
-        "src/main/java/com/freestyle/mod/learning/client/LearningScreen.java"
+        "src/main/java/com/spelllearn/mod/learning/client/LearningScreen.java"
     )
     grimoire = read(
-        "src/main/java/com/freestyle/mod/learning/client/GrimoireScreen.java"
+        "src/main/java/com/spelllearn/mod/learning/client/GrimoireScreen.java"
     )
     for name, text in (("LearningScreen", codex), ("GrimoireScreen", grimoire)):
         if "drawScaled" not in text:
@@ -202,12 +293,14 @@ def check_pack() -> None:
         fail("legacy Dynamic Skill Trees addon is in manifest")
     skills_root = ROOT / "micro-pack/overrides/config/puffish_skills"
     config = json.loads((skills_root / "config.json").read_text())
-    if config.get("categories") != ["freestyle"]:
-        fail("Pufferfish config must contain only the unified freestyle category")
-    for legacy in ("en", "de"):
+    if config.get("categories") != ["spelllearn"]:
+        fail("Pufferfish config must contain only the unified spelllearn category")
+    for legacy in ("en", "de", "freestyle"):
         if (skills_root / "categories" / legacy).exists():
             fail(f"legacy puffish category dir still exists: {legacy}")
-    tree_dir = skills_root / "categories/freestyle"
+    tree_dir = skills_root / "categories/spelllearn"
+    if not tree_dir.is_dir():
+        fail("missing unified spelllearn category dir")
     skills = json.loads((tree_dir / "skills.json").read_text())
     defs = json.loads((tree_dir / "definitions.json").read_text())
     conns = json.loads((tree_dir / "connections.json").read_text())
@@ -224,19 +317,19 @@ def check_pack() -> None:
     experience = (tree_dir / "experience.json").read_text()
     if "pufferfish_unofficial_additions:spell_casting" not in experience:
         fail("experience.json must keep Iron's spell casting XP source")
-    common = read("micro-pack/overrides/config/freestyle-common.toml")
+    common = read("micro-pack/overrides/config/spelllearn-common.toml")
     for line in ("peacefulCombat = false", "autoChallenge = false", "onSpellCast ="):
         if line not in common:
-            fail(f"freestyle-common.toml missing required setting: {line}")
+            fail(f"spelllearn-common.toml missing required setting: {line}")
     if "onSkillTest" in common or "irons_skills:" in common:
-        fail("freestyle-common.toml still references removed custom skills")
-    if "puffish_skills points add {player} freestyle" not in common:
-        fail("reward hooks must target the unified freestyle tree")
+        fail("spelllearn-common.toml still references removed custom skills")
+    if "puffish_skills points add {player} spelllearn" not in common:
+        fail("reward hooks must target the unified spelllearn tree")
 
 
 def check_bestiary() -> None:
-    service = read("src/main/java/com/freestyle/mod/learning/server/LearningService.java")
-    screen = read("src/main/java/com/freestyle/mod/learning/client/MobGradeScreen.java")
+    service = read("src/main/java/com/spelllearn/mod/learning/server/LearningService.java")
+    screen = read("src/main/java/com/spelllearn/mod/learning/client/MobGradeScreen.java")
     for required in (
         "public void onBestiaryRequest(",
         "Entity created = type.create(level)",
@@ -248,11 +341,11 @@ def check_bestiary() -> None:
     ):
         if required not in service:
             fail(f"LearningService bestiary missing: {required}")
-    if "import com.freestyle.mod.server.BattleManager" in service or "BattleManager." in service:
+    if "import com.spelllearn.mod.server.BattleManager" in service or "BattleManager." in service:
         fail("LearningService must not depend on legacy BattleManager")
-    adapter = read("src/main/java/com/freestyle/mod/learning/server/BestiaryProgress.java")
+    adapter = read("src/main/java/com/spelllearn/mod/learning/server/BestiaryProgress.java")
     for required in (
-        "freestyle_wins",
+        "spelllearn_wins",
         "Progress.maxWins",
         "Tier.forMob",
         "Config.PROGRESSION_WINS",
@@ -275,10 +368,10 @@ def check_bestiary() -> None:
 
 
 def check_spellbook_sync() -> None:
-    net = read("src/main/java/com/freestyle/mod/learning/net/LearningNet.java")
-    service = read("src/main/java/com/freestyle/mod/learning/server/LearningService.java")
-    bridge = read("src/main/java/com/freestyle/mod/learning/server/IronSpellsBridge.java")
-    client = read("src/main/java/com/freestyle/mod/learning/client/LearningClient.java")
+    net = read("src/main/java/com/spelllearn/mod/learning/net/LearningNet.java")
+    service = read("src/main/java/com/spelllearn/mod/learning/server/LearningService.java")
+    bridge = read("src/main/java/com/spelllearn/mod/learning/server/IronSpellsBridge.java")
+    client = read("src/main/java/com/spelllearn/mod/learning/client/LearningClient.java")
     for required in ("SyncRequest.class", "24, NetworkDirection.PLAY_TO_SERVER"):
         if required not in net:
             fail(f"LearningNet must keep SyncRequest packet: {required}")
@@ -333,7 +426,7 @@ def check_agent_docs_and_release() -> None:
             if ("/" + "home/") in text:
                 fail(f"{f.relative_to(ROOT)} contains a machine-specific absolute home path")
     gradle = read("build.gradle")
-    if "tmp/compileJava/freestyle.refmap.json" not in gradle:
+    if "tmp/compileJava/spelllearn.refmap.json" not in gradle:
         fail("build.gradle must bundle the Mixin APT refmap into the production jar")
     props = read("gradle.properties")
     if "org.gradle.caching=false" not in props:
@@ -347,13 +440,13 @@ def check_agent_docs_and_release() -> None:
         if required not in ci:
             fail(f"CI workflow missing step: {required}")
     for lang in ("en_us", "ru_ru", "de_de"):
-        path = ROOT / f"src/main/resources/assets/freestyle/lang/{lang}.json"
+        path = ROOT / f"src/main/resources/assets/spelllearn/lang/{lang}.json"
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:
             fail(f"invalid lang JSON {path.name}: {exc}")
             continue
-        if any(key.startswith("freestyle.tablet.") for key in data):
+        if any(key.startswith("spelllearn.tablet.") for key in data):
             fail(f"{lang}.json still contains removed rap-battle tablet keys")
 
 
@@ -370,8 +463,8 @@ def check_quests_and_docs() -> None:
     if "LearnerRace" not in context:
         fail("LEARNING_ENGINE_CONTEXT must document LearnerRace encapsulation")
     for path in (
-        "src/main/java/com/freestyle/mod/learning/client/LearningClient.java",
-        "src/main/java/com/freestyle/mod/server/Groq.java",
+        "src/main/java/com/spelllearn/mod/learning/client/LearningClient.java",
+        "src/main/java/com/spelllearn/mod/server/Groq.java",
     ):
         text = read(path)
         if re.search(r"LOGGER\.(info|warn|error).*?(\.key|opencode_key|oc_sk_)", text):
@@ -379,6 +472,8 @@ def check_quests_and_docs() -> None:
 
 
 def main() -> int:
+    check_project_identity()
+    check_legacy_migration()
     check_forbidden_sources()
     check_race_invariants()
     check_debug_commands()

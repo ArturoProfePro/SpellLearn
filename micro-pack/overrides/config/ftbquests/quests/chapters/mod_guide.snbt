@@ -147,7 +147,7 @@
 			description: [
 				"Esc → Options → Controls → Key Binds.",
 				"Controlling добавляет поиск и удобный список конфликтов клавиш; Searchables добавляет поле поиска в меню настроек.",
-				"Проверь важные клавиши: R/V/K — Freestyle, B/U — Iron's Spells, O — Pufferfish's Skills, Z — FTB Quests."
+				"Проверь важные клавиши: R/V/K — SpellLearn, B/U — Iron's Spells, O — Pufferfish's Skills, Z — FTB Quests."
 			]
 			icon: "minecraft:lever"
 			id: "7100000000000106"
@@ -178,7 +178,7 @@
 		{
 			dependencies: ["7100000000000100"]
 			description: [
-				"Открой единое дерево клавишей O: это большое Path-of-Exile-подобное дерево FreestyleRPG (~200 узлов).",
+				"Открой единое дерево клавишей O: это большое Path-of-Exile-подобное дерево SpellLearn (~200 узлов).",
 				"Ветки: English/Deutsch (учебные), Combat, Survival/Fortune и Iron's Magic с 9 школами; узлы дают статы через Pufferfish's Attributes и Iron's Spellbooks.",
 				"Очки приходят за учёбу (mastery слов, теория, IELTS/DE-экзамены, дневная цель, голосовой каст Iron's заклинания) и за каст Iron's заклинаний по опыту.",
 				"Трать очки в колесах и нотифаях; ключевые узлы (challenge) стоят дороже, но дают сильные бонусы."
@@ -209,7 +209,7 @@
 				"Ошибка сразу показывает правильный ответ и меняет слово; верный ответ даёт +2 заряда.",
 				"Каждое заклинание в книге закреплено за словом: нажми R и произнеси слово по памяти — подсказка не выводится, а Iron's Spells кастует заклинание из книги с её маной/кулдауном. Привязки слов меняются от ошибок и прогресса, смотри их в Grimoire. Typed recall и V не кастуют — только голос.",
 				"Deutsch B1→B2 интегрирован в немецкий режим: выбери расу Deutsch · B1→B2 при первом входе, затем кнопка Programm [T] открывает 20 уроков, план на 24 недели, словарь, экзамены и тренажёры Hören/Sprechen (кнопки в программе). На мобе ближний удар запускает немецкий экзамен Lesen/Hören/Schreiben/Sprechen по уроку; победа засчитывает урок, даёт прогресс и награды. Прогресс уроков сохраняется.",
-				"Награды единого дерева Pufferfish's Skills и FTB Quests настраиваются в config/freestyle-common.toml.",
+				"Награды единого дерева Pufferfish's Skills и FTB Quests настраиваются в config/spelllearn-common.toml.",
 				"Единственная игровая команда — /learn (открывает Codex, как K). Для отладки/тестов оператору (permission 2) доступна /learn-debug race reset|set <en|de|both> [player], debug on/off, arena, reset, charges, track, wins set|reset, bestiary, info."
 			]
 			icon: "minecraft:writable_book"
@@ -249,9 +249,9 @@
 		{
 			dependencies: ["710000000000010a"]
 			description: [
-				"Магия Iron's Spells встроена в то же единое дерево FreestyleRPG: ветки Mana/Precision/Ward и 9 школ (Fire, Ice, Lightning, Holy, Nature, Blood, Ender, Evocation, Eldritch).",
+				"Магия Iron's Spells встроена в то же единое дерево SpellLearn: ветки Mana/Precision/Ward и 9 школ (Fire, Ice, Lightning, Holy, Nature, Blood, Ender, Evocation, Eldritch).",
 				"Каст Iron's заклинаний даёт опыт этому дереву и открывает новые уровни/очки; учебные действия тоже дают очки в это же дерево.",
-				"Первый голосовой каст заклинания из книги также даёт +1 очко в freestyle (хук onSpellCast)."
+				"Первый голосовой каст заклинания из книги также даёт +1 очко в spelllearn (хук onSpellCast)."
 			]
 			icon: "minecraft:amethyst_shard"
 			id: "710000000000010b"

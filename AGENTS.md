@@ -1,4 +1,4 @@
-# AGENTS.md — FreestyleRPG repository guide
+# AGENTS.md — SpellLearn repository guide
 
 This file is the canonical operating manual for **all AI agents and human contributors** working on
 this repository. Read it completely, then read:
@@ -12,12 +12,12 @@ the stale doc in the same change. Never silently change a product invariant.
 
 ## Project in one paragraph
 
-FreestyleRPG is a **universal learning-through-Minecraft engine** for Minecraft 1.20.1 / Forge 47.4.29.
+SpellLearn is a **universal learning-through-Minecraft engine** for Minecraft 1.20.1 / Forge 47.4.29.
 On first world entry the player permanently chooses a race: `en` (English IELTS only), `de` (Deutsch
 B1→B2 Vlad Popov program only, no English IELTS) or `both` (Polyglot — both tracks, switchable active
 track). Mob melee starts an exam for the selected program; victory advances progress and rewards.
 Learning words drive **Iron's Spells 'n Spellbooks** through the equipped spellbook (voice word on `R`
-casts through Iron's API). One unified Pufferfish's Skills tree (`freestyle`, 203 nodes) grows from
+casts through Iron's API). One unified Pufferfish's Skills tree (`spelllearn`, 203 nodes) grows from
 learning and spellcasting. The `micro-pack/` directory builds the distributable Forge modpack
 (`.mrpack` and TLauncher `.zip`).
 
@@ -39,7 +39,7 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   are never invulnerable (`peacefulCombat = false` in the pack); PvP stays vanilla; **no new mobs or
   encounters**; a finished exam is resolved server-authoritatively. Stuck exams use the three-layer
   protection (client abort packets, `ExpiringMap` timeouts, operator/debug recovery).
-- **Magic.** There are no custom 13 Freestyle skills and no `SpellEffects`/`SpellProgression`/
+- **Magic.** There are no custom 13 skills and no `SpellEffects`/`SpellProgression`/
   `SkillBookScreen` — the magic layer is Iron's Spells. Spells are read from the equipped Iron's
   spellbook (Curios, hand, or inventory), bound dynamically to word activators (`WordBindings`), and
   cast only via `attemptInitiateCast` + `CastSource.SPELLBOOK`. `R` voice-cast must not reveal the
@@ -59,7 +59,9 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   server-authoritative `BestiaryResponse`: localized name, registry id, role/threat, exam tier,
   wins/required and exams left (`required - wins`). Read-only, no new mobs/behaviour, no client-side
   progress invention. Use `type.create(level) instanceof Mob` (never `EntityType.getBaseClass()`).
-- **Data ownership.** Server-authoritative profile lives in `PlayerPersisted.freestyle_learning`.
+- **Data ownership.** Server-authoritative profile lives in `PlayerPersisted.spelllearn_learning`
+  (`LegacyMigration` reads old FreestyleRPG keys/configs and copies them once without overwriting
+  new data).
   FTB rewards are native idempotent `item` rewards guarded by `rewardLedger`; no `command`/`xp`
   rewards. No API keys in logs/commits; `Groq.completionText` must keep the reasoning fallback for
   OpenCode Go (`content: null` → `reasoning_content` → `reasoning`).
@@ -67,8 +69,8 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
 ## Repository map
 
 ```text
-src/main/java/com/freestyle/mod/
-  FreestyleMod.java          Forge entrypoint, registrations
+src/main/java/com/spelllearn/mod/
+  SpellLearnMod.java          Forge entrypoint, registrations
   Config.java                Common config
   battle/                    Pure-ish IELTS/Deutsch exam logic, score/pacing/mistakes, legacy helpers
   learning/                  Learning engine (api, core, content, adapter, net, server, client)
@@ -78,6 +80,7 @@ src/main/java/com/freestyle/mod/
     server/LearningDebugCommands.java (operator /learn-debug)
     net/LearningNet.java     SimpleChannel, VERSION string, packet records
     client/                  Codex, Grimoire, Theory/Course, SpellCast, MobGrade, RaceSelect, API UI
+  migration/LegacyMigration.java  one-way FreestyleRPG → SpellLearn player/config/Pufferfish migration
   client/                    Minecraft screens/HUD/session glue (Ielts* screens, ApiScreen, ...)
   server/                    Server events, judge, BattleManager, WorldSetup, config
   voice/, audio/             Vosk speech bundle + TTS/audio helpers
@@ -112,7 +115,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 ./gradlew compileJava                 # fast compile
 ./gradlew spotlessApply               # format Java + misc files
 ./gradlew spotlessCheck test lint     # formatting, JUnit, Checkstyle
-./gradlew build                       # full build -> build/libs/freestyle-1.0.0.jar
+./gradlew build                       # full build -> build/libs/spelllearn-1.0.0.jar
 python3 tools/policy_check.py         # deterministic repo policy gate
 python3 tools/build_micro_pack.py --no-install   # jar + .mrpack + TLauncher zip (CI/release)
 python3 tools/build_micro_pack.py     # same + install into local Prism instance
@@ -122,7 +125,7 @@ Generators:
 
 ```bash
 python3 tools/generate_deutsch_course.py      # content/Deutsch-B1-B2-Plan.md -> course_de_b1_b2.json (+ --audio optional)
-python3 tools/generate_rpg_tree.py            # regenerates unified freestyle tree (203 nodes / 274 edges)
+python3 tools/generate_rpg_tree.py            # regenerates unified spelllearn tree (203 nodes / 274 edges)
 python3 tools/expand_ielts_speaking_bank.py   # adds original IELTS speaking prompts
 ```
 
@@ -168,8 +171,8 @@ screenshots.
 5. Run the full gate and live-verify affected screens if UI touched.
 
 ### Content / catalog change
-- Learn catalogs: `src/main/resources/assets/freestyle/learning/{packs.json,theory.json,course_de_b1_b2.json}`.
-- IELTS banks: `src/main/resources/assets/freestyle/ielts/*.json`; keep `IeltsBankTest`,
+- Learn catalogs: `src/main/resources/assets/spelllearn/learning/{packs.json,theory.json,course_de_b1_b2.json}`.
+- IELTS banks: `src/main/resources/assets/spelllearn/ielts/*.json`; keep `IeltsBankTest`,
   `CourseCatalogTest`, `DeutschExamBankTest`, `LearningContentInvariantsTest` green.
 - Deutsch source plan: `content/Deutsch-B1-B2-Plan.md`; regenerate via
   `tools/generate_deutsch_course.py` (do not hand-edit only the generated JSON without source).
@@ -181,12 +184,12 @@ screenshots.
 ### Modpack / release change
 - Edit `micro-pack/manifest.json`, `micro-pack/overrides/`, docs; run
   `python3 tools/build_micro_pack.py --no-install`. It produces:
-  - `build/micro-pack/FreestyleRPG-<ver>.mrpack`
-  - `build/micro-pack/FreestyleRPG-TLauncher-<ver>.zip`
+  - `build/micro-pack/SpellLearn-<ver>.mrpack`
+  - `build/micro-pack/SpellLearn-TLauncher-<ver>.zip`
   - `build/micro-pack/SHA256SUMS`
   - updated `micro-pack/LOCKFILES.txt`
 - Local deploy (adapt paths to your environment): copy the jar + changed configs/overrides into your
-  Prism `FreestyleRPG`/`FreestyleMP` instances and dedicated server dir, restart server, load a world
+  Prism `SpellLearn`/`SpellLearnMP` instances and dedicated server dir, restart server, load a world
   and verify logs (Pufferfish tree, 26 quests, no errors). Use env vars / documented paths, never
   commit machine-specific paths or credentials.
 
@@ -203,7 +206,7 @@ screenshots.
 - Do not remove/rename existing public commands, keys, config fields, network packet IDs or docs
   that external guides rely on unless the task explicitly requires a migration and updates all
   docs/quests/tests/policy.
-- Production jars must contain `freestyle.refmap.json`; Gradle build caching is disabled in
+- Production jars must contain `spelllearn.refmap.json`; Gradle build caching is disabled in
   `gradle.properties` because Mixin APT writes the refmap under `build/tmp` and cache restores can
   otherwise drop it (causing dedicated-server Mixin failures). CI checks the jar contents.
 - Keep code formatted (`spotlessApply`), imports clean, comments concise and behavior tested.

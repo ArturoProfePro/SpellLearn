@@ -1,7 +1,7 @@
-# Freestyle Learning RPG — микро-пак 1.0.0
+# SpellLearn — микро-пак 1.0.0
 
 Лёгкий RPG-пак для **Minecraft 1.20.1 + Forge 47.4.29**, собранный вокруг learning-мода
-`freestyle-1.0.0.jar`: учёба даёт очки единого Path-of-Exile-подобного дерева (~203 узла),
+`spelllearn-1.0.0.jar`: учёба даёт очки единого Path-of-Exile-подобного дерева (~203 узла),
 бестиарий (`M`) показывает всех мобов и оставшиеся экзамены до полного mastery, и
 привязывает слова к заклинаниям экипированной книги Iron's Spells, а исследование мира (данжи,
 боссы, Better Combat) — мотивацию учиться дальше. Интерфейс обучения выполнен в RPG-стиле:
@@ -16,13 +16,13 @@ Codex, Spellbook Grimoire, Theory Book, Bestiary и Word Ritual.
 ElyPrism:
 
 ```text
-~/.local/share/ElyPrismLauncher/instances/FreestyleRPG
+~/.local/share/ElyPrismLauncher/instances/SpellLearn
 ```
 
 Запуск:
 
 ```bash
-elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a <profile>
+elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch SpellLearn -a <profile>
 ```
 
 Инстанс уже содержит все моды, конфиги, два дерева Pufferfish's Skills, квест-бук FTB Quests
@@ -32,8 +32,8 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a <pr
 
 | Мод | Версия | Зачем |
 |---|---|---|
-| **Freestyle Learning** (наш) | 1.0.0 | Active recall EN/DE, теория, привязка слов к Iron's заклинаниям книги, reward hooks |
-| **Pufferfish's Skills** | 0.19.2 | Единое дерево `freestyle` (~203 узла, PoE-подобное); точки/опыт дают учёба и каст Iron's Spells |
+| **SpellLearn** (наш) | 1.0.0 | Active recall EN/DE, теория, привязка слов к Iron's заклинаниям книги, reward hooks |
+| **Pufferfish's Skills** | 0.19.2 | Единое дерево `spelllearn` (~203 узла, PoE-подобное); точки/опыт дают учёба и каст Iron's Spells |
 | **Pufferfish's Attributes** | 0.8.4 | Статы для узлов дерева (скорость, реген, лечение, опыт и т.д.) |
 | **Iron's Spells 'n Spellbooks** | 1.20.1-3.16.4 | Настоящие заклинания, мана, книги, школы магии |
 | **FTB Quests** | 2001.4.22 | Квест-бук: «Learning Path» (6 авто-квестов с книгами) + «Гайд по паку» (20 обучающих квестов) |
@@ -68,7 +68,7 @@ elyprismlauncher -d ~/.local/share/ElyPrismLauncher --launch FreestyleRPG -a <pr
 | **e4mc** | 6.2.3 | Открывает singleplayer-мир в LAN для друзей через интернет: Open to LAN → адрес в чате |
 
 > Отдельный аддон **Dynamic Skill Trees** больше не нужен и удалён из пака: его магические
-> пассивки (Mana/Precision/Ward, 9 школ) встроены в наше единое дерево `freestyle`. Зависимость
+> пассивки (Mana/Precision/Ward, 9 школ) встроены в наше единое дерево `spelllearn`. Зависимость
 > **Pufferfish's Unofficial Additions** оставлена — она даёт источник опыта `spell_casting`,
 > поэтому касты Iron's Spells качают то же самое дерево.
 
@@ -89,7 +89,7 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 
 | Действие | Клавиша |
 |---|---|
-| Learning Codex (`freestyle`) | `K` |
+| Learning Codex (`spelllearn`) | `K` |
 | Pufferfish's Skills | `O` |
 | Type recall / voice recall / voice spell cast | `P` в Codex, `V`, `R` (в debug `R` — debug cast) |
 | Spellbook Grimoire (заклинания книги Iron's + динамические слова-активаторы; книга в Curios/руке подхватывается сразу) | `L` в Codex |
@@ -105,16 +105,16 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 
 ## Как связана учёба и RPG
 
-Хук наград живёт в `config/freestyle-common.toml` в секции `[learningRewards]`:
+Хук наград живёт в `config/spelllearn-common.toml` в секции `[learningRewards]`:
 
 ```toml
 [learningRewards]
 onFirstCorrect = ["ftbquests change_progress {player} complete 6100000000000002"]
-onMastery      = ["puffish_skills points add {player} freestyle 1", "ftbquests change_progress {player} complete 6100000000000006"]
-onTheory       = ["puffish_skills points add {player} freestyle 1", "ftbquests change_progress {player} complete 6100000000000003"]
-onSpellCast    = ["puffish_skills points add {player} freestyle 1", "ftbquests change_progress {player} complete 6100000000000004"]
-onExam         = ["puffish_skills points add {player} freestyle {exam_points}", "ftbquests change_progress {player} complete 6100000000000005"]
-onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests change_progress {player} complete 6100000000000007"]
+onMastery      = ["puffish_skills points add {player} spelllearn 1", "ftbquests change_progress {player} complete 6100000000000006"]
+onTheory       = ["puffish_skills points add {player} spelllearn 1", "ftbquests change_progress {player} complete 6100000000000003"]
+onSpellCast    = ["puffish_skills points add {player} spelllearn 1", "ftbquests change_progress {player} complete 6100000000000004"]
+onExam         = ["puffish_skills points add {player} spelllearn {exam_points}", "ftbquests change_progress {player} complete 6100000000000005"]
+onDailyGoal    = ["puffish_skills points add {player} spelllearn 1", "ftbquests change_progress {player} complete 6100000000000007"]
 ```
 
 Команды выполняются server-side с повышенными правами, выводятся в лог как
@@ -136,14 +136,14 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 3. **Deutsch-режим**: при первом входе выбери расу **Немецкий · B1→B2** (навсегда; сменить
    программу/расу нельзя); кнопка `Programm [T]` открывает
    20 уроков, план, Hören/Sprechen. Победа в немецком
-   моб-экзамене засчитывает урок, даёт +1 очко в `freestyle` и закрывает квест «Завершить тему теории»
+   моб-экзамене засчитывает урок, даёт +1 очко в `spelllearn` и закрывает квест «Завершить тему теории»
    (2× Common Ink). В EN-режиме теория не обязательна.
 4. **Mastery слова** = 3 верных ответа в **разные календарные дни** (интервалы 1 → 3 → 6 → 9 → 12 →
-   14 дней): +1 очко в единое дерево `freestyle` и квест «Мастерство слова» с
+   14 дней): +1 очко в единое дерево `spelllearn` и квест «Мастерство слова» с
    **Enchanted Spell Book / Diamond Spell Book** (10 слотов, 6 заклинаний).
 5. **Первый голосовой каст Iron's заклинания** (экипируй книгу Iron's, нажми `R` в игре и
    произнеси слово-активатор из Grimoire; сервер кастует заклинание книги через API Iron's) →
-   +1 очко в `freestyle` и квест «Голосовой каст Iron's заклинания» с **Apprentice's Spell Book /
+   +1 очко в `spelllearn` и квест «Голосовой каст Iron's заклинания» с **Apprentice's Spell Book /
    Gold Spell Book** (8 слотов, 4 заклинания).
 6. **Экзамен-сессия**: в EN-режиме — новый IELTS-сеанс (exam/writing/practice, импорт ошибок),
    в DE-режиме — сданный немецкий экзамен на мобе → +2 очка за новый сеанс и квест
@@ -153,7 +153,7 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 
 - При первом входе в мир открывается обязательный экран выбора расы (Esc не закрывает):
   **English · IELTS** (`en`), **Deutsch · B1→B2** (`de`) или **Полиглот** (`both`).
-- Раса фиксируется в `PlayerPersisted.freestyle_learning` навсегда; `SetProgram`/кнопка Mode
+- Раса фиксируется в `PlayerPersisted.spelllearn_learning` навсегда; `SetProgram`/кнопка Mode
   удалены, сервер отклоняет чужой трек/награды. `EnglishDomain` (IELTS-сессии, ошибки, English
   `TrackState`) и `GermanDomain` (уроки, Deutsch `TrackState`) приватны и разделены; при выборе
   расы чужой домен и его записи ledger физически очищаются.
@@ -163,7 +163,7 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 
 ### Голосовой каст Iron's заклинаний и единое дерево
 
-- Кастомных 13 навыков Freestyle и `SpellEffects` больше нет: вся магия — **Iron's Spells**.
+- **Кастомных 13 навыков и `SpellEffects` больше нет:** вся магия — **Iron's Spells**.
 - **Книга = источник заклинаний.** Экипируй Iron's spellbook в Curios (`G`) или держи в руке;
   сервер читает заклинания из NBT книги (`irons_spellbooks:spell_container`) и привязывает каждое
   к одному динамическому слову активного трека (`TrackState.spellBindings`: `spellId -> wordId`).
@@ -175,12 +175,12 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 - `V` и typed recall просто тренируют слова и дают +2 заряда — они **не кастуют**.
 - Привязки слов динамически меняются от ошибок и прогресса (после ошибки, mastery и импорта
   ошибок IELTS); актуальные пары «заклинание книги → слово» всегда в **Grimoire** (`L` в Codex).
-- **Единое дерево `freestyle` (~203 узла, PoE-стиль):** ветки English (Speech/Writing/Reading),
+- **Единое дерево `spelllearn` (~203 узла, PoE-стиль):** ветки English (Speech/Writing/Reading),
   Deutsch (Artikel/Fälle/Verben), Combat (Blade/Volley/Bulwark), Survival (Vitality/Agility/
   Fortune), Iron's Magic Core (Mana/Precision/Ward) и 9 школ (Fire, Ice, Lightning, Holy, Nature,
   Blood, Ender, Evocation, Eldritch). В каждом колесе 6 малых узлов, notable и challenge-keystone.
   Дерево генерируется `tools/generate_rpg_tree.py`.
-- **Очки:** учебные действия дают команды `puffish_skills points add {player} freestyle ...`;
+- **Очки:** учебные действия дают команды `puffish_skills points add {player} spelllearn ...`;
   каст Iron's заклинаний дополнительно даёт опыт и уровни этому же дереву через `experience.json`
   (`pufferfish_unofficial_additions:spell_casting`). Все награды идут через `rewardLedger`.
 - **Ошибка в recall:** сервер сразу показывает правильный ответ и пример, снимает 1 заряд и
@@ -188,13 +188,13 @@ onDailyGoal    = ["puffish_skills points add {player} freestyle 1", "ftbquests c
 - **Ответы:** принимаются `accept`-варианты (`according to`, `for instance`, `ich habe gelernt`),
   хвостовая пунктуация/кавычки игнорируются; немецкие существительные требуют артикль
   (`der Apfel`, `das Haus`); сброс в Codex требует второго клика (`Confirm reset?`), а журнал
-  наград `rewardLedger` не стирается. В `config/freestyle-common.toml` можно задать
+  наград `rewardLedger` не стирается. В `config/spelllearn-common.toml` можно задать
   `ieltsExamDate = "2026-12-29"` для `D-N` в Codex (уже включено в паке).
 
 Проверено live (тестовый инстанс + production dedicated server): загружается 52 мода
 (46 jar + jar-in-jar; e4mc только на клиенте), JEI работает в инвентаре, FTB Quests грузит 2 главы / 26 квестов и
 корректно синхронизирует их на клиент; завершение темы теории начислило
-`puffish_skills points add <player> freestyle 1`, очко появилось в Pufferfish's Skills, нода
+`puffish_skills points add <player> spelllearn 1`, очко появилось в Pufferfish's Skills, нода
 «Der / Die / Das» открылась и дала `+2 max health` (атрибут `22.0`), а FTB Quests
 автоматически закрыла соответствующий квест; Spellbook Grimoire показывает заклинания книги и закреплённые слова,
 сложность, эффекты и звёзды уровней; Codex/Theory/Bestiary/Ritual оформлены в RPG-стиле;
@@ -217,14 +217,14 @@ HUD-плашка слева сверху убрана.
   `Hören` и `Sprechen`-тренажёры (кнопки в программе) — для первого
   незавершённого урока. Отдельной кнопки `B1→B2` в Codex больше нет.
 - Победа в немецком моб-экзамене засчитывает урок в `LearningProfile.courseDone`, один раз
-  запускает `onTheory`-хук (очко `freestyle` в Pufferfish's Skills + квест теории) и `onExam`-хук
-  (очко `freestyle` + квест «Экзамен-сессия»); англ. IELTS-аналитика не затрагивается.
+  запускает `onTheory`-хук (очко `spelllearn` в Pufferfish's Skills + квест теории) и `onExam`-хук
+  (очко `spelllearn` + квест «Экзамен-сессия»); англ. IELTS-аналитика не затрагивается.
 - Контент генерируется из `content/Deutsch-B1-B2-Plan.md` скриптом
   `tools/generate_deutsch_course.py` (JSON + `--audio` для OGG).
 
 ## Дерево Pufferfish's Skills (единое, PoE-стиль)
 
-Лежит в `config/puffish_skills/categories/freestyle/` (категория `freestyle`); старые `en`/`de`
+Лежит в `config/puffish_skills/categories/spelllearn/` (категория `spelllearn`); старые `en`/`de`
 и аддон Dynamic Skill Trees удалены. Генерируется скриптом `tools/generate_rpg_tree.py`:
 `python3 tools/generate_rpg_tree.py` (203 узла, 274 связи, 371 очко суммарной стоимости).
 
@@ -239,7 +239,7 @@ HUD-плашка слева сверху убрана.
 - **Iron's Magic**: Mana, Precision, Ward + 9 школ (Fire, Ice, Lightning, Holy, Nature, Blood,
   Ender, Evocation, Eldritch): max mana, mana regen, cooldown/cast-time reduction, spell power,
   spell resist, school spell power и school magic resist.
-- **Валюта:** очки от учебных хуков (`freestyle`) + уровни опыта от каста Iron's Spells
+- **Валюта:** очки от учебных хуков (`spelllearn`) + уровни опыта от каста Iron's Spells
   (`experience.json`, источник `pufferfish_unofficial_additions:spell_casting`).
 - **Виды узлов:** малые узлы (cost 1), notable (cost 3, frame goal), challenge-keystone (cost 6);
   корень `hub` стоит 1, `starting_points = 1`.
@@ -279,24 +279,24 @@ Scrolls», Iron's Spells 'n Spellbooks). Квесты Learning Path закрыв
 # 1) собрать наш мод
 JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew build
 
-# 2) скачать/проверить моды, обновить инстанс FreestyleRPG и собрать .mrpack
+# 2) скачать/проверить моды, обновить инстанс SpellLearn и собрать .mrpack
 python3 tools/build_micro_pack.py
 ```
 
 Результат:
 
-- инстанс `~/.local/share/ElyPrismLauncher/instances/FreestyleRPG`;
-- `build/micro-pack/FreestyleRPG-1.0.0.mrpack` для импорта в Prism/ElyPrism
-  (`elyprismlauncher -d ~/.local/share/ElyPrismLauncher -I build/micro-pack/FreestyleRPG-1.0.0.mrpack`);
+- инстанс `~/.local/share/ElyPrismLauncher/instances/SpellLearn`;
+- `build/micro-pack/SpellLearn-1.0.0.mrpack` для импорта в Prism/ElyPrism
+  (`elyprismlauncher -d ~/.local/share/ElyPrismLauncher -I build/micro-pack/SpellLearn-1.0.0.mrpack`);
 - `micro-pack/LOCKFILES.txt` — контрольные SHA-256 установленных jar.
 
 Флаги: `--no-install` (только собрать `.mrpack`), `--no-mrpack` (только обновить инстанс),
-`--refresh-local` (перекопировать свежий `freestyle-1.0.0.jar`).
+`--refresh-local` (перекопировать свежий `spelllearn-1.0.0.jar`).
 
 ## Контент и конфиги
 
 - `micro-pack/manifest.json` — закреплённые версии/URL/хеши;
-- `micro-pack/overrides/config/freestyle-common.toml` — награды-хуки;
+- `micro-pack/overrides/config/spelllearn-common.toml` — награды-хуки;
 - `micro-pack/overrides/config/puffish_skills/` — деревья `en`/`de`;
 - `micro-pack/overrides/config/ftbquests/quests/` — квест-бук;
 - `micro-pack/overrides/options.txt` — клавиши и `enableVsync:false`;

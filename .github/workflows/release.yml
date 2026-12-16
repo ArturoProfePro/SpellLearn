@@ -25,7 +25,7 @@ jobs:
           python3 tools/policy_check.py
           ./gradlew spotlessCheck test lint build --no-daemon
       - name: Verify production jar contains Mixin refmap
-        run: jar tf build/libs/freestyle-*.jar | grep -qx freestyle.refmap.json
+        run: jar tf build/libs/spelllearn-*.jar | grep -qx spelllearn.refmap.json
       - name: Build modpack artifacts
         run: python3 tools/build_micro_pack.py --no-install
       - name: Publish GitHub Release
@@ -33,9 +33,9 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           gh release create "$TAG" \
-            build/libs/freestyle-*.jar \
-            build/micro-pack/FreestyleRPG-*.mrpack \
-            build/micro-pack/FreestyleRPG-TLauncher-*.zip \
+            build/libs/spelllearn-*.jar \
+            build/micro-pack/SpellLearn-*.mrpack \
+            build/micro-pack/SpellLearn-TLauncher-*.zip \
             build/micro-pack/SHA256SUMS \
-            --title "FreestyleRPG $TAG" \
+            --title "SpellLearn $TAG" \
             --generate-notes

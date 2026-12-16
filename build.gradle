@@ -33,7 +33,7 @@ minecraft {
                 args '--quickPlaySingleplayer', 'LearningDebug'
             }
             mods {
-                freestyle {
+                spelllearn {
                     source sourceSets.main
                 }
             }
@@ -45,7 +45,7 @@ minecraft {
             property 'forge.logging.console.level', 'debug'
             args '--nogui'
             mods {
-                freestyle {
+                spelllearn {
                     source sourceSets.main
                 }
             }
@@ -57,7 +57,7 @@ minecraft {
             property 'forge.logging.console.level', 'debug'
             args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             mods {
-                freestyle {
+                spelllearn {
                     source sourceSets.main
                 }
             }
@@ -66,8 +66,8 @@ minecraft {
 }
 
 mixin {
-    add sourceSets.main, 'freestyle.refmap.json'
-    config 'freestyle.mixins.json'
+    add sourceSets.main, 'spelllearn.refmap.json'
+    config 'spelllearn.mixins.json'
 }
 
 repositories {
@@ -108,7 +108,7 @@ jar {
     // Mixin APT writes the remapped refmap under build/tmp; bundle it directly and make it
     // part of jar inputs so Gradle build-cache restores can never produce a jar without it.
     dependsOn tasks.named('compileJava')
-    from(layout.buildDirectory.file('tmp/compileJava/freestyle.refmap.json'))
+    from(layout.buildDirectory.file('tmp/compileJava/spelllearn.refmap.json'))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     finalizedBy 'reobfJar'
 }

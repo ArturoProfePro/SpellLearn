@@ -3,9 +3,9 @@ loaderVersion = "[47,)"
 license = "Proprietary — © 2026 VKM. See LICENSE.txt."
 
 [[mods]]
-modId = "freestyle"
+modId = "spelllearn"
 version = "1.0.0"
-displayName = "FreestyleRPG"
+displayName = "SpellLearn"
 authors = "VKM"
 displayURL = "https://t.me/vkmmods_bot"
 description = '''
@@ -13,14 +13,14 @@ Universal learning-through-Minecraft RPG: permanent EN (IELTS), DE (Deutsch B1�
 Mob melee starts exams; words power Iron's Spells through the equipped spellbook; one unified Pufferfish's Skills tree.
 '''
 
-[[dependencies.freestyle]]
+[[dependencies.spelllearn]]
 modId = "forge"
 mandatory = true
 versionRange = "[47,)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.freestyle]]
+[[dependencies.spelllearn]]
 modId = "minecraft"
 mandatory = true
 versionRange = "[1.20.1,1.21)"

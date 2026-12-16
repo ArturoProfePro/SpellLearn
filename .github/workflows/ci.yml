@@ -20,10 +20,10 @@ jobs:
       - name: Format, tests, lint, build
         run: ./gradlew spotlessCheck test lint build --no-daemon
       - name: Verify production jar contains Mixin refmap
-        run: jar tf build/libs/freestyle-*.jar | grep -qx freestyle.refmap.json
+        run: jar tf build/libs/spelllearn-*.jar | grep -qx spelllearn.refmap.json
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: freestyle-mod-jar
-          path: build/libs/freestyle-*.jar
+          name: spelllearn-mod-jar
+          path: build/libs/spelllearn-*.jar
           if-no-files-found: error

@@ -1,14 +1,14 @@
-# FreestyleRPG
+# SpellLearn
 
-[![CI](https://github.com/ArturoProfePro/FreestyleRPG/actions/workflows/ci.yml/badge.svg)](https://github.com/ArturoProfePro/FreestyleRPG/actions/workflows/ci.yml)
+[![CI](https://github.com/ArturoProfePro/SpellLearn/actions/workflows/ci.yml/badge.svg)](https://github.com/ArturoProfePro/SpellLearn/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE.txt)
 
 **Учись через Minecraft.** Универсальный learning-движок для **Minecraft 1.20.1 / Forge 47.4.29**:
 английский IELTS и немецкий **Deutsch B1→B2 по программе Vlad Popov**, интеграция с **Iron's Spells
 'n Spellbooks**, единое дерево **Pufferfish's Skills**, квесты FTB Quests и микро-пак для друзей.
 
-- Репозиторий: <https://github.com/ArturoProfePro/FreestyleRPG>
-- Готовые сборки: [Releases](https://github.com/ArturoProfePro/FreestyleRPG/releases)
+- Репозиторий: <https://github.com/ArturoProfePro/SpellLearn>
+- Готовые сборки: [Releases](https://github.com/ArturoProfePro/SpellLearn/releases)
 - Подробная установка: [`micro-pack/INSTALL.md`](micro-pack/INSTALL.md)
 - Гайд по сборке для TLauncher: `README-TLauncher.txt` внутри TLauncher-архива
 
@@ -39,7 +39,7 @@ operator-only `/learn-debug race reset|set`).
   слово на `R` не показывается. `V` и печатный ввод (`P`) только тренируют слова и дают заряды.
 - **Grimoire (`L` в Codex).** Показывает заклинания книги, уровни и динамические слова-активаторы;
   обновляется автоматически при экипировке/смене книги и при открытии Codex/Grimoire.
-- **Единое дерево (`O`).** Pufferfish's Skills, категория `freestyle`: 203 узла (English/Deutsch,
+- **Единое дерево (`O`).** Pufferfish's Skills, категория `spelllearn`: 203 узла (English/Deutsch,
   Combat/Survival, Iron's Magic + 9 школ). Очки дают учебные действия и касты Iron's Spells.
 - **Bestiary (`M` в Codex).** Все зарегистрированные мобы (ванильные и модовые): роль/threat,
   tier, `wins/required`, `left N`/`DONE`, общий счётчик `EXAMS LEFT` — сколько экзаменов осталось
@@ -77,12 +77,12 @@ operator-only `/learn-debug race reset|set`).
 ## Установка
 
 ### Prism Launcher / ElyPrismLauncher
-Скачай `.mrpack` из [Releases](https://github.com/ArturoProfePro/FreestyleRPG/releases) и импортируй
+Скачай `.mrpack` из [Releases](https://github.com/ArturoProfePro/SpellLearn/releases) и импортируй
 его как инстанс (Minecraft 1.20.1 + Forge 47.4.29 + Java 17). Либо собери сам:
-`python3 tools/build_micro_pack.py` (установит в Prism-инстанс `FreestyleRPG`).
+`python3 tools/build_micro_pack.py` (установит в Prism-инстанс `SpellLearn`).
 
 ### TLauncher
-Скачай `FreestyleRPG-TLauncher-1.0.0.zip` из Releases. В TLauncher выбери Forge 1.20.1 (47.4.x,
+Скачай `SpellLearn-TLauncher-1.0.0.zip` из Releases. В TLauncher выбери Forge 1.20.1 (47.4.x,
 лучше 47.4.29), Java 17, 4–6 ГБ RAM. Распакуй `mods/`, `config/`, `options.txt` из архива прямо в
 `.minecraft` (Windows `%APPDATA%\.minecraft`, Linux `~/.minecraft`, macOS
 `~/Library/Application Support/minecraft`). Не распаковывай во вложенную папку.
@@ -99,9 +99,9 @@ python3 tools/policy_check.py
 ```
 
 Артефакты:
-- `build/libs/freestyle-1.0.0.jar` — мод (кинуть в `mods` Forge 1.20.1);
-- `build/micro-pack/FreestyleRPG-1.0.0.mrpack` — сборка для Prism/Modrinth;
-- `build/micro-pack/FreestyleRPG-TLauncher-1.0.0.zip` — сборка для TLauncher;
+- `build/libs/spelllearn-1.0.0.jar` — мод (кинуть в `mods` Forge 1.20.1);
+- `build/micro-pack/SpellLearn-1.0.0.mrpack` — сборка для Prism/Modrinth;
+- `build/micro-pack/SpellLearn-TLauncher-1.0.0.zip` — сборка для TLauncher;
 - `build/micro-pack/SHA256SUMS` — контрольные суммы.
 
 `python3 tools/build_micro_pack.py --no-install` собирает pack-артефакты без установки в локальный
@@ -110,7 +110,7 @@ Prism. Для разработки клиента: `./gradlew runClient`; сер
 ## Структура репозитория
 
 ```text
-src/main/java/com/freestyle/mod/
+src/main/java/com/spelllearn/mod/
   learning/     универсальный learning-движок (api/core/content/adapter/net/server/client)
   battle/       экзамены IELTS/Deutsch, скоринг, ошибки, контент-хелперы
   client/       экраны и HUD (Codex, Grimoire, Writing/Reading/Listening/Speaking, ...)
@@ -147,6 +147,26 @@ content/             исходный план Deutsch B1→B2 (для гене�
 CI (`.github/workflows/ci.yml`) запускает policy + spotless/test/lint/build; тег `v*` запускает
 `.github/workflows/release.yml`, который собирает jar, `.mrpack`, TLauncher zip и `SHA256SUMS` и
 прикрепляет их к GitHub Release.
+
+## Переименование FreestyleRPG → SpellLearn
+
+Проект переименован в **SpellLearn**, включая технический слой: mod id `spelllearn`, Java-пакет
+`com.spelllearn.mod`, namespace ресурсов `spelllearn`, конфиги `spelllearn-common.toml` /
+`spelllearn-client.properties` / `spelllearn-server.properties`, дерево Pufferfish
+`categories/spelllearn` (категория `spelllearn`), ключи игрока `spelllearn_learning`,
+`spelllearn_wins` и др.
+
+Миграция старых миров и конфигов автоматическая (`com.spelllearn.mod.migration.LegacyMigration`):
+
+- при первом запуске старые `freestyle-*` конфиги, каталог дерева Pufferfish (`categories/freestyle`)
+  и кэш-каталоги (`recordings`, `course-audio`, `voice`) переносятся в новые имена;
+- ключи `PlayerPersisted` (`freestyle_learning`, `freestyle_wins`, `freestyle_setup`,
+  `freestyle_loyalty`, `freestyle_rhymes`, `freestyle_ielts_daily`, `freestyle_ielts_recent_*`)
+  переносятся в `spelllearn_*` при первом обращении;
+- сохранённый прогресс Pufferfish's Skills (`puffish_skills:freestyle`) переносится в
+  `puffish_skills:spelllearn` при старте сервера;
+- старые файлы не удаляются, поэтому остаются резервной копией; существующие новые ключи и файлы
+  никогда не перезаписываются.
 
 ## Лицензия
 
