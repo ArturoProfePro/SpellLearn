@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -58,6 +59,46 @@ def check_forbidden_sources() -> None:
             fail(f"removed command is still registered: {cmd}")
     if "learn-debug" in cmd_text:
         fail("debug commands must be server-side operator-only, not in player LearningCommands")
+
+
+def check_secrets_and_private_paths() -> None:
+    """Blocks API keys, tokens, .env files and machine-specific home paths in tracked files."""
+    raw = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True
+    ).stdout
+    secret_patterns = (
+        (r"AIza[0-9A-Za-z_-]{25,}", "Gemini API key"),
+        (r"gsk_[A-Za-z0-9_-]{20,}", "Groq API key"),
+        (r"oc_sk_[A-Za-z0-9_-]{10,}", "OpenCode key"),
+        (r"sk-(?:or-|proj-)?[A-Za-z0-9_-]{20,}", "OpenAI/OpenRouter key"),
+        (r"gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}", "GitHub token"),
+        (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "private key block"),
+        (r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b", "Telegram bot token"),
+        (r"/" + r"home/[A-Za-z0-9._-]+/", "machine-specific home path"),
+        (r"[A-Za-z]:\\\\Users\\\\", "Windows user path"),
+    )
+    binary_ext = {".ogg", ".zip", ".jar", ".png", ".so", ".dll", ".dylib", ".class", ".wav"}
+    for rel in raw.decode("utf-8").split("\0"):
+        if not rel:
+            continue
+        path = ROOT / rel
+        name = path.name.lower()
+        if name == ".env" or name.startswith(".env.") or name.endswith(".pem"):
+            fail(f"tracked sensitive file is not allowed: {rel}")
+            continue
+        if path.suffix.lower() in binary_ext or not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for pattern, label in secret_patterns:
+            if re.search(pattern, text):
+                fail(f"{rel}: possible {label} committed")
+    # Also block untracked local env files from accidentally slipping into a later add.
+    for name in (".env", ".env.local", ".env.production", ".env.development"):
+        if (ROOT / name).exists():
+            fail(f"local env file present in repository root: {name}")
 
 
 def check_project_identity() -> None:
@@ -476,6 +517,7 @@ def check_quests_and_docs() -> None:
 
 def main() -> int:
     check_project_identity()
+    check_secrets_and_private_paths()
     check_legacy_migration()
     check_forbidden_sources()
     check_race_invariants()
