@@ -151,8 +151,9 @@
     (Codex, адаптивная раскладка 480×270), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen` (Bestiary всех
     зарегистрированных мобов с прогрессом экзаменов), `Course*`.
-  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 6 (Sync с `race`, `ChooseRace` id 21,
-    `BestiaryRequest`/`BestiaryResponse` id 22/23, feedback/attempt/voice cast/exam history/...).
+  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 7 (Sync с `race`, `ChooseRace` id 21,
+    `BestiaryRequest`/`BestiaryResponse` id 22/23, `SyncRequest` id 24 для обновления книги,
+    feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного
     `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без freestyle-очков);
     старый `BattleLog`/`TabletScreen` удалены.

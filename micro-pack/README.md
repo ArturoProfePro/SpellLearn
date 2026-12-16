@@ -92,7 +92,7 @@ Searchables 1.0.3, Balm 7.3.44, Sophisticated Core 1.20.1-1.5.47.2523.
 | Learning Codex (`freestyle`) | `K` |
 | Pufferfish's Skills | `O` |
 | Type recall / voice recall / voice spell cast | `P` в Codex, `V`, `R` (в debug `R` — debug cast) |
-| Spellbook Grimoire (заклинания книги Iron's + динамические слова-активаторы) | `L` в Codex |
+| Spellbook Grimoire (заклинания книги Iron's + динамические слова-активаторы; книга в Curios/руке подхватывается сразу) | `L` в Codex |
 | Deutsch-режим B1 → B2 (программа Vlad Popov, интегрирован в трек) | раса **Немецкий · B1→B2** при первом входе в мир (навсегда); читалка — `Programm [T]` |
 | Hören-тренажёр (аудио + вопросы + транскрипт/ответы) | кнопка `Hören` в программе |
 | Sprechen-тренажёр (Vosk-проверка + запись голоса) | кнопка `Sprechen` в программе |

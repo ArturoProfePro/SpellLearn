@@ -26,6 +26,7 @@ import net.minecraftforge.items.IItemHandler;
  */
 final class IronSpellsBridge {
   private static final String CONTAINER_KEY = "irons_spellbooks:spell_container";
+  private static final String LEGACY_CONTAINER_KEY = "ISB_Spells";
   private static final String NAMESPACE = "irons_spellbooks";
 
   private IronSpellsBridge() {}
@@ -213,8 +214,7 @@ final class IronSpellsBridge {
     if (stack == null || stack.isEmpty()) {
       return false;
     }
-    CompoundTag tag = stack.getTag();
-    if (tag == null || !tag.contains(CONTAINER_KEY, Tag.TAG_COMPOUND)) {
+    if (spellContainerTag(stack.getTag()) == null) {
       return false;
     }
     try {
@@ -225,14 +225,23 @@ final class IronSpellsBridge {
     }
   }
 
-  private static List<BookSpell> parseSpells(ItemStack stack) {
-    List<BookSpell> out = new ArrayList<>();
-    CompoundTag tag = stack.getTag();
+  private static CompoundTag spellContainerTag(CompoundTag tag) {
     if (tag == null) {
-      return out;
+      return null;
     }
-    CompoundTag container = tag.getCompound(CONTAINER_KEY);
-    if (!container.contains("data", Tag.TAG_LIST)) {
+    if (tag.contains(CONTAINER_KEY, Tag.TAG_COMPOUND)) {
+      return tag.getCompound(CONTAINER_KEY);
+    }
+    if (tag.contains(LEGACY_CONTAINER_KEY, Tag.TAG_COMPOUND)) {
+      return tag.getCompound(LEGACY_CONTAINER_KEY);
+    }
+    return null;
+  }
+
+  static List<BookSpell> parseSpellsFromTag(CompoundTag tag) {
+    List<BookSpell> out = new ArrayList<>();
+    CompoundTag container = spellContainerTag(tag);
+    if (container == null || !container.contains("data", Tag.TAG_LIST)) {
       return out;
     }
     ListTag data = container.getList("data", Tag.TAG_COMPOUND);
@@ -253,6 +262,25 @@ final class IronSpellsBridge {
       out.add(s.spell());
     }
     return List.copyOf(out);
+  }
+
+  private static List<BookSpell> parseSpells(ItemStack stack) {
+    return parseSpellsFromTag(stack == null ? null : stack.getTag());
+  }
+
+  static String signature(BookSnapshot book) {
+    if (book == null || book.spells().isEmpty()) {
+      return "";
+    }
+    StringBuilder out = new StringBuilder(book.castingSlot());
+    for (BookSpell spell : book.spells()) {
+      out.append('|').append(spell.id()).append(':').append(spell.level());
+    }
+    return out.toString();
+  }
+
+  static String equippedSignature(ServerPlayer player) {
+    return equippedBook(player).map(IronSpellsBridge::signature).orElse("");
   }
 
   private static String shortId(String raw) {

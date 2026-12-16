@@ -274,6 +274,24 @@ def check_bestiary() -> None:
         fail("README must document full-mob Bestiary with remaining exams")
 
 
+def check_spellbook_sync() -> None:
+    net = read("src/main/java/com/freestyle/mod/learning/net/LearningNet.java")
+    service = read("src/main/java/com/freestyle/mod/learning/server/LearningService.java")
+    bridge = read("src/main/java/com/freestyle/mod/learning/server/IronSpellsBridge.java")
+    client = read("src/main/java/com/freestyle/mod/learning/client/LearningClient.java")
+    for required in ("SyncRequest.class", "24, NetworkDirection.PLAY_TO_SERVER"):
+        if required not in net:
+            fail(f"LearningNet must keep SyncRequest packet: {required}")
+    for required in ("onSyncRequest(", "onPlayerTick(", "equippedSignature(", "equippedBookSignatures"):
+        if required not in service:
+            fail(f"LearningService must refresh spellbook sync on equip changes: {required}")
+    for required in ("parseSpellsFromTag", "LEGACY_CONTAINER_KEY", "equippedSignature("):
+        if required not in bridge:
+            fail(f"IronSpellsBridge must parse equipped spellbook state: {required}")
+    if "requestSync()" not in client or "SyncRequest()" not in client:
+        fail("LearningClient must request a fresh sync when opening Codex/Grimoire")
+
+
 def check_quests_and_docs() -> None:
     chapters = ROOT / "micro-pack/overrides/config/ftbquests/quests/chapters"
     for snbt in chapters.glob("*.snbt"):
@@ -302,6 +320,7 @@ def main() -> int:
     check_ui_rules()
     check_pack()
     check_bestiary()
+    check_spellbook_sync()
     check_quests_and_docs()
     if errors:
         print("POLICY CHECK FAILED:")

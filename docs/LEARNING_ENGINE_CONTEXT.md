@@ -13,7 +13,7 @@
 - **Раса обучения выбирается один раз при первом входе в мир.** `LearnerRace` (`en`, `de`, `both`)
   — единственный источник правды о допустимых треках; `RaceSelectScreen` обязателен и не
   закрывается по Esc (выбор также клавишами `1/2/3`). Сервер принимает `LearningNet.ChooseRace`
-  (id 21, `VERSION = 6`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
+  (id 21, `VERSION = 7`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
   повторный выбор и `SetProgram` всегда отклоняются (`Race is locked`). `SetTrack` разрешён
   только для `both` (Полиглот); `en`/`de` жёстко привязаны к своему треку.
 - **Домены инкапсулированы.** `LearningProfile` (VERSION 2) хранит приватные `EnglishDomain`
@@ -31,6 +31,12 @@
   динамическую высоту карточек и центрированный scaled-текст; `LearningUi.RpgButton` сам
   масштабирует/скрывает иконку и подпись. Codex больше не показывает переключатель Mode:
   слева внизу статический бейдж `Race: ...`, `G` сообщает о неизменности расы.
+- **`IeltsWritingScreen` адаптивный (480×270):** компактные отступы/колонки и высота панелей,
+  кнопки раскладываются `layoutButtons()` без наложений (в review скрываются Mode/Next/Forfeit,
+  остаются `View: Diff` и `Finish Review & Resolve`), футер и заголовок `ANNOTATED ESSAY`
+  переносятся/масштабируются, длинные строки статистики и «Clean run» оборачиваются, у обеих
+  панелей есть scrollbar. Live-проверено на 480×270: Writing edit, timeout/offline, review с
+  ошибками и аннотациями.
 - **AI-проверка (OpenCode Go):** апстрим иногда отдаёт `choices[0].message.content = null`, а
   текст в `reasoning_content`/`reasoning` при `finish_reason=stop` — раньше это давало
   `no text: stop` и «ИИ не подключён». `Groq.completionText` теперь берёт `content`, затем
@@ -46,7 +52,15 @@
   `BattleManager.winsFor` (`freestyle_wins`), `remaining = max(0, required-wins)`. UI
   `MobGradeScreen` показывает локализованное имя, registry id, threat/role (fallback-грейд по
   tier для неизвестных модовых мобов), `wins/required`, `left N`/`DONE`, общий счётчик
-  `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 6`.
+  `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 7`.
+- **Синхронизация экипированной книги Iron's:** `LearningService` раз в 5 тиков сверяет
+  сигнатуру экипированной книги (`IronSpellsBridge.equippedSignature`: Curios → рука →
+  инвентарь, современный `irons_spellbooks:spell_container` и legacy `ISB_Spells`) и при
+  изменении сам шлёт `Sync`; дополнительно `SyncRequest` (id 24, `PLAY_TO_SERVER`) открывает
+  свежий синк при входе в Codex/Grimoire (`LearningClient.requestSync`). Поэтому
+  `Grimoire`/`R` сразу видят книгу после экипировки в Curios или взятия в руку.
+  E2E-тест `SpellbookSyncEndToEndTest` проверяет NBT книги → сигнатуру → spellLevels/bindings →
+  `Sync` пакет.
 - **Operator-only debug/test команды:** `/learn-debug` (permission level 2, server-side
   `LearningDebugCommands`): `race reset [player]`, `race set <en|de|both> [player]`,
   `debug on|off [player]`, `arena`, `reset [player]`, `charges <0..5> [player]`,
@@ -161,7 +175,7 @@
 - **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
   (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
 - **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
-  всего 258 тестов (см. актуальный прогон ниже).
+  всего 260 тестов (см. актуальный прогон ниже).
 
 ---
 
@@ -622,7 +636,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **258/258 passed, 0 failed**.
+Тесты: **260/260 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

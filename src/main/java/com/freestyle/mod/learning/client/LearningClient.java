@@ -213,7 +213,12 @@ public final class LearningClient {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
     }
+    requestSync();
     Minecraft.getInstance().setScreen(new LearningScreen());
+  }
+
+  public static void requestSync() {
+    LearningNet.toServer(new LearningNet.SyncRequest());
   }
 
   public static void openCastScreen() {
@@ -291,6 +296,7 @@ public final class LearningClient {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
     }
+    requestSync();
     Minecraft.getInstance().setScreen(new GrimoireScreen());
   }
 

@@ -54,6 +54,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.TickEvent.Phase;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
@@ -75,6 +76,7 @@ public final class LearningService {
   private final TheoryCatalog theory = TheoryCatalog.loadDefault();
   private final CourseCatalog course = CourseCatalog.loadDefault();
   private final Map<UUID, LearningProfile> cache = new HashMap<>();
+  private final Map<UUID, String> equippedBookSignatures = new HashMap<>();
   private List<BestiaryMob> bestiaryMobs;
 
   public LearningService() {
@@ -187,8 +189,30 @@ public final class LearningService {
   }
 
   @SubscribeEvent
+  public void onPlayerTick(PlayerTickEvent event) {
+    if (event.phase != Phase.END || !(event.player instanceof ServerPlayer player)) {
+      return;
+    }
+    if (player.tickCount % 5 != 0) {
+      return;
+    }
+    String signature = IronSpellsBridge.equippedSignature(player);
+    String previous = this.equippedBookSignatures.put(player.getUUID(), signature);
+    if (previous != null && !previous.equals(signature)) {
+      this.sync(player);
+    }
+  }
+
+  public void onSyncRequest(ServerPlayer player) {
+    if (player != null) {
+      this.sync(player);
+    }
+  }
+
+  @SubscribeEvent
   public void onLogout(PlayerLoggedOutEvent event) {
     if (event.getEntity() instanceof ServerPlayer player) {
+      this.equippedBookSignatures.remove(player.getUUID());
       LearningProfile profile = this.cache.remove(player.getUUID());
       if (profile != null) {
         this.persist(player, profile);
@@ -1670,8 +1694,17 @@ public final class LearningService {
     LearningProfile profile = this.profile(player);
     long day = LocalDate.now().toEpochDay();
     long nowMs = System.currentTimeMillis();
-    List<String> spellIds = this.equippedSpellIds(player);
-    Map<String, Integer> spellLevels = this.equippedSpellLevels(player);
+    Optional<IronSpellsBridge.BookSnapshot> bookOpt = IronSpellsBridge.equippedBook(player);
+    this.equippedBookSignatures.put(
+        player.getUUID(), bookOpt.map(IronSpellsBridge::signature).orElse(""));
+    List<String> spellIds = bookOpt.map(IronSpellsBridge.BookSnapshot::spellIds).orElse(List.of());
+    Map<String, Integer> spellLevels = new LinkedHashMap<>();
+    bookOpt.ifPresent(
+        book -> {
+          for (IronSpellsBridge.BookSpell spell : book.spells()) {
+            spellLevels.put(spell.id(), spell.level());
+          }
+        });
     List<LearningNet.TrackView> views = new ArrayList<>();
 
     for (LearningPack pack : this.catalog.packs()) {

@@ -137,6 +137,11 @@ class LearningNetCodecTest {
     arena.write(arenaBuf);
     assertEquals(true, LearningNet.Arena.read(arenaBuf) != null);
 
+    LearningNet.SyncRequest syncRequest = new LearningNet.SyncRequest();
+    FriendlyByteBuf syncRequestBuf = new FriendlyByteBuf(Unpooled.buffer());
+    syncRequest.write(syncRequestBuf);
+    assertEquals(true, LearningNet.SyncRequest.read(syncRequestBuf) != null);
+
     LearningNet.SyncIelts syncIelts = new LearningNet.SyncIelts();
     FriendlyByteBuf syncIeltsBuf = new FriendlyByteBuf(Unpooled.buffer());
     syncIelts.write(syncIeltsBuf);

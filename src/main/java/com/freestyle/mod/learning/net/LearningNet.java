@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "6";
+  private static final String VERSION = "7";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -147,6 +147,12 @@ public final class LearningNet {
         .encoder(BestiaryResponse::write)
         .decoder(BestiaryResponse::read)
         .consumerMainThread(BestiaryResponse::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(SyncRequest.class, 24, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(SyncRequest::write)
+        .decoder(SyncRequest::read)
+        .consumerMainThread(SyncRequest::handle)
         .add();
   }
 
@@ -841,6 +847,21 @@ public final class LearningNet {
           buf.readVarInt(),
           buf.readVarInt(),
           buf.readBoolean());
+    }
+  }
+
+  public record SyncRequest() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static SyncRequest read(FriendlyByteBuf buf) {
+      return new SyncRequest();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onSyncRequest(sender);
+      }
     }
   }
 

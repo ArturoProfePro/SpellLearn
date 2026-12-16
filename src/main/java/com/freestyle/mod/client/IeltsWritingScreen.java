@@ -50,6 +50,7 @@ public final class IeltsWritingScreen extends Screen {
   private Button modeBtn;
   private Button nextBtn;
   private Button diffToggleBtn;
+  private Button cancelBtn;
   private String savedDraft = "";
   private boolean chartZoomed;
   private int chartHitX;
@@ -99,6 +100,110 @@ public final class IeltsWritingScreen extends Screen {
     return false;
   }
 
+  private boolean compact() {
+    return this.width < 560 || this.height < 330;
+  }
+
+  private int margin() {
+    return this.compact() ? 6 : 14;
+  }
+
+  private int panelGap() {
+    return this.compact() ? 4 : 10;
+  }
+
+  private int panelTop() {
+    return this.compact() ? 24 : 36;
+  }
+
+  private int controlY() {
+    return this.height - 20 - (this.compact() ? 6 : 12);
+  }
+
+  private int panelHeight() {
+    return Math.max(110, this.controlY() - 6 - this.panelTop());
+  }
+
+  private int leftPanelW() {
+    int total = this.width - this.margin() * 2;
+    int minLeft = this.compact() ? 180 : 210;
+    return Math.min(total - 150, Math.max(minLeft, (int) (total * 0.44)));
+  }
+
+  private int rightPanelX() {
+    return this.margin() + this.leftPanelW() + this.panelGap();
+  }
+
+  private int rightPanelW() {
+    return this.width - this.margin() * 2 - this.leftPanelW() - this.panelGap();
+  }
+
+  private int controlPadding() {
+    return this.compact() ? 6 : 12;
+  }
+
+  private int controlGap() {
+    return this.compact() ? 3 : 6;
+  }
+
+  private String submitLabel() {
+    if (this.done) {
+      return "Finish Review & Resolve";
+    }
+    if (this.awaitingVerdict) {
+      return "Grading...";
+    }
+    if (this.verdict != null && this.verdict.bandScore() < 0) {
+      return "Retry AI";
+    }
+    return "Submit Essay";
+  }
+
+  private void layoutButtons() {
+    int y = this.controlY();
+    int gap = this.controlGap();
+    int pad = this.controlPadding();
+    int right = this.width - this.margin();
+    if (this.submitBtn != null) {
+      int w = Math.max(60, this.font.width(this.submitBtn.getMessage().getString()) + pad);
+      this.submitBtn.setWidth(w);
+      this.submitBtn.setX(right - w);
+      this.submitBtn.setY(y);
+      right -= w + gap;
+    }
+    if (this.diffToggleBtn != null && this.diffToggleBtn.visible) {
+      int w = Math.max(48, this.font.width(this.diffToggleBtn.getMessage().getString()) + pad);
+      this.diffToggleBtn.setWidth(w);
+      this.diffToggleBtn.setX(right - w);
+      this.diffToggleBtn.setY(y);
+      right -= w + gap;
+    }
+    int x = this.margin();
+    for (Button b : new Button[] {this.modeBtn, this.nextBtn, this.cancelBtn, this.offlineBtn}) {
+      if (b == null || !b.visible) {
+        continue;
+      }
+      int w = Math.max(44, this.font.width(b.getMessage().getString()) + pad);
+      b.setWidth(w);
+      b.setX(x);
+      b.setY(y);
+      x += w + gap;
+    }
+  }
+
+  private void drawFitted(
+      GuiGraphics g, String text, int x, int y, int maxWidth, int color, boolean shadow) {
+    if (text == null || text.isEmpty() || maxWidth <= 4) {
+      return;
+    }
+    float scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(text)));
+    g.pose().pushPose();
+    g.pose().translate(x, y, 0.0F);
+    g.pose().scale(scale, scale, 1.0F);
+    g.drawString(this.font, text, 0, 0, color, shadow);
+    g.pose().popPose();
+  }
+
   @Override
   protected void init() {
     if (this.editor != null) {
@@ -106,13 +211,12 @@ public final class IeltsWritingScreen extends Screen {
     }
     this.clearWidgets();
 
-    int margin = 14;
-    int top = 36;
-    int totalW = this.width - margin * 2;
-    int leftW = Math.max(210, (int) (totalW * 0.44));
-    int rightX = margin + leftW + 10;
-    int rightW = totalW - leftW - 10;
-    int editorH = Math.max(110, this.height - top - 52);
+    int margin = this.margin();
+    int top = this.panelTop();
+    int leftW = this.leftPanelW();
+    int rightX = this.rightPanelX();
+    int rightW = this.rightPanelW();
+    int editorH = this.panelHeight();
 
     this.editor =
         new MultiLineEditBox(
@@ -131,7 +235,8 @@ public final class IeltsWritingScreen extends Screen {
       this.setInitialFocus(this.editor);
     }
 
-    int btnY = this.height - 32;
+    boolean review = this.done && this.verdict != null && this.verdict.bandScore() >= 0;
+    int btnY = this.controlY();
     this.modeBtn =
         Button.builder(
                 Component.literal(this.modeLabel()),
@@ -139,11 +244,13 @@ public final class IeltsWritingScreen extends Screen {
                   if (!this.awaitingVerdict && !this.done) {
                     this.sprintMode = !this.sprintMode;
                     b.setMessage(Component.literal(this.modeLabel()));
+                    this.layoutButtons();
                   }
                 })
-            .bounds(margin, btnY, 126, 20)
+            .bounds(margin, btnY, 110, 20)
             .build();
-    this.modeBtn.active = !this.done;
+    this.modeBtn.active = !this.done && !this.awaitingVerdict;
+    this.modeBtn.visible = !review;
     this.addRenderableWidget(this.modeBtn);
 
     this.nextBtn =
@@ -158,12 +265,14 @@ public final class IeltsWritingScreen extends Screen {
                     this.chartHitW = 0;
                     if (this.modeBtn != null) {
                       this.modeBtn.setMessage(Component.literal(this.modeLabel()));
+                      this.layoutButtons();
                     }
                   }
                 })
-            .bounds(margin + 132, btnY, 84, 20)
+            .bounds(margin, btnY, 72, 20)
             .build();
-    this.nextBtn.active = !this.done;
+    this.nextBtn.active = !this.done && !this.awaitingVerdict;
+    this.nextBtn.visible = !review;
     this.addRenderableWidget(this.nextBtn);
 
     this.diffToggleBtn =
@@ -176,16 +285,17 @@ public final class IeltsWritingScreen extends Screen {
                     if (this.editor != null) {
                       this.editor.visible = !this.showAnnotatedDiff;
                     }
+                    this.layoutButtons();
                   }
                 })
-            .bounds(margin + 222, btnY, 88, 20)
+            .bounds(margin, btnY, 60, 20)
             .build();
-    this.diffToggleBtn.visible = this.done;
+    this.diffToggleBtn.visible = review;
     this.addRenderableWidget(this.diffToggleBtn);
 
     this.submitBtn =
         Button.builder(
-                Component.literal(this.done ? "Finish Review & Resolve" : "Submit Essay"),
+                Component.literal(this.submitLabel()),
                 b -> {
                   if (this.done) {
                     this.onClose();
@@ -193,8 +303,9 @@ public final class IeltsWritingScreen extends Screen {
                     this.submitEssay();
                   }
                 })
-            .bounds(this.width - margin - 148, btnY, 148, 20)
+            .bounds(margin, btnY, 80, 20)
             .build();
+    this.submitBtn.active = !this.awaitingVerdict;
     this.addRenderableWidget(this.submitBtn);
 
     this.offlineBtn =
@@ -205,19 +316,20 @@ public final class IeltsWritingScreen extends Screen {
                     this.submitOffline();
                   }
                 })
-            .bounds(this.width - margin - 242, btnY, 88, 20)
+            .bounds(margin, btnY, 80, 20)
             .build();
     this.offlineBtn.visible = !this.done && this.verdict != null && this.verdict.bandScore() < 0;
     this.addRenderableWidget(this.offlineBtn);
 
-    Button cancelBtn =
+    this.cancelBtn =
         Button.builder(
                 Component.literal(this.mobEntityId >= 0 ? "Forfeit (-HP)" : "Cancel"),
                 b -> this.onClose())
-            .bounds(this.width - margin - 324, btnY, 76, 20)
+            .bounds(margin, btnY, 72, 20)
             .build();
-    cancelBtn.visible = !this.done;
-    this.addRenderableWidget(cancelBtn);
+    this.cancelBtn.visible = !review;
+    this.addRenderableWidget(this.cancelBtn);
+    this.layoutButtons();
   }
 
   private String diffBtnLabel() {
@@ -250,6 +362,7 @@ public final class IeltsWritingScreen extends Screen {
     this.awaitingVerdict = true;
     this.submitBtn.active = false;
     this.submitBtn.setMessage(Component.literal("Grading..."));
+    this.layoutButtons();
     Net.toServer(
         new Net.IeltsWritingSubmit(
             this.examId,
@@ -306,6 +419,9 @@ public final class IeltsWritingScreen extends Screen {
     this.verdict = v;
     if (v.bandScore() < 0) {
       this.done = false;
+      if (this.editor != null) {
+        this.editor.visible = true;
+      }
       if (this.submitBtn != null) {
         this.submitBtn.active = true;
         this.submitBtn.setMessage(Component.literal("Retry AI"));
@@ -314,6 +430,21 @@ public final class IeltsWritingScreen extends Screen {
         this.offlineBtn.visible = true;
         this.offlineBtn.active = true;
       }
+      if (this.modeBtn != null) {
+        this.modeBtn.visible = true;
+        this.modeBtn.active = true;
+      }
+      if (this.nextBtn != null) {
+        this.nextBtn.visible = true;
+        this.nextBtn.active = true;
+      }
+      if (this.cancelBtn != null) {
+        this.cancelBtn.visible = true;
+      }
+      if (this.diffToggleBtn != null) {
+        this.diffToggleBtn.visible = false;
+      }
+      this.layoutButtons();
       return;
     }
     this.done = true;
@@ -355,14 +486,21 @@ public final class IeltsWritingScreen extends Screen {
     }
     if (this.modeBtn != null) {
       this.modeBtn.active = false;
+      this.modeBtn.visible = false;
     }
     if (this.nextBtn != null) {
       this.nextBtn.active = false;
+      this.nextBtn.visible = false;
+    }
+    if (this.cancelBtn != null) {
+      this.cancelBtn.visible = false;
     }
     if (this.diffToggleBtn != null) {
       this.diffToggleBtn.visible = true;
+      this.diffToggleBtn.active = true;
       this.diffToggleBtn.setMessage(Component.literal(this.diffBtnLabel()));
     }
+    this.layoutButtons();
   }
 
   private void sendFinalResolutionOnce() {
@@ -412,15 +550,15 @@ public final class IeltsWritingScreen extends Screen {
     if (this.chartZoomed) {
       return true;
     }
-    int margin = 14;
-    int totalW = this.width - margin * 2;
-    int leftW = Math.max(210, (int) (totalW * 0.44));
-    int step = delta > 0 ? -18 : 18;
+    int margin = this.margin();
+    int leftW = this.leftPanelW();
     if (mx >= margin && mx <= margin + leftW) {
+      int step = delta > 0 ? -10 : 10;
       this.promptScroll = Mth.clamp(this.promptScroll + step, 0, this.promptMaxScroll);
       return true;
     }
     if (this.done && this.showAnnotatedDiff && mx > margin + leftW) {
+      int step = delta > 0 ? -11 : 11;
       this.rightScroll = Mth.clamp(this.rightScroll + step, 0, this.rightMaxScroll);
       return true;
     }
@@ -458,13 +596,13 @@ public final class IeltsWritingScreen extends Screen {
   @Override
   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     g.fill(0, 0, this.width, this.height, 0xE60B0E17);
-    int margin = 14;
-    int top = 36;
-    int totalW = this.width - margin * 2;
-    int leftW = Math.max(210, (int) (totalW * 0.44));
-    int leftH = Math.max(110, this.height - top - 52);
-    int rightX = margin + leftW + 10;
-    int rightW = totalW - leftW - 10;
+    int margin = this.margin();
+    int top = this.panelTop();
+    int leftW = this.leftPanelW();
+    int leftH = this.panelHeight();
+    int rightX = this.rightPanelX();
+    int rightW = this.rightPanelW();
+    int headerY = this.compact() ? 5 : 10;
 
     // Header
     long elapsed = Math.max(0L, (System.nanoTime() - this.openedAtNs) / 1_000_000_000L);
@@ -473,20 +611,21 @@ public final class IeltsWritingScreen extends Screen {
             + this.mobName
             + " · Target Band "
             + IeltsBank.formatBand(this.targetScore);
-    g.drawString(this.font, title, margin, 12, 0xFFFFD24A, true);
     String timeStr = String.format(Locale.ROOT, "%d:%02d", elapsed / 60, elapsed % 60);
-    g.drawString(
-        this.font, timeStr, this.width - margin - this.font.width(timeStr), 12, 0xFF9FB0D6, false);
+    int timeW = this.font.width(timeStr);
+    this.drawFitted(
+        g, title, margin, headerY, this.width - margin * 2 - timeW - 8, 0xFFFFD24A, true);
+    g.drawString(this.font, timeStr, this.width - margin - timeW, headerY, 0xFF9FB0D6, false);
 
     // Left panel background + fixed footer
     g.fill(margin, top, margin + leftW, top + leftH, 0xFF131826);
     g.fill(margin, top, margin + leftW, top + 1, 0xFF33415C);
-    int footerH = 38;
+    int footerH = this.compact() ? 34 : 38;
     int scrollBot = top + leftH - footerH;
     int scrollPaneH = Math.max(40, scrollBot - (top + 4));
 
     g.enableScissor(margin + 2, top + 2, margin + leftW - 2, scrollBot - 2);
-    int y = top + 8 - this.promptScroll;
+    int y = top + 6 - this.promptScroll;
     int textW = leftW - 16;
 
     if (this.done && this.verdict != null && this.verdict.bandScore() >= 0) {
@@ -506,8 +645,23 @@ public final class IeltsWritingScreen extends Screen {
     }
 
     int totalPromptH = y + this.promptScroll - top;
-    this.promptMaxScroll = Math.max(0, totalPromptH - scrollPaneH + 10);
+    this.promptMaxScroll = Math.max(0, totalPromptH - scrollPaneH + 8);
     g.disableScissor();
+
+    if (this.promptMaxScroll > 0) {
+      int trackX = margin + leftW - 4;
+      int trackTop = top + 4;
+      int trackH = Math.max(10, scrollBot - top - 8);
+      g.fill(trackX, trackTop, trackX + 2, trackTop + trackH, 0x5533415C);
+      int thumbH = Math.max(10, Math.min(trackH, trackH * scrollPaneH / Math.max(1, totalPromptH)));
+      int thumbY =
+          trackTop
+              + Mth.clamp(
+                  (trackH - thumbH) * this.promptScroll / Math.max(1, this.promptMaxScroll),
+                  0,
+                  Math.max(0, trackH - thumbH));
+      g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0xFF66E3FF);
+    }
 
     // Fixed footer inside left panel: Big-6 live check + Word count
     g.fill(margin, scrollBot, margin + leftW, top + leftH, 0xFF101420);
@@ -516,13 +670,16 @@ public final class IeltsWritingScreen extends Screen {
     int wc = IeltsGrader.countWords(draft);
     int goal = this.wordGoal();
     int wcCol = wc >= goal ? 0xFF55FF55 : 0xFFFFCC44;
+    int footerMsgY = scrollBot + (this.compact() ? 4 : 5);
+    int footerWordsY = scrollBot + (this.compact() ? 19 : 21);
     if (this.done && this.verdict != null) {
       int errCount = this.verdict.mistakes() == null ? 0 : this.verdict.mistakes().size();
-      g.drawString(
-          this.font,
-          "Errors flagged: " + errCount + " · Click Finish Review to resolve exam",
+      this.drawFitted(
+          g,
+          "Errors: " + errCount + " · Finish Review to resolve",
           margin + 8,
-          scrollBot + 5,
+          footerMsgY,
+          textW,
           0xFF66E3FF,
           false);
     } else {
@@ -530,29 +687,31 @@ public final class IeltsWritingScreen extends Screen {
       if (!warns.isEmpty()) {
         for (FormattedCharSequence line :
             this.font.split(Component.literal("Big-6: " + warns.get(0)), textW)) {
-          g.drawString(this.font, line, margin + 8, scrollBot + 5, 0xFFFF8866, false);
+          g.drawString(this.font, line, margin + 8, footerMsgY, 0xFFFF8866, false);
           break;
         }
       } else if (this.chartHitW > 0) {
-        g.drawString(
-            this.font,
+        this.drawFitted(
+            g,
             "Hover chart for values · Click chart to zoom",
             margin + 8,
-            scrollBot + 5,
+            footerMsgY,
+            textW,
             0xFF7D8BA8,
             false);
       } else if (this.promptMaxScroll > 0) {
-        g.drawString(
-            this.font,
+        this.drawFitted(
+            g,
             "Scroll left panel for full prompt/verdict",
             margin + 8,
-            scrollBot + 5,
+            footerMsgY,
+            textW,
             0xFF7D8BA8,
             false);
       }
     }
     g.drawString(
-        this.font, "Words: " + wc + " / " + goal + "+", margin + 8, scrollBot + 21, wcCol, false);
+        this.font, "Words: " + wc + " / " + goal + "+", margin + 8, footerWordsY, wcCol, false);
 
     // Right Panel: Annotated Essay View when Review Active & Diff enabled
     if (this.done && this.showAnnotatedDiff) {
@@ -688,10 +847,13 @@ public final class IeltsWritingScreen extends Screen {
             + IeltsBank.formatBand(this.verdict.targetScore())
             + (this.verdict.passed() ? " · PASS!" : " · FAIL");
     int vCol = this.verdict.passed() ? 0xFF55FF55 : 0xFFFF6666;
-    if (y >= top - 12 && y <= scrollBot + 4) {
-      g.drawString(this.font, resStr, x, y, vCol, true);
+    for (FormattedCharSequence line : this.font.split(Component.literal(resStr), textW)) {
+      if (y >= top - 12 && y <= scrollBot + 4) {
+        g.drawString(this.font, line, x, y, vCol, true);
+      }
+      y += 10;
     }
-    y += 13;
+    y += 3;
 
     List<String> summaryLines = new ArrayList<>();
     summaryLines.add(this.verdict.criteriaLine());
@@ -712,16 +874,24 @@ public final class IeltsWritingScreen extends Screen {
     y += 6;
 
     List<IeltsMistake> ms = this.verdict.mistakes() == null ? List.of() : this.verdict.mistakes();
-    if (y >= top - 12 && y <= scrollBot + 4) {
-      g.drawString(this.font, "MISTAKES & HOW TO FIX (" + ms.size() + "):", x, y, 0xFF66E3FF, true);
+    for (FormattedCharSequence line :
+        this.font.split(Component.literal("MISTAKES & HOW TO FIX (" + ms.size() + "):"), textW)) {
+      if (y >= top - 12 && y <= scrollBot + 4) {
+        g.drawString(this.font, line, x, y, 0xFF66E3FF, true);
+      }
+      y += 10;
     }
-    y += 12;
+    y += 2;
 
     if (ms.isEmpty()) {
-      if (y >= top - 12 && y <= scrollBot + 4) {
-        g.drawString(this.font, "Clean run — 0 concrete errors flagged!", x, y, 0xFF66FF88, false);
+      for (FormattedCharSequence line :
+          this.font.split(Component.literal("Clean run — 0 concrete errors flagged!"), textW)) {
+        if (y >= top - 12 && y <= scrollBot + 4) {
+          g.drawString(this.font, line, x, y, 0xFF66FF88, false);
+        }
+        y += 10;
       }
-      y += 13;
+      y += 3;
     } else {
       for (int i = 0; i < ms.size(); i++) {
         IeltsMistake m = ms.get(i);
@@ -769,10 +939,13 @@ public final class IeltsWritingScreen extends Screen {
               + " sessions · "
               + this.mistakeStats.totalMistakes()
               + " total):";
-      if (y >= top - 12 && y <= scrollBot + 4) {
-        g.drawString(this.font, hdr, x, y, 0xFFFFD24A, true);
+      for (FormattedCharSequence line : this.font.split(Component.literal(hdr), textW)) {
+        if (y >= top - 12 && y <= scrollBot + 4) {
+          g.drawString(this.font, line, x, y, 0xFFFFD24A, true);
+        }
+        y += 10;
       }
-      y += 12;
+      y += 2;
       int shown = Math.min(5, this.mistakeStats.topCategories().size());
       for (int i = 0; i < shown; i++) {
         IeltsMistakeTracker.CategoryStat cs = this.mistakeStats.topCategories().get(i);
@@ -786,11 +959,13 @@ public final class IeltsWritingScreen extends Screen {
                 + " S:"
                 + cs.speakingCount()
                 + ")";
-        if (y >= top - 12 && y <= scrollBot + 4) {
-          g.drawString(
-              this.font, line, x, y, cs.cleanStreak() >= 3 ? 0xFF66FF88 : 0xFFE6EAFF, false);
+        int col = cs.cleanStreak() >= 3 ? 0xFF66FF88 : 0xFFE6EAFF;
+        for (FormattedCharSequence wrapped : this.font.split(Component.literal(line), textW)) {
+          if (y >= top - 12 && y <= scrollBot + 4) {
+            g.drawString(this.font, wrapped, x, y, col, false);
+          }
+          y += 10;
         }
-        y += 10;
       }
       if (!this.mistakeStats.recommendedDrills().isEmpty()) {
         y += 3;
@@ -815,16 +990,17 @@ public final class IeltsWritingScreen extends Screen {
     int paneH = Math.max(40, height - 8);
     g.enableScissor(x + 2, top + 2, x + width - 2, bot - 2);
 
-    int y = top + 8 - this.rightScroll;
+    int y = top + 6 - this.rightScroll;
     int textW = width - 18;
-    g.drawString(
-        this.font,
-        "ANNOTATED ESSAY (RED = mistake · GREEN = [-> fix]):",
-        x + 8,
-        y,
-        0xFF66E3FF,
-        true);
-    y += 14;
+    for (FormattedCharSequence line :
+        this.font.split(
+            Component.literal("ANNOTATED ESSAY (RED = mistake · GREEN = [-> fix]):"), textW)) {
+      if (y >= top - 11 && y <= bot + 4) {
+        g.drawString(this.font, line, x + 8, y, 0xFF66E3FF, true);
+      }
+      y += 11;
+    }
+    y += 3;
 
     List<IeltsMistake> ms =
         this.verdict != null && this.verdict.mistakes() != null
@@ -849,6 +1025,20 @@ public final class IeltsWritingScreen extends Screen {
     int totalH = y + this.rightScroll - top;
     this.rightMaxScroll = Math.max(0, totalH - paneH + 12);
     g.disableScissor();
+    if (this.rightMaxScroll > 0) {
+      int trackX = x + width - 4;
+      int trackTop = top + 4;
+      int trackH = Math.max(10, height - 8);
+      g.fill(trackX, trackTop, trackX + 2, trackTop + trackH, 0x5533415C);
+      int thumbH = Math.max(10, Math.min(trackH, trackH * paneH / Math.max(1, totalH)));
+      int thumbY =
+          trackTop
+              + Mth.clamp(
+                  (trackH - thumbH) * this.rightScroll / Math.max(1, this.rightMaxScroll),
+                  0,
+                  Math.max(0, trackH - thumbH));
+      g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0xFF66E3FF);
+    }
   }
 
   private static Component buildAnnotatedParagraph(String para, List<IeltsMistake> mistakes) {
