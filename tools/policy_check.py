@@ -31,6 +31,8 @@ def check_forbidden_sources() -> None:
         "src/main/java/com/spelllearn/mod/learning/client/SkillBookScreen.java",
         "src/main/java/com/spelllearn/mod/learning/core/SpellProgression.java",
         "src/main/java/com/spelllearn/mod/learning/server/SpellEffects.java",
+        "src/main/java/com/spelllearn/mod/battle/IeltsGrammarDrill.java",
+        "src/main/java/com/spelllearn/mod/client/IeltsGrammarDrillScreen.java",
     ]
     for rel in forbidden_files:
         if (ROOT / rel).exists():
@@ -40,6 +42,7 @@ def check_forbidden_sources() -> None:
         (r"\bSpellEffects\b", "legacy SpellEffects reference"),
         (r"\bSkillBookScreen\b", "legacy SkillBookScreen reference"),
         (r"\bFriCommands\b", "legacy /fri command class"),
+        (r"\bIeltsGrammarDrill(Screen)?\b", "removed 3-question grammar drill reference"),
     ]
     for path in (ROOT / "src/main/java").rglob("*.java"):
         text = path.read_text(encoding="utf-8")

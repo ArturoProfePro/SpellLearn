@@ -1,11 +1,8 @@
 package com.spelllearn.mod.battle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class IeltsFluencyAndDrillTest {
@@ -45,45 +42,6 @@ class IeltsFluencyAndDrillTest {
     String fastText = "word ".repeat(60);
     IeltsFluencyAnalyzer.Metrics fast = IeltsFluencyAnalyzer.analyze(null, fastText, 15.0);
     assertEquals(IeltsFluencyAnalyzer.PaceBand.FAST, fast.paceBand());
-  }
-
-  @Test
-  void grammarDrillPrioritizesPlayerHistoryAndWeakCategories() {
-    IeltsMistakeTracker.Example pastEx =
-        new IeltsMistakeTracker.Example(
-            "2026-12-14",
-            "Writing",
-            "an university",
-            "a university",
-            "Перед звуком /j/ ставится 'a'.");
-    IeltsMistakeTracker.CategoryStat cat1 =
-        new IeltsMistakeTracker.CategoryStat(
-            "PASSIVE_MISSING_BE", 6, 4, 2, 0, "2026-12-14", List.of());
-    IeltsMistakeTracker.CategoryStat cat2 =
-        new IeltsMistakeTracker.CategoryStat(
-            "ARTICLE_A_AN", 4, 3, 1, 0, "2026-12-14", List.of(pastEx));
-    IeltsMistakeTracker.Snapshot stats =
-        new IeltsMistakeTracker.Snapshot(5, 10, List.of(cat1, cat2), List.of());
-
-    List<IeltsGrammarDrill.Item> drill = IeltsGrammarDrill.buildDrill(stats, 3, new Random(42));
-    assertEquals(3, drill.size());
-    assertTrue(drill.get(0).fromPlayerHistory());
-    assertTrue(drill.get(0).brokenSentence().contains("an university"));
-
-    boolean hasWeakCat =
-        drill.stream()
-            .skip(1)
-            .anyMatch(
-                it ->
-                    "PASSIVE_MISSING_BE".equals(it.category())
-                        || "ARTICLE_A_AN".equals(it.category()));
-    assertTrue(hasWeakCat);
-
-    for (IeltsGrammarDrill.Item item : drill) {
-      assertEquals(3, item.options().size());
-      assertTrue(item.correctIndex() >= 0 && item.correctIndex() < 3);
-      assertFalse(item.ruleRu().isBlank());
-    }
   }
 
   private static byte[] buildPcmPattern(double[] durationsSec, boolean[] voiced) {

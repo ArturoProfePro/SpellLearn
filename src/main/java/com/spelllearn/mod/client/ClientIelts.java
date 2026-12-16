@@ -62,11 +62,6 @@ public final class ClientIelts {
     IeltsSkill skill = IeltsSkill.byCode(pkt.skillCode());
     switch (skill) {
       case READING -> {
-        if (pkt.mobEntityId() >= 0 && pkt.tier() <= 2 && RNG.nextFloat() < 0.25F) {
-          openGrammarDrill(
-              pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.tier(), pkt.targetScore());
-          return;
-        }
         IeltsOfflineBank.ReadingExam exam = IeltsOfflineBank.pickReading(RNG, RECENT_READING);
         mc.setScreen(
             new IeltsReadingScreen(
@@ -89,11 +84,6 @@ public final class ClientIelts {
                 exam));
       }
       case WRITING -> {
-        if (pkt.mobEntityId() >= 0 && pkt.tier() <= 2 && RNG.nextFloat() < 0.25F) {
-          openGrammarDrill(
-              pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.tier(), pkt.targetScore());
-          return;
-        }
         boolean practice = pkt.mobEntityId() < 0;
         String taskFilter = practice ? "" : IeltsOfflineBank.writingTaskForTier(pkt.tier());
         IeltsOfflineBank.WritingExam exam = null;
@@ -143,12 +133,6 @@ public final class ClientIelts {
         }
       }
     }
-  }
-
-  public static void openGrammarDrill(
-      int examId, int mobEntityId, String mobName, int tier, int targetScore) {
-    Minecraft.getInstance()
-        .setScreen(new IeltsGrammarDrillScreen(examId, mobEntityId, mobName, tier, targetScore));
   }
 
   public static IeltsOfflineBank.WritingExam nextWritingPrompt() {

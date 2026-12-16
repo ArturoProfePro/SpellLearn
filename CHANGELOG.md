@@ -13,6 +13,8 @@ All notable changes to SpellLearn are documented here. Format follows
   category progress are moved to their SpellLearn names without overwriting new data.
 
 ### Changed
+- Removed the easy 3-question Grammar Fix Drill substitution from IELTS mob exams; low-tier
+  Reading/Writing now always open the full IELTS task like the other tiers.
 - Project renamed from FreestyleRPG to SpellLearn across brand, GitHub repository, mod id
   `spelllearn`, Java package `com.spelllearn.mod`, resource namespace, configs, Pufferfish tree
   category, network channels and artifacts (`spelllearn-1.0.0.jar`, `SpellLearn-*.mrpack`/zip).

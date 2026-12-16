@@ -43,6 +43,23 @@ class IeltsOfflineBankTest {
   }
 
   @Test
+  void slicedReadingAndListeningStayFullSizedTasks() {
+    IeltsOfflineBank.ReadingExam reading =
+        IeltsOfflineBank.readingExams().stream()
+            .filter(e -> e.questions().size() > 6)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(6, IeltsOfflineBank.sliceReading(reading, new Random(1)).questions().size());
+
+    IeltsOfflineBank.ListeningExam listening =
+        IeltsOfflineBank.listeningExams().stream()
+            .filter(e -> e.questions().size() > 8)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(8, IeltsOfflineBank.sliceListening(listening).questions().size());
+  }
+
+  @Test
   void mobRoutingMapsToAllFourSkillsAndRespectsLocks() {
     assertEquals(IeltsSkill.SPEAKING, IeltsSkill.forMob("minecraft:cow", "all"));
     assertEquals(IeltsSkill.READING, IeltsSkill.forMob("minecraft:villager", "all"));

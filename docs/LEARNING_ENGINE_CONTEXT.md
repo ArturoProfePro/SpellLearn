@@ -571,7 +571,7 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
   `nextDay <= day` (досрочный fallback-повтор не приближает mastery); ошибка исключает текущее
   слово из следующего промпта; mastery/theory/spellcast/daily-goal награды одноразовые через
   `rewardLedger`, который Reset в Codex не очищает (`masteryRewarded`/`theoryRewarded`
-  мигрируют в ledger идемпотентно); IELTS Grammar Drill записывает сессию даже при 0 ошибок;
+  мигрируют в ledger идемпотентно); IELTS-результаты пишутся в историю даже при 0 ошибок;
   voice threshold `avg(conf) >= 0.65`; `accept` проверяется через
   `AnswerNormalizer.matchesAny`/`matchesAnySpoken`;
   `IELTS`-импорт не сбрасывает streak уже mastered слов; daily goal срабатывает один раз в день
