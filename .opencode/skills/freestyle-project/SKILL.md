@@ -41,8 +41,10 @@ First read these files in `<PROJECT_ROOT>`:
   idempotent via rewardLedger.
 - Old rap-battle/freestyle scoring is removed from player surfaces: exam history (`J`)
   shows only real IELTS Band / Deutsch percent results, never degrees, PIG, OFFLINE, Loyalty.
-- Single command `/learn` opens the K Codex; `/fri`, `/ielts`, `/voice` and subcommand trees
-  are gone. All actions live in the Codex/keys. AI settings (`ApiScreen`) are reachable from
+- Single player-facing command `/learn` opens the K Codex; `/fri`, `/ielts`, `/voice` and
+  `/learn` subcommands are gone. Operator-only (permission 2) `/learn-debug ...` exists for
+  debugging/testing (race reset/set, debug on/off, arena, reset, charges, track, wins, bestiary,
+  info) and must stay permission-gated/server-side. AI settings (`ApiScreen`) are reachable from
   the main menu, pause menu, world creation screen, Codex `H`, and Forge Mods config.
 
 ## Practical workflow

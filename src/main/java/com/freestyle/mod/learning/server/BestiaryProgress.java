@@ -31,4 +31,22 @@ final class BestiaryProgress {
   static int required(ResourceLocation type, boolean hostile) {
     return Progress.maxWins(tier(type, hostile), Config.PROGRESSION_WINS.get());
   }
+
+  static void setWins(ServerPlayer player, ResourceLocation type, int wins) {
+    CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
+    CompoundTag tag = persisted.getCompound(WINS);
+    if (wins <= 0) {
+      tag.remove(type.toString());
+    } else {
+      tag.putInt(type.toString(), wins);
+    }
+    persisted.put(WINS, tag);
+    player.getPersistentData().put("PlayerPersisted", persisted);
+  }
+
+  static void resetWins(ServerPlayer player) {
+    CompoundTag persisted = player.getPersistentData().getCompound("PlayerPersisted");
+    persisted.remove(WINS);
+    player.getPersistentData().put("PlayerPersisted", persisted);
+  }
 }

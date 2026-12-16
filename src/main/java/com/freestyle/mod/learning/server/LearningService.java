@@ -83,6 +83,101 @@ public final class LearningService {
     }
   }
 
+  public boolean debugResetRace(ServerPlayer target) {
+    if (target == null) {
+      return false;
+    }
+    LearningProfile profile = this.profile(target);
+    profile.debugResetRace();
+    this.save(target, profile);
+    this.sync(target);
+    return true;
+  }
+
+  public boolean debugSetRace(ServerPlayer target, LearnerRace race) {
+    if (target == null || race == null) {
+      return false;
+    }
+    LearningProfile profile = this.profile(target);
+    if (!profile.debugSetRace(race)) {
+      return false;
+    }
+    this.save(target, profile);
+    this.sync(target);
+    WorldSetup.onRaceChosen(target);
+    target.displayClientMessage(
+        Component.literal(
+            "[Learning] Debug race="
+                + profile.raceId()
+                + " · Mode: "
+                + LearningProgram.modeLabel(this.examMode(target))),
+        false);
+    return true;
+  }
+
+  public boolean debugSetDebug(ServerPlayer target, boolean enabled) {
+    if (target == null) {
+      return false;
+    }
+    LearningProfile profile = this.profile(target);
+    profile.debug = enabled;
+    this.save(target, profile);
+    this.sync(target);
+    target.displayClientMessage(
+        Component.literal("[Learning] Debug mode " + (enabled ? "ON" : "OFF")), false);
+    return true;
+  }
+
+  public boolean debugSetCharges(ServerPlayer target, int charges) {
+    if (target == null) {
+      return false;
+    }
+    LearningProfile profile = this.profile(target);
+    String active = profile.activeTrack();
+    TrackState state = active.isBlank() ? null : profile.track(active);
+    if (state == null) {
+      return false;
+    }
+    state.charges = Math.max(0, Math.min(LearningRules.MAX_CHARGES, charges));
+    state.cooldownUntilMs = 0L;
+    this.save(target, profile);
+    this.sync(target);
+    return true;
+  }
+
+  public boolean debugSetTrack(ServerPlayer target, String track) {
+    if (target == null) {
+      return false;
+    }
+    LearningProfile profile = this.profile(target);
+    if (profile.chosenRace() != LearnerRace.BOTH || !profile.setActiveTrack(track)) {
+      return false;
+    }
+    this.save(target, profile);
+    this.sync(target);
+    return true;
+  }
+
+  public String debugSummary(ServerPlayer target) {
+    LearningProfile profile = this.profile(target);
+    String active = profile.activeTrack();
+    int charges = active.isBlank() ? 0 : stateCharges(profile, active);
+    return "player="
+        + target.getName().getString()
+        + " race="
+        + (profile.raceId().isBlank() ? "none" : profile.raceId())
+        + " active="
+        + (active.isBlank() ? "none" : active)
+        + " debug="
+        + profile.debug
+        + " charges="
+        + charges;
+  }
+
+  public void debugRefreshBestiary(ServerPlayer target) {
+    this.onBestiaryRequest(target);
+  }
+
   @SubscribeEvent
   public void onLogin(PlayerLoggedInEvent event) {
     if (event.getEntity() instanceof ServerPlayer player) {

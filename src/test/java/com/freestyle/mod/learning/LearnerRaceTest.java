@@ -2,6 +2,7 @@ package com.freestyle.mod.learning;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -110,5 +111,29 @@ class LearnerRaceTest {
         UnsupportedOperationException.class, () -> p.german().courseDone().add("de-b1-01"));
     org.junit.jupiter.api.Assertions.assertThrows(
         UnsupportedOperationException.class, () -> p.rewards().add("recall:en"));
+  }
+
+  @Test
+  void debugRaceHooksExplicitlyResetAndForceRaceForTesting() {
+    LearningProfile p = new LearningProfile();
+    assertTrue(p.chooseRace(LearnerRace.EN));
+    p.track("en").charges = 5;
+    assertTrue(p.grantReward("recall:en"));
+    assertTrue(p.debugSetRace(LearnerRace.DE));
+    assertEquals(LearnerRace.DE, p.chosenRace());
+    assertEquals("de", p.activeTrack());
+    assertNull(p.english());
+    assertNotNull(p.german());
+    assertEquals(3, p.track("de").charges);
+
+    p.debugResetRace();
+    assertFalse(p.raceChosen());
+    assertFalse(p.allowsTrack("en"));
+    assertFalse(p.allowsTrack("de"));
+    assertEquals("", p.activeTrack());
+    assertTrue(p.chooseRace(LearnerRace.BOTH));
+    assertEquals(LearnerRace.BOTH, p.chosenRace());
+    assertTrue(p.allowsTrack("en"));
+    assertTrue(p.allowsTrack("de"));
   }
 }

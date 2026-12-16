@@ -2,6 +2,7 @@ package com.freestyle.mod;
 
 import com.freestyle.mod.client.ClientEvents;
 import com.freestyle.mod.learning.net.LearningNet;
+import com.freestyle.mod.learning.server.LearningDebugCommands;
 import com.freestyle.mod.learning.server.LearningService;
 import com.freestyle.mod.net.Net;
 import com.freestyle.mod.server.BattleManager;
@@ -32,6 +33,7 @@ public class FreestyleMod {
     MinecraftForge.EVENT_BUS.register(BattleManager.class);
     MinecraftForge.EVENT_BUS.register(WorldSetup.class);
     MinecraftForge.EVENT_BUS.register(ServerJudge.class);
+    MinecraftForge.EVENT_BUS.addListener(LearningDebugCommands::onRegister);
     if (FMLEnvironment.dist == Dist.CLIENT) {
       ClientEvents.init(FMLJavaModLoadingContext.get().getModEventBus());
     }

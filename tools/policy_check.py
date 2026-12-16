@@ -46,13 +46,15 @@ def check_forbidden_sources() -> None:
         for pattern, label in patterns:
             if re.search(pattern, text):
                 fail(f"{path.relative_to(ROOT)}: {label}")
-    # Only the single /learn command may be registered as a root command.
+    # Player-facing command must stay /learn; old roots stay removed.
     cmd_text = read(
         "src/main/java/com/freestyle/mod/learning/client/LearningCommands.java"
     )
     for cmd in ("/fri", "/ielts", "/voice"):
         if re.search(rf'literal\("{cmd[1:]}"\)', cmd_text):
             fail(f"removed command is still registered: {cmd}")
+    if "learn-debug" in cmd_text:
+        fail("debug commands must be server-side operator-only, not in player LearningCommands")
 
 
 def check_race_invariants() -> None:
@@ -138,6 +140,34 @@ def check_race_invariants() -> None:
         fail("LearningClient must send ChooseRace")
     if "shouldCloseOnEsc" not in screen or "return false" not in screen:
         fail("RaceSelectScreen must not be dismissible without a choice")
+
+
+def check_debug_commands() -> None:
+    debug = read(
+        "src/main/java/com/freestyle/mod/learning/server/LearningDebugCommands.java"
+    )
+    mod = read("src/main/java/com/freestyle/mod/FreestyleMod.java")
+    for required in (
+        'literal("learn-debug")',
+        "source.hasPermission(2)",
+        "debugResetRace",
+        "debugSetRace",
+        "BestiaryProgress.setWins",
+        "onArena",
+        "debugSetCharges",
+        "debugSetTrack",
+        "debugSetDebug",
+    ):
+        if required not in debug:
+            fail(f"LearningDebugCommands missing: {required}")
+    for sub in ("race", "debug", "arena", "reset", "charges", "track", "wins", "bestiary", "info"):
+        if f'literal("{sub}")' not in debug:
+            fail(f"LearningDebugCommands missing subcommand: {sub}")
+    if "LearningDebugCommands::onRegister" not in mod:
+        fail("FreestyleMod must register LearningDebugCommands on the Forge event bus")
+    docs = read("README.md") + read("docs/PROJECT_VISION.md") + read("AGENTS.md")
+    if "/learn-debug" not in docs:
+        fail("docs must document operator-only /learn-debug commands")
 
 
 def check_ui_rules() -> None:
@@ -268,6 +298,7 @@ def check_quests_and_docs() -> None:
 def main() -> int:
     check_forbidden_sources()
     check_race_invariants()
+    check_debug_commands()
     check_ui_rules()
     check_pack()
     check_bestiary()

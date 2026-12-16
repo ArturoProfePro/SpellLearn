@@ -47,6 +47,14 @@
   `MobGradeScreen` показывает локализованное имя, registry id, threat/role (fallback-грейд по
   tier для неизвестных модовых мобов), `wins/required`, `left N`/`DONE`, общий счётчик
   `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 6`.
+- **Operator-only debug/test команды:** `/learn-debug` (permission level 2, server-side
+  `LearningDebugCommands`): `race reset [player]`, `race set <en|de|both> [player]`,
+  `debug on|off [player]`, `arena`, `reset [player]`, `charges <0..5> [player]`,
+  `track <en|de> [player]` (только раса `both`), `wins set <mob> <n> [player]`,
+  `wins reset [player]`, `bestiary [player]`, `info [player]`. `race reset` очищает домены и
+  возвращает экран выбора расы; `race set` принудительно фиксирует расу для теста; `wins set`
+  пишет `freestyle_wins` через `BestiaryProgress` и обновляет бестиарий. Игровая команда остаётся
+  одна — `/learn`.
 - **Pre-commit шлюз:** `.githooks/pre-commit` (`core.hooksPath=.githooks`) запускает
   `tools/policy_check.py` (удалённые классы/команды, API расы/инкапсуляция, UI/AGENTS, микро-пак,
   квесты, peacefulCombat, доки), `./gradlew spotlessCheck test lint` и
@@ -153,7 +161,7 @@
 - **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
   (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
 - **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
-  всего 257 тестов (см. актуальный прогон ниже).
+  всего 258 тестов (см. актуальный прогон ниже).
 
 ---
 
@@ -316,7 +324,8 @@ net     -> api/core records + Forge networking
 
 ### 2.6 Client
 
-- `/learn` — единственная команда: открывает Codex (`K`); подкоманд нет;
+- `/learn` — единственная игровая команда: открывает Codex (`K`); подкоманд нет. Серверное
+  operator-only дерево `/learn-debug ...` (permission 2) предназначено только для отладки/тестов;
 - `Race: ...` в Codex — постоянная раса (не переключается); `both` переключает активный трек кликом/стрелками;
 - `Stats [S]`, `Mobs [M]`, `AI [H]`, `Type [P]`, `Voice [V]`, `Grimoire [L]`,
   `Theory/Programm [T]`, `J` — история экзаменов; кнопка `Reset` требует второго клика
@@ -613,7 +622,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **257/257 passed, 0 failed**.
+Тесты: **258/258 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),

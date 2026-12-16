@@ -100,9 +100,12 @@
 10. **Не забывать про контекст**: после крупных изменений обновлять этот файл,
     `docs/LEARNING_ENGINE_CONTEXT.md`, `micro-pack/README.md`, `micro-pack/INSTALL.md`,
     `README.md` и квесты FTB.
-11. **Минимум команд — всё в меню `K`**: единственная команда `/learn` открывает кодекс
-    обучения; `/fri`, `/ielts`, `/voice` и дерево подкоманд `/learn ...` удалены. Все действия
-    доступны клавишами/кнопками кодекса и экранов.
+11. **Минимум команд — всё в меню `K`**: единственная **игровая** команда `/learn` открывает
+    кодекс обучения; `/fri`, `/ielts`, `/voice` и подкоманды `/learn ...` удалены. Для отладки
+    и тестов есть **operator-only** дерево `/learn-debug ...` (permission level 2):
+    `race reset|set <en|de|both> [player]`, `debug on|off [player]`, `arena`, `reset [player]`,
+    `charges <0..5> [player]`, `track <en|de> [player]`, `wins set <mob> <n> [player]`,
+    `wins reset [player]`, `bestiary [player]`, `info [player]`. Обычным игрокам оно недоступно.
 12. **Единое дерево и Iron's Magic**: Pufferfish's Skills содержит одну категорию `freestyle`
     (~203 узла, генерируется `tools/generate_rpg_tree.py`), объединяющую English/Deutsch,
     Combat/Survival и Iron's Magic (Mana/Precision/Ward + 9 школ). Отдельный аддон Dynamic
@@ -137,6 +140,9 @@
   - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
     (course_de_b1_b2.json + audio).
   - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
+  - `server/LearningDebugCommands` — operator-only `/learn-debug ...` (permission level 2):
+    сброс/установка расы, debug-режим, арена, сброс прогресса, заряды, трек, победы бестиария,
+    повторный синк бестиария и `info`.
   - `server/IronSpellsBridge` — reflection-мост к Iron's Spells (NBT книги, Curios/инвентарь,
     `attemptInitiateCast` с `CastSource.SPELLBOOK`, безопасный fallback).
   - `battle/IeltsMistakeTracker` — история экзаменов с `program` (`en`/`de`), серверная запись
@@ -145,8 +151,8 @@
     (Codex, адаптивная раскладка 480×270), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen` (Bestiary всех
     зарегистрированных мобов с прогрессом экзаменов), `Course*`.
-  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 5 (Sync с `race`, `ChooseRace` id 21,
-    feedback/attempt/voice cast/exam history/...).
+  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 6 (Sync с `race`, `ChooseRace` id 21,
+    `BestiaryRequest`/`BestiaryResponse` id 22/23, feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного
     `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без freestyle-очков);
     старый `BattleLog`/`TabletScreen` удалены.

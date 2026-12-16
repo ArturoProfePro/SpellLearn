@@ -46,6 +46,7 @@
 | `O` | Pufferfish's Skills: единое дерево `freestyle` (~203 узла, PoE-стиль) |
 | `K` | Learning Codex в RPG-стиле: треки, дневная цель, заряды, переходы в Grimoire/теорию/бестиарий |
 | `M` в Codex | Bestiary всех мобов: роль/threat, прогресс и сколько экзаменов осталось до полного mastery вида |
+| `/learn-debug ...` (оператор) | Отладка/тесты: `race reset/set`, `debug on/off`, `arena`, `reset`, `charges`, `track`, `wins set/reset`, `bestiary`, `info` |
 | `L` в Codex | Spellbook Grimoire: заклинания книги Iron's + динамические слова-активаторы |
 | Выбор расы при первом входе | `English · IELTS`, `Deutsch · B1→B2` (немецкие экзамены вместо IELTS) или `Полиглот`; выбор навсегда |
 | `Programm [T]` | Программа Deutsch B1→B2: 20 уроков, план, экзамены, приложения (встроена в немецкий трек) |

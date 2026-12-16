@@ -165,6 +165,24 @@ public final class LearningProfile {
     return this.rewardLedger == null ? Set.of() : Collections.unmodifiableSet(this.rewardLedger);
   }
 
+  /** Explicit test/debug hook: clears the locked race so onboarding can be tested again. */
+  public void debugResetRace() {
+    this.race = "";
+    this.activeTrack = "en";
+    this.english = new EnglishDomain();
+    this.german = new GermanDomain();
+    this.ensure();
+  }
+
+  /** Explicit test/debug hook: forces a fresh race binding without the onboarding screen. */
+  public boolean debugSetRace(LearnerRace chosen) {
+    if (chosen == null) {
+      return false;
+    }
+    this.debugResetRace();
+    return this.chooseRace(chosen);
+  }
+
   public void resetProgress() {
     LearnerRace chosen = this.chosenRace();
     if (chosen != null) {
