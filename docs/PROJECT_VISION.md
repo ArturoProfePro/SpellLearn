@@ -9,15 +9,24 @@
 **Универсальный движок обучения через Minecraft.** Не «мод с IELTS и отдельный курс»,
 а один движок, в который подключается учебная программа игрока:
 
-- игрок выбирает/получает **программу обучения** (`en` — IELTS English, `de` — Deutsch B1→B2
-  по программе Vlad Popov, `both` — обе программы с переключением активной);
-- **выбор программы = отдельный режим игры**, а не просто фильтр вкладок:
+- при первом входе в мир игрок обязан выбрать **расу обучения** (`LearnerRace`), которая
+  определяет его программу навсегда: `en` — IELTS English, `de` — Deutsch B1→B2 по программе
+  Vlad Popov, `both` — Полиглот (обе программы с переключением активной кликом/стрелками);
+- **выбор расы = отдельный режим игры**, а не просто фильтр вкладок; после выбора раса
+  **жёстко зафиксирована**, кнопки/пакеты смены программы отклоняются сервером:
   - `en`: мобы при ближнем ударе запускают IELTS-экзамен (Speaking/Reading/Listening/Writing),
-    прогресс и награды идут в English-ветку;
+    прогресс и награды идут только в English-домен;
   - `de`: мобы при ближнем ударе запускают **немецкий экзамен по материалам программы
     Deutsch B1→B2** (Sprechen / Lesen / Hören / Schreiben из уроков и экзаменационных
     разделов Vlad Popov), английский IELTS этому игроку не показывается и не навязывается;
   - `both`: доступны оба трека, режим боя следует активному треку.
+- **Домены инкапсулированы жёстко.** `LearningProfile` хранит `LearnerRace`, приватные
+  `EnglishDomain` (IELTS-сессии, счётчики ошибок, English `TrackState`) и `GermanDomain`
+  (уроки `courseDone`, Deutsch `TrackState`). При выборе расы всё чужое физически удаляется и
+  становится недоступным (`allowsTrack=false`, `track()=null`, `english()/german()=null`);
+  ledger наград скоупится по треку. Старые профили без расы при входе получают экран выбора
+  расы; их данные сохраняются только для выбранной расы. Сферы обучения не влияют на чужой
+  прогресс/награды.
 - **Бой с мобами заменён тестом/упражнением на основе программы.** Ближний удар по мобу —
   это запуск экзамена/упражнения; победа = моб побеждён, провал = урон/штраф. Обычные
   выстрелы/магия/скиллы без ближнего удара наносят обычный урон. Игрок **не должен быть
@@ -30,8 +39,17 @@
   (`attemptInitiateCast`, `CastSource.SPELLBOOK`), расходуя ману/кулдаун книги и не тратя
   учебный заряд при отказе Iron's. Список пар «заклинание → слово» живёт в **Grimoire**.
 - **Программа обучения интегрируется в игровой цикл**, а не живёт отдельной вкладкой «курс
-  поверх мода»: контент программы задаёт экзамены, теорию/уроки, прогресс, награды и
+  поверх мода»: выбранная раса задаёт экзамены, теорию/уроки, прогресс, награды и
   адаптацию способностей.
+- **Онбординг расы**: при первом входе в мир открывается обязательный экран выбора расы
+  (`RaceSelectScreen`, не закрывается по Esc); выбор фиксируется в профиле навсегда.
+- **Интерфейс проверяется вживую по скриншотам** при реальном GUI scale (включая GUI scale 4 →
+  480×270 логических пикселей): нет наложений, обрезаний и вылезаний текста/кнопок/статов;
+  длинные строки масштабируются/обрубаются, компактные ветки раскладки обязательны.
+- **Pre-commit шлюз**: `.githooks/pre-commit` запускает `tools/policy_check.py` (детерминированные
+  инварианты), `spotlessCheck test lint` и отдельного read-only ИИ-ревьюера
+  `tools/ai_precommit_review.py` (`opencode run --standalone`, модель по умолчанию `google/antigravity-gemini-4-hydrogen-medium` / override `PRECOMMIT_AI_MODEL`), который обязан выдать
+  `VERDICT: APPROVE`; обходить хук запрещено.
 
 ## Что уже есть (кратко)
 
@@ -89,7 +107,20 @@
     (~203 узла, генерируется `tools/generate_rpg_tree.py`), объединяющую English/Deutsch,
     Combat/Survival и Iron's Magic (Mana/Precision/Ward + 9 школ). Отдельный аддон Dynamic
     Skill Trees не используется; его магические пассивки и опыт каста встроены в `freestyle`.
-13. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
+13. **Раса навсегда и домены изолированы**: `LearnerRace` — единственный источник правды о
+    допустимых треках; `EnglishDomain`/`GermanDomain` приватны, запрещённые удаляются при
+    выборе расы, чужие награды/треки/пакеты отклоняются сервером; `SetProgram` всегда
+    отклоняется, `Mode [G]` больше не переключает программы. Старые профили без расы получают
+    обязательный выбор при входе. Покрыто жёсткими JUnit-тестами (`LearnerRaceTest`,
+    `LearningCoreTest`, `LearningNetCodecTest`).
+14. **UI проверяется вживую**: после любых изменений интерфейса проверять скриншоты всех
+    затронутых экранов при GUI scale 4 (480×270) и обычном масштабе; никаких наложений,
+    обрезаний и вылезаний текста/кнопок/статов/подсказок. Правило зафиксировано в `AGENTS.md`.
+15. **Pre-commit контроль**: хук `.githooks/pre-commit` (`core.hooksPath=.githooks`) выполняет
+    `tools/policy_check.py`, `spotlessCheck test lint` и отдельное ИИ-ревью staged diff
+    (`tools/ai_precommit_review.py`); при `VERDICT: BLOCK` коммит запрещён. Важные нюансы
+    (раса/домены, правила мобов/магии, UI, квесты/доки, утечки ключей) должны быть в чек-листе.
+16. **ИИ настраивается до/вне мира**: кнопка `AI Settings` есть в главном меню, меню паузы,
     экране создания мира, кодексе (`H`) и Mods → Freestyle → Config; экран настроек сохраняет
     ключи/модель/прокси/микрофон и перезагружает конфиг судьи сразу (в singleplayer — без
     необходимости создавать мир).
@@ -97,9 +128,12 @@
 ## Техническая карта
 
 - `src/main/java/com/freestyle/mod/learning/` — learning engine:
-  - `core/` — `LearningProfile` (persisted), `LearningProgram` (program/mode), `WordBindings`
-    (динамические привязки слов к Iron's заклинаниям книги), `LearningRules`, `SpeechMatch`,
-    `CourseCatalog` (Deutsch B1→B2).
+  - `core/` — `LearnerRace` (постоянная раса/программа), `LearningProfile` (persisted, приватные
+    `EnglishDomain`/`GermanDomain`, race-scoped reward ledger), `LearningProfileCodec` (v2 +
+    миграция v1), `LearningProgram` (legacy-хелперы режима), `WordBindings`, `LearningRules`,
+    `SpeechMatch`.
+  - `core/EnglishDomain` — только English/IELTS поля и `TrackState en`; `core/GermanDomain` —
+    только Deutsch `courseDone` и `TrackState de`.
   - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
     (course_de_b1_b2.json + audio).
   - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
@@ -107,10 +141,11 @@
     `attemptInitiateCast` с `CastSource.SPELLBOOK`, безопасный fallback).
   - `battle/IeltsMistakeTracker` — история экзаменов с `program` (`en`/`de`), серверная запись
     IELTS и Deutsch результатов.
-  - `client/` — `LearningScreen` (Codex), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
+  - `client/` — `RaceSelectScreen` (обязательный выбор расы при первом входе), `LearningScreen`
+    (Codex, адаптивная раскладка 480×270), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen`, `Course*`.
-  - `net/LearningNet` — отдельный Forge SimpleChannel (sync/feedback/attempt/voice cast/
-    exam history request-response/...).
+  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 5 (Sync с `race`, `ChooseRace` id 21,
+    feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного
     `IeltsMistakeTracker.recentHistory` (IELTS band и Deutsch percent, без freestyle-очков);
     старый `BattleLog`/`TabletScreen` удалены.
@@ -126,7 +161,11 @@
   - `DeutschExamBank` / `DeutschExam` screens (чтение/аудирование/письмо/говорение из
     `CourseCatalog`), `BattleManager` routing по программе игрока, `Net.IeltsOpenExam`
     с program/lesson id, награды/прогресс через `LearningService`/`courseDone`.
-- Конфиг/пак:
+- Конфиг/пак/контроль:
+  - `tools/policy_check.py`, `tools/ai_precommit_review.py`, `.githooks/pre-commit` — жёсткий
+    pre-commit шлюз (детерминированные инварианты + тесты/lint + независимое ИИ-ревью).
+  - `server/Groq.completionText` — извлечение ответа ИИ с fallback на `reasoning_content`/
+    `reasoning` для OpenCode Go.
   - `tools/generate_rpg_tree.py` — генератор единого дерева `config/puffish_skills/categories/freestyle`.
   - `micro-pack/overrides/config/freestyle-common.toml` — `peacefulCombat`, `autoChallenge`,
     `ieltsMode`, `[learningRewards]`.
@@ -147,5 +186,7 @@
 3. Сверить запрос пользователя с инвариантами выше; не скатываться в «отдельная вкладка
    курса поверх IELTS» и не оставлять игрока неуязвимым.
 4. После изменений: `JAVA_HOME=/usr/lib/jvm/java-17-temurin PATH=... ./gradlew spotlessApply test lint build`,
-   `python3 tools/build_micro_pack.py`, синхронизировать инстансы/сервер и проверить live.
-5. Обновить контекст/доки/квесты и закоммитить.
+   `python3 tools/build_micro_pack.py`, синхронизировать инстансы/сервер и проверить live
+   (включая скриншоты UI при GUI scale 4).
+5. Обновить контекст/доки/квесты, прогнать `tools/policy_check.py` и закоммитить через
+   `.githooks/pre-commit` (он запустит тесты и отдельное ИИ-ревью).

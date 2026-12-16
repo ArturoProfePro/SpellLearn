@@ -59,6 +59,7 @@ class LearningNetCodecTest {
         new LearningNet.Sync(
             java.util.List.of(en, de),
             "de",
+            "both",
             true,
             java.util.Map.of("haste", 2, "fireball", 3),
             java.util.Map.of("burning_dash", "de-09", "haste", "de-01", "fireball", "de-02"),
@@ -67,6 +68,7 @@ class LearningNetCodecTest {
     sync.write(syncBuf);
     LearningNet.Sync decodedSync = LearningNet.Sync.read(syncBuf);
     assertEquals("de", decodedSync.activeTrack());
+    assertEquals("both", decodedSync.race());
     assertEquals(2, decodedSync.tracks().size());
     assertEquals("en-01", decodedSync.tracks().get(0).wordId());
     assertEquals(true, decodedSync.debug());
@@ -94,6 +96,11 @@ class LearningNetCodecTest {
     FriendlyByteBuf setTrackBuf = new FriendlyByteBuf(Unpooled.buffer());
     setTrack.write(setTrackBuf);
     assertEquals("en", LearningNet.SetTrack.read(setTrackBuf).track());
+
+    LearningNet.ChooseRace chooseRace = new LearningNet.ChooseRace("en");
+    FriendlyByteBuf chooseRaceBuf = new FriendlyByteBuf(Unpooled.buffer());
+    chooseRace.write(chooseRaceBuf);
+    assertEquals("en", LearningNet.ChooseRace.read(chooseRaceBuf).race());
 
     LearningNet.SetDebug setDebug = new LearningNet.SetDebug(true);
     FriendlyByteBuf debugBuf = new FriendlyByteBuf(Unpooled.buffer());

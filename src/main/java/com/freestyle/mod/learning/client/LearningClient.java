@@ -6,11 +6,12 @@ import com.freestyle.mod.client.ClientBattle;
 import com.freestyle.mod.client.ClientConfig;
 import com.freestyle.mod.client.Notices;
 import com.freestyle.mod.client.Session;
+import com.freestyle.mod.client.SetupScreen;
 import com.freestyle.mod.learning.api.LearningPack;
 import com.freestyle.mod.learning.api.WordEntry;
 import com.freestyle.mod.learning.content.CourseCatalog;
 import com.freestyle.mod.learning.content.LearningCatalog;
-import com.freestyle.mod.learning.core.LearningProgram;
+import com.freestyle.mod.learning.core.LearnerRace;
 import com.freestyle.mod.learning.core.WordBindings;
 import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.net.LearningNet;
@@ -42,6 +43,7 @@ public final class LearningClient {
   private static final Map<String, String> SPELL_BINDINGS = new LinkedHashMap<>();
   private static final Set<String> COURSE_DONE = new LinkedHashSet<>();
   private static String activeTrack = "en";
+  private static String race = "";
   private static boolean debug;
   private static LearningNet.Feedback lastFeedback;
   private static volatile boolean listening;
@@ -63,7 +65,8 @@ public final class LearningClient {
         }
       }
     }
-    activeTrack = sync.activeTrack();
+    activeTrack = sync.activeTrack() == null ? "" : sync.activeTrack();
+    race = sync.race() == null ? "" : sync.race();
     debug = sync.debug();
     SPELL_LEVELS.clear();
     if (sync.spellLevels() != null) {
@@ -79,6 +82,13 @@ public final class LearningClient {
       COURSE_DONE.addAll(sync.courseDone());
     }
     Minecraft mc = Minecraft.getInstance();
+    if (!raceChosen()) {
+      if (mc.player != null && !(mc.screen instanceof RaceSelectScreen)) {
+        mc.setScreen(new RaceSelectScreen());
+      }
+    } else if (mc.screen instanceof RaceSelectScreen) {
+      mc.setScreen(null);
+    }
     if (mc.screen instanceof LearningScreen screen) {
       screen.refresh();
     }
@@ -112,6 +122,7 @@ public final class LearningClient {
     TRACKS.clear();
     COOLDOWN_UNTIL.clear();
     activeTrack = "en";
+    race = "";
     debug = false;
     lastFeedback = null;
     listening = false;
@@ -127,7 +138,75 @@ public final class LearningClient {
     }
   }
 
+  /** Keeps the onboarding race screen open until the player locks a race. */
+  public static void tick() {
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.player == null) {
+      return;
+    }
+    if (!raceChosen()
+        && !(mc.screen instanceof RaceSelectScreen)
+        && (mc.screen == null || mc.screen instanceof SetupScreen)) {
+      mc.setScreen(new RaceSelectScreen());
+    }
+  }
+
+  public static String raceId() {
+    return race;
+  }
+
+  public static boolean raceChosen() {
+    return LearnerRace.parse(race).isPresent();
+  }
+
+  public static boolean raceAllows(String track) {
+    return LearnerRace.parse(race).map(r -> r.allowsTrack(track)).orElse(false);
+  }
+
+  public static String raceLabel() {
+    return switch (race) {
+      case "en" -> "EN";
+      case "de" -> "DE";
+      case "both" -> "BOTH";
+      default -> "CHOOSE";
+    };
+  }
+
+  public static void sendChooseRace(String raceId) {
+    LearningNet.toServer(new LearningNet.ChooseRace(raceId));
+  }
+
+  public static void notifyRaceLocked() {
+    if (raceChosen()) {
+      Notices.add(
+          Component.literal(
+              "[Learning] Race is permanent: " + raceLabel() + " · program is locked."),
+          GOLD,
+          5);
+    } else {
+      openRaceChoice();
+    }
+  }
+
+  private static void openRaceChoice() {
+    Minecraft mc = Minecraft.getInstance();
+    if (!(mc.screen instanceof RaceSelectScreen)) {
+      mc.setScreen(new RaceSelectScreen());
+    }
+  }
+
+  private static boolean requireRace() {
+    if (raceChosen()) {
+      return true;
+    }
+    openRaceChoice();
+    return false;
+  }
+
   public static void openScreen() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -136,6 +215,9 @@ public final class LearningClient {
   }
 
   public static void openCastScreen() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -150,6 +232,9 @@ public final class LearningClient {
   }
 
   public static void openTheory() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -164,10 +249,14 @@ public final class LearningClient {
 
   /** Selected program mode on the client: en = IELTS, de = German B1→B2. */
   public static String examMode() {
-    return LearningProgram.examMode(new LinkedHashSet<>(TRACKS.keySet()), activeTrack);
+    LearnerRace chosen = LearnerRace.parse(race).orElse(null);
+    return chosen == null ? "none" : chosen.examMode(activeTrack);
   }
 
   public static void openMobCodex() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -176,6 +265,9 @@ public final class LearningClient {
   }
 
   public static void openGrimoire() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -184,6 +276,9 @@ public final class LearningClient {
   }
 
   public static void openCourse() {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
@@ -248,6 +343,9 @@ public final class LearningClient {
   }
 
   public static void quickCast() {
+    if (!requireRace()) {
+      return;
+    }
     if (Session.inBattle() || ClientBattle.locked()) {
       Notices.add(Component.literal("[Learning] Spells are disabled during a battle."), GREY, 3);
       return;
@@ -448,6 +546,9 @@ public final class LearningClient {
   }
 
   public static void startVoice() {
+    if (!requireRace()) {
+      return;
+    }
     Minecraft mc = Minecraft.getInstance();
     if (Session.inBattle() || ClientBattle.locked()) {
       Notices.add(
@@ -481,11 +582,10 @@ public final class LearningClient {
     LearningNet.toServer(new LearningNet.SetTrack(track));
   }
 
-  public static void sendSetProgram(String program) {
-    LearningNet.toServer(new LearningNet.SetProgram(program));
-  }
-
   public static void startGuidedPractice(String track, String wordId) {
+    if (!requireRace()) {
+      return;
+    }
     if (blockedByBattle()) {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;

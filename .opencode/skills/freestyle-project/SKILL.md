@@ -14,11 +14,18 @@ First read these files in `<PROJECT_ROOT>`:
 ## Non-negotiable idea
 
 - This is a **universal learning-through-Minecraft engine**, not an IELTS mod with a side course tab.
-- Choosing a player's program (`en` / `de` / `both`) chooses a **mode**:
-  - `en` => English IELTS mode (mob melee hit starts IELTS Reading/Listening/Writing/Speaking exam).
-  - `de` => German B1→B2 mode using Vlad Popov's program content (Sprechen/Lesen/Hören/Schreiben
-    tasks from `course_de_b1_b2.json`); **no English IELTS exams / plan / mistake import for that player**.
-  - `both` => both tracks, active track determines combat mode.
+- On first world entry the player must pick a **race** (`LearnerRace`: `en` / `de` / `both`) which
+  is permanently locked; there is no program switching (`Mode`/`G` no longer changes it). Race is
+  the sole authority over allowed tracks and domains are encapsulated (`EnglishDomain` /
+  `GermanDomain`); disallowed domains are cleared and unreachable, and cross-domain rewards are
+  rejected.
+  - `en` race => English IELTS only (mob melee hit starts IELTS Reading/Listening/Writing/Speaking).
+  - `de` race => Deutsch B1→B2 only using Vlad Popov's content (Sprechen/Lesen/Hören/Schreiben
+    from `course_de_b1_b2.json`); **no English IELTS exams / plan / mistake import for that player**.
+  - `both` race (Polyglot) => both tracks, active track determines combat mode.
+- UI: verify affected screens live with screenshots at GUI scale 4 (`480x270` too) — no overlap,
+  clipping, overflow; use compact/scale helpers. Every commit must pass `.githooks/pre-commit`
+  (policy_check + tests/lint + independent AI review); never bypass it.
 - Mob battle is replaced by a test/exercise from the player's program: melee hit starts exam;
   winning kills the mob; losing damages/penalties. Ranged/spell damage is vanilla. Players must
   **not be invulnerable** to mobs outside exams (`peacefulCombat = false` in the pack).

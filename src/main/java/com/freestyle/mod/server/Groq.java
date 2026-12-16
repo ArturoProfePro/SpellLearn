@@ -460,28 +460,38 @@ final class Groq {
       return CompletableFuture.failedFuture(new IllegalStateException("bad address: " + base()));
     }
 
-    return call(req, model)
-        .thenApply(
-            json -> {
-              JsonArray choices =
-                  json.has("choices") && json.get("choices").isJsonArray()
-                      ? json.getAsJsonArray("choices")
-                      : null;
-              if (choices != null && !choices.isEmpty()) {
-                JsonObject c = choices.get(0).getAsJsonObject();
-                String text =
-                    c.has("message") && c.get("message").isJsonObject()
-                        ? AiJudge.str(c.getAsJsonObject("message"), "content")
-                        : "";
-                if (text.isEmpty()) {
-                  throw new IllegalStateException("no text: " + AiJudge.str(c, "finish_reason"));
-                } else {
-                  return text;
-                }
-              } else {
-                throw new IllegalStateException("no choices");
-              }
-            });
+    return call(req, model).thenApply(Groq::completionText);
+  }
+
+  /**
+   * Extracts assistant text from a chat-completions response. Some OpenCode Go upstreams return the
+   * answer in {@code reasoning_content} or {@code reasoning} with {@code content: null}; treat
+   * those as the text instead of failing the whole check/transcription.
+   */
+  static String completionText(JsonObject json) {
+    JsonArray choices =
+        json != null && json.has("choices") && json.get("choices").isJsonArray()
+            ? json.getAsJsonArray("choices")
+            : null;
+    if (choices == null || choices.isEmpty()) {
+      throw new IllegalStateException("no choices");
+    }
+    JsonObject choice = choices.get(0).getAsJsonObject();
+    JsonObject message =
+        choice.has("message") && choice.get("message").isJsonObject()
+            ? choice.getAsJsonObject("message")
+            : new JsonObject();
+    String text = AiJudge.str(message, "content");
+    if (text.isEmpty()) {
+      text = AiJudge.str(message, "reasoning_content");
+    }
+    if (text.isEmpty()) {
+      text = AiJudge.str(message, "reasoning");
+    }
+    if (text.isEmpty()) {
+      throw new IllegalStateException("no text: " + AiJudge.str(choice, "finish_reason"));
+    }
+    return text;
   }
 
   private static JsonObject strict(JsonObject s) {

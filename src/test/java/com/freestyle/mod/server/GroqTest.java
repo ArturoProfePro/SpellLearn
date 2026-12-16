@@ -2,6 +2,7 @@ package com.freestyle.mod.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
@@ -149,6 +150,48 @@ class GroqTest {
     } finally {
       server.stop(0);
     }
+  }
+
+  @Test
+  void completionTextFallsBackToReasoningFieldsFromOpenCode() {
+    JsonObject normal = responseObject("ok", null, null);
+    assertEquals("ok", Groq.completionText(normal));
+
+    JsonObject reasoningContent = responseObject(null, "ok", null);
+    assertEquals("ok", Groq.completionText(reasoningContent));
+
+    JsonObject reasoning = responseObject(null, null, "ok");
+    assertEquals("ok", Groq.completionText(reasoning));
+
+    JsonObject empty = responseObject(null, null, null);
+    IllegalStateException err =
+        assertThrows(IllegalStateException.class, () -> Groq.completionText(empty));
+    assertTrue(err.getMessage().startsWith("no text"));
+  }
+
+  private static JsonObject responseObject(
+      String content, String reasoningContent, String reasoning) {
+    JsonObject message = new JsonObject();
+    message.addProperty("role", "assistant");
+    if (content != null) {
+      message.addProperty("content", content);
+    } else {
+      message.add("content", com.google.gson.JsonNull.INSTANCE);
+    }
+    if (reasoningContent != null) {
+      message.addProperty("reasoning_content", reasoningContent);
+    }
+    if (reasoning != null) {
+      message.addProperty("reasoning", reasoning);
+    }
+    JsonObject choice = new JsonObject();
+    choice.addProperty("finish_reason", "stop");
+    choice.add("message", message);
+    JsonArray choices = new JsonArray();
+    choices.add(choice);
+    JsonObject out = new JsonObject();
+    out.add("choices", choices);
+    return out;
   }
 
   private static String chatResponse(String content) {

@@ -265,13 +265,26 @@ final class LearningUi {
           0x55000000);
       Font font = Minecraft.getInstance().font;
       int textColor = !enabled ? 0xFF77819A : (hover ? 0xFFFFFFFF : TEXT);
+      String label = this.getMessage().getString();
+      boolean showIcon =
+          this.icon != null
+              && !this.icon.isBlank()
+              && this.width >= 64
+              && this.width > font.width(label) + 28;
       int textX = this.getX() + this.width / 2;
-      if (this.icon != null && !this.icon.isBlank()) {
+      int avail = this.width - 8;
+      if (showIcon) {
         item(g, this.icon, this.getX() + 5, this.getY() + (this.height - 16) / 2);
-        textX += 8;
+        textX = this.getX() + 20 + (this.width - 20) / 2;
+        avail = Math.max(8, this.width - 24);
       }
-      g.drawCenteredString(
-          font, this.getMessage(), textX, this.getY() + (this.height - 8) / 2, textColor);
+      float scale = Math.min(1.0F, avail / (float) Math.max(1, font.width(label)));
+      float textY = this.getY() + (this.height - 8.0F * scale) / 2.0F;
+      g.pose().pushPose();
+      g.pose().translate(textX, textY, 0.0F);
+      g.pose().scale(scale, scale, 1.0F);
+      g.drawCenteredString(font, label, 0, 0, textColor);
+      g.pose().popPose();
     }
   }
 }

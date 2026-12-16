@@ -14,7 +14,10 @@ import com.freestyle.mod.learning.content.DeutschExamBank;
 import com.freestyle.mod.learning.content.LearningCatalog;
 import com.freestyle.mod.learning.content.TheoryCatalog;
 import com.freestyle.mod.learning.core.AnswerNormalizer;
+import com.freestyle.mod.learning.core.EnglishDomain;
+import com.freestyle.mod.learning.core.GermanDomain;
 import com.freestyle.mod.learning.core.IeltsImportPolicy;
+import com.freestyle.mod.learning.core.LearnerRace;
 import com.freestyle.mod.learning.core.LearningProfile;
 import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.LearningProgram;
@@ -28,6 +31,7 @@ import com.freestyle.mod.learning.core.WordDifficulty;
 import com.freestyle.mod.learning.core.WordPlanner;
 import com.freestyle.mod.learning.core.WordStat;
 import com.freestyle.mod.learning.net.LearningNet;
+import com.freestyle.mod.server.WorldSetup;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -112,11 +116,11 @@ public final class LearningService {
 
   private boolean hasStaleDailyWord(LearningProfile profile, long today) {
     for (LearningPack pack : this.catalog.packs()) {
-      if (!LearningProgram.allows(profile.programTracks, pack.id())) {
+      if (!profile.allowsTrack(pack.id())) {
         continue;
       }
-      TrackState state = profile.tracks.get(pack.id());
-      if (LearningRules.needsDailyRefresh(state, today)) {
+      TrackState state = profile.track(pack.id());
+      if (state != null && LearningRules.needsDailyRefresh(state, today)) {
         return true;
       }
     }
@@ -136,21 +140,73 @@ public final class LearningService {
     this.cache.clear();
   }
 
+  public boolean raceChosen(ServerPlayer player) {
+    return this.profile(player).raceChosen();
+  }
+
+  public LearnerRace race(ServerPlayer player) {
+    return this.profile(player).chosenRace();
+  }
+
+  public void onChooseRace(ServerPlayer player, LearningNet.ChooseRace packet) {
+    LearningProfile profile = this.profile(player);
+    Optional<LearnerRace> parsed = LearnerRace.parse(packet.race());
+    if (parsed.isEmpty()) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              profile.activeTrack(), false, "", "", "Unknown race.", 0, false, ""));
+      return;
+    }
+    if (!profile.chooseRace(parsed.get())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              profile.activeTrack(),
+              false,
+              "",
+              "",
+              "Race is already chosen and locked permanently.",
+              0,
+              false,
+              ""));
+      return;
+    }
+    this.save(player, profile);
+    this.sync(player);
+    WorldSetup.onRaceChosen(player);
+    player.displayClientMessage(
+        Component.literal(
+            "[Learning] Race locked: "
+                + parsed.get().id()
+                + " · Mode: "
+                + LearningProgram.modeLabel(this.examMode(player))),
+        false);
+    FreestyleMod.LOGGER.info(
+        "Race chosen player={} race={} mode={}",
+        new Object[] {player.getName().getString(), profile.raceId(), this.examMode(player)});
+  }
+
   /** Selected program/mode for this player: {@code en} (IELTS) or {@code de} (Deutsch B1→B2). */
   public String examMode(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
-    return LearningProgram.examMode(profile.programTracks, profile.activeTrack);
+    LearnerRace race = profile.chosenRace();
+    return race == null ? "none" : race.examMode(profile.activeTrack());
   }
 
   /** Chosen German lesson for the next exam in the player's selected tier. */
   public String chooseDeutschLesson(ServerPlayer player, int tier) {
     LearningProfile profile = this.profile(player);
+    GermanDomain german = profile.german();
+    if (german == null) {
+      return "";
+    }
     long seed =
         player.getUUID().getLeastSignificantBits()
             ^ ((long) player.server.getTickCount() << 21)
             ^ (long) tier * 0x9E3779B97F4A7C15L
-            ^ (long) (profile.courseDone == null ? 0 : profile.courseDone.hashCode());
-    return DeutschExamBank.pickLessonId(this.course, profile.courseDone, tier, seed);
+            ^ (long) german.courseHash();
+    return DeutschExamBank.pickLessonId(this.course, german.courseDone(), tier, seed);
   }
 
   /** Called by the German exam mode when a player finishes a Deutsch lesson exam. */
@@ -166,6 +222,21 @@ public final class LearningService {
       return;
     }
     LearningProfile profile = this.profile(player);
+    GermanDomain german = profile.german();
+    if (german == null) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              "de",
+              false,
+              "",
+              "",
+              "Your race does not study German B1→B2.",
+              stateCharges(profile, "de"),
+              false,
+              ""));
+      return;
+    }
     FreestyleMod.LOGGER.info(
         "Deutsch exam player={} lesson={} skill={} score={} target={} passed={} summary={}",
         new Object[] {
@@ -183,10 +254,10 @@ public final class LearningService {
     boolean firstLesson = false;
     boolean firstExam = false;
     if (lessonId != null && !lessonId.isBlank()) {
-      if (profile.courseDone.add(lessonId)) {
-        firstLesson = profile.rewardLedger.add("course:de:" + lessonId);
+      if (german.completeLesson(lessonId)) {
+        firstLesson = profile.grantReward("course:de:" + lessonId);
       }
-      firstExam = profile.rewardLedger.add("exam:de:" + lessonId);
+      firstExam = profile.grantReward("exam:de:" + lessonId);
     }
     this.save(player, profile);
     this.sync(player);
@@ -208,34 +279,12 @@ public final class LearningService {
 
   public void onSetProgram(ServerPlayer player, LearningNet.SetProgram packet) {
     LearningProfile profile = this.profile(player);
-    Optional<Set<String>> parsed = LearningProgram.parse(packet.program(), this.knownTracks());
-    if (parsed.isEmpty()) {
-      this.feedback(
-          player,
-          new LearningNet.Feedback(
-              profile.activeTrack,
-              false,
-              "",
-              "",
-              "Unknown learning program. Use en, de or both.",
-              0,
-              false,
-              ""));
-      return;
-    }
-    profile.programTracks = new HashSet<>(parsed.get());
-    profile.activeTrack =
-        LearningProgram.resolveActive(
-            profile.programTracks, profile.activeTrack, this.knownTracks());
-    this.save(player, profile);
-    this.sync(player);
-    String programMessage =
-        "[Learning] Program: "
-            + LearningProgram.describe(profile.programTracks)
-            + " · Mode: "
-            + LearningProgram.modeLabel(
-                LearningProgram.examMode(profile.programTracks, profile.activeTrack));
-    player.displayClientMessage(Component.literal(programMessage), false);
+    String msg =
+        profile.raceChosen()
+            ? "Race is locked: the learning program cannot be changed."
+            : "Choose your race first.";
+    this.feedback(
+        player, new LearningNet.Feedback(profile.activeTrack(), false, "", "", msg, 0, false, ""));
   }
 
   public void onSetTrack(ServerPlayer player, LearningNet.SetTrack packet) {
@@ -247,7 +296,14 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.raceChosen()) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(), false, "", "", "Choose your race first.", 0, false, ""));
+      return;
+    }
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -255,13 +311,30 @@ public final class LearningService {
               false,
               "",
               "",
-              "Track is not assigned to this player.",
-              0,
+              "Your race cannot study this track.",
+              stateCharges(profile, profile.activeTrack()),
               false,
               ""));
       return;
     }
-    profile.activeTrack = packet.track();
+    if (profile.chosenRace() == LearnerRace.BOTH) {
+      profile.setActiveTrack(packet.track());
+    } else if (!packet.track().equals(profile.activeTrack())) {
+      this.feedback(
+          player,
+          new LearningNet.Feedback(
+              packet.track(),
+              false,
+              "",
+              "",
+              "Your race is bound to "
+                  + profile.activeTrack().toUpperCase(java.util.Locale.ROOT)
+                  + ".",
+              stateCharges(profile, profile.activeTrack()),
+              false,
+              ""));
+      return;
+    }
     this.save(player, profile);
     this.sync(player);
   }
@@ -276,7 +349,7 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -284,7 +357,9 @@ public final class LearningService {
               false,
               "",
               "",
-              "Track is not assigned to this player.",
+              profile.raceChosen()
+                  ? "Your race cannot study this track."
+                  : "Choose your race first.",
               0,
               false,
               ""));
@@ -301,7 +376,7 @@ public final class LearningService {
     TrackState state = profile.track(packet.track());
     state.day = LocalDate.now().toEpochDay();
     state.wordId = word.id();
-    profile.activeTrack = packet.track();
+    profile.setActiveTrack(packet.track());
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(
@@ -378,39 +453,39 @@ public final class LearningService {
     }
 
     LearningProfile profile = this.profile(player);
-    if (!LearningProgram.allows(profile.programTracks, "en")
-        || !"en".equals(LearningProgram.examMode(profile.programTracks, profile.activeTrack))) {
+    EnglishDomain english = profile.english();
+    if (english == null || !"en".equals(this.examMode(player))) {
       if (!silent) {
         player.displayClientMessage(
-            Component.literal("[Learning] English IELTS is not part of the current program."),
-            false);
+            Component.literal("[Learning] English IELTS is not part of your race."), false);
       }
       return;
     }
     IeltsMistakeTracker.Snapshot snapshot =
         IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
-    if (!IeltsImportPolicy.shouldImport(snapshot.totalSessions(), profile.lastIeltsSessions)) {
+    if (!IeltsImportPolicy.shouldImport(snapshot.totalSessions(), english.lastIeltsSessions())) {
       if (!silent) {
         player.displayClientMessage(
             Component.literal("[Learning] No new IELTS sessions to import."), false);
       }
       return;
     }
-    int newSessions = snapshot.totalSessions() - Math.max(0, profile.lastIeltsSessions);
+    int newSessions = snapshot.totalSessions() - Math.max(0, english.lastIeltsSessions());
 
     List<IeltsMistakeImport.Entry> allEntries = IeltsMistakeImport.entries(snapshot);
     List<IeltsMistake> mistakes =
         IeltsMistakeImport.mistakes(
             IeltsMistakeImport.unseenForSnapshot(
-                snapshot, profile.ieltsExampleCounts, profile.ieltsCategoryCounts));
-    TrackState state = profile.track("en");
+                snapshot, english.ieltsExampleCounts(), english.ieltsCategoryCounts()));
+    TrackState state = english.track();
     Map<String, Integer> streaks = new HashMap<>();
     state.words.forEach((id, stat) -> streaks.put(id, stat == null ? 0 : stat.streak));
     List<String> ids = IeltsWordBridge.fromMistakes(mistakes, pack, streaks);
-    profile.lastIeltsSessions = snapshot.totalSessions();
-    profile.ieltsSessionsEarned += Math.max(0, newSessions);
-    profile.ieltsExampleCounts = IeltsMistakeImport.counts(allEntries);
-    profile.ieltsCategoryCounts = IeltsMistakeImport.categoryCounts(snapshot);
+    english.updateIelts(
+        snapshot.totalSessions(),
+        Math.max(0, newSessions),
+        IeltsMistakeImport.counts(allEntries),
+        IeltsMistakeImport.categoryCounts(snapshot));
     long day = LocalDate.now().toEpochDay();
     if (ids.isEmpty()) {
       String report = "";
@@ -460,16 +535,21 @@ public final class LearningService {
   public void onReset(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
     profile.resetProgress();
-    // Do not immediately re-import mistakes that existed before the reset.
-    IeltsMistakeTracker.Snapshot snapshot =
-        IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
-    profile.lastIeltsSessions = snapshot.totalSessions();
-    profile.ieltsExampleCounts = IeltsMistakeImport.counts(IeltsMistakeImport.entries(snapshot));
-    profile.ieltsCategoryCounts = IeltsMistakeImport.categoryCounts(snapshot);
+    EnglishDomain english = profile.english();
+    if (english != null) {
+      // Do not immediately re-import mistakes that existed before the reset.
+      IeltsMistakeTracker.Snapshot snapshot =
+          IeltsMistakeTracker.reloadAndSnapshot(player.getUUID().toString());
+      english.updateIelts(
+          snapshot.totalSessions(),
+          0,
+          IeltsMistakeImport.counts(IeltsMistakeImport.entries(snapshot)),
+          IeltsMistakeImport.categoryCounts(snapshot));
+    }
     this.save(player, profile);
     this.sync(player);
     player.displayClientMessage(
-        Component.literal("[Learning] Learning progress reset for all tracks."), false);
+        Component.literal("[Learning] Learning progress reset for your race."), false);
   }
 
   public void onExamHistory(ServerPlayer player) {
@@ -496,17 +576,25 @@ public final class LearningService {
 
   public void onStats(ServerPlayer player) {
     LearningProfile profile = this.profile(player);
-    LearningPack pack = this.catalog.pack(profile.activeTrack);
-    if (pack == null) {
+    String active = profile.activeTrack();
+    LearningPack pack = active.isBlank() ? null : this.catalog.pack(active);
+    if (pack == null || profile.track(active) == null) {
       this.feedback(
           player,
           new LearningNet.Feedback(
-              profile.activeTrack, false, "", "", "No active learning track.", 0, false, ""));
+              active,
+              false,
+              "",
+              "",
+              profile.raceChosen() ? "No active learning track." : "Choose your race first.",
+              0,
+              false,
+              ""));
       return;
     }
     long day = LocalDate.now().toEpochDay();
     long now = System.currentTimeMillis();
-    TrackState state = profile.track(profile.activeTrack);
+    TrackState state = profile.track(active);
     String beforeChoice = state.day + ":" + state.wordId;
     WordEntry current = WordPlanner.choose(pack, state, player.getUUID(), day);
     boolean choiceChanged = !beforeChoice.equals(state.day + ":" + state.wordId);
@@ -540,7 +628,7 @@ public final class LearningService {
     this.feedback(
         player,
         new LearningNet.Feedback(
-            profile.activeTrack,
+            active,
             true,
             "",
             "",
@@ -563,7 +651,7 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown theory node.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -638,8 +726,7 @@ public final class LearningService {
       }
       state.theoryDone.add(node.id());
       state.theoryRewarded.add(node.id());
-      boolean firstTheoryReward =
-          profile.rewardLedger.add("theory:" + packet.track() + ":" + node.id());
+      boolean firstTheoryReward = profile.grantReward("theory:" + packet.track() + ":" + node.id());
       this.save(player, profile);
       this.sync(player);
       this.feedback(
@@ -701,7 +788,8 @@ public final class LearningService {
           new LearningNet.Feedback("de", false, "", "", "Unknown course lesson.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, "de")) {
+    GermanDomain german = profile.german();
+    if (german == null) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -709,14 +797,14 @@ public final class LearningService {
               false,
               "",
               "",
-              "Track is not assigned to this player.",
+              "Your race does not study German B1→B2.",
               stateCharges(profile, "de"),
               false,
               ""));
       return;
     }
     if (packet.completed()) {
-      if (!profile.courseDone.add(lesson.id())) {
+      if (!german.completeLesson(lesson.id())) {
         this.feedback(
             player,
             new LearningNet.Feedback(
@@ -730,7 +818,7 @@ public final class LearningService {
                 ""));
         return;
       }
-      boolean first = profile.rewardLedger.add("course:de:" + lesson.id());
+      boolean first = profile.grantReward("course:de:" + lesson.id());
       this.save(player, profile);
       this.sync(player);
       this.feedback(
@@ -752,7 +840,7 @@ public final class LearningService {
       }
       return;
     }
-    if (!profile.courseDone.remove(lesson.id())) {
+    if (!german.reopenLesson(lesson.id())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -791,7 +879,7 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -857,20 +945,20 @@ public final class LearningService {
     if (success) {
       boolean firstCorrectToday = stat.lastCorrectDay != day;
       LearningRules.applyCorrect(state, stat, day);
-      firstCorrect = profile.rewardLedger.add("recall:" + packet.track());
+      firstCorrect = profile.grantReward("recall:" + packet.track());
       boolean nowMastered = stat.streak >= 3;
       masteredNow = !wasMastered && nowMastered;
       String masterySuffix = "";
       if (masteredNow) {
         boolean firstMasteryFlag = !stat.masteryRewarded;
         stat.masteryRewarded = true;
-        firstMastery = profile.rewardLedger.add("mastery:" + packet.track() + ":" + current.id());
+        firstMastery = profile.grantReward("mastery:" + packet.track() + ":" + current.id());
         masterySuffix = firstMasteryFlag ? " · Mastered ★" : " · Mastered again";
       }
       if (firstCorrectToday && LearningRules.recordDailyCorrect(state, packet.track(), day)) {
         state.charges = LearningRules.MAX_CHARGES;
         masterySuffix += " · Daily goal! Streak " + state.dayStreak;
-        goalMet = profile.rewardLedger.add("goal:" + packet.track() + ":" + day);
+        goalMet = profile.grantReward("goal:" + packet.track() + ":" + day);
       }
       state.wordId = "";
       WordEntry next =
@@ -954,7 +1042,7 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -1067,8 +1155,7 @@ public final class LearningService {
       LearningRules.spendCharge(state);
       state.cooldownUntilMs = 0L;
     }
-    boolean firstCast =
-        profile.rewardLedger.add("spellcast:" + packet.track() + ":" + matchedSpell);
+    boolean firstCast = profile.grantReward("spellcast:" + packet.track() + ":" + matchedSpell);
     this.save(player, profile);
     String castMessage =
         (profile.debug ? "Debug cast: " : "Cast: ")
@@ -1105,7 +1192,7 @@ public final class LearningService {
               packet.track(), false, "", "", "Unknown learning track.", 0, false, ""));
       return;
     }
-    if (!LearningProgram.allows(profile.programTracks, packet.track())) {
+    if (!profile.allowsTrack(packet.track())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -1411,12 +1498,14 @@ public final class LearningService {
     long day = LocalDate.now().toEpochDay();
     int mastered = LearningStats.of(pack, state, day).mastered();
     if ("de".equals(trackId)) {
-      int lessons = profile.courseDone == null ? 0 : profile.courseDone.size();
+      GermanDomain german = profile.german();
+      int lessons = german == null ? 0 : german.completedLessons();
       return lessons + mastered / 4;
     }
     List<TheoryNode> nodes = this.theory.forTrack(trackId);
     if (nodes.isEmpty()) {
-      int ielts = "en".equals(trackId) ? Math.max(0, profile.ieltsSessionsEarned) : 0;
+      EnglishDomain english = profile.english();
+      int ielts = english == null ? 0 : Math.max(0, english.ieltsSessionsEarned());
       return mastered / 3 + ielts;
     }
     return TheoryProgress.completedCount(nodes, state.theoryDone) + mastered / 4;
@@ -1429,13 +1518,15 @@ public final class LearningService {
     List<String> spellIds = this.equippedSpellIds(player);
     Map<String, Integer> spellLevels = this.equippedSpellLevels(player);
     List<LearningNet.TrackView> views = new ArrayList<>();
-    boolean activeFound = false;
 
     for (LearningPack pack : this.catalog.packs()) {
-      if (!LearningProgram.allows(profile.programTracks, pack.id())) {
+      if (!profile.allowsTrack(pack.id())) {
         continue;
       }
       TrackState state = profile.track(pack.id());
+      if (state == null) {
+        continue;
+      }
       ensureSpellBindings(pack, state, spellIds, player.getUUID(), day);
       WordEntry word = WordPlanner.choose(pack, state, player.getUUID(), day);
       if (word == null) {
@@ -1459,30 +1550,27 @@ public final class LearningService {
               LearningRules.dailyCorrect(state, day),
               LearningRules.dailyGoal(pack.id()),
               state.dayStreak));
-      if (pack.id().equals(profile.activeTrack)) {
-        activeFound = true;
-      }
     }
 
-    if (!activeFound && !views.isEmpty()) {
-      profile.activeTrack = views.get(0).track();
-    }
+    String active = profile.activeTrack();
     Map<String, String> activeBindings = Map.of();
-    TrackState activeState = profile.tracks.get(profile.activeTrack);
+    TrackState activeState = active.isBlank() ? null : profile.track(active);
     if (activeState != null && activeState.spellBindings != null) {
       activeBindings = Map.copyOf(activeState.spellBindings);
     }
+    Set<String> courseDone = profile.german() == null ? Set.of() : profile.german().courseDone();
     this.save(player, profile);
     LearningNet.sendSync(
         player,
         new LearningNet.Sync(
             List.copyOf(views),
-            profile.activeTrack,
+            active,
+            profile.raceId(),
             profile.debug,
             spellLevels,
             activeBindings,
-            this.progressPoints(profile, profile.activeTrack),
-            profile.courseDone));
+            active.isBlank() ? 0 : this.progressPoints(profile, active),
+            courseDone));
   }
 
   private void feedback(ServerPlayer player, LearningNet.Feedback feedback) {
@@ -1490,7 +1578,7 @@ public final class LearningService {
   }
 
   private static int stateCharges(LearningProfile profile, String track) {
-    TrackState state = profile.tracks.get(track);
+    TrackState state = profile.track(track);
     return state == null ? 0 : state.charges;
   }
 

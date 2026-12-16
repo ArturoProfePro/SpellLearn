@@ -36,3 +36,5 @@ reference/
 friend-pack/
 friend-pack.zip
 analysis/
+__pycache__/
+*.pyc

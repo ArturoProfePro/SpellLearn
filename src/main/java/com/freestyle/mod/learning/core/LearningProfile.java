@@ -1,95 +1,303 @@
 package com.freestyle.mod.learning.core;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
-/** Server-authoritative learning profile, serialized into the player's persistent NBT. */
+/**
+ * Server-authoritative learning profile, serialized into the player's persistent NBT.
+ *
+ * <p>The profile is split into fully encapsulated {@link EnglishDomain} and {@link GermanDomain}
+ * objects. A player's {@link LearnerRace} is chosen once on first world entry and permanently binds
+ * the allowed domains; disallowed domain objects are cleared and then unreachable.
+ */
 public final class LearningProfile {
-  public static final int VERSION = 1;
+  public static final int VERSION = 2;
 
   public int version = VERSION;
-  public String activeTrack = "en";
+  private String race = "";
   public boolean debug;
-  public int lastIeltsSessions;
-  public int ieltsSessionsEarned;
-  public Map<String, Integer> ieltsExampleCounts = new HashMap<>();
-  public Map<String, Integer> ieltsCategoryCounts = new HashMap<>();
-  public java.util.Set<String> programTracks = new java.util.HashSet<>();
-  public java.util.Set<String> rewardLedger = new java.util.HashSet<>();
-  public java.util.Set<String> courseDone = new java.util.HashSet<>();
-  public Map<String, TrackState> tracks = new HashMap<>();
+  private String activeTrack = "en";
+  private EnglishDomain english = new EnglishDomain();
+  private GermanDomain german = new GermanDomain();
+  private Set<String> rewardLedger = new HashSet<>();
 
+  public LearnerRace chosenRace() {
+    return LearnerRace.parse(this.race).orElse(null);
+  }
+
+  public String raceId() {
+    return this.race == null ? "" : this.race;
+  }
+
+  public boolean raceChosen() {
+    return this.chosenRace() != null;
+  }
+
+  /** Hard-locks the race once and physically removes every disallowed learning domain. */
+  public boolean chooseRace(LearnerRace chosen) {
+    if (chosen == null || this.raceChosen()) {
+      return false;
+    }
+    if (chosen.allowsTrack("en")) {
+      if (this.english == null) {
+        this.english = new EnglishDomain();
+      }
+      this.english.ensure();
+    } else {
+      this.english = null;
+    }
+    if (chosen.allowsTrack("de")) {
+      if (this.german == null) {
+        this.german = new GermanDomain();
+      }
+      this.german.ensure();
+    } else {
+      this.german = null;
+    }
+    this.race = chosen.id();
+    this.activeTrack = chosen.defaultActiveTrack();
+    if (this.rewardLedger == null) {
+      this.rewardLedger = new HashSet<>();
+    }
+    this.rewardLedger.removeIf(
+        key -> {
+          String track = rewardTrack(key);
+          return track != null && !chosen.allowsTrack(track);
+        });
+    this.ensure();
+    return true;
+  }
+
+  public boolean allowsTrack(String track) {
+    LearnerRace chosen = this.chosenRace();
+    return chosen != null && chosen.allowsTrack(track);
+  }
+
+  /** Active track for the chosen race; empty until a race is chosen. */
+  public String activeTrack() {
+    LearnerRace chosen = this.chosenRace();
+    if (chosen == null) {
+      return "";
+    }
+    if (chosen == LearnerRace.EN) {
+      return "en";
+    }
+    if (chosen == LearnerRace.DE) {
+      return "de";
+    }
+    return chosen.allowsTrack(this.activeTrack) ? this.activeTrack : chosen.defaultActiveTrack();
+  }
+
+  public boolean setActiveTrack(String track) {
+    LearnerRace chosen = this.chosenRace();
+    if (chosen != LearnerRace.BOTH || !chosen.allowsTrack(track)) {
+      return false;
+    }
+    this.activeTrack = track;
+    return true;
+  }
+
+  public EnglishDomain english() {
+    return this.allowsTrack("en") ? this.english : null;
+  }
+
+  public GermanDomain german() {
+    return this.allowsTrack("de") ? this.german : null;
+  }
+
+  EnglishDomain rawEnglish() {
+    return this.english;
+  }
+
+  void rawEnglish(EnglishDomain domain) {
+    this.english = domain;
+  }
+
+  GermanDomain rawGerman() {
+    return this.german;
+  }
+
+  void rawGerman(GermanDomain domain) {
+    this.german = domain;
+  }
+
+  void rawRace(String raceId) {
+    this.race = raceId == null ? "" : raceId;
+  }
+
+  void rawRewards(Set<String> rewards) {
+    this.rewardLedger = rewards == null ? new HashSet<>() : new HashSet<>(rewards);
+  }
+
+  /** Returns the allowed domain track state; null when the race is not chosen or disallows it. */
   public TrackState track(String id) {
-    return this.tracks.computeIfAbsent(id, ignored -> new TrackState());
+    if (!this.allowsTrack(id)) {
+      return null;
+    }
+    return "en".equals(id) ? this.english.track() : this.german.track();
+  }
+
+  /**
+   * Race-scoped reward ledger: rewards from one learning domain can never be claimed by another.
+   */
+  public boolean grantReward(String key) {
+    if (key == null || key.isBlank() || !this.raceChosen()) {
+      return false;
+    }
+    String track = rewardTrack(key);
+    if (track == null || !this.allowsTrack(track)) {
+      return false;
+    }
+    if (this.rewardLedger == null) {
+      this.rewardLedger = new HashSet<>();
+    }
+    return this.rewardLedger.add(key);
+  }
+
+  public boolean hasReward(String key) {
+    return this.rewardLedger != null && this.rewardLedger.contains(key);
+  }
+
+  public Set<String> rewards() {
+    return this.rewardLedger == null ? Set.of() : Collections.unmodifiableSet(this.rewardLedger);
   }
 
   public void resetProgress() {
-    this.tracks.clear();
-    this.lastIeltsSessions = 0;
-    this.ieltsSessionsEarned = 0;
-    this.ieltsExampleCounts.clear();
-    this.ieltsCategoryCounts.clear();
-    this.courseDone.clear();
+    LearnerRace chosen = this.chosenRace();
+    if (chosen != null) {
+      if (chosen.allowsTrack("en") && this.english != null) {
+        this.english.resetProgress();
+      }
+      if (chosen.allowsTrack("de") && this.german != null) {
+        this.german.resetProgress();
+      }
+    } else {
+      if (this.english != null) {
+        this.english.resetProgress();
+      }
+      if (this.german != null) {
+        this.german.resetProgress();
+      }
+    }
+    // Race, active track, debug flag and the reward ledger survive a progress reset.
   }
 
   public void ensure() {
-    if (this.activeTrack == null || this.activeTrack.isBlank()) {
+    this.version = VERSION;
+    if (this.race == null) {
+      this.race = "";
+    }
+    LearnerRace chosen = this.chosenRace();
+    if (!this.race.isBlank() && chosen == null) {
+      this.race = "";
+    }
+    if (this.rewardLedger == null) {
+      this.rewardLedger = new HashSet<>();
+    }
+    if (chosen != null) {
+      if (chosen.allowsTrack("en")) {
+        if (this.english == null) {
+          this.english = new EnglishDomain();
+        }
+        this.english.ensure();
+      } else {
+        this.english = null;
+      }
+      if (chosen.allowsTrack("de")) {
+        if (this.german == null) {
+          this.german = new GermanDomain();
+        }
+        this.german.ensure();
+      } else {
+        this.german = null;
+      }
+      if (chosen != LearnerRace.BOTH || !chosen.allowsTrack(this.activeTrack)) {
+        this.activeTrack = chosen.defaultActiveTrack();
+      }
+      this.rewardLedger.removeIf(
+          key -> {
+            String track = rewardTrack(key);
+            return track != null && !chosen.allowsTrack(track);
+          });
+    } else {
+      if (this.english != null) {
+        this.english.ensure();
+      }
+      if (this.german != null) {
+        this.german.ensure();
+      }
       this.activeTrack = "en";
     }
-    if (this.tracks == null) {
-      this.tracks = new HashMap<>();
+    this.ensureDomainState("en", this.english);
+    this.ensureDomainState("de", this.german);
+  }
+
+  private void ensureDomainState(String trackId, Object domain) {
+    if (domain == null) {
+      return;
     }
-    if (this.ieltsExampleCounts == null) {
-      this.ieltsExampleCounts = new HashMap<>();
+    TrackState state;
+    if (domain instanceof EnglishDomain en) {
+      state = en.track();
+    } else if (domain instanceof GermanDomain de) {
+      state = de.track();
+    } else {
+      return;
     }
-    if (this.ieltsCategoryCounts == null) {
-      this.ieltsCategoryCounts = new HashMap<>();
+    if (state.words == null) {
+      state.words = new HashMap<>();
     }
-    if (this.programTracks == null) {
-      this.programTracks = new java.util.HashSet<>();
+    if (state.wordId == null) {
+      state.wordId = "";
     }
-    this.ieltsSessionsEarned = Math.max(0, this.ieltsSessionsEarned);
-    if (this.rewardLedger == null) {
-      this.rewardLedger = new java.util.HashSet<>();
+    if (state.spellBindings == null) {
+      state.spellBindings = new HashMap<>();
     }
-    if (this.courseDone == null) {
-      this.courseDone = new java.util.HashSet<>();
+    if (state.theoryDone == null) {
+      state.theoryDone = new HashSet<>();
     }
-    for (Map.Entry<String, TrackState> entry : this.tracks.entrySet()) {
-      String trackId = entry.getKey();
-      TrackState state = entry.getValue();
-      if (state.words == null) {
-        state.words = new HashMap<>();
+    if (state.theoryRewarded == null) {
+      state.theoryRewarded = new HashSet<>();
+    }
+    state.theoryRewarded.addAll(state.theoryDone);
+    for (String nodeId : state.theoryRewarded) {
+      this.rewardLedger.add("theory:" + trackId + ":" + nodeId);
+    }
+    for (Map.Entry<String, WordStat> entry : state.words.entrySet()) {
+      WordStat stat = entry.getValue();
+      if (stat == null) {
+        continue;
       }
-      if (state.wordId == null) {
-        state.wordId = "";
+      if (stat.streak >= 3) {
+        stat.masteryRewarded = true;
       }
-      if (state.spellBindings == null) {
-        state.spellBindings = new HashMap<>();
-      }
-      if (state.theoryDone == null) {
-        state.theoryDone = new java.util.HashSet<>();
-      }
-      if (state.theoryRewarded == null) {
-        state.theoryRewarded = new java.util.HashSet<>();
-      }
-      // Idempotent migration: already-completed theory was rewarded before this marker existed.
-      state.theoryRewarded.addAll(state.theoryDone);
-      for (String nodeId : state.theoryRewarded) {
-        this.rewardLedger.add("theory:" + trackId + ":" + nodeId);
-      }
-      for (Map.Entry<String, WordStat> wordEntry : state.words.entrySet()) {
-        WordStat stat = wordEntry.getValue();
-        if (stat == null) {
-          continue;
-        }
-        if (stat.streak >= 3) {
-          stat.masteryRewarded = true;
-        }
-        if (stat.masteryRewarded) {
-          this.rewardLedger.add("mastery:" + trackId + ":" + wordEntry.getKey());
-        }
+      if (stat.masteryRewarded) {
+        this.rewardLedger.add("mastery:" + trackId + ":" + entry.getKey());
       }
     }
+  }
+
+  private static String rewardTrack(String key) {
+    if (key == null) {
+      return null;
+    }
+    String[] parts = key.split(":", 3);
+    if (parts.length < 2) {
+      return null;
+    }
+    String kind = parts[0];
+    if ("recall".equals(kind)
+        || "mastery".equals(kind)
+        || "goal".equals(kind)
+        || "theory".equals(kind)
+        || "spellcast".equals(kind)
+        || "course".equals(kind)
+        || "exam".equals(kind)) {
+      return parts[1];
+    }
+    return null;
   }
 }

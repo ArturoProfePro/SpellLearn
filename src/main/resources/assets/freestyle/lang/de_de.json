@@ -188,5 +188,19 @@
   "freestyle.history.mob": "Mob / Prüfer: %s",
   "freestyle.history.score.en": "Band %s / Ziel %s",
   "freestyle.history.score.de": "Ergebnis: %s%% / Ziel %s%%",
-  "freestyle.history.hint": "Esc / J — schließen · ↑↓ — wählen"
+  "freestyle.history.hint": "Esc / J — schließen · ↑↓ — wählen",
+  "freestyle.race.title": "WAHLE DEINE RASSE",
+  "freestyle.race.subtitle": "Wer du bist und was du lernst. Die Wahl ist für immer fixiert.",
+  "freestyle.race.choose": "Wählen",
+  "freestyle.race.permanent": "Für immer",
+  "freestyle.race.footer": "Die Rasse bestimmt Programm, Tracks, Belohnungen und Prüfungen — sie ist unveränderlich.",
+  "freestyle.race.en.name": "Englisch · IELTS",
+  "freestyle.race.en.domain": "Nur Englisch · IELTS",
+  "freestyle.race.en.desc": "Nur Englisch: IELTS-Prüfungen an Mobs, englische Wörter und der englische Baumzweig.",
+  "freestyle.race.de.name": "Deutsch · B1→B2",
+  "freestyle.race.de.domain": "Nur Deutsch · B1→B2",
+  "freestyle.race.de.desc": "Nur Deutsch: Vlad-Popov-Programm B1→B2, Lektionen, Deutsch-Prüfungen, kein IELTS.",
+  "freestyle.race.both.name": "Polyglott",
+  "freestyle.race.both.domain": "Englisch + Deutsch",
+  "freestyle.race.both.desc": "Beide Sprachen: Englisch IELTS + Deutsch B1→B2 mit wechselbarem aktivem Track per Klick/Pfeilen."
 }

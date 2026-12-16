@@ -14,6 +14,7 @@ import com.freestyle.mod.learning.core.LearningProfileCodec;
 import com.freestyle.mod.learning.core.TrackState;
 import com.freestyle.mod.learning.core.WordPlanner;
 import com.freestyle.mod.learning.core.WordStat;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -231,40 +232,130 @@ class LearningCoreTest {
   }
 
   @Test
-  void profileResetClearsTracksAndImportMarker() {
+  void profileResetClearsOnlyAllowedDomainButKeepsRaceAndRewards() {
     LearningProfile profile = new LearningProfile();
-    profile.lastIeltsSessions = 9;
-    profile.ieltsExampleCounts.put("abc", 2);
-    profile.ieltsCategoryCounts.put("SPELLING", 4);
-    profile.programTracks.add("de");
-    profile.ieltsSessionsEarned = 3;
-    profile.rewardLedger.add("theory:de:de-artikel");
-    profile.courseDone.add("de-b1-01");
+    assertTrue(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.BOTH));
+    profile.english().updateIelts(9, 3, Map.of("abc", 2), Map.of("SPELLING", 4));
+    profile.grantReward("theory:de:de-artikel");
+    assertTrue(profile.german().completeLesson("de-b1-01"));
     profile.track("en").charges = 5;
+    profile.track("de").charges = 4;
     profile.resetProgress();
-    assertTrue(
-        profile.rewardLedger.contains("theory:de:de-artikel"),
-        "reward ledger must survive progress reset");
-    assertTrue(profile.tracks.isEmpty());
-    assertEquals(0, profile.lastIeltsSessions);
-    assertTrue(profile.ieltsExampleCounts.isEmpty());
-    assertTrue(profile.ieltsCategoryCounts.isEmpty());
-    assertTrue(profile.programTracks.contains("de"), "program assignment survives progress reset");
-    assertEquals(0, profile.ieltsSessionsEarned);
-    assertTrue(profile.courseDone.isEmpty(), "course progress resets with the profile");
+    assertEquals(com.freestyle.mod.learning.core.LearnerRace.BOTH, profile.chosenRace());
+    assertTrue(profile.hasReward("theory:de:de-artikel"), "reward ledger survives reset");
+    assertEquals(0, profile.english().lastIeltsSessions());
+    assertTrue(profile.english().ieltsExampleCounts().isEmpty());
+    assertTrue(profile.english().ieltsCategoryCounts().isEmpty());
+    assertEquals(0, profile.english().ieltsSessionsEarned());
+    assertTrue(profile.german().courseDone().isEmpty());
     assertEquals(3, profile.track("en").charges);
+    assertEquals(3, profile.track("de").charges);
+    assertTrue(profile.english().track().theoryDone.isEmpty());
+    assertTrue(profile.german().track().theoryDone.isEmpty());
   }
 
   @Test
-  void profileCodecRoundTrips() {
+  void raceIsPermanentAndDropsTheOtherDomain() {
     LearningProfile profile = new LearningProfile();
-    profile.activeTrack = "de";
-    profile.lastIeltsSessions = 7;
-    profile.ieltsExampleCounts.put("fp-1", 3);
-    profile.ieltsCategoryCounts.put("SPELLING", 5);
-    profile.programTracks.add("en");
-    profile.ieltsSessionsEarned = 4;
-    profile.rewardLedger.add("spellcast:de:fireball");
+    assertFalse(profile.raceChosen());
+    assertFalse(profile.allowsTrack("en"));
+    assertFalse(profile.allowsTrack("de"));
+    assertEquals("", profile.activeTrack());
+    assertEquals(null, profile.track("en"));
+    assertTrue(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.EN));
+    assertTrue(profile.raceChosen());
+    assertEquals("en", profile.raceId());
+    assertEquals("en", profile.activeTrack());
+    assertTrue(profile.allowsTrack("en"));
+    assertFalse(profile.allowsTrack("de"));
+    assertNotNull(profile.english());
+    assertEquals(null, profile.german());
+    assertEquals(null, profile.track("de"));
+    assertFalse(profile.setActiveTrack("de"));
+    // Cannot re-choose, even the same race or another one.
+    assertFalse(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.EN));
+    assertFalse(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
+    assertFalse(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.BOTH));
+    assertEquals("en", profile.raceId());
+  }
+
+  @Test
+  void polyglotRaceCanSwitchOnlyBetweenAllowedTracks() {
+    LearningProfile profile = new LearningProfile();
+    assertTrue(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.BOTH));
+    assertTrue(profile.allowsTrack("en"));
+    assertTrue(profile.allowsTrack("de"));
+    assertEquals("en", profile.activeTrack());
+    assertTrue(profile.setActiveTrack("de"));
+    assertEquals("de", profile.activeTrack());
+    assertTrue(profile.setActiveTrack("en"));
+    assertFalse(profile.setActiveTrack("fr"));
+    assertFalse(profile.setActiveTrack(""));
+    assertEquals("en", profile.activeTrack());
+  }
+
+  @Test
+  void rewardLedgerAndDomainsAreIsolatedBetweenRaces() {
+    LearningProfile en = new LearningProfile();
+    assertTrue(en.chooseRace(com.freestyle.mod.learning.core.LearnerRace.EN));
+    assertTrue(en.grantReward("recall:en"));
+    assertFalse(en.grantReward("recall:en"), "duplicate reward is idempotent");
+    assertFalse(en.grantReward("recall:de"), "DE reward must not leak into EN race");
+    assertFalse(en.grantReward("course:de:de-b1-01"));
+    assertFalse(en.grantReward("unknown-format"));
+
+    LearningProfile de = new LearningProfile();
+    assertTrue(de.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
+    assertTrue(de.grantReward("course:de:de-b1-01"));
+    assertTrue(de.grantReward("exam:de:de-b1-01"));
+    assertFalse(de.grantReward("recall:en"));
+    assertFalse(de.grantReward("mastery:en:en-01"));
+    assertTrue(de.hasReward("course:de:de-b1-01"));
+    assertFalse(de.hasReward("recall:en"));
+  }
+
+  @Test
+  void choosingRaceKeepsMatchingLegacyDataAndDiscardsTheRest() {
+    String legacy =
+        "{\"debug\":true,"
+            + "\"lastIeltsSessions\":7,\"ieltsSessionsEarned\":4,"
+            + "\"ieltsExampleCounts\":{\"fp\":3},"
+            + "\"courseDone\":[\"de-b1-01\"],"
+            + "\"rewardLedger\":[\"recall:en\",\"course:de:de-b1-01\"],"
+            + "\"tracks\":{"
+            + "\"en\":{\"charges\":5,\"wordId\":\"en-01\"},"
+            + "\"de\":{\"charges\":4,\"wordId\":\"de-01\"}}}";
+    LearningProfile en = LearningProfileCodec.decode(legacy);
+    assertFalse(en.raceChosen(), "legacy profiles must choose a race on first entry");
+    assertTrue(en.chooseRace(com.freestyle.mod.learning.core.LearnerRace.EN));
+    assertEquals("en", en.activeTrack());
+    assertEquals(5, en.track("en").charges);
+    assertEquals(7, en.english().lastIeltsSessions());
+    assertEquals(4, en.english().ieltsSessionsEarned());
+    assertEquals(null, en.german());
+    assertEquals(null, en.track("de"));
+    assertTrue(en.hasReward("recall:en"));
+    assertFalse(en.hasReward("course:de:de-b1-01"));
+
+    LearningProfile de = LearningProfileCodec.decode(legacy);
+    assertTrue(de.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
+    assertEquals("de", de.activeTrack());
+    assertEquals(4, de.track("de").charges);
+    assertTrue(de.german().courseDone().contains("de-b1-01"));
+    assertEquals(null, de.english());
+    assertEquals(null, de.track("en"));
+    assertTrue(de.hasReward("course:de:de-b1-01"));
+    assertFalse(de.hasReward("recall:en"));
+  }
+
+  @Test
+  void profileCodecRoundTripsRaceAndBothDomains() {
+    LearningProfile profile = new LearningProfile();
+    assertTrue(profile.chooseRace(com.freestyle.mod.learning.core.LearnerRace.BOTH));
+    assertTrue(profile.setActiveTrack("de"));
+    profile.english().updateIelts(7, 4, Map.of("fp-1", 3), Map.of("SPELLING", 5));
+    assertTrue(profile.grantReward("spellcast:de:fireball"));
+    assertTrue(profile.german().completeLesson("de-b1-01"));
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -282,31 +373,37 @@ class LearningCoreTest {
     String json = LearningProfileCodec.encode(profile);
     LearningProfile decoded = LearningProfileCodec.decode(json);
 
-    assertEquals("de", decoded.activeTrack);
-    assertEquals(7, decoded.lastIeltsSessions);
-    assertEquals(4, decoded.track("de").charges);
-    assertEquals("de-01", decoded.track("de").wordId);
-    assertEquals(2, decoded.track("de").stat("de-01").wrong);
-    assertEquals(1, decoded.track("de").stat("de-01").streak);
-    assertTrue(decoded.track("de").theoryDone.contains("de-artikel"));
-    assertTrue(decoded.track("de").theoryRewarded.contains("de-artikel"));
-    assertTrue(decoded.track("de").stat("de-01").masteryRewarded);
-    assertEquals(3, decoded.ieltsExampleCounts.get("fp-1"));
-    assertEquals(5, decoded.ieltsCategoryCounts.get("SPELLING"));
-    assertTrue(decoded.programTracks.contains("en"));
-    assertEquals(4, decoded.ieltsSessionsEarned);
-    assertTrue(decoded.rewardLedger.contains("spellcast:de:fireball"));
-    assertEquals("de-09", decoded.track("de").spellBindings.get("burning_dash"));
-    assertEquals("de-01", decoded.track("de").spellBindings.get("haste"));
-    assertEquals("de-02", decoded.track("de").spellBindings.get("fireball"));
+    assertEquals(com.freestyle.mod.learning.core.LearnerRace.BOTH, decoded.chosenRace());
+    assertEquals("de", decoded.activeTrack());
+    assertEquals(7, decoded.english().lastIeltsSessions());
+    assertEquals(4, decoded.english().ieltsSessionsEarned());
+    assertEquals(3, decoded.english().ieltsExampleCounts().get("fp-1"));
+    assertEquals(5, decoded.english().ieltsCategoryCounts().get("SPELLING"));
+    assertTrue(decoded.german().courseDone().contains("de-b1-01"));
+    TrackState de = decoded.track("de");
+    assertEquals(4, de.charges);
+    assertEquals("de-01", de.wordId);
+    assertEquals(2, de.stat("de-01").wrong);
+    assertEquals(1, de.stat("de-01").streak);
+    assertTrue(de.theoryDone.contains("de-artikel"));
+    assertTrue(de.theoryRewarded.contains("de-artikel"));
+    assertTrue(de.stat("de-01").masteryRewarded);
+    assertTrue(decoded.hasReward("spellcast:de:fireball"));
+    assertEquals("de-09", de.spellBindings.get("burning_dash"));
+    assertEquals("de-01", de.spellBindings.get("haste"));
+    assertEquals("de-02", de.spellBindings.get("fireball"));
   }
 
   @Test
-  void profileCodecMigratesOldProfileWithoutTheorySet() {
+  void profileCodecMigratesOldProfileWithoutTheorySetAndRequiresRaceChoice() {
     LearningProfile decoded =
         LearningProfileCodec.decode(
             "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,\"words\":{}}}}");
-    assertEquals("de", decoded.activeTrack);
+    assertFalse(decoded.raceChosen());
+    assertEquals("", decoded.activeTrack());
+    assertEquals(null, decoded.track("de"));
+    assertTrue(decoded.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
+    assertEquals("de", decoded.activeTrack());
     assertEquals(4, decoded.track("de").charges);
     assertNotNull(decoded.track("de").theoryDone);
     assertTrue(decoded.track("de").theoryDone.isEmpty());
@@ -314,13 +411,8 @@ class LearningCoreTest {
     assertTrue(decoded.track("de").theoryRewarded.isEmpty());
     assertNotNull(decoded.track("de").spellBindings);
     assertTrue(decoded.track("de").spellBindings.isEmpty());
-    assertNotNull(decoded.ieltsExampleCounts);
-    assertTrue(decoded.ieltsExampleCounts.isEmpty());
-    assertNotNull(decoded.ieltsCategoryCounts);
-    assertTrue(decoded.ieltsCategoryCounts.isEmpty());
-    assertNotNull(decoded.programTracks);
-    assertTrue(decoded.programTracks.isEmpty());
-    assertEquals(0, decoded.ieltsSessionsEarned);
+    assertEquals(null, decoded.english());
+    assertEquals(null, decoded.track("en"));
   }
 
   @Test
@@ -330,11 +422,12 @@ class LearningCoreTest {
             "{\"activeTrack\":\"de\",\"tracks\":{\"de\":{\"charges\":4,"
                 + "\"theoryDone\":[\"de-artikel\"],"
                 + "\"words\":{\"de-01\":{\"streak\":3},\"de-02\":{\"streak\":1}}}}}");
+    assertTrue(decoded.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
     TrackState state = decoded.track("de");
     assertTrue(state.theoryRewarded.contains("de-artikel"));
     assertTrue(state.stat("de-01").masteryRewarded);
     org.junit.jupiter.api.Assertions.assertFalse(state.stat("de-02").masteryRewarded);
-    assertTrue(decoded.rewardLedger.contains("theory:de:de-artikel"));
-    assertTrue(decoded.rewardLedger.contains("mastery:de:de-01"));
+    assertTrue(decoded.hasReward("theory:de:de-artikel"));
+    assertTrue(decoded.hasReward("mastery:de:de-01"));
   }
 }

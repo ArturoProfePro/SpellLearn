@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-temurin}"
+export PATH="$JAVA_HOME/bin:$PATH"
+python3 tools/policy_check.py
+./gradlew spotlessCheck test lint --console=plain
+python3 tools/ai_precommit_review.py

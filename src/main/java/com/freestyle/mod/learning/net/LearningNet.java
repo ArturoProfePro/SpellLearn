@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "4";
+  private static final String VERSION = "5";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -129,6 +129,12 @@ public final class LearningNet {
         .encoder(ExamHistoryResponse::write)
         .decoder(ExamHistoryResponse::read)
         .consumerMainThread(ExamHistoryResponse::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(ChooseRace.class, 21, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(ChooseRace::write)
+        .decoder(ChooseRace::read)
+        .consumerMainThread(ChooseRace::handle)
         .add();
   }
 
@@ -299,16 +305,49 @@ public final class LearningNet {
   public record Sync(
       List<TrackView> tracks,
       String activeTrack,
+      String race,
       boolean debug,
       java.util.Map<String, Integer> spellLevels,
       java.util.Map<String, String> spellBindings,
       int progressPoints,
       java.util.Set<String> courseDone) {
     public Sync {
+      activeTrack = activeTrack == null ? "" : activeTrack;
+      race = race == null ? "" : race;
       spellLevels = spellLevels == null ? java.util.Map.of() : java.util.Map.copyOf(spellLevels);
       spellBindings =
           spellBindings == null ? java.util.Map.of() : java.util.Map.copyOf(spellBindings);
       courseDone = courseDone == null ? java.util.Set.of() : java.util.Set.copyOf(courseDone);
+    }
+
+    public Sync(
+        List<TrackView> tracks,
+        String activeTrack,
+        String race,
+        boolean debug,
+        java.util.Map<String, Integer> spellLevels,
+        java.util.Map<String, String> spellBindings,
+        int progressPoints) {
+      this(
+          tracks,
+          activeTrack,
+          race,
+          debug,
+          spellLevels,
+          spellBindings,
+          progressPoints,
+          java.util.Set.of());
+    }
+
+    public Sync(
+        List<TrackView> tracks,
+        String activeTrack,
+        boolean debug,
+        java.util.Map<String, Integer> spellLevels,
+        java.util.Map<String, String> spellBindings,
+        int progressPoints,
+        java.util.Set<String> courseDone) {
+      this(tracks, activeTrack, "", debug, spellLevels, spellBindings, progressPoints, courseDone);
     }
 
     public Sync(
@@ -321,6 +360,7 @@ public final class LearningNet {
       this(
           tracks,
           activeTrack,
+          "",
           debug,
           spellLevels,
           spellBindings,
@@ -332,6 +372,7 @@ public final class LearningNet {
       this(
           tracks,
           activeTrack,
+          "",
           debug,
           java.util.Map.of(),
           java.util.Map.of(),
@@ -342,6 +383,7 @@ public final class LearningNet {
     public void write(FriendlyByteBuf buf) {
       buf.writeCollection(this.tracks, (b, t) -> t.write(b));
       buf.writeUtf(this.activeTrack, 8);
+      buf.writeUtf(this.race, 8);
       buf.writeBoolean(this.debug);
       buf.writeVarInt(this.spellLevels.size());
       for (var entry : this.spellLevels.entrySet()) {
@@ -363,6 +405,7 @@ public final class LearningNet {
     public static Sync read(FriendlyByteBuf buf) {
       List<TrackView> tracks = buf.readList(TrackView::read);
       String active = buf.readUtf(8);
+      String race = buf.readUtf(8);
       boolean debug = buf.readBoolean();
       int levelsSize = buf.readVarInt();
       java.util.Map<String, Integer> levels = new java.util.LinkedHashMap<>();
@@ -380,11 +423,28 @@ public final class LearningNet {
       for (int i = 0; i < courseSize; i++) {
         course.add(buf.readUtf(32));
       }
-      return new Sync(tracks, active, debug, levels, bindings, progress, course);
+      return new Sync(tracks, active, race, debug, levels, bindings, progress, course);
     }
 
     void handle(Supplier<Context> ctx) {
       DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onSync(this));
+    }
+  }
+
+  public record ChooseRace(String race) {
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.race == null ? "" : this.race, 16);
+    }
+
+    public static ChooseRace read(FriendlyByteBuf buf) {
+      return new ChooseRace(buf.readUtf(16));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onChooseRace(sender, this);
+      }
     }
   }
 

@@ -292,5 +292,19 @@
   "freestyle.history.mob": "Моб / экзаменатор: %s",
   "freestyle.history.score.en": "Band %s / цель %s",
   "freestyle.history.score.de": "Результат: %s%% / цель %s%%",
-  "freestyle.history.hint": "Esc / J — закрыть · ↑↓ — выбрать"
+  "freestyle.history.hint": "Esc / J — закрыть · ↑↓ — выбрать",
+  "freestyle.race.title": "ВЫБОР РАСЫ",
+  "freestyle.race.subtitle": "Кем ты будешь и что будешь изучать. Выбор фиксируется навсегда.",
+  "freestyle.race.choose": "Выбрать",
+  "freestyle.race.permanent": "Навсегда",
+  "freestyle.race.footer": "Раса определяет твою программу, треки, награды и экзамены — сменить её нельзя.",
+  "freestyle.race.en.name": "Английский · IELTS",
+  "freestyle.race.en.domain": "Только English · IELTS",
+  "freestyle.race.en.desc": "Только английский: IELTS-экзамены на мобах, English-слова и английская ветка дерева.",
+  "freestyle.race.de.name": "Немецкий · B1→B2",
+  "freestyle.race.de.domain": "Только Deutsch · B1→B2",
+  "freestyle.race.de.desc": "Только немецкий: программа Vlad Popov B1→B2, уроки, Deutsch-экзамены, без IELTS.",
+  "freestyle.race.both.name": "Полиглот",
+  "freestyle.race.both.domain": "English + Deutsch",
+  "freestyle.race.both.desc": "Оба языка: English IELTS + Deutsch B1→B2, переключение активного трека кликом/стрелками."
 }

@@ -289,5 +289,19 @@
   "freestyle.history.mob": "Mob / examiner: %s",
   "freestyle.history.score.en": "Band %s / target %s",
   "freestyle.history.score.de": "Result: %s%% / target %s%%",
-  "freestyle.history.hint": "Esc / J — close · ↑↓ — select"
+  "freestyle.history.hint": "Esc / J — close · ↑↓ — select",
+  "freestyle.race.title": "CHOOSE YOUR RACE",
+  "freestyle.race.subtitle": "Who you are and what you will study. This choice is locked forever.",
+  "freestyle.race.choose": "Choose",
+  "freestyle.race.permanent": "Permanent",
+  "freestyle.race.footer": "Your race decides your program, tracks, rewards and exams — it cannot be changed.",
+  "freestyle.race.en.name": "English · IELTS",
+  "freestyle.race.en.domain": "English only · IELTS",
+  "freestyle.race.en.desc": "English only: IELTS exams on mobs, English words and the English branch of the tree.",
+  "freestyle.race.de.name": "German · B1→B2",
+  "freestyle.race.de.domain": "Deutsch only · B1→B2",
+  "freestyle.race.de.desc": "German only: Vlad Popov B1→B2 program, lessons, Deutsch exams and no IELTS.",
+  "freestyle.race.both.name": "Polyglot",
+  "freestyle.race.both.domain": "English + Deutsch",
+  "freestyle.race.both.desc": "Both languages: English IELTS + Deutsch B1→B2 with an active track to switch by click/arrows."
 }

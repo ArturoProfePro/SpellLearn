@@ -241,6 +241,15 @@ public final class WorldSetup {
     }
   }
 
+  /** Called after a player permanently chooses a race from the onboarding screen. */
+  public static void onRaceChosen(ServerPlayer p) {
+    migrate(p);
+    send(p);
+    if (!"de".equals(FreestyleMod.LEARNING.examMode(p)) && ielts(p.server)) {
+      BattleManager.showDailyPlan(p);
+    }
+  }
+
   static void send(ServerPlayer p) {
     CompoundTag t = tag(p);
     boolean deutsch = "de".equals(com.freestyle.mod.FreestyleMod.LEARNING.examMode(p));

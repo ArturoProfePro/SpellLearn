@@ -2,10 +2,53 @@
 
 > Рабочая память для продолжения после сброса контекста.
 > Ветка: `feat/modular-learning-core`
-> Дата обновления: 2026-12-15
+> Дата обновления: 2026-12-16
 > Статус: универсальный learning-движок + режимы EN IELTS / DE Deutsch B1→B2, динамический
 > Grimoire, интегрированные моб-экзамены, reward hooks и микро-пак FreestyleRPG (Forge 47.4.29).
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
+
+
+## 0B. Актуальное состояние (2026-12-16, раса/домены, UI 480×270, AI fallback, pre-commit)
+
+- **Раса обучения выбирается один раз при первом входе в мир.** `LearnerRace` (`en`, `de`, `both`)
+  — единственный источник правды о допустимых треках; `RaceSelectScreen` обязателен и не
+  закрывается по Esc (выбор также клавишами `1/2/3`). Сервер принимает `LearningNet.ChooseRace`
+  (id 21, `VERSION = 5`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
+  повторный выбор и `SetProgram` всегда отклоняются (`Race is locked`). `SetTrack` разрешён
+  только для `both` (Полиглот); `en`/`de` жёстко привязаны к своему треку.
+- **Домены инкапсулированы.** `LearningProfile` (VERSION 2) хранит приватные `EnglishDomain`
+  (`TrackState en`, `lastIeltsSessions`, `ieltsSessionsEarned`, `ieltsExampleCounts`,
+  `ieltsCategoryCounts`) и `GermanDomain` (`TrackState de`, `courseDone`), приватный
+  `activeTrack` и race-scoped `rewardLedger` с API `chooseRace/raceChosen/allowsTrack/
+  activeTrack/setActiveTrack/english()/german()/track/grantReward/hasReward/rewards()/resetProgress`.
+  При выборе расы запрещённый домен обнуляется (`null`) и его награды вычищаются из ledger;
+  `grantReward` отклоняет чужие треки. Легаси-JSON v1 мигрирует в v2 с `race=""` (сохраняя
+  оба домена до выбора); после выбора остаётся только домен расы. `resetProgress` чистит только
+  разрешённые домены, сохраняя расу, активный трек и ledger.
+- **UI исправлен под GUI scale 4 (480×270):** `LearningScreen` получил компактную раскладку
+  (`compact`), динамическую высоту карточек треков, адаптивные отступы статистики/подсказок,
+  однострочные кнопки действий с авто-масштабом подписей; `GrimoireScreen` — компактную шапку,
+  динамическую высоту карточек и центрированный scaled-текст; `LearningUi.RpgButton` сам
+  масштабирует/скрывает иконку и подпись. Codex больше не показывает переключатель Mode:
+  слева внизу статический бейдж `Race: ...`, `G` сообщает о неизменности расы.
+- **AI-проверка (OpenCode Go):** апстрим иногда отдаёт `choices[0].message.content = null`, а
+  текст в `reasoning_content`/`reasoning` при `finish_reason=stop` — раньше это давало
+  `no text: stop` и «ИИ не подключён». `Groq.completionText` теперь берёт `content`, затем
+  `reasoning_content`, затем `reasoning`; `GroqTest.completionTextFallsBackToReasoningFieldsFromOpenCode`
+  покрывает оба формата. Ключ OpenCode в `config/freestyle-client.properties` должен быть
+  `oc_sk_...`, модель — `mimo-v2.6-flash` (регистр важен; `MiMo-V2.6-Flash` отклоняется HTTP 400).
+- **Pre-commit шлюз:** `.githooks/pre-commit` (`core.hooksPath=.githooks`) запускает
+  `tools/policy_check.py` (удалённые классы/команды, API расы/инкапсуляция, UI/AGENTS, микро-пак,
+  квесты, peacefulCombat, доки), `./gradlew spotlessCheck test lint` и
+  `tools/ai_precommit_review.py` (отдельный `opencode run --standalone` с `VERDICT: APPROVE/BLOCK`
+  по staged diff и инвариантам). Обходить хук запрещено; новые инварианты добавлять в скрипт,
+  тесты и `AGENTS.md`.
+- **Тесты:** `LearnerRaceTest`, обновлённые `LearningCoreTest` (раса/домены/миграция/ledger),
+  `LearningNetCodecTest` (race + ChooseRace), `GroqTest` (reasoning fallback), `RpgTreeConfigTest`.
+  UI-правило закреплено в `AGENTS.md` (проверка скриншотами при GUI scale 4 для каждого
+  затронутого экрана).
+
+---
 
 ## 0. Актуальное состояние (2026-12-15, после фидбэка: без фристайла, команд и AI-настройки)
 
@@ -19,21 +62,23 @@
   пишутся в историю с `program=de`; старые записи без поля читаются как `en`.
 - **Команды сведены к одной.** Удалены `FriCommands` (`/fri`, `/ielts`, `/voice`) и всё дерево
   подкоманд `/learn ...`; `LearningCommands` регистрирует только `/learn`, который открывает
-  Codex (то же, что `K`). Все действия — кнопками/клавишами: Mode `G`, Type `P`, Voice `V`,
+  Codex (то же, что `K`). Все действия — кнопками/клавишами: Type `P`, Voice `V`,
   Grimoire `L`, Theory/Programm `T`, Mobs `M`, Stats `S`, AI `H`, история `J`, Reset (два клика).
+  Раса выбирается один раз при первом входе; `G` больше не переключает программы.
 - **AI настраивается до/вне мира.** `ApiScreen` открывается кнопкой `AI Settings` в главном
   меню (`TitleScreen`), меню паузы (`PauseScreen`), при создании мира (`CreateWorldScreen`)
   через `ScreenEvent.Init.Post`, а также из Codex по `H` и Mods → Freestyle → Config. В
   `ApiScreen` есть кнопка микрофона; сохранение вызывает `JudgeConfig.load()` сразу, даже когда
   мир ещё не создан, поэтому «Проверить» работает из меню/создания мира.
-- **Выбор программы = режим игры.** Кнопка `Mode` в Codex (`G`):
-  - `en` (EN · IELTS): моб-экзамены IELTS как раньше.
+- **Раса = постоянный режим игры (см. раздел 0B).** При первом входе выбирается `LearnerRace`:
+  - `en` (EN · IELTS): моб-экзамены IELTS как раньше; English-домен.
   - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает немецкий экзамен
     `Sprechen/Lesen/Hören/Schreiben` по урокам `course_de_b1_b2.json`; IELTS-экзамены, IELTS-план,
     IELTS-setup и импорт IELTS-ошибок этому игроку не показываются. Победа засчитывает урок
-    (`courseDone`) и запускает `onTheory` + `onExam` хуки с `track=de`.
-  - `both`: доступны оба трека, режим экзамена определяет активный трек.
-  - В `LearningProgram` есть `examMode(assignedTracks, activeTrack)` и `modeLabel(mode)`.
+    (`courseDone`) и запускает `onTheory` + `onExam` хуки с `track=de`; German-домен.
+  - `both` (Полиглот): доступны оба encapsulated-домена, режим экзамена определяет активный трек
+    (переключение кликом/стрелками).
+  - Раса фиксируется навсегда; `Mode`/`SetProgram` отклоняются.
   - `BattleManager` роутит DE до `WorldSetup.done`/IELTS; `ActiveExam` хранит `program` +
     `lessonId`; `Net.IeltsOpenExam` (VERSION 12) передаёт их клиенту; `ClientIelts` открывает
     `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
@@ -98,7 +143,7 @@
 - **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
   (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
 - **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
-  всего 247 тестов (см. актуальный прогон ниже).
+  всего 256 тестов (см. актуальный прогон ниже).
 
 ---
 
@@ -200,10 +245,9 @@ net     -> api/core records + Forge networking
 - `LearningService` — login/sync/attempt/cast/set-track/set-program/theory-progress; профиль в
   `PlayerPersisted.freestyle_learning` (JSON), кэш по UUID; logout пишет NBT через `persist`
   и реально удаляет профиль из cache (раньше `save` возвращал его обратно); onStopping
-  persist-ит онлайн-профили перед `cache.clear()`; sync отдаёт только назначенные
-  `programTracks`, а SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются
-  server-side; IELTS auto-import/sync пропускается при program без `en` (live: `Program: de` →
-  `English track is not assigned.`; после `Program: both` импорт новых сессий снова работает);
+  persist-ит онлайн-профили перед `cache.clear()`; sync отдаёт только домены выбранной расы;
+  SetTrack/Attempt/Cast/Practice/TheoryProgress для чужого трека отклоняются server-side;
+  IELTS auto-import/sync пропускается, если раса не включает `en`;
 - `TheoryProgress` в core — prerequisites/unlock/completed count/каскадное переоткрытие
   (без Minecraft imports, не гейтит practice);
 - `IronSpellsBridge` — reflection-мост: читает NBT книги Iron's (`spell_container`), ищет книгу
@@ -263,7 +307,7 @@ net     -> api/core records + Forge networking
 ### 2.6 Client
 
 - `/learn` — единственная команда: открывает Codex (`K`); подкоманд нет;
-- `Mode [G]` в Codex переключает программу `en|de|both`; трек переключается кликом/стрелками;
+- `Race: ...` в Codex — постоянная раса (не переключается); `both` переключает активный трек кликом/стрелками;
 - `Stats [S]`, `Mobs [M]`, `AI [H]`, `Type [P]`, `Voice [V]`, `Grimoire [L]`,
   `Theory/Programm [T]`, `J` — история экзаменов; кнопка `Reset` требует второго клика
   (`Confirm reset?`) и сохраняет `rewardLedger`;
@@ -326,7 +370,7 @@ net     -> api/core records + Forge networking
   `V` (voice recall) повторяет `loadAsync` (без restart); `logout()` прерывает активный voice-thread,
   callback проверяет player/connection (нет attempt/notice после выхода из мира); live voice
   recall EN ранее проходил; live-проверен выход из мира во время LISTENING без attempt;
-  Codex показывает `Mode: BOTH`;
+  Codex показывает `Race: BOTH`;
 - voice не оценивает spelling — это отдельное правило; `matchesSpoken` покрыт тестами
   (`uben`≈`üben`, `strasse`≈`Straße`), live EN voice recall после изменения работает;
 
@@ -509,9 +553,9 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - контент: EN 52 слова, DE 52 слова/фразы, по 4 слова на legacy-тег; все 12 DE theory
   `practiceWordId` существуют; English theory пустая (practice-first, без теории-гейта);
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
-- `programTracks`: пустой/default допускает оба трека; назначенный `en`/`de` фильтрует sync и
-  отклоняет SetTrack/Attempt/Cast/Practice/TheoryProgress на неназначенный трек; `resolveActive` переключает active при
-  смене программы; назначение переживает Reset и round-trip кодека;
+- `LearnerRace`/`LearningProfile`: раса выбирается один раз (`chooseRace`), чужие домены
+  обнуляются, `SetProgram` отклоняется, `SetTrack` разрешён только `both`; награды скоупятся
+  по треку; легаси-v1 мигрирует с обязательным выбором расы;
 - `SetProgram` и `Practice` пакеты делают round-trip через `FriendlyByteBuf`;
 - German theory: у всех 12 нод `practiceWordId` существует в `de` паке; pinned guided word
   переопределяет planner на текущий день (`WordPlanner.choose` возвращает `state.wordId`);
@@ -559,7 +603,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **245/245 passed, 0 failed**.
+Тесты: **256/256 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -586,8 +630,9 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 2. **German theory/quest book**: 12 theory-нод, ветки/prerequisites, persisted progress, guided
    practice word на каждую тему (live-проверено `Падежи → друг (der) → Freund → Correct`) и Practice
    уже есть; дальше — калибровка контента под ученика/программу и больше guided practice.
-3. **Program assignment per player**: `Mode [G]` в Codex (`en|de|both`) работает (persisted `programTracks`,
-   server-side фильтрация sync/SetTrack/Attempt/Cast, auto active switch); live-проверено.
+3. **Permanent race per player**: `RaceSelectScreen` при первом входе; `LearnerRace`
+   (`en|de|both`) фиксируется навсегда, `SetProgram` отклоняется, чужие треки/награды/поля
+   изолированы (`LearnerRaceTest`), `both` переключает активный трек кликом/стрелками.
 4. **MobGrade integration**: read-only Mob Codex использует `DefaultMobGrades` + `MobGradeCatalog`
    (10 записей, role/threat/power); новые обёртки/encounters запрещены условием, дальше не расширять.
 5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.

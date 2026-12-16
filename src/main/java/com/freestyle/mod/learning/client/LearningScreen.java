@@ -16,11 +16,10 @@ import net.minecraft.network.chat.Component;
 
 /**
  * RPG-styled character codex: tracks, daily trial, charges and entry points to all learning
- * screens.
+ * screens. Layout is responsive: 480x270 (GUI scale 4) must stay readable without overlaps.
  */
 public final class LearningScreen extends Screen {
   private static final TheoryCatalog THEORY = TheoryCatalog.loadDefault();
-  private static final int TRACK_CARD_HEIGHT = 82;
   private static final int CARD_GAP = 8;
 
   private int margin;
@@ -34,6 +33,8 @@ public final class LearningScreen extends Screen {
   private int rightY;
   private int rightW;
   private int rightH;
+  private int cardH = 82;
+  private boolean compact;
   private boolean resetArmed;
 
   public LearningScreen() {
@@ -46,22 +47,59 @@ public final class LearningScreen extends Screen {
   }
 
   private void computeLayout() {
-    this.margin = Math.max(12, Math.min(24, this.width / 32));
-    this.contentTop = 48;
-    this.contentBottom = this.height - 36;
+    this.compact = this.height < 330;
+    this.margin = Math.max(10, Math.min(24, this.width / 32));
+    this.contentTop = 44;
+    this.contentBottom = this.height - 32;
     int gap = 10;
-    this.leftW = Math.max(196, Math.min(310, Math.round(this.width * 0.38F)));
+    int minLeft = this.compact ? 150 : 190;
+    this.leftW = Math.max(minLeft, Math.min(310, Math.round(this.width * 0.37F)));
     this.leftX = this.margin;
     this.leftY = this.contentTop;
     this.leftH = Math.max(120, this.contentBottom - this.contentTop);
     this.rightX = this.leftX + this.leftW + gap;
     this.rightY = this.contentTop;
-    this.rightW = Math.max(180, this.width - this.margin - this.rightX);
+    this.rightW = Math.max(170, this.width - this.margin - this.rightX);
     this.rightH = this.leftH;
+    this.compact = this.compact || this.rightH < 235;
+
+    int tracksTop = this.leftY + 34;
+    int tipReserve = 20;
+    int cardsBottom = this.leftY + this.leftH - tipReserve;
+    int count = Math.max(1, LearningClient.views().size());
+    int avail = Math.max(1, cardsBottom - tracksTop);
+    int computed = (avail - CARD_GAP * (count - 1)) / count;
+    this.cardH = Math.max(60, Math.min(82, computed));
   }
 
   private int trackCardY(int index) {
-    return this.leftY + 34 + index * (TRACK_CARD_HEIGHT + CARD_GAP);
+    return this.leftY + 34 + index * (this.cardH + CARD_GAP);
+  }
+
+  private int actionPad() {
+    return this.compact ? 8 : 12;
+  }
+
+  private int actionButtonH() {
+    return this.compact ? 22 : 26;
+  }
+
+  private int actionButtonGap() {
+    return this.compact ? 4 : 7;
+  }
+
+  private int actionTop() {
+    int pad = this.actionPad();
+    int h = this.actionButtonH();
+    return this.compact
+        ? this.rightY + this.rightH - pad - h
+        : this.rightY + this.rightH - pad - h * 2 - this.actionButtonGap();
+  }
+
+  private void addFooterButton(
+      int x, int y, int w, int h, String label, Runnable click, int accent, String icon) {
+    this.addRenderableWidget(
+        LearningUi.RpgButton.of(x, y, w, h, label, b -> click.run(), accent, icon));
   }
 
   @Override
@@ -69,71 +107,67 @@ public final class LearningScreen extends Screen {
     this.clearWidgets();
     this.computeLayout();
     List<LearningNet.TrackView> views = LearningClient.views();
-    String program = currentProgram(views);
-    String nextProgram = nextProgram(program);
+    String race = LearningClient.raceId();
+    String raceLabel = LearningClient.raceLabel();
     int footerY = this.height - 28;
-    this.addRenderableWidget(
+    int modeW = this.compact ? Math.min(150, Math.max(118, this.width / 4)) : 166;
+    LearningUi.RpgButton raceButton =
         LearningUi.RpgButton.of(
             this.margin,
             footerY,
-            166,
+            modeW,
             20,
-            "Mode: " + modeLabel(program) + " [G]",
+            "Race: " + raceLabel + (race.isBlank() ? " [G]" : ""),
             b -> {
-              LearningClient.sendSetProgram(nextProgram);
-              this.rebuild();
+              if (LearningClient.raceChosen()) {
+                LearningClient.notifyRaceLocked();
+              } else {
+                Minecraft.getInstance().setScreen(new RaceSelectScreen());
+              }
             },
             LearningUi.GOLD,
-            "minecraft:compass"));
+            "minecraft:compass");
+    raceButton.active = !LearningClient.raceChosen();
+    this.addRenderableWidget(raceButton);
 
-    int gap = 6;
-    int bw = Math.max(44, Math.min(78, (this.width - 2 * this.margin - 166 - gap * 4) / 4));
+    int gap = 4;
+    int bw = Math.max(44, Math.min(78, (this.width - 2 * this.margin - modeW - gap * 4) / 4));
     int closeX = this.width - this.margin - bw;
     int mobsX = closeX - bw - gap;
     int statsX = mobsX - bw - gap;
     int aiX = statsX - bw - gap;
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            aiX,
-            footerY,
-            bw,
-            20,
-            "AI [H]",
-            b -> Minecraft.getInstance().setScreen(new ApiScreen(this)),
-            LearningUi.GOLD,
-            null));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            statsX,
-            footerY,
-            bw,
-            20,
-            "Stats [S]",
-            b -> LearningClient.requestStats(),
-            LearningUi.CYAN,
-            null));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            mobsX,
-            footerY,
-            bw,
-            20,
-            "Mobs [M]",
-            b -> LearningClient.openMobCodex(),
-            LearningUi.PURPLE,
-            "minecraft:spyglass"));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            closeX, footerY, bw, 20, "Close [ESC]", b -> this.onClose(), LearningUi.RED, null));
+    this.addFooterButton(
+        aiX,
+        footerY,
+        bw,
+        20,
+        "AI [H]",
+        () -> Minecraft.getInstance().setScreen(new ApiScreen(this)),
+        LearningUi.GOLD,
+        null);
+    this.addFooterButton(
+        statsX, footerY, bw, 20, "Stats [S]", LearningClient::requestStats, LearningUi.CYAN, null);
+    this.addFooterButton(
+        mobsX,
+        footerY,
+        bw,
+        20,
+        "Mobs [M]",
+        LearningClient::openMobCodex,
+        LearningUi.PURPLE,
+        "minecraft:spyglass");
+    this.addFooterButton(
+        closeX, footerY, bw, 20, "Close [ESC]", this::onClose, LearningUi.RED, null);
 
-    int resetW = 76;
+    int resetW = this.compact ? 66 : 76;
+    int resetH = this.compact ? 14 : 16;
     this.addRenderableWidget(
         LearningUi.RpgButton.of(
             this.leftX + this.leftW - 10 - resetW,
-            this.leftY + 5,
+            this.leftY + (this.compact ? 4 : 5),
             resetW,
-            16,
-            this.resetArmed ? "Confirm reset?" : "Reset",
+            resetH,
+            this.resetArmed ? "Confirm?" : "Reset",
             b -> {
               if (!this.resetArmed) {
                 this.resetArmed = true;
@@ -150,53 +184,54 @@ public final class LearningScreen extends Screen {
     if (LearningClient.activeView() == null) {
       return;
     }
-    int btnH = 26;
-    int btnGap = 7;
-    int pad = 12;
-    int btnW = Math.max(90, (this.rightW - pad * 2 - btnGap) / 2);
-    int secondRowY = this.rightY + this.rightH - pad - btnH;
-    int firstRowY = secondRowY - btnH - btnGap;
-    int col2 = this.rightX + pad + btnW + btnGap;
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            this.rightX + pad,
-            firstRowY,
-            btnW,
-            btnH,
-            "Type Recall [P]",
-            b -> LearningClient.openCastScreen(),
-            LearningUi.CYAN,
-            "minecraft:writable_book"));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            col2,
-            firstRowY,
-            btnW,
-            btnH,
-            "Voice Recall [V]",
-            b -> LearningClient.startVoice(),
-            LearningUi.GREEN,
-            "minecraft:bell"));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            this.rightX + pad,
-            secondRowY,
-            btnW,
-            btnH,
-            "Grimoire [L]",
-            b -> LearningClient.openGrimoire(),
-            LearningUi.GOLD,
-            "irons_spellbooks:copper_spell_book"));
-    this.addRenderableWidget(
-        LearningUi.RpgButton.of(
-            col2,
-            secondRowY,
-            btnW,
-            btnH,
-            "de".equals(LearningClient.activeTrack()) ? "Programm [T]" : "Theory [T]",
-            b -> LearningClient.openTheory(),
-            LearningUi.PURPLE,
-            "minecraft:book"));
+    int pad = this.actionPad();
+    int btnH = this.actionButtonH();
+    int btnGap = this.actionButtonGap();
+    String[][] labels = {
+      {
+        "Type [P]",
+        "Voice [V]",
+        "Grimoire [L]",
+        "de".equals(LearningClient.activeTrack()) ? "Programm [T]" : "Theory [T]"
+      }
+    };
+    int[] accents = {LearningUi.CYAN, LearningUi.GREEN, LearningUi.GOLD, LearningUi.PURPLE};
+    String[] icons = {"minecraft:writable_book", "minecraft:bell", null, "minecraft:book"};
+    Runnable[] actions = {
+      LearningClient::openCastScreen,
+      LearningClient::startVoice,
+      LearningClient::openGrimoire,
+      LearningClient::openTheory
+    };
+    if (this.compact) {
+      int gapX = 4;
+      int btnW = Math.max(40, (this.rightW - pad * 2 - gapX * 3) / 4);
+      int y = this.actionTop();
+      for (int i = 0; i < 4; i++) {
+        int x = this.rightX + pad + i * (btnW + gapX);
+        this.addFooterButton(x, y, btnW, btnH, labels[0][i], actions[i], accents[i], null);
+      }
+    } else {
+      int btnW = Math.max(90, (this.rightW - pad * 2 - btnGap) / 2);
+      int secondRowY = this.rightY + this.rightH - pad - btnH;
+      int firstRowY = secondRowY - btnH - btnGap;
+      int col2 = this.rightX + pad + btnW + btnGap;
+      this.addFooterButton(
+          this.rightX + pad, firstRowY, btnW, btnH, labels[0][0], actions[0], accents[0], icons[0]);
+      this.addFooterButton(
+          col2, firstRowY, btnW, btnH, labels[0][1], actions[1], accents[1], icons[1]);
+      this.addFooterButton(
+          this.rightX + pad,
+          secondRowY,
+          btnW,
+          btnH,
+          labels[0][2],
+          actions[2],
+          accents[2],
+          icons[2]);
+      this.addFooterButton(
+          col2, secondRowY, btnW, btnH, labels[0][3], actions[3], accents[3], icons[3]);
+    }
   }
 
   public void refresh() {
@@ -205,32 +240,6 @@ public final class LearningScreen extends Screen {
 
   private void rebuild() {
     this.init();
-  }
-
-  private static String currentProgram(List<LearningNet.TrackView> views) {
-    if (views.size() >= 2) {
-      return "both";
-    }
-    if (views.size() == 1) {
-      return views.get(0).track();
-    }
-    return "both";
-  }
-
-  private static String nextProgram(String current) {
-    return switch (current) {
-      case "both" -> "en";
-      case "en" -> "de";
-      default -> "both";
-    };
-  }
-
-  private static String modeLabel(String program) {
-    return switch (program) {
-      case "en" -> "EN · IELTS";
-      case "de" -> "DE · B1→B2";
-      default -> "BOTH";
-    };
   }
 
   @Override
@@ -276,8 +285,7 @@ public final class LearningScreen extends Screen {
       return true;
     }
     if (key == 71) {
-      List<LearningNet.TrackView> views = LearningClient.views();
-      LearningClient.sendSetProgram(nextProgram(currentProgram(views)));
+      LearningClient.notifyRaceLocked();
       return true;
     }
     if (key == 72) {
@@ -298,7 +306,7 @@ public final class LearningScreen extends Screen {
         int x = this.leftX + 8;
         int y = this.trackCardY(i);
         int w = this.leftW - 16;
-        if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + TRACK_CARD_HEIGHT) {
+        if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + this.cardH) {
           String track = views.get(i).track();
           if (!track.equals(LearningClient.activeTrack())) {
             LearningClient.sendSetTrack(track);
@@ -333,21 +341,25 @@ public final class LearningScreen extends Screen {
     g.pose().scale(1.25F, 1.25F, 1.0F);
     g.drawString(this.font, "LEARNING CODEX", 0, 0, LearningUi.GOLD, true);
     g.pose().popPose();
-    g.drawString(
-        this.font,
-        "Character sheet of words, spellbook magic and daily trials",
-        x + 34,
-        27,
-        LearningUi.MUTED,
-        false);
-
     boolean hasEn = LearningClient.views().stream().anyMatch(v -> "en".equals(v.track()));
     String countdown = hasEn ? LearningClient.examCountdown() : "";
+    int descRight = this.width - this.margin;
     if (!countdown.isBlank()) {
       String text = "IELTS · " + countdown;
       int bw = LearningUi.badgeWidth(this.font, text);
-      LearningUi.badge(g, this.font, this.width - this.margin - bw, 15, text, LearningUi.CYAN);
+      int badgeX = this.width - this.margin - bw;
+      LearningUi.badge(g, this.font, badgeX, 15, text, LearningUi.CYAN);
+      descRight = badgeX - 8;
     }
+    int descX = x + 34;
+    this.drawScaled(
+        g,
+        "Character sheet of words, spellbook magic and daily trials",
+        descX,
+        27,
+        Math.max(40, descRight - descX),
+        LearningUi.MUTED,
+        false);
   }
 
   private void renderTracks(GuiGraphics g, int mouseX, int mouseY) {
@@ -364,100 +376,120 @@ public final class LearningScreen extends Screen {
           this.leftX + this.leftW / 2,
           this.leftY + 52,
           LearningUi.RED);
-      g.drawCenteredString(
-          this.font,
-          "Join a world first.",
-          this.leftX + this.leftW / 2,
-          this.leftY + 66,
-          LearningUi.MUTED);
-      return;
-    }
-    for (int i = 0; i < views.size(); i++) {
-      LearningNet.TrackView view = views.get(i);
-      int x = this.leftX + 8;
-      int y = this.trackCardY(i);
-      int w = this.leftW - 16;
-      int h = TRACK_CARD_HEIGHT;
-      boolean active = view.track().equals(LearningClient.activeTrack());
-      boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-      int accent = trackAccent(view.track());
-      LearningUi.panel(g, x, y, w, h, active);
-      if (hover && !active) {
-        LearningUi.border(g, x, y, w, h, accent);
-      }
-      g.fill(x + 1, y + 8, x + 4, y + h - 8, accent);
-      LearningUi.iconFrame(
-          g,
-          "de".equals(view.track()) ? "minecraft:book" : "minecraft:writable_book",
-          x + 10,
-          y + 9,
-          24,
-          accent,
-          active);
-      String title = view.title();
+      String hint =
+          LearningClient.raceChosen() ? "Join a world first." : "Choose your race to begin.";
       this.drawScaled(
-          g, title, x + 42, y + 8, w - 64, active ? LearningUi.GOLD : LearningUi.TEXT, false);
-      if (active) {
-        g.drawString(this.font, "★", x + w - 16, y + 7, LearningUi.GOLD, true);
+          g, hint, this.leftX + 12, this.leftY + 68, this.leftW - 24, LearningUi.MUTED, false);
+    } else {
+      for (int i = 0; i < views.size(); i++) {
+        LearningNet.TrackView view = views.get(i);
+        int x = this.leftX + 8;
+        int y = this.trackCardY(i);
+        int w = this.leftW - 16;
+        int h = this.cardH;
+        boolean active = view.track().equals(LearningClient.activeTrack());
+        boolean hover = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+        int accent = trackAccent(view.track());
+        LearningUi.panel(g, x, y, w, h, active);
+        if (hover && !active) {
+          LearningUi.border(g, x, y, w, h, accent);
+        }
+        g.fill(x + 1, y + 6, x + 4, y + h - 6, accent);
+        boolean stacked = h < 78;
+        int iconSize = stacked ? 20 : 24;
+        LearningUi.iconFrame(
+            g,
+            "de".equals(view.track()) ? "minecraft:book" : "minecraft:writable_book",
+            x + 10,
+            y + (stacked ? 5 : 9),
+            iconSize,
+            accent,
+            active);
+        String title = view.title();
+        int titleX = x + 42;
+        int titleMax = w - 42 - (active ? 18 : 8);
+        this.drawScaled(
+            g,
+            title,
+            titleX,
+            y + (stacked ? 5 : 8),
+            titleMax,
+            active ? LearningUi.GOLD : LearningUi.TEXT,
+            false);
+        if (active) {
+          g.drawString(this.font, "★", x + w - 15, y + (stacked ? 4 : 7), LearningUi.GOLD, true);
+        }
+        int chargesY = y + (stacked ? 16 : 22);
+        LearningUi.charges(g, x + 42, chargesY, view.charges(), LearningRules.MAX_CHARGES);
+        g.drawString(
+            this.font,
+            view.charges() + "/" + LearningRules.MAX_CHARGES,
+            x + 111,
+            chargesY + (stacked ? 1 : 3),
+            LearningUi.MUTED,
+            false);
+        int dailyY = y + (stacked ? 29 : 42);
+        g.drawString(
+            this.font,
+            "Daily " + view.dailyCorrect() + "/" + view.dailyGoal(),
+            x + 42,
+            dailyY,
+            LearningUi.TEXT,
+            false);
+        float dailyPct =
+            view.dailyGoal() <= 0 ? 0.0F : view.dailyCorrect() / (float) view.dailyGoal();
+        int barX = x + 42;
+        int barW = w - 54;
+        int barY = dailyY + (stacked ? 10 : 11);
+        LearningUi.progressBar(
+            g, barX, barY, barW, stacked ? 4 : 6, dailyPct, active ? accent : LearningUi.GOLD_DARK);
+        String line =
+            "Mastered " + view.mastered() + "/" + view.totalWords() + " · Due " + view.due();
+        List<TheoryNode> nodes = THEORY.forTrack(view.track());
+        if ("de".equals(view.track())) {
+          line += " · Programm " + LearningClient.courseDone().size() + "/20";
+        } else if (!nodes.isEmpty()) {
+          Set<String> done = new HashSet<>(view.theoryDone());
+          line += " · Theory " + TheoryProgress.completedCount(nodes, done) + "/" + nodes.size();
+        }
+        if (view.dayStreak() > 0) {
+          line += " · Streak " + view.dayStreak();
+        }
+        int lineY = y + (stacked ? 46 : 65);
+        this.drawScaled(g, line, x + 10, lineY, w - 20, LearningUi.MUTED, false);
       }
-      LearningUi.charges(g, x + 42, y + 22, view.charges(), LearningRules.MAX_CHARGES);
-      g.drawString(
-          this.font,
-          view.charges() + "/" + LearningRules.MAX_CHARGES,
-          x + 110,
-          y + 25,
-          LearningUi.MUTED,
-          false);
-      g.drawString(
-          this.font,
-          "Daily " + view.dailyCorrect() + "/" + view.dailyGoal(),
-          x + 42,
-          y + 42,
-          LearningUi.TEXT,
-          false);
-      float dailyPct =
-          view.dailyGoal() <= 0 ? 0.0F : view.dailyCorrect() / (float) view.dailyGoal();
-      int barX = x + 42;
-      int barW = w - 54;
-      LearningUi.progressBar(
-          g, barX, y + 53, barW, 6, dailyPct, active ? accent : LearningUi.GOLD_DARK);
-      String line =
-          "Mastered " + view.mastered() + "/" + view.totalWords() + " · Due " + view.due();
-      List<TheoryNode> nodes = THEORY.forTrack(view.track());
-      if ("de".equals(view.track())) {
-        line += " · Programm " + LearningClient.courseDone().size() + "/20";
-      } else if (!nodes.isEmpty()) {
-        Set<String> done = new HashSet<>(view.theoryDone());
-        line += " · Theory " + TheoryProgress.completedCount(nodes, done) + "/" + nodes.size();
-      }
-      if (view.dayStreak() > 0) {
-        line += " · Streak " + view.dayStreak();
-      }
-      this.drawScaled(g, line, x + 10, y + 65, w - 20, LearningUi.MUTED, false);
     }
-    String tip = "R — voice-cast Iron spell (word in Grimoire) · L — Grimoire · J — history";
+    String tip =
+        this.compact
+            ? "R — cast Iron spell · J — history"
+            : "R — voice-cast Iron spell (word in Grimoire) · L — Grimoire · J — history";
     this.drawScaled(
         g,
         tip,
-        this.leftX + 12,
-        this.leftY + this.leftH - 18,
-        this.leftW - 24,
+        this.leftX + 10,
+        this.leftY + this.leftH - 16,
+        this.leftW - 20,
         LearningUi.MUTED,
         false);
   }
 
   private void renderTrial(GuiGraphics g) {
     LearningUi.panel(g, this.rightX, this.rightY, this.rightW, this.rightH, true);
-    LearningNet.TrackView view = LearningClient.activeView();
-    LearningUi.item(g, "minecraft:enchanted_book", this.rightX + 10, this.rightY + 8);
-    g.drawString(
-        this.font, "TODAY'S TRIAL", this.rightX + 30, this.rightY + 12, LearningUi.GOLD, true);
+    int headerTitleY = this.rightY + (this.compact ? 9 : 12);
+    LearningUi.item(
+        g, "minecraft:enchanted_book", this.rightX + 10, this.rightY + (this.compact ? 5 : 8));
+    g.drawString(this.font, "TODAY'S TRIAL", this.rightX + 30, headerTitleY, LearningUi.GOLD, true);
     LearningUi.divider(
-        g, this.rightX + 8, this.rightY + 27, this.rightW - 16, LearningUi.GOLD_DARK);
+        g,
+        this.rightX + 8,
+        this.rightY + (this.compact ? 23 : 27),
+        this.rightW - 16,
+        LearningUi.GOLD_DARK);
+    LearningNet.TrackView view = LearningClient.activeView();
     if (view == null) {
       g.drawCenteredString(
           this.font,
-          "No active track synced.",
+          LearningClient.raceChosen() ? "No active track synced." : "Choose your race first.",
           this.rightX + this.rightW / 2,
           this.rightY + this.rightH / 2,
           LearningUi.MUTED);
@@ -470,25 +502,37 @@ public final class LearningScreen extends Screen {
             + view.language().toUpperCase(java.util.Locale.ROOT);
     int tbw = LearningUi.badgeWidth(this.font, trackBadge);
     LearningUi.badge(
-        g, this.font, this.rightX + this.rightW - tbw - 10, this.rightY + 8, trackBadge, accent);
+        g,
+        this.font,
+        this.rightX + this.rightW - tbw - 10,
+        this.rightY + (this.compact ? 5 : 8),
+        trackBadge,
+        accent);
 
     int boxX = this.rightX + 12;
-    int boxY = this.rightY + 34;
+    int boxY = this.rightY + (this.compact ? 28 : 34);
     int boxW = this.rightW - 24;
-    int boxH = 58;
+    int boxH = this.compact ? 40 : 58;
     LearningUi.darkPanel(g, boxX, boxY, boxW, boxH);
     g.drawCenteredString(
-        this.font, "SAY THE WORD FOR", boxX + boxW / 2, boxY + 7, LearningUi.MUTED);
+        this.font,
+        "SAY THE WORD FOR",
+        boxX + boxW / 2,
+        boxY + (this.compact ? 4 : 7),
+        LearningUi.MUTED);
     String prompt = view.prompt();
-    float scale = Math.min(1.7F, (boxW - 28.0F) / Math.max(1, this.font.width(prompt)));
-    scale = Math.max(0.8F, scale);
+    float maxScale = this.compact ? 1.55F : 1.7F;
+    float scale = Math.min(maxScale, (boxW - 18.0F) / Math.max(1, this.font.width(prompt)));
+    scale = Math.max(0.45F, scale);
+    float wordHeight = 9.0F * scale;
+    float wordY = Math.max(boxY + 15.0F, boxY + boxH - 5.0F - wordHeight);
     g.pose().pushPose();
-    g.pose().translate(boxX + boxW / 2.0F, boxY + 25.0F, 0.0F);
+    g.pose().translate(boxX + boxW / 2.0F, wordY, 0.0F);
     g.pose().scale(scale, scale, 1.0F);
     g.drawString(this.font, prompt, -this.font.width(prompt) / 2, 0, LearningUi.TEXT, true);
     g.pose().popPose();
 
-    int statsY = boxY + boxH + 10;
+    int statsY = boxY + boxH + (this.compact ? 5 : 10);
     g.drawString(this.font, "CHARGES", boxX, statsY, LearningUi.GOLD, true);
     LearningUi.charges(g, boxX + 56, statsY - 3, view.charges(), LearningRules.MAX_CHARGES);
     long cooldown = LearningClient.cooldownRemainingMs(view.track());
@@ -506,37 +550,49 @@ public final class LearningScreen extends Screen {
     int colW = (boxW - 10) / 2;
     int leftCol = boxX;
     int rightCol = boxX + colW + 10;
-    int barsY = statsY + 22;
+    int barsY = statsY + (this.compact ? 20 : 22);
     float dailyPct = view.dailyGoal() <= 0 ? 0.0F : view.dailyCorrect() / (float) view.dailyGoal();
-    g.drawString(
-        this.font,
+    this.drawScaled(
+        g,
         "DAILY GOAL  " + view.dailyCorrect() + "/" + view.dailyGoal(),
         leftCol,
         barsY,
+        colW,
         LearningUi.TEXT,
         false);
-    LearningUi.progressBar(g, leftCol, barsY + 12, colW, 7, dailyPct, LearningUi.GREEN);
+    LearningUi.progressBar(
+        g, leftCol, barsY + 12, colW, this.compact ? 5 : 7, dailyPct, LearningUi.GREEN);
     if (view.dayStreak() > 0) {
-      g.drawString(
-          this.font,
+      this.drawScaled(
+          g,
           "Streak: " + view.dayStreak() + " day(s)",
           leftCol,
-          barsY + 24,
+          barsY + (this.compact ? 21 : 24),
+          colW,
           LearningUi.MUTED,
           false);
     } else {
-      g.drawString(this.font, "No streak yet", leftCol, barsY + 24, LearningUi.MUTED, false);
+      this.drawScaled(
+          g,
+          "No streak yet",
+          leftCol,
+          barsY + (this.compact ? 21 : 24),
+          colW,
+          LearningUi.MUTED,
+          false);
     }
 
     float masteredPct = view.totalWords() <= 0 ? 0.0F : view.mastered() / (float) view.totalWords();
-    g.drawString(
-        this.font,
+    this.drawScaled(
+        g,
         "MASTERED  " + view.mastered() + "/" + view.totalWords(),
         rightCol,
         barsY,
+        colW,
         LearningUi.TEXT,
         false);
-    LearningUi.progressBar(g, rightCol, barsY + 12, colW, 7, masteredPct, accent);
+    LearningUi.progressBar(
+        g, rightCol, barsY + 12, colW, this.compact ? 5 : 7, masteredPct, accent);
     String dueLine = "Due: " + view.due();
     List<TheoryNode> theoryNodes = THEORY.forTrack(view.track());
     if ("de".equals(view.track())) {
@@ -549,22 +605,44 @@ public final class LearningScreen extends Screen {
               + "/"
               + theoryNodes.size();
     }
-    this.drawScaled(g, dueLine, rightCol, barsY + 24, colW, LearningUi.MUTED, false);
+    this.drawScaled(
+        g, dueLine, rightCol, barsY + (this.compact ? 21 : 24), colW, LearningUi.MUTED, false);
 
-    int pointsY = barsY + 44;
-    int progressPoints = LearningClient.progressPoints();
+    int pointsY = barsY + (this.compact ? 38 : 44);
     int bookSpells = LearningClient.equippedSpellIds().size();
-    String progressBadge = "SPELLBOOK " + bookSpells + " spell(s)";
+    String progressBadge =
+        this.compact ? "SPELLBOOK " + bookSpells : "SPELLBOOK " + bookSpells + " spell(s)";
     int pbw = LearningUi.badge(g, this.font, boxX, pointsY, progressBadge, LearningUi.GOLD);
     String skillsText =
-        "Bound words "
-            + LearningClient.spellBindings().size()
-            + " · Learning progress "
-            + progressPoints;
-    g.drawString(this.font, skillsText, boxX + pbw + 8, pointsY + 4, LearningUi.MUTED, false);
+        this.compact
+            ? "Bound "
+                + LearningClient.spellBindings().size()
+                + " · Progress "
+                + LearningClient.progressPoints()
+            : "Bound words "
+                + LearningClient.spellBindings().size()
+                + " · Learning progress "
+                + LearningClient.progressPoints();
+    this.drawScaled(
+        g, skillsText, boxX + pbw + 6, pointsY + 4, boxW - pbw - 6, LearningUi.MUTED, false);
+
+    int pointsEnd = pointsY + 15;
+    int buttonsTop = this.actionTop();
     String hint =
         "P type · V voice · R Iron voice-cast · L Grimoire · T theory/program · H AI · J history";
-    this.drawScaled(g, hint, boxX, this.rightY + this.rightH - 96, boxW, LearningUi.MUTED, false);
+    if (!this.compact && pointsEnd + 12 <= buttonsTop) {
+      this.drawScaled(
+          g, hint, boxX, Math.min(pointsEnd + 7, buttonsTop - 11), boxW, LearningUi.MUTED, false);
+    } else if (this.compact && pointsEnd + 10 <= buttonsTop) {
+      this.drawScaled(
+          g,
+          "P type · V voice · R cast · L book · T theory",
+          boxX,
+          pointsEnd + 4,
+          boxW,
+          LearningUi.MUTED,
+          false);
+    }
   }
 
   private void drawScaled(
@@ -573,10 +651,15 @@ public final class LearningScreen extends Screen {
       return;
     }
     float scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(text)));
+    String draw = text;
+    if (scale < 0.5F) {
+      draw = this.clip(text, maxWidth);
+      scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(draw)));
+    }
     g.pose().pushPose();
     g.pose().translate(x, y, 0.0F);
     g.pose().scale(scale, scale, 1.0F);
-    g.drawString(this.font, text, 0, 0, color, shadow);
+    g.drawString(this.font, draw, 0, 0, color, shadow);
     g.pose().popPose();
   }
 

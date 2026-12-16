@@ -132,6 +132,8 @@ class LearningArchitectureTest {
     UUID b = UUID.fromString("00000000-0000-0000-0000-000000000002");
     LearningProfile pa = store.load(a);
     LearningProfile pb = store.load(b);
+    assertTrue(pa.chooseRace(com.freestyle.mod.learning.core.LearnerRace.EN));
+    assertTrue(pb.chooseRace(com.freestyle.mod.learning.core.LearnerRace.DE));
     pa.track("en").charges = 5;
     pb.track("de").charges = 1;
     store.save(a, pa);
@@ -140,6 +142,7 @@ class LearningArchitectureTest {
     assertEquals(2, store.size());
     assertEquals(5, store.load(a).track("en").charges);
     assertEquals(1, store.load(b).track("de").charges);
-    assertFalse(store.load(a).tracks.containsKey("de"));
+    assertFalse(store.load(a).allowsTrack("de"));
+    assertEquals(null, store.load(a).track("de"));
   }
 }

@@ -55,12 +55,13 @@ public final class GrimoireScreen extends Screen {
   }
 
   private void computeLayout() {
-    this.margin = Math.max(14, Math.min(24, this.width / 32));
-    this.contentTop = 58;
-    int bottom = this.height - 38;
-    int contentH = Math.max(120, bottom - this.contentTop);
+    this.margin = Math.max(10, Math.min(24, this.width / 32));
+    this.contentTop = 44;
+    int footerReserve = this.height < 330 ? 32 : 38;
+    int bottom = this.height - footerReserve;
+    int contentH = Math.max(110, bottom - this.contentTop);
     this.cardW = Math.max(150, (this.width - 2 * this.margin - GAP) / COLS);
-    this.cardH = Math.max(92, (contentH - GAP) / ROWS);
+    this.cardH = Math.max(62, Math.min(130, (contentH - GAP) / ROWS));
   }
 
   public void refresh() {
@@ -192,36 +193,31 @@ public final class GrimoireScreen extends Screen {
 
   private void renderHeader(GuiGraphics g) {
     int x = this.margin;
-    LearningUi.iconFrame(g, "irons_spellbooks:copper_spell_book", x, 9, 28, LearningUi.GOLD, true);
+    LearningUi.iconFrame(g, "irons_spellbooks:copper_spell_book", x, 6, 26, LearningUi.GOLD, true);
     g.pose().pushPose();
-    g.pose().translate(x + 36.0F, 10.0F, 0.0F);
-    g.pose().scale(1.25F, 1.25F, 1.0F);
+    g.pose().translate(x + 34.0F, 7.0F, 0.0F);
+    g.pose().scale(1.2F, 1.2F, 1.0F);
     g.drawString(this.font, "SPELLBOOK GRIMOIRE", 0, 0, LearningUi.GOLD, true);
     g.pose().popPose();
     int spells = this.spells().size();
-    g.drawString(
-        this.font,
+    String subtitle =
         "Track: "
             + LearningClient.activeTrack().toUpperCase(Locale.ROOT)
             + " · "
             + spells
             + " spell(s) in book · "
             + LearningClient.spellBindings().size()
-            + " bound word(s) · words adapt to mistakes/mastery",
-        x + 36,
-        28,
-        LearningUi.MUTED,
-        false);
-    String info =
-        spells == 0
-            ? "Equip an Iron's spellbook (G Curios) or hold one"
-            : "R + remembered word casts the Iron's spell · mana/cooldown from book";
+            + " bound word(s) · words adapt to mistakes/mastery";
+    int subtitleX = x + 34;
+    this.drawScaled(
+        g, subtitle, subtitleX, 27, this.width - this.margin - subtitleX, LearningUi.MUTED, false);
+    String info = spells == 0 ? "Equip Iron's book (G)" : "R + word casts via book · mana/cooldown";
     int iw = LearningUi.badgeWidth(this.font, info);
     LearningUi.badge(
         g,
         this.font,
-        Math.max(x + 220, this.width - this.margin - iw),
-        15,
+        this.width - this.margin - iw,
+        7,
         info,
         spells == 0 ? LearningUi.GOLD : LearningUi.GREEN);
   }
@@ -234,25 +230,33 @@ public final class GrimoireScreen extends Screen {
       int panelX = (this.width - panelW) / 2;
       int panelY = this.contentTop + 20;
       LearningUi.panel(g, panelX, panelY, panelW, 108, true);
-      g.drawCenteredString(
-          this.font, "No spellbook spells synced.", this.width / 2, panelY + 20, LearningUi.GOLD);
-      g.drawCenteredString(
-          this.font,
+      this.drawCenteredScaled(
+          g,
+          "No spellbook spells synced.",
+          this.width / 2,
+          panelY + 16,
+          panelW - 20,
+          LearningUi.GOLD);
+      this.drawCenteredScaled(
+          g,
           "Equip an Iron's spellbook in Curios (G) or hold it, then reopen the Grimoire [L].",
           this.width / 2,
-          panelY + 40,
+          panelY + 36,
+          panelW - 20,
           LearningUi.TEXT);
-      g.drawCenteredString(
-          this.font,
+      this.drawCenteredScaled(
+          g,
           "Spells in your book are bound to words from your active learning track.",
           this.width / 2,
-          panelY + 58,
+          panelY + 54,
+          panelW - 20,
           LearningUi.MUTED);
-      g.drawCenteredString(
-          this.font,
+      this.drawCenteredScaled(
+          g,
           "Press R, say the remembered word, and the spell casts through your book.",
           this.width / 2,
-          panelY + 76,
+          panelY + 72,
+          panelW - 20,
           LearningUi.MUTED);
       return;
     }
@@ -271,30 +275,34 @@ public final class GrimoireScreen extends Screen {
       int accent = LearningUi.GOLD;
       LearningUi.panel(g, x, y, w, h, true);
       LearningUi.border(g, x, y, w, h, accent);
-      g.fill(x + 1, y + 8, x + 4, y + h - 8, accent);
+      g.fill(x + 1, y + 6, x + 4, y + h - 6, accent);
+      boolean smallCard = h < 88;
+      int iconSize = smallCard ? 26 : 34;
+      int iconY = y + (smallCard ? 8 : 10);
       LearningUi.iconFrame(
-          g, "irons_spellbooks:copper_spell_book", x + 10, y + 10, 34, accent, true);
+          g, "irons_spellbooks:copper_spell_book", x + 10, iconY, iconSize, accent, true);
       String name = LearningClient.spellName(spellId);
-      int nameX = x + 52;
-      int nameMax = w - 52 - 12;
-      g.drawString(this.font, clip(name, nameMax), nameX, y + 10, accent, true);
+      int nameX = x + (smallCard ? 42 : 52);
+      int nameMax = w - (smallCard ? 42 : 52) - 12;
+      this.drawScaled(g, name, nameX, y + (smallCard ? 8 : 10), nameMax, accent, true);
       g.drawString(
           this.font,
           "Iron's spell · Lv " + Math.max(1, level),
           nameX,
-          y + 22,
+          y + (smallCard ? 19 : 22),
           LearningUi.GOLD,
           false);
       String desc = LearningClient.spellDescription(spellId);
       if (desc == null || desc.isBlank()) {
         desc = "Bound to your equipped spellbook.";
       }
-      this.drawScaled(g, desc, nameX, y + 36, w - 64, LearningUi.MUTED, false);
-      int dividerY = y + 52;
-      if (h > 96) {
+      int descY = y + (smallCard ? 30 : 36);
+      this.drawScaled(g, desc, nameX, descY, w - (nameX - x) - 12, LearningUi.MUTED, false);
+      int dividerY = y + (smallCard ? 41 : 52);
+      if (h > (smallCard ? 74 : 96)) {
         LearningUi.divider(g, x + 10, dividerY, w - 20, LearningUi.BORDER_DIM);
       }
-      int voiceY = dividerY + 7;
+      int voiceY = dividerY + (smallCard ? 3 : 7);
       g.drawString(
           this.font, "DYNAMIC VOICE ACTIVATOR", x + 12, voiceY, LearningUi.GOLD_DARK, false);
       WordEntry boundWord =
@@ -313,8 +321,9 @@ public final class GrimoireScreen extends Screen {
                 + "]  · press R and speak it";
         voiceColor = LearningUi.difficultyColor(difficulty);
       }
-      this.drawScaled(g, voiceLine, x + 12, voiceY + 12, w - 24, voiceColor, false);
-      int bottomY = y + h - 16;
+      this.drawScaled(
+          g, voiceLine, x + 12, voiceY + (smallCard ? 10 : 12), w - 24, voiceColor, false);
+      int bottomY = y + h - 14;
       if (bottomY > voiceY + 24) {
         this.drawScaled(
             g,
@@ -338,17 +347,39 @@ public final class GrimoireScreen extends Screen {
     }
   }
 
+  private void drawCenteredScaled(
+      GuiGraphics g, String text, int cx, int y, int maxWidth, int color) {
+    if (text == null || text.isEmpty() || maxWidth <= 4) {
+      return;
+    }
+    float scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(text)));
+    String draw = text;
+    if (scale < 0.5F) {
+      draw = this.clip(text, maxWidth);
+      scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(draw)));
+    }
+    g.pose().pushPose();
+    g.pose().translate(cx, y, 0.0F);
+    g.pose().scale(scale, scale, 1.0F);
+    g.drawString(this.font, draw, -this.font.width(draw) / 2, 0, color, false);
+    g.pose().popPose();
+  }
+
   private void drawScaled(
       GuiGraphics g, String text, int x, int y, int maxWidth, int color, boolean shadow) {
     if (text == null || text.isEmpty() || maxWidth <= 4) {
       return;
     }
-    String clipped = clip(text, maxWidth);
-    float scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(clipped)));
+    float scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(text)));
+    String draw = text;
+    if (scale < 0.5F) {
+      draw = this.clip(text, maxWidth);
+      scale = Math.min(1.0F, maxWidth / (float) Math.max(1, this.font.width(draw)));
+    }
     g.pose().pushPose();
     g.pose().translate(x, y, 0.0F);
     g.pose().scale(scale, scale, 1.0F);
-    g.drawString(this.font, clipped, 0, 0, color, shadow);
+    g.drawString(this.font, draw, 0, 0, color, shadow);
     g.pose().popPose();
   }
 

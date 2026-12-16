@@ -233,6 +233,7 @@ public final class ClientEvents {
   private static void tick(ClientTickEvent e) {
     if (e.phase == Phase.END) {
       Session.tickCurrent();
+      LearningClient.tick();
       ClientBattle.tick();
       BattleFx.tick();
       Spectator.tick();

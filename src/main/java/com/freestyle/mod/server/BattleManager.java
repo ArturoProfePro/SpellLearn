@@ -615,6 +615,9 @@ public final class BattleManager {
   }
 
   private static void start(ServerPlayer player, Mob mob, String by) {
+    if (!FreestyleMod.LEARNING.raceChosen(player)) {
+      return;
+    }
     boolean deutsch = "de".equals(FreestyleMod.LEARNING.examMode(player));
     if (!deutsch && !WorldSetup.done(player)) {
       if (by.equals("player")) {
