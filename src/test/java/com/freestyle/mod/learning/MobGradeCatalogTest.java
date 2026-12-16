@@ -26,4 +26,24 @@ class MobGradeCatalogTest {
     assertEquals(MobRole.KEY_PROGRESSION, dragon.role());
     assertEquals(ThreatGrade.S, dragon.threat());
   }
+
+  @Test
+  void unknownModdedMobsReceiveTierBasedGradesInsteadOfDefaultPlaceholder() {
+    DefaultMobGrades grades = new DefaultMobGrades();
+    MobGrade boss = grades.grade("cataclysm:ignis", 5, true);
+    assertEquals(MobRole.BOSS, boss.role());
+    assertEquals(ThreatGrade.S, boss.threat());
+    assertTrue(boss.boss());
+    assertEquals("hostile mob", boss.reasons().get(0));
+    assertEquals("exam tier 5", boss.reasons().get(1));
+
+    MobGrade passive = grades.grade("minecraft:frog", 1, false);
+    assertEquals(MobRole.AMBIENT, passive.role());
+    assertEquals(ThreatGrade.D, passive.threat());
+    assertTrue(!passive.boss());
+
+    MobGrade known = grades.grade("minecraft:zombie", 2, true);
+    assertEquals("common hostile", known.reasons().get(0));
+    assertEquals(ThreatGrade.C, known.threat());
+  }
 }

@@ -175,7 +175,7 @@ reference/                 — исходный refmap и служебные ф�
   в обычном ForgeGradle-проекте.
 - Исправлены `@Shadow`-поля в `BattleMouseMixin` (`accumulatedDX` / `accumulatedDY`).
 - Настроены ForgeGradle 6, Java 17, Mixin AP и генерация `freestyle.refmap.json`.
-- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (256 тестов).
+- Добавлены JUnit 5-тесты на текущую декомпилированную логику и learning-модуль (257 тестов).
 - Добавлены Spotless (google-java-format) и Checkstyle.
 - Сборка проверена: `./gradlew build` собирает рабочий reobf-jar.
 
@@ -231,7 +231,9 @@ reference/                 — исходный refmap и служебные ф�
   (сессионно, только новые/повторные mistakes; в DE-режиме импорт IELTS не выполняется);
   грамматические категории ошибок (`SV_AGREEMENT`, `PASSIVE_MISSING_BE`, `LINKING_COHESION` и др.)
   подтягивают целевые слова через `errorCategories`;
-- `M` в кодексе — Mob Codex с ролями и threat-грейдами;
+- `M` в кодексе — **Bestiary всех мобов** (ванильных и модовых): localized имя, threat/role,
+  `wins/required` и **сколько экзаменов осталось** до полного mastery каждого вида, плюс общий
+  счётчик `EXAMS LEFT`; прогресс серверный (`freestyle_wins`), read-only;
 - `S` в кодексе — сводка mastery/review по активному треку;
 - кнопка `Reset` в кодексе (два клика) — сбросить learning-прогресс
   (журнал уже выданных наград `rewardLedger` сохраняется, чтобы нельзя было фармить очки);

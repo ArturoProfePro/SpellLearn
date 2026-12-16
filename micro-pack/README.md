@@ -1,7 +1,8 @@
 # Freestyle Learning RPG — микро-пак 1.0.0
 
 Лёгкий RPG-пак для **Minecraft 1.20.1 + Forge 47.4.29**, собранный вокруг learning-мода
-`freestyle-1.0.0.jar`: учёба даёт очки единого Path-of-Exile-подобного дерева (~203 узла) и
+`freestyle-1.0.0.jar`: учёба даёт очки единого Path-of-Exile-подобного дерева (~203 узла),
+бестиарий (`M`) показывает всех мобов и оставшиеся экзамены до полного mastery, и
 привязывает слова к заклинаниям экипированной книги Iron's Spells, а исследование мира (данжи,
 боссы, Better Combat) — мотивацию учиться дальше. Интерфейс обучения выполнен в RPG-стиле:
 Codex, Spellbook Grimoire, Theory Book, Bestiary и Word Ritual.

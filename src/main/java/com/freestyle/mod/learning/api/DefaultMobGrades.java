@@ -73,6 +73,49 @@ public final class DefaultMobGrades implements MobGradeService {
     };
   }
 
+  /**
+   * Grade every registered mob, not only the curated examples. Unknown mobs inherit a readable
+   * role/threat/power from their server-authoritative exam tier instead of "unknown/default".
+   */
+  public MobGrade grade(String mobId, int tier, boolean hostile) {
+    MobGrade base = this.grade(mobId);
+    if (!base.reasons().contains("unknown/default")) {
+      return base;
+    }
+    int t = Math.max(1, Math.min(5, tier));
+    ThreatGrade threat =
+        switch (t) {
+          case 5 -> ThreatGrade.S;
+          case 4 -> ThreatGrade.A;
+          case 3 -> ThreatGrade.B;
+          case 2 -> ThreatGrade.C;
+          default -> ThreatGrade.D;
+        };
+    MobRole role =
+        switch (t) {
+          case 5 -> hostile ? MobRole.BOSS : MobRole.KEY_PROGRESSION;
+          case 4 -> MobRole.ELITE;
+          case 3 -> MobRole.KEY_PROGRESSION;
+          case 2 -> MobRole.NORMAL;
+          default -> MobRole.AMBIENT;
+        };
+    int power =
+        switch (t) {
+          case 5 -> 90;
+          case 4 -> 65;
+          case 3 -> 45;
+          case 2 -> 20;
+          default -> 5;
+        };
+    return new MobGrade(
+        base.mobId(),
+        role,
+        threat,
+        power,
+        t >= 5 && hostile,
+        List.of(hostile ? "hostile mob" : "passive mob", "exam tier " + t));
+  }
+
   public static String normalize(String mobId) {
     if (mobId == null || mobId.isBlank()) {
       return "minecraft:unknown";

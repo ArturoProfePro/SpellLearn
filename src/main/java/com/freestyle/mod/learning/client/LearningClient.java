@@ -50,6 +50,7 @@ public final class LearningClient {
   private static volatile Thread voiceThread;
   private static int progressPoints;
   private static List<LearningNet.ExamRecord> examHistory = List.of();
+  private static List<LearningNet.BestiaryEntry> bestiary = List.of();
 
   private LearningClient() {}
 
@@ -131,6 +132,7 @@ public final class LearningClient {
     progressPoints = 0;
     COURSE_DONE.clear();
     examHistory = List.of();
+    bestiary = List.of();
     Thread activeVoice = voiceThread;
     voiceThread = null;
     if (activeVoice != null) {
@@ -261,7 +263,24 @@ public final class LearningClient {
       Notices.add(Component.literal("[Learning] Finish the current battle/exam first."), GOLD, 4);
       return;
     }
+    LearningNet.toServer(new LearningNet.BestiaryRequest());
     Minecraft.getInstance().setScreen(new MobGradeScreen());
+  }
+
+  public static void requestBestiary() {
+    LearningNet.toServer(new LearningNet.BestiaryRequest());
+  }
+
+  public static void onBestiary(LearningNet.BestiaryResponse response) {
+    bestiary = response.entries();
+    Minecraft mc = Minecraft.getInstance();
+    if (mc.screen instanceof MobGradeScreen screen) {
+      screen.refresh();
+    }
+  }
+
+  public static List<LearningNet.BestiaryEntry> bestiary() {
+    return bestiary;
   }
 
   public static void openGrimoire() {

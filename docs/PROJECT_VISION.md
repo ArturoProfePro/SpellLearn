@@ -143,7 +143,8 @@
     IELTS и Deutsch результатов.
   - `client/` — `RaceSelectScreen` (обязательный выбор расы при первом входе), `LearningScreen`
     (Codex, адаптивная раскладка 480×270), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
-    `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen`, `Course*`.
+    `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen` (Bestiary всех
+    зарегистрированных мобов с прогрессом экзаменов), `Course*`.
   - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 5 (Sync с `race`, `ChooseRace` id 21,
     feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного

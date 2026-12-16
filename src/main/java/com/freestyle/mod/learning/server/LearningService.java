@@ -48,6 +48,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.TickEvent.Phase;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
@@ -55,6 +59,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Server-side owner of the additive English/German vocabulary-spell loop.
@@ -70,6 +75,7 @@ public final class LearningService {
   private final TheoryCatalog theory = TheoryCatalog.loadDefault();
   private final CourseCatalog course = CourseCatalog.loadDefault();
   private final Map<UUID, LearningProfile> cache = new HashMap<>();
+  private List<BestiaryMob> bestiaryMobs;
 
   public LearningService() {
     if (catalog.isEmpty()) {
@@ -573,6 +579,60 @@ public final class LearningService {
     }
     LearningNet.sendExamHistory(player, new LearningNet.ExamHistoryResponse(records));
   }
+
+  public void onBestiaryRequest(ServerPlayer player) {
+    if (player == null) {
+      return;
+    }
+    List<LearningNet.BestiaryEntry> entries = new ArrayList<>();
+    for (BestiaryMob mob : this.bestiaryMobs(player)) {
+      int wins = BestiaryProgress.wins(player, mob.id());
+      entries.add(
+          new LearningNet.BestiaryEntry(
+              mob.id().toString(), mob.tier(), wins, mob.required(), mob.hostile()));
+    }
+    LearningNet.sendBestiary(player, new LearningNet.BestiaryResponse(entries));
+  }
+
+  private List<BestiaryMob> bestiaryMobs(ServerPlayer player) {
+    if (this.bestiaryMobs != null) {
+      return this.bestiaryMobs;
+    }
+    List<BestiaryMob> list = new ArrayList<>();
+    ServerLevel level = player.server.overworld();
+    for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues()) {
+      if (type == null) {
+        continue;
+      }
+      net.minecraft.resources.ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
+      if (id == null) {
+        continue;
+      }
+      // EntityType#getBaseClass() returns Entity.class for all modern entity types. Build a
+      // throwaway server-side instance to distinguish real Mob types (including villagers,
+      // golems and modded mobs in MISC category) from projectiles, items and vehicles.
+      boolean isMob;
+      try {
+        Entity created = type.create(level);
+        isMob = created instanceof Mob;
+      } catch (Throwable ignored) {
+        isMob = false;
+      }
+      if (!isMob) {
+        continue;
+      }
+      boolean hostile = type.getCategory() == MobCategory.MONSTER;
+      int tier = BestiaryProgress.tier(id, hostile);
+      int required = BestiaryProgress.required(id, hostile);
+      list.add(new BestiaryMob(id, tier, required, hostile));
+    }
+    list.sort(java.util.Comparator.comparing(mob -> mob.id().toString()));
+    this.bestiaryMobs = List.copyOf(list);
+    return this.bestiaryMobs;
+  }
+
+  private record BestiaryMob(
+      net.minecraft.resources.ResourceLocation id, int tier, int required, boolean hostile) {}
 
   public void onStats(ServerPlayer player) {
     LearningProfile profile = this.profile(player);

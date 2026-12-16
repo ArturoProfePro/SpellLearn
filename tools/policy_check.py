@@ -121,9 +121,12 @@ def check_race_invariants() -> None:
         fail("onSetProgram must reject post-race program changes")
     if 'ChooseRace.class' not in net:
         fail("LearningNet must register ChooseRace packet")
+    for required in ("BestiaryRequest.class", "BestiaryResponse.class", "BestiaryEntry"):
+        if required not in net:
+            fail(f"LearningNet missing bestiary packet/record: {required}")
     version = re.search(r'VERSION\s*=\s*"(\d+)"', net)
-    if not version or int(version.group(1)) < 5:
-        fail("LearningNet protocol VERSION must be >= 5 for race sync")
+    if not version or int(version.group(1)) < 6:
+        fail("LearningNet protocol VERSION must be >= 6 for race + bestiary sync")
     if "race" not in re.search(r"public record Sync\((.*?)\)", net, re.S).group(1):
         fail("LearningNet.Sync must carry the chosen race")
     screen = read(
@@ -201,6 +204,46 @@ def check_pack() -> None:
         fail("reward hooks must target the unified freestyle tree")
 
 
+def check_bestiary() -> None:
+    service = read("src/main/java/com/freestyle/mod/learning/server/LearningService.java")
+    screen = read("src/main/java/com/freestyle/mod/learning/client/MobGradeScreen.java")
+    for required in (
+        "public void onBestiaryRequest(",
+        "Entity created = type.create(level)",
+        "created instanceof Mob",
+        "ForgeRegistries.ENTITY_TYPES",
+        "BestiaryProgress.tier",
+        "BestiaryProgress.required",
+        "BestiaryProgress.wins",
+    ):
+        if required not in service:
+            fail(f"LearningService bestiary missing: {required}")
+    if "import com.freestyle.mod.server.BattleManager" in service or "BattleManager." in service:
+        fail("LearningService must not depend on legacy BattleManager")
+    adapter = read("src/main/java/com/freestyle/mod/learning/server/BestiaryProgress.java")
+    for required in (
+        "freestyle_wins",
+        "Progress.maxWins",
+        "Tier.forMob",
+        "Config.PROGRESSION_WINS",
+    ):
+        if required not in adapter:
+            fail(f"BestiaryProgress missing server progress rule: {required}")
+    for required in (
+        "LearningClient.bestiary()",
+        "entry.remaining()",
+        "EXAMS LEFT",
+        "DefaultMobGrades",
+    ):
+        if required not in screen:
+            fail(f"MobGradeScreen bestiary missing: {required}")
+    if "MobGradeCatalog.knownGrades" in screen:
+        fail("MobGradeScreen must not show only the curated 10-mob list")
+    docs = read("README.md")
+    if "Bestiary" not in docs or "осталось" not in docs:
+        fail("README must document full-mob Bestiary with remaining exams")
+
+
 def check_quests_and_docs() -> None:
     chapters = ROOT / "micro-pack/overrides/config/ftbquests/quests/chapters"
     for snbt in chapters.glob("*.snbt"):
@@ -227,6 +270,7 @@ def main() -> int:
     check_race_invariants()
     check_ui_rules()
     check_pack()
+    check_bestiary()
     check_quests_and_docs()
     if errors:
         print("POLICY CHECK FAILED:")

@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "5";
+  private static final String VERSION = "6";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("freestyle", "learning"),
@@ -136,9 +136,25 @@ public final class LearningNet {
         .decoder(ChooseRace::read)
         .consumerMainThread(ChooseRace::handle)
         .add();
+    CHANNEL
+        .messageBuilder(BestiaryRequest.class, 22, NetworkDirection.PLAY_TO_SERVER)
+        .encoder(BestiaryRequest::write)
+        .decoder(BestiaryRequest::read)
+        .consumerMainThread(BestiaryRequest::handle)
+        .add();
+    CHANNEL
+        .messageBuilder(BestiaryResponse.class, 23, NetworkDirection.PLAY_TO_CLIENT)
+        .encoder(BestiaryResponse::write)
+        .decoder(BestiaryResponse::read)
+        .consumerMainThread(BestiaryResponse::handle)
+        .add();
   }
 
   public static void sendExamHistory(ServerPlayer player, ExamHistoryResponse msg) {
+    CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
+  }
+
+  public static void sendBestiary(ServerPlayer player, BestiaryResponse msg) {
     CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), msg);
   }
 
@@ -791,6 +807,73 @@ public final class LearningNet {
 
     void handle(Supplier<Context> ctx) {
       DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onExamHistory(this));
+    }
+  }
+
+  public record BestiaryEntry(String mobId, int tier, int wins, int required, boolean hostile) {
+    public BestiaryEntry {
+      mobId = mobId == null ? "" : mobId;
+      tier = Math.max(1, Math.min(5, tier));
+      wins = Math.max(0, wins);
+      required = Math.max(1, required);
+    }
+
+    public int remaining() {
+      return Math.max(0, this.required - this.wins);
+    }
+
+    public boolean mastered() {
+      return this.wins >= this.required;
+    }
+
+    public void write(FriendlyByteBuf buf) {
+      buf.writeUtf(this.mobId, 128);
+      buf.writeVarInt(this.tier);
+      buf.writeVarInt(this.wins);
+      buf.writeVarInt(this.required);
+      buf.writeBoolean(this.hostile);
+    }
+
+    public static BestiaryEntry read(FriendlyByteBuf buf) {
+      return new BestiaryEntry(
+          buf.readUtf(128),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readBoolean());
+    }
+  }
+
+  public record BestiaryRequest() {
+    public void write(FriendlyByteBuf buf) {}
+
+    public static BestiaryRequest read(FriendlyByteBuf buf) {
+      return new BestiaryRequest();
+    }
+
+    void handle(Supplier<Context> ctx) {
+      ServerPlayer sender = ctx.get().getSender();
+      if (sender != null) {
+        FreestyleMod.LEARNING.onBestiaryRequest(sender);
+      }
+    }
+  }
+
+  public record BestiaryResponse(List<BestiaryEntry> entries) {
+    public BestiaryResponse {
+      entries = entries == null ? List.of() : List.copyOf(entries);
+    }
+
+    public void write(FriendlyByteBuf buf) {
+      buf.writeCollection(this.entries, (b, e) -> e.write(b));
+    }
+
+    public static BestiaryResponse read(FriendlyByteBuf buf) {
+      return new BestiaryResponse(buf.readList(BestiaryEntry::read));
+    }
+
+    void handle(Supplier<Context> ctx) {
+      DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LearningClient.onBestiary(this));
     }
   }
 }

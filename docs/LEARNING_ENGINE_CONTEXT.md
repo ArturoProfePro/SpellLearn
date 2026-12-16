@@ -13,7 +13,7 @@
 - **Раса обучения выбирается один раз при первом входе в мир.** `LearnerRace` (`en`, `de`, `both`)
   — единственный источник правды о допустимых треках; `RaceSelectScreen` обязателен и не
   закрывается по Esc (выбор также клавишами `1/2/3`). Сервер принимает `LearningNet.ChooseRace`
-  (id 21, `VERSION = 5`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
+  (id 21, `VERSION = 6`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
   повторный выбор и `SetProgram` всегда отклоняются (`Race is locked`). `SetTrack` разрешён
   только для `both` (Полиглот); `en`/`de` жёстко привязаны к своему треку.
 - **Домены инкапсулированы.** `LearningProfile` (VERSION 2) хранит приватные `EnglishDomain`
@@ -37,6 +37,16 @@
   `reasoning_content`, затем `reasoning`; `GroqTest.completionTextFallsBackToReasoningFieldsFromOpenCode`
   покрывает оба формата. Ключ OpenCode в `config/freestyle-client.properties` должен быть
   `oc_sk_...`, модель — `mimo-v2.6-flash` (регистр важен; `MiMo-V2.6-Flash` отклоняется HTTP 400).
+- **Бестиарий всех мобов (`M`):** `LearningNet.BestiaryRequest` (id 22) → сервер
+  `LearningService.onBestiaryRequest` перебирает `ForgeRegistries.ENTITY_TYPES`, создаёт
+  одноразовый server-side instance `type.create(level)` и берёт все типы `instanceof Mob`
+  (включая villagers/golems и модовых; `EntityType.getBaseClass()` всегда возвращает `Entity`),
+  кэширует список и отдаёт `BestiaryResponse` (id 23) со списком `BestiaryEntry(mobId, tier, wins,
+  required, hostile)`; `required = Progress.maxWins(tier, Config.PROGRESSION_WINS)`, `wins` из
+  `BattleManager.winsFor` (`freestyle_wins`), `remaining = max(0, required-wins)`. UI
+  `MobGradeScreen` показывает локализованное имя, registry id, threat/role (fallback-грейд по
+  tier для неизвестных модовых мобов), `wins/required`, `left N`/`DONE`, общий счётчик
+  `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 6`.
 - **Pre-commit шлюз:** `.githooks/pre-commit` (`core.hooksPath=.githooks`) запускает
   `tools/policy_check.py` (удалённые классы/команды, API расы/инкапсуляция, UI/AGENTS, микро-пак,
   квесты, peacefulCombat, доки), `./gradlew spotlessCheck test lint` и
@@ -143,7 +153,7 @@
 - **Квесты/доки:** quest «Пройти skill test» переименован в голосовой каст Iron's заклинания
   (хук `onSpellCast`, reward hook `REWARD_SPELL_CAST_COMMANDS`); все очки идут в `freestyle`.
 - **Тесты:** `WordBindingsTest`, `RpgTreeConfigTest`, обновлённые codec/core/content тесты;
-  всего 256 тестов (см. актуальный прогон ниже).
+  всего 257 тестов (см. актуальный прогон ниже).
 
 ---
 
@@ -603,7 +613,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-temurin ./gradlew spotlessApply test lint
 ```
 
 Результат: `BUILD SUCCESSFUL`.
-Тесты: **256/256 passed, 0 failed**.
+Тесты: **257/257 passed, 0 failed**.
 Lint: Spotless + Checkstyle прошли.
 
 Полный `./gradlew build` прошёл; jar: `build/libs/freestyle-1.0.0.jar` (~231 MB),
@@ -633,8 +643,10 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
 3. **Permanent race per player**: `RaceSelectScreen` при первом входе; `LearnerRace`
    (`en|de|both`) фиксируется навсегда, `SetProgram` отклоняется, чужие треки/награды/поля
    изолированы (`LearnerRaceTest`), `both` переключает активный трек кликом/стрелками.
-4. **MobGrade integration**: read-only Mob Codex использует `DefaultMobGrades` + `MobGradeCatalog`
-   (10 записей, role/threat/power); новые обёртки/encounters запрещены условием, дальше не расширять.
+4. **Bestiary integration**: read-only `MobGradeScreen` показывает **всех** зарегистрированных
+   `Mob`-типов через серверный `BestiaryResponse`, с `wins/required/remaining` из
+   `BattleManager`/`Progress.maxWins`; `DefaultMobGrades` даёт fallback-грейд по tier для
+   неизвестных модовых мобов. Новые обёртки/encounters запрещены.
 5. **Voice reliability**: Vosk grammar и задержка; тестировать en/de в живой игре.
 6. **Полный Gradle multi-module split** не делался; сейчас модульность через пакеты/контракты
    и boundary-тест. Выносить в `:learning-api`, `:learning-core` и т.д. — после стабилизации.
@@ -652,7 +664,7 @@ Dedicated server smoke test: `timeout 90s ./gradlew runServer` после все
    и Notice `Example: We must protect the environment.`; typed recall показывает `Example: I receive
    a letter every week.` под кнопками после неверного `recieve` (live-скриншот),
    и следующее слово; live-проверены все action-спеллы: `Prospector's Chant` (recall),
-   `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (10 mobs,
+   `Haste Rune` (DE quick cast и EN recall), `Word Dash` (debug cast), плюс `Mob Codex` (all registered mobs,
    role/threat/power, кнопка Close) и Codex Program button (`both/en/de`). Для повторного прогона voice:
    `pactl load-module module-null-sink sink_name=learn_sink`,
    `pactl set-default-source learn_sink.monitor`, затем во время `V` проиграть WAV через

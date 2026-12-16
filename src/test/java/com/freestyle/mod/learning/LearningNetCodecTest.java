@@ -97,6 +97,31 @@ class LearningNetCodecTest {
     setTrack.write(setTrackBuf);
     assertEquals("en", LearningNet.SetTrack.read(setTrackBuf).track());
 
+    LearningNet.BestiaryEntry bestiaryEntry =
+        new LearningNet.BestiaryEntry("minecraft:zombie", 2, 1, 3, true);
+    assertEquals(2, bestiaryEntry.remaining());
+    assertEquals(false, bestiaryEntry.mastered());
+    assertEquals(0, new LearningNet.BestiaryEntry("x:boss", 5, 9, 1, true).remaining());
+    LearningNet.BestiaryResponse bestiary =
+        new LearningNet.BestiaryResponse(
+            java.util.List.of(
+                bestiaryEntry, new LearningNet.BestiaryEntry("mod:frog", 1, 5, 5, false)));
+    FriendlyByteBuf bestiaryBuf = new FriendlyByteBuf(Unpooled.buffer());
+    bestiary.write(bestiaryBuf);
+    LearningNet.BestiaryResponse decodedBestiary = LearningNet.BestiaryResponse.read(bestiaryBuf);
+    assertEquals(2, decodedBestiary.entries().size());
+    assertEquals("minecraft:zombie", decodedBestiary.entries().get(0).mobId());
+    assertEquals(2, decodedBestiary.entries().get(0).tier());
+    assertEquals(1, decodedBestiary.entries().get(0).wins());
+    assertEquals(3, decodedBestiary.entries().get(0).required());
+    assertEquals(true, decodedBestiary.entries().get(0).hostile());
+    assertEquals(2, decodedBestiary.entries().get(0).remaining());
+    assertEquals(true, decodedBestiary.entries().get(1).mastered());
+    LearningNet.BestiaryRequest bestiaryRequest = new LearningNet.BestiaryRequest();
+    FriendlyByteBuf bestiaryRequestBuf = new FriendlyByteBuf(Unpooled.buffer());
+    bestiaryRequest.write(bestiaryRequestBuf);
+    assertEquals(true, LearningNet.BestiaryRequest.read(bestiaryRequestBuf) != null);
+
     LearningNet.ChooseRace chooseRace = new LearningNet.ChooseRace("en");
     FriendlyByteBuf chooseRaceBuf = new FriendlyByteBuf(Unpooled.buffer());
     chooseRace.write(chooseRaceBuf);
