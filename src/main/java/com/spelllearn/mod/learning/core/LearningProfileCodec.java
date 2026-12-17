@@ -62,7 +62,8 @@ public final class LearningProfileCodec {
     profile.rawEnglish(english);
 
     GermanDomain german = new GermanDomain();
-    german.legacy(readTrack(tracks, "de"), readSet(root.get("courseDone")));
+    german.legacy(
+        readTrack(tracks, "de"), readSet(root.get("courseDone")), readSet(root.get("taught")));
     profile.rawGerman(german);
     return profile;
   }

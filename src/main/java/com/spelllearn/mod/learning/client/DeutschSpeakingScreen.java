@@ -3,14 +3,10 @@ package com.spelllearn.mod.learning.client;
 import com.spelllearn.mod.client.ClientConfig;
 import com.spelllearn.mod.learning.content.CourseCatalog;
 import com.spelllearn.mod.learning.content.DeutschExamBank;
-import com.spelllearn.mod.learning.core.SpeechMatch;
 import com.spelllearn.mod.voice.Mic;
 import com.spelllearn.mod.voice.Voice;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javax.sound.sampled.TargetDataLine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,21 +14,22 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-/** German program speaking exam: Vosk (de) phrase checks from the lesson's speaking tasks. */
+/**
+ * German free-speaking task: the player records a real answer about the current lesson topic and
+ * Vosk (full German model, unconstrained) transcribes it; the answer is graded on covered key ideas
+ * and fluency, never by repeating a phrase.
+ */
 public final class DeutschSpeakingScreen extends DeutschExamScreen {
-  private final CourseCatalog.SpeakingExercise exercise;
-  private final int required;
-  private final Set<Integer> matchedPhrases = new HashSet<>();
-  private final List<Float> ratios = new ArrayList<>();
-  private int phraseIndex;
+  private final DeutschExamBank.SpeakingPrompt task;
   private boolean submitted;
-  private boolean checking;
-  private Thread checkThread;
+  private boolean recording;
+  private boolean processing;
+  private Thread recordThread;
   private volatile TargetDataLine activeMic;
-  private String status = "Нажми «Sprechen prüfen» и произнеси фразу по-немецки.";
+  private String status = "Нажмите «Antworten (Aufnahme)» и говорите по-немецки.";
   private int statusColor = 0xFF9FB0D6;
   private String heard = "";
-  private float lastMatch = -1F;
+  private int lastScore = -1;
 
   public DeutschSpeakingScreen(
       int examId,
@@ -42,41 +39,12 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
       int targetScore,
       CourseCatalog.Lesson lesson) {
     super("Deutsch · Sprechen", examId, mobEntityId, mobName, 0, targetScore, lesson);
-    this.exercise = DeutschExamBank.pickSpeakingExercise(tier, examId * 37L + 5L, lesson);
-    this.required = Math.min(3, Math.max(1, this.exercise.phrases().size()));
+    this.task = DeutschExamBank.speakingPromptForLesson(lesson, examId * 37L + 5L);
   }
 
   public DeutschSpeakingScreen(
       int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
     this(examId, mobEntityId, mobName, 1, targetScore, lesson);
-  }
-
-  private String currentPhrase() {
-    if (this.exercise.phrases().isEmpty()) {
-      return "";
-    }
-    return this.exercise.phrases().get(this.phraseIndex % this.exercise.phrases().size());
-  }
-
-  private String currentTitle() {
-    if (!this.exercise.tasks().isEmpty()) {
-      return this.exercise.tasks().get(0).title();
-    }
-    return this.lesson == null ? "Sprechen" : this.lesson.title();
-  }
-
-  private void advancePhrase() {
-    int size = this.exercise.phrases().size();
-    if (size == 0) {
-      return;
-    }
-    for (int step = 1; step <= size; step++) {
-      int candidate = (this.phraseIndex + step) % size;
-      if (!this.matchedPhrases.contains(candidate)) {
-        this.phraseIndex = candidate;
-        return;
-      }
-    }
   }
 
   @Override
@@ -89,30 +57,41 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
                 b -> this.onClose())
             .bounds(14, footerY, 110, 20)
             .build());
-    Button checkBtn =
-        Button.builder(
-                Component.literal(this.submitted ? "Schließen" : "Sprechen prüfen"),
-                b -> {
-                  if (this.submitted) {
-                    this.onClose();
-                  } else {
-                    this.startPhraseCheck();
-                  }
-                })
-            .bounds(this.width - 14 - 130, footerY, 130, 20)
+    String label =
+        this.submitted
+            ? "Schließen"
+            : (this.processing ? "..." : (this.recording ? "Stopp" : "Antworten (Aufnahme)"));
+    Button action =
+        Button.builder(Component.literal(label), b -> this.onAction())
+            .bounds(this.width - 14 - 170, footerY, 170, 20)
             .build();
-    checkBtn.active = !this.checking;
-    this.addRenderableWidget(checkBtn);
+    action.active = !this.processing;
+    this.addRenderableWidget(action);
   }
 
-  private void startPhraseCheck() {
-    if (this.checking || this.submitted) {
+  private void onAction() {
+    if (this.submitted) {
+      this.onClose();
+    } else if (this.recording) {
+      this.stopRecording();
+    } else if (!this.processing) {
+      this.startRecording();
+    }
+  }
+
+  private void stopRecording() {
+    if (!this.recording) {
       return;
     }
-    String target = this.currentPhrase();
-    if (target.isBlank()) {
-      this.status = "В уроке нет фраз для произношения.";
-      this.statusColor = 0xFFFF6666;
+    this.recording = false;
+    this.processing = true;
+    this.status = "Обрабатываю ответ...";
+    this.statusColor = 0xFF9FB0D6;
+    this.init();
+  }
+
+  private void startRecording() {
+    if (this.recording || this.processing || this.submitted) {
       return;
     }
     Minecraft mc = Minecraft.getInstance();
@@ -120,18 +99,20 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
       Voice.loadAsync(mc.gameDirectory.toPath(), "de");
       this.status =
           Voice.loading("de")
-              ? "Немецкая модель речи загружается... повтори через пару секунд."
-              : "Не удалось загрузить модель речи: " + String.valueOf(Voice.error("de"));
+              ? "Немецкая модель речи загружается... повторите через пару секунд."
+              : "Не удалось загрузить немецкую модель речи: " + String.valueOf(Voice.error("de"));
       this.statusColor = 0xFFFFD24A;
+      this.init();
       return;
     }
-    this.checking = true;
+    this.recording = true;
+    this.processing = false;
     this.heard = "";
-    this.lastMatch = -1F;
-    this.status = "Слушаю... произнеси фразу";
+    this.lastScore = -1;
+    this.status = "Слушаю... говорите по-немецки (до 25 сек, пауза завершает ответ).";
     this.statusColor = 0xFFB58CFF;
     this.init();
-    this.checkThread =
+    this.recordThread =
         new Thread(
             () -> {
               TargetDataLine line = null;
@@ -142,21 +123,15 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
                 line = Mic.open(ClientConfig.mic);
                 this.activeMic = line;
                 line.start();
-                List<String> grammar = new ArrayList<>();
-                for (String p : this.exercise.phrases()) {
-                  grammar.addAll(Arrays.asList(p.split("\\s+")));
-                }
-                grammar.addAll(Arrays.asList(target.split("\\s+")));
-                recognizer = new Voice.Recognizer("de", grammar);
+                recognizer = new Voice.Recognizer("de");
+                List<Voice.Word> finals = new ArrayList<>();
                 byte[] buf = new byte[640];
-                List<Voice.Word> last = List.of();
-                long until = System.currentTimeMillis() + 6000L;
-                long quietUntil = -1L;
-                boolean finalHeard = false;
-                while (this.checking && System.currentTimeMillis() < until) {
-                  if (quietUntil > 0 && System.currentTimeMillis() >= quietUntil) {
-                    break;
-                  }
+                long start = System.currentTimeMillis();
+                long maxUntil = start + 25000L;
+                long lastVoice = start;
+                boolean spoke = false;
+                String lastHeard = "";
+                while (this.recording && System.currentTimeMillis() < maxUntil) {
                   int avail = line.available();
                   if (avail <= 0) {
                     Thread.sleep(20L);
@@ -168,23 +143,32 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
                   }
                   List<Voice.Word> got = recognizer.feed(buf, read);
                   if (got != null && !got.isEmpty()) {
-                    last = got;
+                    boolean finalSegment = false;
                     for (Voice.Word word : got) {
                       if (!word.partial()) {
-                        finalHeard = true;
-                        quietUntil = System.currentTimeMillis() + 500L;
+                        finalSegment = true;
                         break;
                       }
                     }
+                    if (finalSegment) {
+                      finals.addAll(got);
+                    }
+                    String heardNow = Voice.joinWords(got);
+                    if (!heardNow.equals(lastHeard)) {
+                      lastHeard = heardNow;
+                      spoke = true;
+                      lastVoice = System.currentTimeMillis();
+                    }
+                  }
+                  if (spoke && System.currentTimeMillis() - lastVoice >= 2000L) {
+                    break;
                   }
                 }
-                if (!finalHeard) {
-                  List<Voice.Word> finalWords = recognizer.flush();
-                  if (finalWords != null && !finalWords.isEmpty()) {
-                    last = finalWords;
-                  }
+                List<Voice.Word> tail = recognizer.flush();
+                if (tail != null && !tail.isEmpty()) {
+                  finals.addAll(tail);
                 }
-                result = Voice.joinWords(last);
+                result = Voice.joinWords(finals);
               } catch (Exception e) {
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
               } finally {
@@ -207,19 +191,21 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
               mc.execute(
                   () -> {
                     if (mc.screen == this) {
-                      this.finishPhraseCheck(finalResult, finalError, target);
+                      this.finishRecording(finalResult, finalError);
                     } else {
-                      this.checking = false;
+                      this.recording = false;
+                      this.processing = false;
                     }
                   });
             },
             "Deutsch-Exam-Speaking");
-    this.checkThread.setDaemon(true);
-    this.checkThread.start();
+    this.recordThread.setDaemon(true);
+    this.recordThread.start();
   }
 
-  private void finishPhraseCheck(String result, String error, String target) {
-    this.checking = false;
+  private void finishRecording(String result, String error) {
+    this.recording = false;
+    this.processing = false;
     if (error != null) {
       this.status = "Ошибка микрофона: " + error;
       this.statusColor = 0xFFFF6666;
@@ -228,40 +214,28 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
     }
     this.heard = result == null ? "" : result;
     if (this.heard.isBlank()) {
-      this.lastMatch = 0F;
-      this.status = "Ничего не услышал. Попробуй ещё раз.";
+      this.lastScore = 0;
+      this.status = "Ничего не услышано. Попробуйте ещё раз и говорите громче.";
       this.statusColor = 0xFFFFD24A;
       this.init();
       return;
     }
-    this.lastMatch = SpeechMatch.matchRatio(this.heard, target);
-    if (this.lastMatch >= 0.65F) {
-      this.matchedPhrases.add(this.phraseIndex % Math.max(1, this.exercise.phrases().size()));
-      this.ratios.add(this.lastMatch);
-      if (this.ratios.size() >= this.required) {
-        int score = DeutschExamBank.speakingScorePercent(this.ratios, this.required);
-        this.submitted = true;
-        this.status = "Sprechen abgeschlossen!";
-        this.statusColor = 0xFF66FF88;
-        this.sendResult(score, this.currentTitle() + " · " + this.ratios.size() + " Phrasen");
-      } else {
-        this.status = "Erkannt (" + Math.round(this.lastMatch * 100F) + "%). Nächste Phrase.";
-        this.statusColor = 0xFF66FF88;
-        this.advancePhrase();
-      }
-    } else {
-      this.status =
-          "Совпадение "
-              + Math.round(this.lastMatch * 100F)
-              + "% (нужно 65%). Произнеси ещё раз чётче.";
-      this.statusColor = 0xFFFFD24A;
-    }
+    int words = DeutschExamBank.countWords(this.heard);
+    int score =
+        DeutschExamBank.speakingScorePercent(
+            this.heard, this.task.expectedKeywords(), this.task.minWords());
+    this.lastScore = score;
+    this.submitted = true;
+    this.status = "Sprechen abgeschlossen!";
+    this.statusColor = 0xFF66FF88;
+    this.sendResult(score, this.task.title() + " · " + words + " Wörter");
     this.init();
   }
 
   @Override
   protected void cleanup() {
-    this.checking = false;
+    this.recording = false;
+    this.processing = false;
     TargetDataLine line = this.activeMic;
     if (line != null) {
       try {
@@ -270,9 +244,9 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
       } catch (Exception ignored) {
       }
     }
-    if (this.checkThread != null) {
-      this.checkThread.interrupt();
-      this.checkThread = null;
+    if (this.recordThread != null) {
+      this.recordThread.interrupt();
+      this.recordThread = null;
     }
   }
 
@@ -282,39 +256,32 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
     int margin = 14;
     int top = 42;
     int bottom = this.height - 38;
-    int panelW = Math.min(720, this.width - margin * 2);
+    int panelW = Math.min(740, this.width - margin * 2);
     int px = (this.width - panelW) / 2;
     g.fill(px, top, px + panelW, bottom, 0xFF141A29);
     g.fill(px, top, px + panelW, top + 1, 0xFF33415C);
     int textW = panelW - 24;
     int y = top + 10;
-    CourseCatalog.SpeakingTask task =
-        this.exercise.tasks().isEmpty()
-            ? new CourseCatalog.SpeakingTask("Sprechen", this.lesson.title())
-            : this.exercise.tasks().get(0);
-    y = drawWrapped(g, "AUFGABE: " + task.title(), px + 12, y, textW, 0xFFFFD24A);
-    y = drawWrapped(g, task.text(), px + 12, y, textW, 0xFFFFFFFF) + 4;
-    if (!this.exercise.tips().isEmpty()) {
-      y = drawWrapped(g, "Tipps:", px + 12, y, textW, 0xFF9FB0D6);
-      for (String tip : this.exercise.tips()) {
-        y = drawWrapped(g, "• " + tip, px + 16, y, textW - 4, 0xFF9FB0D6);
-      }
-      y += 4;
-    }
+    y = this.drawWrapped(g, "AUFGABE: " + this.task.title(), px + 12, y, textW, 0xFFFFD24A);
+    y = this.drawWrapped(g, this.task.text(), px + 12, y, textW, 0xFFFFFFFF) + 4;
     y =
-        drawWrapped(
+        this.drawWrapped(
                 g,
-                "Phrasen: "
-                    + this.ratios.size()
-                    + "/"
-                    + this.required
-                    + " · Aufgabe: "
-                    + this.currentTitle(),
+                "Mindestens "
+                    + this.task.minWords()
+                    + " Wörter · freie Antwort auf Deutsch (kein Nachsprechen).",
                 px + 12,
                 y,
                 textW,
                 0xFF66E3FF)
-            + 6;
+            + 4;
+    if (!this.task.tips().isEmpty()) {
+      y = this.drawWrapped(g, "Tipps:", px + 12, y, textW, 0xFF9FB0D6);
+      for (String tip : this.task.tips()) {
+        y = this.drawWrapped(g, "• " + tip, px + 16, y, textW - 4, 0xFF9FB0D6);
+      }
+      y += 4;
+    }
     if (this.submitted) {
       String line =
           "ERGEBNIS: "
@@ -326,26 +293,22 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
       g.fill(px + 8, y - 2, px + panelW - 8, y + 18, this.passed() ? 0xFF163D22 : 0xFF42191E);
       g.drawString(this.font, line, px + 12, y + 4, this.passed() ? 0xFF66FF88 : 0xFFFF6666, true);
       y += 28;
-    } else if (!this.exercise.phrases().isEmpty()) {
-      String phrase = this.currentPhrase();
-      y = drawWrapped(g, "Sprich diese Phrase:", px + 12, y, textW, 0xFFFFD24A);
-      y = drawWrapped(g, "„" + phrase + "“", px + 12, y + 2, textW, 0xFF8CFF9E) + 8;
-      if (!this.status.isBlank()) {
-        y = drawWrapped(g, this.status, px + 12, y, textW, this.statusColor) + 3;
-      }
-      if (!this.heard.isBlank()) {
-        y = drawWrapped(g, "Услышано: " + this.heard, px + 12, y, textW, 0xFF9FB0D6);
-      }
-      if (this.lastMatch >= 0F) {
-        y =
-            drawWrapped(
-                g,
-                "Совпадение: " + Math.round(this.lastMatch * 100F) + "%",
-                px + 12,
-                y,
-                textW,
-                this.lastMatch >= 0.65F ? 0xFF66FF88 : 0xFFFFD24A);
-      }
+    }
+    if (!this.status.isBlank()) {
+      y = this.drawWrapped(g, this.status, px + 12, y, textW, this.statusColor) + 3;
+    }
+    if (!this.heard.isBlank()) {
+      y = this.drawWrapped(g, "Услышано: " + this.heard, px + 12, y, textW, 0xFFE6EBF7) + 2;
+    }
+    if (this.lastScore >= 0) {
+      y =
+          this.drawWrapped(
+              g,
+              "Bewertung: " + this.lastScore + "% (Schlüsselideen + Sprechumfang)",
+              px + 12,
+              y,
+              textW,
+              this.lastScore >= this.targetScore ? 0xFF66FF88 : 0xFFFFD24A);
     }
     super.render(g, mouseX, mouseY, partialTick);
   }

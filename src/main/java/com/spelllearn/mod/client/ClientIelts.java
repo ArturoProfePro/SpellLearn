@@ -3,6 +3,7 @@ package com.spelllearn.mod.client;
 import com.spelllearn.mod.battle.IeltsDailyPlan;
 import com.spelllearn.mod.battle.IeltsOfflineBank;
 import com.spelllearn.mod.battle.IeltsSkill;
+import com.spelllearn.mod.learning.client.DeutschLessonScreen;
 import com.spelllearn.mod.learning.client.DeutschListeningScreen;
 import com.spelllearn.mod.learning.client.DeutschReadingScreen;
 import com.spelllearn.mod.learning.client.DeutschSpeakingScreen;
@@ -36,6 +37,17 @@ public final class ClientIelts {
           mc.player.displayClientMessage(
               Component.literal("[Deutsch] Lektion nicht gefunden: " + pkt.lessonId()), false);
         }
+        return;
+      }
+      if (DeutschExamBank.STAGE_LESSON.equalsIgnoreCase(pkt.stage())) {
+        mc.setScreen(
+            new DeutschLessonScreen(
+                pkt.examId(),
+                pkt.mobEntityId(),
+                pkt.mobName(),
+                pkt.tier(),
+                pkt.targetScore(),
+                lesson));
         return;
       }
       DeutschExamBank.Skill deSkill = DeutschExamBank.Skill.byCode(pkt.skillCode());

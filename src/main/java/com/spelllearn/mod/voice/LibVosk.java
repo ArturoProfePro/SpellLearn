@@ -23,6 +23,8 @@ public final class LibVosk {
 
   public static native void vosk_model_free(Pointer var0);
 
+  public static native Pointer vosk_recognizer_new(Pointer var0, float var1);
+
   public static native Pointer vosk_recognizer_new_grm(Pointer var0, float var1, byte[] var2);
 
   public static native void vosk_recognizer_set_words(Pointer var0, int var1);

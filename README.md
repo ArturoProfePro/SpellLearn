@@ -45,8 +45,11 @@ operator-only `/learn-debug race reset|set`).
   tier, `wins/required`, `left N`/`DONE`, общий счётчик `EXAMS LEFT` — сколько экзаменов осталось
   до полного mastery каждого вида. Данные только серверные (read-only).
 - **Deutsch B1→B2 (Vlad Popov + Studienkolleg).** `Programm [T]`: 20 уроков, план, словарь,
-  тренажёры Hören/Sprechen. На мобе ближний удар запускает немецкий экзамен Lesen/Hören/Schreiben/
-  Sprechen из банка Studienkolleg (100 тестов, 1071 пропуск) и заданий плана.
+  тренажёры Hören/Sprechen. Ближний удар по мобу ведёт по строгому порядку уроков: сначала
+  объяснение следующей темы (экраны `DeutschLessonScreen`, урок становится `taught`), затем тест
+  только по изученным урокам Lesen (клик Richtig/Falsch или выбор слова) / Hören (аудио + ответы) /
+  Schreiben (предложения или эссе) / Sprechen (свободный ответ, распознавание Vosk `de`, без
+  повторения фраз), затем следующий урок; после всех 20 — повторение по изученным темам.
 - **Экзамены IELTS.** Reading, Listening, Writing (Task 1/2 + разбор ошибок и аннотаций), Speaking
   (запись голоса, разбор, повторы, статистика ошибок). История экзаменов — `J`.
 - **AI Settings (`H` / меню).** Gemini, Groq, OpenCode Go, свой OpenAI-совместимый API, прокси;

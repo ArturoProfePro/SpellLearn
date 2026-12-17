@@ -28,7 +28,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Net {
-  private static final String VERSION = "12";
+  private static final String VERSION = "13";
   public static final int ABORT = 0;
   public static final int WIN = 1;
   public static final int LOSE = 2;
@@ -635,15 +635,29 @@ public final class Net {
       int tier,
       int targetScore,
       String program,
-      String lessonId) {
+      String lessonId,
+      String stage) {
     public IeltsOpenExam(
         int examId, int skillCode, int mobEntityId, String mobName, int tier, int targetScore) {
-      this(examId, skillCode, mobEntityId, mobName, tier, targetScore, "en", "");
+      this(examId, skillCode, mobEntityId, mobName, tier, targetScore, "en", "", "test");
+    }
+
+    public IeltsOpenExam(
+        int examId,
+        int skillCode,
+        int mobEntityId,
+        String mobName,
+        int tier,
+        int targetScore,
+        String program,
+        String lessonId) {
+      this(examId, skillCode, mobEntityId, mobName, tier, targetScore, program, lessonId, "test");
     }
 
     public IeltsOpenExam {
       program = program == null || program.isBlank() ? "en" : program;
       lessonId = lessonId == null ? "" : lessonId;
+      stage = stage == null || stage.isBlank() ? "test" : stage;
     }
 
     void write(FriendlyByteBuf buf) {
@@ -655,6 +669,7 @@ public final class Net {
       buf.writeVarInt(this.targetScore);
       buf.writeUtf(this.program, 8);
       buf.writeUtf(this.lessonId, 32);
+      buf.writeUtf(this.stage, 16);
     }
 
     static Net.IeltsOpenExam read(FriendlyByteBuf buf) {
@@ -666,7 +681,8 @@ public final class Net {
           buf.readVarInt(),
           buf.readVarInt(),
           buf.readUtf(8),
-          buf.readUtf(32));
+          buf.readUtf(32),
+          buf.readUtf(16));
     }
 
     void handle(Supplier<Context> ctx) {

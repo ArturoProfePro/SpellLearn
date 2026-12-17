@@ -21,15 +21,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Pure builders/graders for the German B1→B2 program mode. The tasks are derived from the
- * Studienkolleg exam bank (100 original reading/grammar tests, writing prompts, speaking tasks and
- * listening exams generated from the course plan) and fall back to the lesson vocabulary when the
- * bank is unavailable.
+ * Pure content/selection/grading model for the ordered German B1→B2 program.
+ *
+ * <p>Every bank task carries the course lesson id it belongs to. Selection is deterministic and
+ * strictly follows the curriculum order: the first untaught lesson is presented as a lesson; the
+ * first taught-but-not-passed lesson is tested; only learned lessons can ever be tested. After all
+ * lessons are passed, review tests rotate over learned lessons.
  */
 public final class DeutschExamBank {
   private static final Logger LOGGER = LoggerFactory.getLogger("SpellLearn-Learning");
   private static final String BANK_RESOURCE = "/assets/spelllearn/deutsch/deutsch_exam_bank.json";
   private static volatile Bank bankCache;
+  public static final String STAGE_LESSON = "lesson";
+  public static final String STAGE_TEST = "test";
   private static final Set<String> STOPWORDS =
       Set.copyOf(
           List.of(
@@ -66,29 +70,50 @@ public final class DeutschExamBank {
     }
   }
 
+  public record NextTask(String lessonId, String stage, boolean review) {
+    public NextTask {
+      lessonId = lessonId == null ? "" : lessonId;
+      stage = STAGE_LESSON.equalsIgnoreCase(stage) ? STAGE_LESSON : STAGE_TEST;
+    }
+  }
+
   public record ChoiceQuestion(String prompt, List<String> options, int correctIndex) {
     public ChoiceQuestion {
       options = options == null ? List.of() : List.copyOf(options);
     }
   }
 
-  public record WritingTask(String topic, String prompt, List<String> requiredWords, int minWords) {
+  public record WritingTask(
+      String kind, String topic, String prompt, List<String> requiredWords, int minWords) {
     public WritingTask {
+      kind = kind == null || kind.isBlank() ? "essay" : kind;
+      topic = topic == null ? "" : topic;
+      prompt = prompt == null ? "" : prompt;
       requiredWords = requiredWords == null ? List.of() : List.copyOf(requiredWords);
       minWords = Math.max(20, minWords);
     }
   }
 
-  public record ReadingQuestion(int number, String answer, String wrong, String explanation) {
+  public record ReadingQuestion(
+      int number,
+      String prompt,
+      String answer,
+      String wrong,
+      List<String> options,
+      int correctIndex,
+      String explanation) {
     public ReadingQuestion {
+      prompt = prompt == null ? "" : prompt;
       answer = answer == null ? "" : answer;
       wrong = wrong == null ? "" : wrong;
+      options = options == null ? List.of() : List.copyOf(options);
       explanation = explanation == null ? "" : explanation;
     }
   }
 
   public record ReadingExam(
       String id,
+      String lessonId,
       String level,
       String title,
       String format,
@@ -98,6 +123,7 @@ public final class DeutschExamBank {
       List<ReadingQuestion> questions) {
     public ReadingExam {
       id = id == null ? "" : id;
+      lessonId = lessonId == null ? "" : lessonId;
       level = level == null ? "" : level;
       title = title == null ? "" : title;
       format = format == null ? "" : format;
@@ -110,14 +136,18 @@ public final class DeutschExamBank {
 
   public record WritingPrompt(
       String id,
+      String lessonId,
       String level,
+      String kind,
       String topic,
       String prompt,
       List<String> requiredWords,
       int minWords) {
     public WritingPrompt {
       id = id == null ? "" : id;
+      lessonId = lessonId == null ? "" : lessonId;
       level = level == null ? "" : level;
+      kind = kind == null || kind.isBlank() ? "essay" : kind;
       topic = topic == null ? "" : topic;
       prompt = prompt == null ? "" : prompt;
       requiredWords = requiredWords == null ? List.of() : List.copyOf(requiredWords);
@@ -126,19 +156,31 @@ public final class DeutschExamBank {
   }
 
   public record SpeakingPrompt(
-      String id, String level, String title, String text, List<String> phrases, List<String> tips) {
+      String id,
+      String lessonId,
+      String level,
+      String kind,
+      String title,
+      String text,
+      List<String> expectedKeywords,
+      List<String> tips,
+      int minWords) {
     public SpeakingPrompt {
       id = id == null ? "" : id;
+      lessonId = lessonId == null ? "" : lessonId;
       level = level == null ? "" : level;
+      kind = kind == null || kind.isBlank() ? "monologue" : kind;
       title = title == null ? "" : title;
       text = text == null ? "" : text;
-      phrases = phrases == null ? List.of() : List.copyOf(phrases);
+      expectedKeywords = expectedKeywords == null ? List.of() : List.copyOf(expectedKeywords);
       tips = tips == null ? List.of() : List.copyOf(tips);
+      minWords = Math.max(8, minWords);
     }
   }
 
   public record ListeningExam(
       String id,
+      String lessonId,
       String level,
       String title,
       String instructions,
@@ -146,6 +188,7 @@ public final class DeutschExamBank {
       List<CourseCatalog.Question> questions) {
     public ListeningExam {
       id = id == null ? "" : id;
+      lessonId = lessonId == null ? "" : lessonId;
       level = level == null ? "" : level;
       title = title == null ? "" : title;
       instructions = instructions == null ? "" : instructions;
@@ -210,64 +253,45 @@ public final class DeutschExamBank {
     };
   }
 
-  public static String pickLessonId(
-      CourseCatalog catalog, Set<String> completed, int tier, long seed) {
-    List<CourseCatalog.Lesson> all = catalog == null ? List.of() : catalog.lessons();
-    if (all.isEmpty()) {
-      return "";
+  /**
+   * Ordered curriculum step. Pending tests for already taught lessons always come before a new
+   * lesson; a brand-new learner always starts with the first catalog lesson. When every lesson is
+   * passed, review tests rotate deterministically over learned lessons only.
+   */
+  public static NextTask nextTask(
+      CourseCatalog catalog, Set<String> taught, Set<String> passed, long seed) {
+    List<CourseCatalog.Lesson> lessons = catalog == null ? List.of() : catalog.lessons();
+    if (lessons.isEmpty()) {
+      return new NextTask("", STAGE_TEST, false);
     }
-    int wanted = blockRank(tier);
-    List<CourseCatalog.Lesson> pool = new ArrayList<>();
-    for (CourseCatalog.Lesson lesson : all) {
-      if (completed == null || !completed.contains(lesson.id())) {
-        if (blockRank(lesson.block()) == wanted) {
-          pool.add(lesson);
-        }
+    Set<String> taughtSet = taught == null ? Set.of() : taught;
+    Set<String> passedSet = passed == null ? Set.of() : passed;
+    // Single ordered pass: a pending test for the current lesson comes before the next lesson,
+    // and an earlier unlearned lesson always blocks tests of later (even manually taught) lessons.
+    for (CourseCatalog.Lesson lesson : lessons) {
+      boolean learned = taughtSet.contains(lesson.id()) || passedSet.contains(lesson.id());
+      if (learned && !passedSet.contains(lesson.id())) {
+        return new NextTask(lesson.id(), STAGE_TEST, false);
+      }
+      if (!learned) {
+        return new NextTask(lesson.id(), STAGE_LESSON, false);
       }
     }
-    if (pool.isEmpty()) {
-      for (CourseCatalog.Lesson lesson : all) {
-        if (completed == null || !completed.contains(lesson.id())) {
-          pool.add(lesson);
-        }
+    List<CourseCatalog.Lesson> learned = new ArrayList<>();
+    for (CourseCatalog.Lesson lesson : lessons) {
+      if (taughtSet.contains(lesson.id()) || passedSet.contains(lesson.id())) {
+        learned.add(lesson);
       }
     }
-    if (pool.isEmpty()) {
-      for (CourseCatalog.Lesson lesson : all) {
-        if (blockRank(lesson.block()) == wanted) {
-          pool.add(lesson);
-        }
-      }
+    if (learned.isEmpty()) {
+      return new NextTask(lessons.get(0).id(), STAGE_LESSON, false);
     }
-    if (pool.isEmpty()) {
-      pool.addAll(all);
-    }
-    int idx = Math.floorMod((int) (seed ^ (seed >>> 32)), pool.size());
-    return pool.get(idx).id();
-  }
-
-  private static int blockRank(int tier) {
-    if (tier <= 2) {
-      return 0;
-    }
-    if (tier <= 4) {
-      return 1;
-    }
-    return 2;
-  }
-
-  private static int blockRank(String block) {
-    if ("B1".equalsIgnoreCase(block)) {
-      return 0;
-    }
-    if ("B2".equalsIgnoreCase(block)) {
-      return 1;
-    }
-    return 2;
+    CourseCatalog.Lesson review = learned.get(indexForSeed(seed, learned.size()));
+    return new NextTask(review.id(), STAGE_TEST, true);
   }
 
   // ---------------------------------------------------------------------------
-  // Studienkolleg exam bank (reading, writing, speaking, listening)
+  // Bank loading (reading, writing, speaking, listening)
   // ---------------------------------------------------------------------------
 
   private static Bank bank() {
@@ -297,16 +321,31 @@ public final class DeutschExamBank {
       for (JsonObject o : objects(root, "reading")) {
         List<ReadingQuestion> questions = new ArrayList<>();
         for (JsonObject q : objects(o, "questions")) {
+          List<String> options = strList(q, "options");
+          String answer = str(q, "answer");
+          String wrong = str(q, "wrong");
+          int correctIndex = intValue(q, "correctIndex", 0);
+          if (options.isEmpty() && !answer.isBlank()) {
+            options = List.of(answer, wrong.isBlank() ? "—" : wrong);
+            correctIndex = 0;
+          }
+          if (correctIndex < 0 || correctIndex >= options.size()) {
+            correctIndex = Math.max(0, indexOfIgnoreCase(options, answer));
+          }
           questions.add(
               new ReadingQuestion(
                   intValue(q, "number", questions.size() + 1),
-                  str(q, "answer"),
-                  str(q, "wrong"),
+                  str(q, "prompt"),
+                  answer,
+                  wrong,
+                  options,
+                  correctIndex,
                   str(q, "explanation")));
         }
         reading.add(
             new ReadingExam(
                 str(o, "id"),
+                str(o, "lessonId"),
                 str(o, "level"),
                 str(o, "title"),
                 str(o, "format"),
@@ -318,26 +357,40 @@ public final class DeutschExamBank {
 
       List<WritingPrompt> writing = new ArrayList<>();
       for (JsonObject o : objects(root, "writing")) {
+        int minWords = intValue(o, "minWords", 80);
+        String kind = str(o, "kind");
+        if (kind.isBlank()) {
+          kind = minWords <= 30 ? "sentences" : "essay";
+        }
         writing.add(
             new WritingPrompt(
                 str(o, "id"),
+                str(o, "lessonId"),
                 str(o, "level"),
+                kind,
                 str(o, "topic"),
                 str(o, "prompt"),
                 strList(o, "requiredWords"),
-                intValue(o, "minWords", 80)));
+                minWords));
       }
 
       List<SpeakingPrompt> speaking = new ArrayList<>();
       for (JsonObject o : objects(root, "speaking")) {
+        List<String> keywords = strList(o, "expectedKeywords");
+        if (keywords.isEmpty()) {
+          keywords = strList(o, "phrases");
+        }
         speaking.add(
             new SpeakingPrompt(
                 str(o, "id"),
+                str(o, "lessonId"),
                 str(o, "level"),
+                str(o, "kind"),
                 str(o, "title"),
                 str(o, "text"),
-                strList(o, "phrases"),
-                strList(o, "tips")));
+                keywords,
+                strList(o, "tips"),
+                intValue(o, "minWords", 20)));
       }
 
       List<ListeningExam> listening = new ArrayList<>();
@@ -349,6 +402,7 @@ public final class DeutschExamBank {
         listening.add(
             new ListeningExam(
                 str(o, "id"),
+                str(o, "lessonId"),
                 str(o, "level"),
                 str(o, "title"),
                 str(o, "instructions"),
@@ -364,6 +418,15 @@ public final class DeutschExamBank {
       LOGGER.warn("Failed to load German exam bank {}: {}", BANK_RESOURCE, e.toString());
       return emptyBank();
     }
+  }
+
+  private static int indexOfIgnoreCase(List<String> values, String needle) {
+    for (int i = 0; i < values.size(); i++) {
+      if (values.get(i).equalsIgnoreCase(needle)) {
+        return i;
+      }
+    }
+    return 0;
   }
 
   private static Bank emptyBank() {
@@ -410,44 +473,6 @@ public final class DeutschExamBank {
     return List.copyOf(out);
   }
 
-  private static int levelRank(String level) {
-    if (level == null) {
-      return 1;
-    }
-    return switch (level.strip().toUpperCase(Locale.ROOT)) {
-      case "A2" -> 0;
-      case "B1+" -> 2;
-      case "B2" -> 3;
-      case "C1" -> 4;
-      default -> 1;
-    };
-  }
-
-  private static boolean matchesTier(String level, int tier) {
-    int rank = levelRank(level);
-    int t = Math.max(1, Math.min(5, tier));
-    return switch (t) {
-      case 1 -> rank <= 1;
-      case 2 -> rank >= 1 && rank <= 2;
-      case 3 -> rank >= 2 && rank <= 3;
-      case 4 -> rank >= 3;
-      default -> rank >= 4;
-    };
-  }
-
-  private static <T> List<T> filterByTier(List<T> all, Function<T, String> levelOf, int tier) {
-    List<T> pool = new ArrayList<>();
-    for (T item : all) {
-      if (matchesTier(levelOf.apply(item), tier)) {
-        pool.add(item);
-      }
-    }
-    if (pool.isEmpty()) {
-      pool.addAll(all);
-    }
-    return pool;
-  }
-
   private static int indexForSeed(long seed, int size) {
     if (size <= 1) {
       return 0;
@@ -455,51 +480,105 @@ public final class DeutschExamBank {
     return Math.floorMod((int) (seed ^ (seed >>> 32)), size);
   }
 
-  /** Picks a reading/grammar exam from the Studienkolleg bank for the given tier. */
-  public static ReadingExam pickReading(int tier, long seed) {
-    List<ReadingExam> pool = filterByTier(bank().reading(), ReadingExam::level, tier);
+  private static <T> T pickForLesson(
+      List<T> all, String lessonId, Function<T, String> lessonOf, long seed) {
+    if (lessonId == null || lessonId.isBlank()) {
+      return null;
+    }
+    List<T> pool = new ArrayList<>();
+    for (T item : all) {
+      if (lessonId.equals(lessonOf.apply(item))) {
+        pool.add(item);
+      }
+    }
     if (pool.isEmpty()) {
       return null;
     }
     return pool.get(indexForSeed(seed, pool.size()));
   }
 
-  /** Picks a writing prompt from the bank, falling back to the lesson-derived task. */
-  public static WritingTask pickWritingTask(int tier, long seed, CourseCatalog.Lesson lesson) {
-    List<WritingPrompt> pool = filterByTier(bank().writing(), WritingPrompt::level, tier);
-    if (pool.isEmpty()) {
+  // ---------------------------------------------------------------------------
+  // Lesson-scoped pickers (deterministic, never cross topic boundaries)
+  // ---------------------------------------------------------------------------
+
+  /** Reading exam belonging to the given lesson, or null when the bank has none. */
+  public static ReadingExam readingExamForLesson(CourseCatalog.Lesson lesson, long seed) {
+    if (lesson == null) {
+      return null;
+    }
+    return pickForLesson(bank().reading(), lesson.id(), ReadingExam::lessonId, seed);
+  }
+
+  /** Writing task (sentence or essay) belonging to the given lesson, with lesson fallback. */
+  public static WritingTask writingTaskForLesson(CourseCatalog.Lesson lesson, long seed) {
+    if (lesson == null) {
+      return new WritingTask("essay", "", "", List.of(), 80);
+    }
+    WritingPrompt p = pickForLesson(bank().writing(), lesson.id(), WritingPrompt::lessonId, seed);
+    if (p == null) {
       return writingTask(lesson);
     }
-    WritingPrompt p = pool.get(indexForSeed(seed, pool.size()));
-    return new WritingTask(p.topic(), p.prompt(), p.requiredWords(), p.minWords());
+    return new WritingTask(p.kind(), p.topic(), p.prompt(), p.requiredWords(), p.minWords());
   }
 
-  /** Picks a speaking task with phrases from the bank, falling back to the lesson exercise. */
-  public static CourseCatalog.SpeakingExercise pickSpeakingExercise(
-      int tier, long seed, CourseCatalog.Lesson lesson) {
-    List<SpeakingPrompt> pool = filterByTier(bank().speaking(), SpeakingPrompt::level, tier);
-    if (pool.isEmpty()) {
-      return lesson == null
-          ? new CourseCatalog.SpeakingExercise(List.of(), List.of(), List.of())
-          : lesson.speaking();
+  /** Free-speaking topic task belonging to the lesson, with lesson-derived fallback. */
+  public static SpeakingPrompt speakingPromptForLesson(CourseCatalog.Lesson lesson, long seed) {
+    if (lesson == null) {
+      return new SpeakingPrompt(
+          "de-s-fallback", "", "", "monologue", "Sprechen", "", List.of(), List.of(), 20);
     }
-    SpeakingPrompt p = pool.get(indexForSeed(seed, pool.size()));
-    return new CourseCatalog.SpeakingExercise(
-        List.of(new CourseCatalog.SpeakingTask(p.title(), p.text())), p.phrases(), p.tips());
+    SpeakingPrompt p =
+        pickForLesson(bank().speaking(), lesson.id(), SpeakingPrompt::lessonId, seed);
+    if (p != null && !p.expectedKeywords().isEmpty()) {
+      return p;
+    }
+    List<String> tips = new ArrayList<>(lesson.speaking().tips());
+    if (tips.isEmpty()) {
+      tips.add("Sprechen Sie frei in vollständigen Sätzen und begründen Sie Ihre Meinung.");
+    }
+    String title = "Sprechen";
+    String text =
+        "Sprechen Sie 1–2 Minuten über das Thema „"
+            + lesson.title()
+            + "“. Erklären Sie die wichtigsten Punkte, nennen Sie ein Beispiel und sagen Sie Ihre Meinung.";
+    if (!lesson.speaking().tasks().isEmpty()) {
+      CourseCatalog.SpeakingTask task = lesson.speaking().tasks().get(0);
+      title = task.title().isBlank() ? title : task.title();
+      text = task.text().isBlank() ? text : task.text();
+    }
+    return new SpeakingPrompt(
+        "de-s-fallback-" + lesson.id(),
+        lesson.id(),
+        lesson.block(),
+        "monologue",
+        title,
+        text,
+        fallbackKeywords(lesson),
+        tips,
+        20);
   }
 
-  /** Picks a listening exam from the bank, falling back to the lesson audio exercise. */
-  public static CourseCatalog.ListeningExercise listeningExercise(
-      int tier, long seed, CourseCatalog.Lesson lesson) {
-    List<ListeningExam> pool = filterByTier(bank().listening(), ListeningExam::level, tier);
-    if (pool.isEmpty()) {
-      return lesson == null
+  /** Listening exercise belonging to the lesson, falling back to the bundled lesson exercise. */
+  public static CourseCatalog.ListeningExercise listeningExerciseForLesson(
+      CourseCatalog.Lesson lesson) {
+    if (lesson == null) {
+      return new CourseCatalog.ListeningExercise("", "", "", List.of(), List.of());
+    }
+    ListeningExam chosen = null;
+    for (ListeningExam exam : bank().listening()) {
+      if (lesson.id().equals(exam.lessonId())) {
+        chosen = exam;
+        break;
+      }
+    }
+    if (chosen == null) {
+      CourseCatalog.ListeningExercise fallback = lesson.listening();
+      return fallback == null
           ? new CourseCatalog.ListeningExercise("", "", "", List.of(), List.of())
-          : lesson.listening();
+          : fallback;
     }
-    ListeningExam e = pool.get(indexForSeed(seed, pool.size()));
     return new CourseCatalog.ListeningExercise(
-        e.title(), e.instructions(), e.audio(), List.of(), e.questions());
+        chosen.title(), chosen.instructions(), chosen.audio(), List.of(), chosen.questions());
   }
 
   public static int readingExamCount() {
@@ -585,7 +664,7 @@ public final class DeutschExamBank {
 
   public static WritingTask writingTask(CourseCatalog.Lesson lesson) {
     if (lesson == null) {
-      return new WritingTask("", "", List.of(), 80);
+      return new WritingTask("essay", "", "", List.of(), 80);
     }
     int minWords =
         switch (lesson.block() == null ? "" : lesson.block().toUpperCase(Locale.ROOT)) {
@@ -631,7 +710,48 @@ public final class DeutschExamBank {
           .append(String.join(", ", required.subList(0, Math.min(6, required.size()))))
           .append(".");
     }
-    return new WritingTask(topic, prompt.toString(), List.copyOf(required), minWords);
+    return new WritingTask("essay", topic, prompt.toString(), List.copyOf(required), minWords);
+  }
+
+  private static List<String> fallbackKeywords(CourseCatalog.Lesson lesson) {
+    LinkedHashSet<String> out = new LinkedHashSet<>();
+    for (CourseCatalog.VocabItem item : lesson.vocab()) {
+      for (String token : rawWords(item.de())) {
+        if (token.length() >= 4 && !STOPWORDS.contains(token.toLowerCase(Locale.ROOT))) {
+          out.add(token);
+        }
+        if (out.size() >= 12) {
+          return List.copyOf(out);
+        }
+      }
+    }
+    if (out.size() < 3) {
+      String joined =
+          lesson.title() + " " + lesson.overview() + " " + String.join(" ", lesson.goals());
+      for (String token : rawWords(joined)) {
+        if (token.length() >= 4 && !STOPWORDS.contains(token.toLowerCase(Locale.ROOT))) {
+          out.add(token);
+        }
+        if (out.size() >= 12) {
+          break;
+        }
+      }
+    }
+    return List.copyOf(out);
+  }
+
+  private static List<String> rawWords(String text) {
+    List<String> out = new ArrayList<>();
+    if (text == null || text.isBlank()) {
+      return out;
+    }
+    for (String token : text.split("[^\\p{L}ÄÖÜäöüß-]+")) {
+      String cleaned = token.replaceAll("^-+|-+$", "");
+      if (!cleaned.isBlank()) {
+        out.add(cleaned);
+      }
+    }
+    return out;
   }
 
   public static int writingScorePercent(CourseCatalog.Lesson lesson, String text) {
@@ -687,6 +807,71 @@ public final class DeutschExamBank {
     }
     int clamped = Math.max(0, Math.min(total, correct));
     return (int) Math.round(clamped * 100.0 / total);
+  }
+
+  /**
+   * Grades a free German spoken answer from recognized tokens against the task's expected key ideas
+   * and target length; never compares against a phrase to repeat verbatim.
+   */
+  public static int speakingScorePercent(
+      String heard, List<String> expectedKeywords, int minWords) {
+    if (heard == null || heard.isBlank()) {
+      return 0;
+    }
+    List<String> heardTokens = tokens(heard);
+    if (heardTokens.isEmpty()) {
+      return 0;
+    }
+    Set<String> heardSet = new HashSet<>(heardTokens);
+    List<String> keywords = expectedKeywords == null ? List.of() : expectedKeywords;
+    int totalKeywords = 0;
+    int hits = 0;
+    for (String keyword : keywords) {
+      List<String> keyTokens = contentTokens(keyword);
+      if (keyTokens.isEmpty()) {
+        keyTokens = tokens(keyword);
+      }
+      if (keyTokens.isEmpty()) {
+        continue;
+      }
+      totalKeywords++;
+      boolean matched = false;
+      for (String keyToken : keyTokens) {
+        if (matchesKeywordStem(heardSet, keyToken)) {
+          matched = true;
+          break;
+        }
+      }
+      if (matched) {
+        hits++;
+      }
+    }
+    float coverage = totalKeywords == 0 ? 0F : hits / (float) totalKeywords;
+    int words = countWords(heard);
+    float fluency = Math.min(1F, words / (float) Math.max(8, minWords));
+    int score = Math.round(65F * coverage + 35F * fluency);
+    if (words < 4) {
+      score = Math.min(score, 20);
+    }
+    return Math.max(0, Math.min(100, score));
+  }
+
+  private static boolean matchesKeywordStem(Set<String> heardTokens, String keyword) {
+    if (keyword == null || keyword.isBlank()) {
+      return false;
+    }
+    for (String token : heardTokens) {
+      if (token.equals(keyword)) {
+        return true;
+      }
+      if (keyword.length() >= 5 && token.startsWith(keyword.substring(0, 5))) {
+        return true;
+      }
+      if (token.length() >= 5 && keyword.startsWith(token.substring(0, 5))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static int speakingScorePercent(List<Float> ratios, int required) {

@@ -26,7 +26,7 @@ public final class DeutschWritingScreen extends DeutschExamScreen {
       int targetScore,
       CourseCatalog.Lesson lesson) {
     super("Deutsch · Schreiben", examId, mobEntityId, mobName, 3, targetScore, lesson);
-    this.task = DeutschExamBank.pickWritingTask(tier, examId * 53L + 11L, lesson);
+    this.task = DeutschExamBank.writingTaskForLesson(lesson, examId * 53L + 11L);
   }
 
   public DeutschWritingScreen(
@@ -150,7 +150,11 @@ public final class DeutschWritingScreen extends DeutschExamScreen {
       g.drawString(this.font, result, margin + 9, y, this.passed() ? 0xFF66FF88 : 0xFFFF6666, true);
       y += 16;
     } else {
-      y = this.drawWrapped(g, "Aufgabe:", margin + 9, y, textW, 0xFFFFD24A);
+      String kindLabel =
+          "sentences".equalsIgnoreCase(this.task.kind())
+              ? "Aufgabe (Sätze schreiben):"
+              : "Aufgabe (Aufsatz / Text):";
+      y = this.drawWrapped(g, kindLabel, margin + 9, y, textW, 0xFFFFD24A);
       y = this.drawWrapped(g, this.task.prompt(), margin + 9, y, textW, 0xFFFFFFFF) + 4;
       if (!this.task.requiredWords().isEmpty()) {
         y =

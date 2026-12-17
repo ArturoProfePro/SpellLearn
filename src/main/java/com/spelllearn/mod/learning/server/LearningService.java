@@ -320,25 +320,55 @@ public final class LearningService {
     return race == null ? "none" : race.examMode(profile.activeTrack());
   }
 
-  /** Chosen German lesson for the next exam in the player's selected tier. */
-  public String chooseDeutschLesson(ServerPlayer player, int tier) {
+  /**
+   * Deterministic next task in the ordered German curriculum: the first taught-but-not-passed
+   * lesson needs its test, otherwise the first untaught lesson is presented, otherwise a review
+   * test over learned lessons is picked.
+   */
+  public DeutschExamBank.NextTask nextDeutschTask(ServerPlayer player, int tier) {
     LearningProfile profile = this.profile(player);
     GermanDomain german = profile.german();
     if (german == null) {
-      return "";
+      return new DeutschExamBank.NextTask("", DeutschExamBank.STAGE_TEST, false);
     }
     long seed =
         player.getUUID().getLeastSignificantBits()
             ^ ((long) player.server.getTickCount() << 21)
             ^ (long) tier * 0x9E3779B97F4A7C15L
             ^ (long) german.courseHash();
-    return DeutschExamBank.pickLessonId(this.course, german.courseDone(), tier, seed);
+    return DeutschExamBank.nextTask(this.course, german.taught(), german.courseDone(), seed);
+  }
+
+  /** Chosen German lesson for the next exam in the player's selected tier. */
+  public String chooseDeutschLesson(ServerPlayer player, int tier) {
+    return this.nextDeutschTask(player, tier).lessonId();
   }
 
   /** Called by the German exam mode when a player finishes a Deutsch lesson exam. */
   public void onDeutschExamResult(
       ServerPlayer player,
       String lessonId,
+      String skillLabel,
+      int scorePercent,
+      int targetPercent,
+      boolean passed,
+      String summary) {
+    this.onDeutschExamResult(
+        player,
+        lessonId,
+        DeutschExamBank.STAGE_TEST,
+        skillLabel,
+        scorePercent,
+        targetPercent,
+        passed,
+        summary);
+  }
+
+  /** German result with an explicit stage: {@code lesson} teaches, {@code test} marks passed. */
+  public void onDeutschExamResult(
+      ServerPlayer player,
+      String lessonId,
+      String stage,
       String skillLabel,
       int scorePercent,
       int targetPercent,
@@ -363,11 +393,16 @@ public final class LearningService {
               ""));
       return;
     }
+    String normalizedStage =
+        DeutschExamBank.STAGE_LESSON.equalsIgnoreCase(stage)
+            ? DeutschExamBank.STAGE_LESSON
+            : DeutschExamBank.STAGE_TEST;
     SpellLearnMod.LOGGER.info(
-        "Deutsch exam player={} lesson={} skill={} score={} target={} passed={} summary={}",
+        "Deutsch exam player={} lesson={} stage={} skill={} score={} target={} passed={} summary={}",
         new Object[] {
           player.getName().getString(),
           lessonId,
+          normalizedStage,
           skillLabel,
           scorePercent,
           targetPercent,
@@ -377,9 +412,24 @@ public final class LearningService {
     if (!passed) {
       return;
     }
+    boolean lessonStage = DeutschExamBank.STAGE_LESSON.equals(normalizedStage);
+    if (lessonId == null || lessonId.isBlank()) {
+      return;
+    }
     boolean firstLesson = false;
     boolean firstExam = false;
-    if (lessonId != null && !lessonId.isBlank()) {
+    if (lessonStage) {
+      if (german.markTaught(lessonId)) {
+        firstLesson = profile.grantReward("course:de:" + lessonId);
+      }
+    } else {
+      if (!german.learned().contains(lessonId)) {
+        SpellLearnMod.LOGGER.warn(
+            "Rejected Deutsch test result for unlearned lesson={} player={}",
+            lessonId,
+            player.getName().getString());
+        return;
+      }
       if (german.completeLesson(lessonId)) {
         firstLesson = profile.grantReward("course:de:" + lessonId);
       }
@@ -984,7 +1034,7 @@ public final class LearningService {
       return;
     }
     if (packet.completed()) {
-      if (!german.completeLesson(lesson.id())) {
+      if (!german.markTaught(lesson.id())) {
         this.feedback(
             player,
             new LearningNet.Feedback(
@@ -992,7 +1042,7 @@ public final class LearningService {
                 true,
                 "",
                 "",
-                "Lesson already completed: " + lesson.title(),
+                "Lesson already learned: " + lesson.title(),
                 stateCharges(profile, "de"),
                 false,
                 ""));
@@ -1008,7 +1058,7 @@ public final class LearningService {
               true,
               "",
               "",
-              "Lesson completed: " + lesson.title(),
+              "Lesson learned: " + lesson.title(),
               stateCharges(profile, "de"),
               false,
               ""));
@@ -1020,7 +1070,7 @@ public final class LearningService {
       }
       return;
     }
-    if (!german.reopenLesson(lesson.id())) {
+    if (!german.forgetLesson(lesson.id())) {
       this.feedback(
           player,
           new LearningNet.Feedback(
@@ -1028,7 +1078,7 @@ public final class LearningService {
               true,
               "",
               "",
-              "Lesson is not marked done: " + lesson.title(),
+              "Lesson is not marked learned: " + lesson.title(),
               stateCharges(profile, "de"),
               false,
               ""));
@@ -1043,7 +1093,7 @@ public final class LearningService {
             true,
             "",
             "",
-            "Lesson reopened: " + lesson.title(),
+            "Lesson reset: " + lesson.title(),
             stateCharges(profile, "de"),
             false,
             ""));
@@ -1679,7 +1729,7 @@ public final class LearningService {
     int mastered = LearningStats.of(pack, state, day).mastered();
     if ("de".equals(trackId)) {
       GermanDomain german = profile.german();
-      int lessons = german == null ? 0 : german.completedLessons();
+      int lessons = german == null ? 0 : german.learnedCount();
       return lessons + mastered / 4;
     }
     List<TheoryNode> nodes = this.theory.forTrack(trackId);
@@ -1747,7 +1797,8 @@ public final class LearningService {
     if (activeState != null && activeState.spellBindings != null) {
       activeBindings = Map.copyOf(activeState.spellBindings);
     }
-    Set<String> courseDone = profile.german() == null ? Set.of() : profile.german().courseDone();
+    // The client course UI shows every learned lesson (taught or passed).
+    Set<String> courseDone = profile.german() == null ? Set.of() : profile.german().learned();
     this.save(player, profile);
     LearningNet.sendSync(
         player,

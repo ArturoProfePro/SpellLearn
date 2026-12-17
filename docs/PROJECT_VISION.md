@@ -16,14 +16,15 @@
   **жёстко зафиксирована**, кнопки/пакеты смены программы отклоняются сервером:
   - `en`: мобы при ближнем ударе запускают IELTS-экзамен (Speaking/Reading/Listening/Writing),
     прогресс и награды идут только в English-домен;
-  - `de`: мобы при ближнем ударе запускают **немецкий экзамен по материалам программы
-    Deutsch B1→B2 и Studienkolleg** (Sprechen / Lesen / Hören / Schreiben: банк из 100
-    тестов Studienkolleg, письменных/устных заданий и уроков плана Vlad Popov), английский IELTS
-    этому игроку не показывается и не навязывается;
+  - `de`: мобы при ближнем ударе ведут по **строгому порядку уроков программы Deutsch B1→B2**
+    (Vlad Popov + Studienkolleg): сначала объяснение следующей темы (`stage=lesson`), затем тест
+    только по уже изученным урокам (`stage=test`, Lesen/Hören/Schreiben/Sprechen из
+    lesson-indexed банка), затем следующий урок; после всех 20 — повторение по изученным темам.
+    Английский IELTS этому игроку не показывается и не навязывается;
   - `both`: доступны оба трека, режим боя следует активному треку.
 - **Домены инкапсулированы жёстко.** `LearningProfile` хранит `LearnerRace`, приватные
   `EnglishDomain` (IELTS-сессии, счётчики ошибок, English `TrackState`) и `GermanDomain`
-  (уроки `courseDone`, Deutsch `TrackState`). При выборе расы всё чужое физически удаляется и
+  (изученные `taught`, сданные `courseDone`, Deutsch `TrackState`). При выборе расы всё чужое физически удаляется и
   становится недоступным (`allowsTrack=false`, `track()=null`, `english()/german()=null`);
   ledger наград скоупится по треку. Старые профили без расы при входе получают экран выбора
   расы; их данные сохраняются только для выбранной расы. Сферы обучения не влияют на чужой
@@ -88,8 +89,11 @@
    ledger идемпотентен и переживает сброс прогресса (кнопка `Reset` в кодексе, подтверждение вторым кликом).
 6. **Немецкий режим**: программа Deutsch B1→B2 — полноценная замена IELTS-экзамена для
    немецкого игрока (свои задания на немецком, свой прогресс/награды); не показывать ему
-   IELTS-экзамены/план/импорт ошибок как обязательные. Английский IELTS остаётся для
-   English-программы.
+   IELTS-экзамены/план/импорт ошибок как обязательные. Задания на мобе строго идут по темам:
+   урок-объяснение → тест только по изученным темам → следующий урок; чтение — клик
+   Richtig/Falsch или выбор слова, письмо — предложения/эссе, аудирование — аудио+вопросы,
+   говорение — свободный ответ с распознаванием Vosk (без повторения фраз). Английский IELTS
+   остаётся для English-программы.
 7. **Мобы не должны делать игрока неуязвимым**: `peacefulCombat` не должен silently
    отключать весь урон мобов по умолчанию в паке; урон от обычных атак/выстрелов или
    экзамен/штраф — не бессмертие.
@@ -137,7 +141,7 @@
     миграция v1), `LearningProgram` (legacy-хелперы режима), `WordBindings`, `LearningRules`,
     `SpeechMatch`.
   - `core/EnglishDomain` — только English/IELTS поля и `TrackState en`; `core/GermanDomain` —
-    только Deutsch `courseDone` и `TrackState de`.
+    только Deutsch `taught`, `courseDone`, `learned()` и `TrackState de`.
   - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
     (course_de_b1_b2.json + audio).
   - `server/LearningService` — server-логика, награды, синк, экзамены/курс.
@@ -166,11 +170,13 @@
   - `battle/IeltsBank` (Speaking prompts), `battle/IeltsOfflineBank`
     (Reading/Listening/Writing banks + санитизация текста), `IeltsSkill`, `IeltsGrader`.
   - `client/ClientIelts`, `Ielts*Screen` — клиентские экраны IELTS.
-- Deutsch-режим (целевая интеграция):
-  - `DeutschExamBank` / `DeutschExam` screens (чтение/аудирование/письмо/говорение из
-    `deutsch_exam_bank.json` — Studienkolleg + `course_de_b1_b2.json`), `BattleManager` routing
-    по программе игрока, `Net.IeltsOpenExam` с program/lesson id, награды/прогресс через
-    `LearningService`/`courseDone`.
+- Deutsch-режим:
+  - `DeutschExamBank` (ordered `nextTask` + lesson-scoped reading/writing/speaking/listening pools
+    из `deutsch_exam_bank.json` — Studienkolleg + `course_de_b1_b2.json`), `DeutschLessonScreen`
+    (объяснение темы) и `DeutschReading/Listening/Writing/SpeakingScreen` (тесты только по
+    изученным урокам; Speaking — свободный ответ через полный Vosk `de`), `BattleManager` routing
+    по программе игрока, `Net.IeltsOpenExam` (VERSION 13) с `program`/`lessonId`/`stage`,
+    награды/прогресс через `LearningService` (`taught`/`courseDone`/`learned()`).
 - Конфиг/пак/контроль:
   - `tools/policy_check.py`, `tools/ai_precommit_review.py`, `.githooks/pre-commit` — жёсткий
     pre-commit шлюз (детерминированные инварианты + тесты/lint + независимое ИИ-ревью).

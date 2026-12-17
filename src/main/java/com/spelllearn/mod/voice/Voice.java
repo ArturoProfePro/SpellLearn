@@ -162,6 +162,20 @@ public final class Voice {
   public static final class Recognizer implements AutoCloseable {
     private final Pointer rec;
 
+    /** Unconstrained recognizer for free spoken answers (not limited to a phrase grammar). */
+    public Recognizer(String lang) {
+      Pointer model = Voice.READY.get(lang);
+      if (model == null) {
+        throw new IllegalStateException("speech model is not ready: " + lang);
+      }
+      this.rec = LibVosk.vosk_recognizer_new(model, 16000.0F);
+      if (this.rec == null) {
+        throw new IllegalStateException("recognizer was not created");
+      }
+      LibVosk.vosk_recognizer_set_words(this.rec, 1);
+      LibVosk.vosk_recognizer_set_partial_words(this.rec, 1);
+    }
+
     public Recognizer(String lang, Collection<String> words) {
       Pointer model = Voice.READY.get(lang);
       if (model == null) {
