@@ -34,7 +34,14 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
 - **Program semantics.** `en` = IELTS Academic (Reading/Listening/Writing/Speaking) only; `de` =
   Deutsch B1→B2 by Vlad Popov + Studienkolleg exam bank (Lesen/Hören/Schreiben/Sprechen exams)
   and **no** English IELTS plan/mistakes/exams for that player; `both` = both tracks with active
-  track selecting the combat exam mode.
+  track selecting the combat exam mode. The German mob loop follows strict curriculum order:
+  pending test for the first taught-but-not-passed lesson first, otherwise the first untaught lesson
+  as explanation (`DeutschLessonScreen` marks it `taught`), then the next lesson; tests only target
+  `taught ∪ courseDone` lessons (legacy `courseDone` counts as learned), and after all 20 lessons are
+  passed, review tests rotate over learned lessons. Reading uses clickable Richtig/Falsch or
+  4-option questions, writing offers sentence or essay tasks, listening uses bundled audio +
+  comprehension, and speaking is a free Vosk (`de`, unconstrained) response graded on key ideas and
+  fluency — never phrase repetition.
 - **Combat.** Mob melee starts the selected race's exam; ranged/spell damage stays vanilla; players
   are never invulnerable (`peacefulCombat = false` in the pack); PvP stays vanilla; **no new mobs or
   encounters**; a finished exam is resolved server-authoritatively. Stuck exams use the three-layer

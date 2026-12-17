@@ -673,7 +673,9 @@ public final class BattleManager {
       ServerPlayer player, Mob mob, ResourceLocation type, Tier tier) {
     int examId = nextId++;
     int targetScore = IeltsBank.targetScore(tier.level);
-    String lessonId = SpellLearnMod.LEARNING.chooseDeutschLesson(player, tier.level);
+    var task = SpellLearnMod.LEARNING.nextDeutschTask(player, tier.level);
+    String lessonId = task.lessonId() == null ? "" : task.lessonId();
+    String stage = task.stage() == null ? "test" : task.stage();
     IeltsSkill skill = IeltsSkill.forMob(type.toString(), "");
     boolean hadNoAi = mob.isNoAi();
     ground(mob);
@@ -688,15 +690,7 @@ public final class BattleManager {
 
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(
-            examId,
-            mob,
-            type,
-            tier.level,
-            skill,
-            targetScore,
-            hadNoAi,
-            "de",
-            lessonId == null ? "" : lessonId);
+            examId, mob, type, tier.level, skill, targetScore, hadNoAi, "de", lessonId, stage);
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     EXAM_MOBS.put(mob.getUUID(), exam);
@@ -711,11 +705,15 @@ public final class BattleManager {
             tier.level,
             targetScore,
             "de",
-            lessonId));
+            lessonId,
+            stage));
+    String stageLabel = "lesson".equals(stage) ? "Lektion" : "Test";
     player.sendSystemMessage(
         Component.literal(
                 "[Deutsch · "
                     + deutschSkillLabel(skill)
+                    + " · "
+                    + stageLabel
                     + "] Gegner: "
                     + mob.getName().getString()
                     + " · Ziel "
@@ -727,24 +725,18 @@ public final class BattleManager {
   private static void startDeutschPracticeExam(ServerPlayer player, IeltsSkill skill) {
     int examId = nextId++;
     int targetScore = 60;
-    String lessonId = SpellLearnMod.LEARNING.chooseDeutschLesson(player, 2);
+    var task = SpellLearnMod.LEARNING.nextDeutschTask(player, 2);
+    String lessonId = task.lessonId() == null ? "" : task.lessonId();
+    String stage = task.stage() == null ? "test" : task.stage();
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(
-            examId,
-            null,
-            null,
-            2,
-            skill,
-            targetScore,
-            false,
-            "de",
-            lessonId == null ? "" : lessonId);
+            examId, null, null, 2, skill, targetScore, false, "de", lessonId, stage);
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     Net.toPlayer(
         player,
         new Net.IeltsOpenExam(
-            examId, skill.code, -1, "Übungsmodus", 2, targetScore, "de", lessonId));
+            examId, skill.code, -1, "Übungsmodus", 2, targetScore, "de", lessonId, stage));
   }
 
   private static void startBattleBody(
@@ -2502,7 +2494,7 @@ public final class BattleManager {
 
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(
-            examId, mob, type, tier.level, skill, targetScore, hadNoAi, "en", "");
+            examId, mob, type, tier.level, skill, targetScore, hadNoAi, "en", "", "test");
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     EXAM_MOBS.put(mob.getUUID(), exam);
@@ -2547,13 +2539,15 @@ public final class BattleManager {
     int targetScore = 60;
     String selector = practicePrompt == null ? "" : practicePrompt.strip();
     BattleManager.ActiveExam exam =
-        new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false, "en", "");
+        new BattleManager.ActiveExam(
+            examId, null, null, 2, skill, targetScore, false, "en", "", "test");
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
     String label = selector.isBlank() ? "Practice Mode" : "Debug Writing · " + selector;
     Net.toPlayer(
         player,
-        new Net.IeltsOpenExam(examId, skill.code, -1, label, 2, targetScore, "en", "", selector));
+        new Net.IeltsOpenExam(
+            examId, skill.code, -1, label, 2, targetScore, "en", "", "test", selector));
   }
 
   public static void onIeltsExamResult(ServerPlayer player, Net.IeltsExamResult res) {
@@ -2967,10 +2961,12 @@ public final class BattleManager {
     }
     String skillLabel = deutschSkillLabel(skill);
     String lessonId = ex == null ? "" : ex.lessonId;
+    String stage = ex == null ? "" : ex.stage;
+    String displayLabel = "lesson".equalsIgnoreCase(stage) ? "Lektion" : skillLabel;
     IeltsMistakeTracker.recordExamHistory(
         player.getUUID().toString(),
         player.getName().getString(),
-        skillLabel,
+        displayLabel,
         lessonId == null ? "" : lessonId,
         scorePercent,
         targetPercent,
@@ -2978,11 +2974,11 @@ public final class BattleManager {
         ex != null && ex.mob != null ? ex.mob.getName().getString() : "Übungsmodus",
         "de");
     SpellLearnMod.LEARNING.onDeutschExamResult(
-        player, lessonId, skillLabel, scorePercent, targetPercent, passed, summary);
+        player, lessonId, stage, skillLabel, scorePercent, targetPercent, passed, summary);
     player.sendSystemMessage(
         Component.literal(
                 "[Deutsch · "
-                    + skillLabel
+                    + displayLabel
                     + "] "
                     + scorePercent
                     + "% / Ziel "
@@ -3366,7 +3362,8 @@ public final class BattleManager {
       int targetScore,
       boolean hadNoAi,
       String program,
-      String lessonId) {}
+      String lessonId,
+      String stage) {}
 
   private record Battle(
       BattlePlan plan,

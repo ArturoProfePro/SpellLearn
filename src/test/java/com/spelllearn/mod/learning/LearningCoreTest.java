@@ -238,6 +238,7 @@ class LearningCoreTest {
     profile.english().updateIelts(9, 3, Map.of("abc", 2), Map.of("SPELLING", 4));
     profile.grantReward("theory:de:de-artikel");
     assertTrue(profile.german().completeLesson("de-b1-01"));
+    assertTrue(profile.german().markTaught("de-b1-02"));
     profile.track("en").charges = 5;
     profile.track("de").charges = 4;
     profile.resetProgress();
@@ -248,6 +249,8 @@ class LearningCoreTest {
     assertTrue(profile.english().ieltsCategoryCounts().isEmpty());
     assertEquals(0, profile.english().ieltsSessionsEarned());
     assertTrue(profile.german().courseDone().isEmpty());
+    assertTrue(profile.german().taught().isEmpty());
+    assertTrue(profile.german().learned().isEmpty());
     assertEquals(3, profile.track("en").charges);
     assertEquals(3, profile.track("de").charges);
     assertTrue(profile.english().track().theoryDone.isEmpty());
@@ -356,6 +359,7 @@ class LearningCoreTest {
     profile.english().updateIelts(7, 4, Map.of("fp-1", 3), Map.of("SPELLING", 5));
     assertTrue(profile.grantReward("spellcast:de:fireball"));
     assertTrue(profile.german().completeLesson("de-b1-01"));
+    assertTrue(profile.german().markTaught("de-b1-02"));
     TrackState state = profile.track("de");
     state.charges = 4;
     state.wordId = "de-01";
@@ -380,6 +384,9 @@ class LearningCoreTest {
     assertEquals(3, decoded.english().ieltsExampleCounts().get("fp-1"));
     assertEquals(5, decoded.english().ieltsCategoryCounts().get("SPELLING"));
     assertTrue(decoded.german().courseDone().contains("de-b1-01"));
+    assertTrue(decoded.german().taught().contains("de-b1-02"));
+    assertTrue(decoded.german().learned().contains("de-b1-01"));
+    assertTrue(decoded.german().learned().contains("de-b1-02"));
     TrackState de = decoded.track("de");
     assertEquals(4, de.charges);
     assertEquals("de-01", de.wordId);

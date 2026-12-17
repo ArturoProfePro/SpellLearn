@@ -236,10 +236,34 @@ def check_race_invariants() -> None:
     for required in (
         "private TrackState track",
         "private Set<String> courseDone",
+        "private Set<String> taught",
         "Collections.unmodifiableSet",
+        "public Set<String> learned()",
+        "public boolean markTaught(",
     ):
         if required not in german_domain:
             fail(f"GermanDomain must encapsulate state: {required}")
+    bank = read(
+        "src/main/java/com/spelllearn/mod/learning/content/DeutschExamBank.java"
+    )
+    for required in (
+        'STAGE_LESSON = "lesson"',
+        'STAGE_TEST = "test"',
+        "public static NextTask nextTask(",
+        "public static ReadingExam readingExamForLesson(",
+        "public static WritingTask writingTaskForLesson(",
+        "public static SpeakingPrompt speakingPromptForLesson(",
+        "public static CourseCatalog.ListeningExercise listeningExerciseForLesson(",
+    ):
+        if required not in bank:
+            fail(f"DeutschExamBank missing ordered lesson rule: {required}")
+    service = read("src/main/java/com/spelllearn/mod/learning/server/LearningService.java")
+    for required in ("nextDeutschTask(", "STAGE_LESSON", "german.markTaught(", "german.learned()"):
+        if required not in service:
+            fail(f"LearningService missing ordered German progress rule: {required}")
+    net_legacy = read("src/main/java/com/spelllearn/mod/net/Net.java")
+    if "String stage)" not in net_legacy or 'buf.writeUtf(this.stage' not in net_legacy:
+        fail("Net.IeltsOpenExam must carry the lesson/test stage")
     for pattern, label in (
         (r"public\s+[\w.<>]+\s+programTracks\s*[;=]", "programTracks"),
         (r"public\s+String\s+activeTrack\s*[;=]", "activeTrack"),

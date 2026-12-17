@@ -58,7 +58,7 @@
   только для `both` (Полиглот); `en`/`de` жёстко привязаны к своему треку.
 - **Домены инкапсулированы.** `LearningProfile` (VERSION 2) хранит приватные `EnglishDomain`
   (`TrackState en`, `lastIeltsSessions`, `ieltsSessionsEarned`, `ieltsExampleCounts`,
-  `ieltsCategoryCounts`) и `GermanDomain` (`TrackState de`, `courseDone`), приватный
+  `ieltsCategoryCounts`) и `GermanDomain` (`TrackState de`, `courseDone`, `taught`), приватный
   `activeTrack` и race-scoped `rewardLedger` с API `chooseRace/raceChosen/allowsTrack/
   activeTrack/setActiveTrack/english()/german()/track/grantReward/hasReward/rewards()/resetProgress`.
   При выборе расы запрещённый домен обнуляется (`null`) и его награды вычищаются из ledger;
@@ -145,21 +145,33 @@
   мир ещё не создан, поэтому «Проверить» работает из меню/создания мира.
 - **Раса = постоянный режим игры (см. раздел 0B).** При первом входе выбирается `LearnerRace`:
   - `en` (EN · IELTS): моб-экзамены IELTS как раньше; English-домен.
-  - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает немецкий экзамен
-    `Sprechen/Lesen/Hören/Schreiben` по банку `assets/spelllearn/deutsch/deutsch_exam_bank.json`
-    (100 тестов Studienkolleg + материалы `Deutsch-B1-B2-Plan.md`); IELTS-экзамены, IELTS-план,
-    IELTS-setup и импорт IELTS-ошибок этому игроку не показываются. Победа засчитывает урок
-    (`courseDone`) и запускает `onTheory` + `onExam` хуки с `track=de`; German-домен.
+  - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает строгую
+    последовательность по 20 урокам `CourseCatalog`. `GermanDomain` хранит `taught` (урок
+    объяснён/изучен) и `courseDone` (тест сдан); `learned() = taught ∪ courseDone`, старые
+    `courseDone` считаются изученными. Детерминированный `DeutschExamBank.nextTask(...)`:
+    (1) первый изученный, но не сданный урок → `stage=test`; (2) иначе первый неизученный урок →
+    `stage=lesson`; (3) после всех 20 — повторительный `test` по изученным урокам (ротация по seed).
+    Никакой тест никогда не выбирает неизученный урок. IELTS-экзамены, IELTS-план, IELTS-setup и
+    импорт IELTS-ошибок этому игроку не показываются. `stage=lesson` открывает
+    `DeutschLessonScreen` (объяснение, словарь, транскрипт, советы), завершение урока помечает
+    `taught` и выдаёт `onTheory` хук (`course:de:<id>`); `stage=test` открывает экран навыка,
+    победа помечает `courseDone` (только для `learned()` урока) и выдаёт `onExam` хук.
   - `both` (Полиглот): доступны оба encapsulated-домена, режим экзамена определяет активный трек
     (переключение кликом/стрелками).
   - Раса фиксируется навсегда; `Mode`/`SetProgram` отклоняются.
-  - `BattleManager` роутит DE до `WorldSetup.done`/IELTS; `ActiveExam` хранит `program` +
-    `lessonId`/`practicePrompt`; `Net.IeltsOpenExam` (VERSION 13) передаёт их клиенту; `ClientIelts` открывает
-    `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
-    `DeutschSpeakingScreen` из `learning/client/`.
-  - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, загружает немецкий банк
-    (`reading`/`writing`/`speaking`/`listening`, выбор задачи по tier и seed) с fallback на MCQ по
-    лексике и lesson-задания; считает writing/speaking score, percent и grading аудирования.
+  - `BattleManager` роутит DE до `WorldSetup.done`/IELTS; `ActiveExam` хранит `program`,
+    `lessonId`, `stage`; `Net.IeltsOpenExam` (VERSION 14) передаёт `program`/`lessonId`/`stage`/
+    `practicePrompt` клиенту; `ClientIelts` открывает `DeutschLessonScreen` для `lesson`, а для
+    `test` — `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
+    `DeutschSpeakingScreen` из `learning/client/`; для English debug practice `practicePrompt`
+    (`task1|task2|<promptId>`) выбирает Writing-промпт.
+  - `DeutschExamBank` (pure content) загружает lesson-indexed банк
+    (`reading`/`writing`/`speaking`/`listening`), выбирает задачу только из пула нужного урока
+    (seed = examId) с fallback на lesson-задания. Reading — кликабельные Richtig/Falsch или
+    4 варианта слова; Writing — предложения или эссе; Listening — OGG-аудио + ответы; Speaking —
+    свободный ответ по теме, полный Vosk `de` (`vosk_recognizer_new` без грамматики), оценка по
+    ожидаемым ключевым идеям и объёму речи; считает writing/speaking score, percent и grading
+    аудирования.
 - **Deutsch-программа интегрирована, а не отдельная вкладка.** В Codex нет кнопки `B1→B2`;
   German-трек показывает `Programm [T]` (`CourseScreen`) и прогресс `Programm X/20`;
   `Theory/Programm [T]` для DE открывает программу.
@@ -463,20 +475,29 @@ net     -> api/core records + Forge networking
 - `content/Aufnahmetest-Studienkolleg-100-Tests.md` — исходник 100 тестов (уровни A2–C1,
   1071 пропуск, ответы и объяснения). `tools/generate_deutsch_exam_bank.py` объединяет его с
   планом и `course_de_b1_b2.json` в `src/main/resources/assets/spelllearn/deutsch/deutsch_exam_bank.json`:
-  100 reading-экзаменов (C-Test, Lückentext, Sprachbausteine, Mixed Bag), 140 writing-заданий
-  (100 по тестам + 40 по урокам плана), 149 speaking-заданий (49 из уроков + 100 по тестам) и
-  20 listening-экзаменов (аудио/вопросы уроков + доп. вопросы).
+  каждый элемент помечен `lessonId` урока курса: 120 reading-экзаменов (20 уроков Richtig/Falsch,
+  97 утверждений + 100 тестов Studienkolleg с 1071 вопросом и 4 вариантами ответа), 300
+  writing-заданий (предложения и эссе по тестам/плану), 189 speaking-заданий (свободные темы,
+  монологи/диалоги/графики с `expectedKeywords`) и 20 listening-экзаменов (аудио/вопросы уроков +
+  доп. вопросы).
 - `CourseCatalog` (content) загружает JSON без Minecraft-зависимостей; `CourseCatalogTest`
   проверяет 20 уроков (8 B1 + 10 B2 + 2 C1), 24 строки плана, 5 extras, непустые listening
   вопросы/ответы/транскрипты, наличие OGG-ресурсов, speaking tasks/phrases и словарь.
-- На мобе `DeutschExamBank` выбирает reading/writing/speaking/listening по tier и seed; при
-  отсутствии банка экраны откатываются к прежним lesson-заданиям (`readingQuestions`, `writingTask`,
-  `lesson.speaking()`, `lesson.listening()`). `DeutschReadingScreen` показывает текст Studienkolleg
-  с полями для пропусков и разбором ответов (объяснения после `Abgeben`).
-- `LearningProfile.courseDone` (Set lessonId) сохраняется в JSON-профиле, синкается в
-  `Sync.courseDone`, обновляется пакетом C2S `CourseProgress` (id 18, LearningNet version 3)
-  через `LearningService.onCourseProgress`; завершение урока один раз запускает
-  `onTheory`-хук (`rewardLedger` ключ `course:de:<id>`), повторное открытие снимает отметку.
+- На мобе `DeutschExamBank.nextTask(catalog, taught, courseDone, seed)` задаёт stage/урок;
+  `readingExamForLesson` / `writingTaskForLesson` / `speakingPromptForLesson` /
+  `listeningExerciseForLesson` выбирают задачу строго из пула этого урока (seed = examId), при
+  отсутствии банка экраны откатываются к lesson-заданиям (`readingQuestions`, `writingTask`,
+  `speakingPrompt` из speaking tasks/лексики, `lesson.listening()`). `DeutschReadingScreen`
+  показывает текст и кликабельные варианты (Richtig/Falsch или 4 слова) с разбором после `Abgeben`;
+  `DeutschSpeakingScreen` пишет свободную речь до 25 с, распознаёт полным Vosk `de` без грамматики
+  и оценивает покрытие ключевых идей + объём, без повтора фраз.
+- `GermanDomain.taught` (объяснённые уроки) и `courseDone` (сданные тесты) сохраняются в
+  JSON-профиле (Gson, legacy `courseDone` тоже считается изученным). `Sync.courseDone` несёт
+  `learned()` для UI курса; C2S `CourseProgress` (id 18) через
+  `LearningService.onCourseProgress` помечает урок как `taught` (или сбрасывает `taught` и
+  `courseDone`); завершение урока один раз запускает `onTheory`-хук (`rewardLedger` ключ
+  `course:de:<id>`). `LearningService.onDeutschExamResult` принимает stage: `lesson` → `taught`,
+  `test` → `courseDone` только для изученного урока.
 - Клиент: `CourseScreen` (RPG-читалка: 20 уроков + 5 extras, конспект и словарь, отметка урока),
   `CourseListeningScreen` (`IeltsAudioPlayer` + извлечённый из jar OGG через `CourseAudio`,
   вопросы/транскрипт/ответы, Play/Pause/-10s/Restart), `CourseSpeakingScreen` (задания, фразы,

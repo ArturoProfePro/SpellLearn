@@ -8,22 +8,20 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 /**
- * German reading/grammar exam. Mob exams use the Studienkolleg bank (gap-fill texts from the 100
- * original tests); if the bank is unavailable it falls back to vocabulary MCQs from the lesson.
+ * German reading test scoped to one learned lesson. Every question is answered by clicking the
+ * right option: Richtig/Falsch comprehension statements or the correct word for a gap/correction
+ * text from the Studienkolleg bank. Falls back to vocabulary MCQs only if the bank is unavailable.
  */
 public final class DeutschReadingScreen extends DeutschExamScreen {
   private final DeutschExamBank.ReadingExam exam;
-  private final List<DeutschExamBank.ChoiceQuestion> questions;
+  private final List<DeutschExamBank.ChoiceQuestion> fallbackQuestions;
   private final Map<Integer, Integer> selected = new HashMap<>();
   private final List<OptionRect> optionHits = new ArrayList<>();
-  private final Map<Integer, String> drafts = new HashMap<>();
-  private final Map<Integer, EditBox> inputs = new HashMap<>();
   private boolean submitted;
   private int correctCount;
   private int scroll;
@@ -39,8 +37,14 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
       CourseCatalog.Lesson lesson) {
     super("Deutsch · Lesen", examId, mobEntityId, mobName, 1, targetScore, lesson);
     long seed = examId * 7919L + 17L;
-    this.exam = DeutschExamBank.pickReading(tier, seed);
-    this.questions = this.exam == null ? DeutschExamBank.readingQuestions(lesson, seed) : List.of();
+    DeutschExamBank.ReadingExam picked = DeutschExamBank.readingExamForLesson(lesson, seed);
+    if (picked != null && !picked.questions().isEmpty()) {
+      this.exam = picked;
+      this.fallbackQuestions = List.of();
+    } else {
+      this.exam = null;
+      this.fallbackQuestions = DeutschExamBank.readingQuestions(lesson, seed);
+    }
   }
 
   public DeutschReadingScreen(
@@ -48,24 +52,13 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
     this(examId, mobEntityId, mobName, 1, targetScore, lesson);
   }
 
+  private int questionCount() {
+    return this.exam != null ? this.exam.questions().size() : this.fallbackQuestions.size();
+  }
+
   @Override
   protected void init() {
-    for (Map.Entry<Integer, EditBox> e : this.inputs.entrySet()) {
-      this.drafts.put(e.getKey(), e.getValue().getValue());
-    }
     this.clearWidgets();
-    this.inputs.clear();
-    if (this.exam != null) {
-      List<DeutschExamBank.ReadingQuestion> qs = this.exam.questions();
-      for (int i = 0; i < qs.size(); i++) {
-        EditBox box = new EditBox(this.font, 0, -100, 260, 16, Component.literal("Antwort"));
-        box.setMaxLength(160);
-        box.setValue(this.drafts.getOrDefault(i, ""));
-        box.setEditable(!this.submitted);
-        this.addRenderableWidget(box);
-        this.inputs.put(i, box);
-      }
-    }
     int footerY = this.height - 30;
     this.addRenderableWidget(
         Button.builder(
@@ -89,11 +82,7 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
   }
 
   private void gradeAndSubmit() {
-    if (this.exam != null) {
-      this.gradeGapExam();
-      return;
-    }
-    if (this.questions.isEmpty()) {
+    if (this.questionCount() == 0) {
       this.sendResult(0, "no German reading questions");
       this.submitted = true;
       if (this.submitBtn != null) {
@@ -102,47 +91,27 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
       return;
     }
     int correct = 0;
-    for (int i = 0; i < this.questions.size(); i++) {
-      Integer chosen = this.selected.get(i);
-      if (chosen != null && chosen == this.questions.get(i).correctIndex()) {
-        correct++;
+    if (this.exam != null) {
+      List<DeutschExamBank.ReadingQuestion> qs = this.exam.questions();
+      for (int i = 0; i < qs.size(); i++) {
+        Integer chosen = this.selected.get(i);
+        if (chosen != null && chosen == qs.get(i).correctIndex()) {
+          correct++;
+        }
+      }
+    } else {
+      for (int i = 0; i < this.fallbackQuestions.size(); i++) {
+        Integer chosen = this.selected.get(i);
+        if (chosen != null && chosen == this.fallbackQuestions.get(i).correctIndex()) {
+          correct++;
+        }
       }
     }
     this.correctCount = correct;
-    int score = DeutschExamBank.percent(correct, this.questions.size());
+    int score = DeutschExamBank.percent(correct, this.questionCount());
     this.submitted = true;
-    this.sendResult(
-        score, this.lesson.title() + " · " + correct + "/" + this.questions.size() + " richtig");
-    if (this.submitBtn != null) {
-      this.submitBtn.setMessage(Component.literal("Schließen"));
-    }
-  }
-
-  private void gradeGapExam() {
-    List<DeutschExamBank.ReadingQuestion> qs = this.exam.questions();
-    if (qs.isEmpty()) {
-      this.sendResult(0, "no German reading questions");
-      this.submitted = true;
-      return;
-    }
-    for (Map.Entry<Integer, EditBox> e : this.inputs.entrySet()) {
-      this.drafts.put(e.getKey(), e.getValue().getValue());
-    }
-    int correct = 0;
-    for (int i = 0; i < qs.size(); i++) {
-      if (DeutschExamBank.matchesListeningAnswer(
-          this.drafts.getOrDefault(i, ""), qs.get(i).answer())) {
-        correct++;
-      }
-    }
-    this.correctCount = correct;
-    int score = DeutschExamBank.percent(correct, qs.size());
-    this.submitted = true;
-    for (EditBox box : this.inputs.values()) {
-      box.setEditable(false);
-      box.setVisible(false);
-    }
-    this.sendResult(score, this.exam.title() + " · " + correct + "/" + qs.size() + " richtig");
+    String title = this.exam != null ? this.exam.title() : this.lesson.title();
+    this.sendResult(score, title + " · " + correct + "/" + this.questionCount() + " richtig");
     if (this.submitBtn != null) {
       this.submitBtn.setMessage(Component.literal("Schließen"));
     }
@@ -150,13 +119,13 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
 
   @Override
   public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-    this.scroll = Mth.clamp(this.scroll + (delta > 0 ? -24 : 24), 0, this.maxScroll);
+    this.scroll = Mth.clamp(this.scroll + (delta > 0 ? -24 : 24), 0, Math.max(0, this.maxScroll));
     return true;
   }
 
   @Override
   public boolean mouseClicked(double mx, double my, int button) {
-    if (!this.submitted && this.exam == null && button == 0) {
+    if (!this.submitted && button == 0) {
       for (OptionRect r : this.optionHits) {
         if (mx >= r.x1 && mx <= r.x2 && my >= r.y1 && my <= r.y2) {
           this.selected.put(r.question, r.option);
@@ -180,19 +149,20 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
     int textW = panelW - 24;
     this.optionHits.clear();
     g.enableScissor(px + 2, top + 2, px + panelW - 2, bottom - 2);
-    int y;
-    if (this.exam != null) {
-      y = this.renderGapExam(g, px, panelW, top, bottom, textW);
-    } else {
-      y = this.renderMcqExam(g, px, panelW, top, bottom, textW);
-    }
-    int total = y + this.scroll - top;
-    this.maxScroll = Math.max(0, total - (bottom - top) + 16);
+    int y =
+        this.exam != null
+            ? this.renderBankExam(g, px, panelW, top, bottom, textW)
+            : this.renderFallbackExam(g, px, panelW, top, bottom, textW);
+    this.maxScroll = Math.max(0, y + this.scroll - top + 12 - (bottom - top - 12));
+    this.scroll = Mth.clamp(this.scroll, 0, this.maxScroll);
     g.disableScissor();
+    if (this.maxScroll > 0) {
+      g.drawString(this.font, "Колесо мыши — прокрутка", px + 12, bottom - 11, 0xFF7D8BA8, false);
+    }
     super.render(g, mouseX, mouseY, partialTick);
   }
 
-  private int renderGapExam(GuiGraphics g, int px, int panelW, int top, int bottom, int textW) {
+  private int renderBankExam(GuiGraphics g, int px, int panelW, int top, int bottom, int textW) {
     DeutschExamBank.ReadingExam ex = this.exam;
     int y = top + 10 - this.scroll;
     y = this.drawWrapped(g, ex.title(), px + 12, y, textW, 0xFF66E3FF);
@@ -202,138 +172,149 @@ public final class DeutschReadingScreen extends DeutschExamScreen {
     }
     y = this.drawParagraphs(g, ex.text(), px + 12, y, textW, 0xFFFFFFFF) + 8;
     if (this.submitted) {
-      String resultLine =
-          "ERGEBNIS: "
-              + this.resultScore
-              + "% / Ziel "
-              + this.targetScore
-              + "% — "
-              + (this.passed() ? "BESTANDEN!" : "NICHT BESTANDEN")
-              + " ("
-              + this.correctCount
-              + "/"
-              + ex.questions().size()
-              + ")";
-      g.fill(px + 8, y - 2, px + panelW - 8, y + 18, this.passed() ? 0xFF163D22 : 0xFF42191E);
-      g.drawString(
-          this.font, resultLine, px + 12, y + 4, this.passed() ? 0xFF66FF88 : 0xFFFF6666, true);
-      y += 28;
+      y = this.drawResultBanner(g, px, panelW, y);
     }
-    String prefix =
-        "correction".equalsIgnoreCase(ex.kind())
-            ? "Fehler korrigieren — schreiben Sie das richtige Wort:"
-            : "Lücken — ergänzen Sie das fehlende Wort:";
-    y = this.drawWrapped(g, prefix, px + 12, y, textW, 0xFFFFD24A) + 3;
     List<DeutschExamBank.ReadingQuestion> qs = ex.questions();
     for (int i = 0; i < qs.size(); i++) {
       DeutschExamBank.ReadingQuestion q = qs.get(i);
-      y = this.drawWrapped(g, "(" + q.number() + ")", px + 12, y, textW, 0xFFFFFFFF) + 2;
-      EditBox box = this.inputs.get(i);
-      boolean visible = y >= top + 2 && y + 18 <= bottom - 2;
-      if (box != null) {
-        box.setX(px + 14);
-        box.setY(y);
-        box.setWidth(Math.min(300, textW - 20));
-        box.setVisible(visible && !this.submitted);
-      }
-      y += 20;
+      String prompt = q.prompt().isBlank() ? "Frage " + (i + 1) : q.prompt();
+      Integer chosen = this.selected.get(i);
+      y =
+          this.drawOptionBlock(
+              g,
+              px,
+              panelW,
+              top,
+              bottom,
+              textW,
+              y,
+              i,
+              prompt,
+              q.options(),
+              q.correctIndex(),
+              chosen);
       if (this.submitted) {
-        String draft = this.drafts.getOrDefault(i, "");
-        boolean ok = DeutschExamBank.matchesListeningAnswer(draft, q.answer());
-        String line;
-        if (!q.wrong().isBlank()) {
-          line = (ok ? "✓ " : "✗ ") + "falsch: " + q.wrong() + " → richtig: " + q.answer();
-        } else {
-          line = (ok ? "✓ richtig: " : "✗ richtig: ") + q.answer();
-        }
-        y = this.drawWrapped(g, line, px + 14, y, textW - 10, ok ? 0xFF55FF55 : 0xFFFF6666) + 1;
+        String answerLine =
+            (chosen != null && chosen == q.correctIndex() ? "✓ " : "✗ ")
+                + "Richtig: "
+                + q.options().get(q.correctIndex());
+        y =
+            this.drawWrapped(
+                    g,
+                    answerLine,
+                    px + 14,
+                    y,
+                    textW - 10,
+                    chosen != null && chosen == q.correctIndex() ? 0xFF55FF55 : 0xFFFF6666)
+                + 1;
         if (!q.explanation().isBlank()) {
           y = this.drawWrapped(g, q.explanation(), px + 14, y, textW - 10, 0xFF9FB0D6) + 2;
         }
       }
-      y += 4;
+      y += 7;
     }
     return y;
   }
 
-  private int renderMcqExam(GuiGraphics g, int px, int panelW, int top, int bottom, int textW) {
+  private int renderFallbackExam(
+      GuiGraphics g, int px, int panelW, int top, int bottom, int textW) {
     int y = top + 10 - this.scroll;
     if (this.lesson != null) {
       String sub =
           this.lesson.title()
-              + (this.lesson.ruTitle().isBlank() ? "" : " · " + this.lesson.ruTitle())
-              + (this.lesson.book().isBlank() ? "" : " · " + this.lesson.block());
-      y = this.drawWrapped(g, sub, px + 12, y, textW, 0xFF66E3FF);
-      y = this.drawWrapped(g, this.lesson.overview(), px + 12, y + 2, textW, 0xFF9FB0D6) + 8;
-      if (!this.lesson.goals().isEmpty()) {
-        y = this.drawWrapped(g, "Ziele:", px + 12, y, textW, 0xFFFFD24A);
-        for (String goal : this.lesson.goals()) {
-          y = this.drawWrapped(g, "• " + goal, px + 16, y, textW - 4, 0xFFD6DCF0);
-        }
-        y += 8;
-      }
+              + (this.lesson.ruTitle().isBlank() ? "" : " · " + this.lesson.ruTitle());
+      y = this.drawWrapped(g, sub, px + 12, y, textW, 0xFF66E3FF) + 4;
     }
     if (this.submitted) {
-      String resultLine =
-          "ERGEBNIS: "
-              + this.resultScore
-              + "% / Ziel "
-              + this.targetScore
-              + "% — "
-              + (this.passed() ? "BESTANDEN!" : "NICHT BESTANDEN")
-              + " ("
-              + this.correctCount
-              + "/"
-              + this.questions.size()
-              + ")";
-      g.fill(px + 8, y - 2, px + panelW - 8, y + 18, this.passed() ? 0xFF163D22 : 0xFF42191E);
-      g.drawString(
-          this.font, resultLine, px + 12, y + 4, this.passed() ? 0xFF66FF88 : 0xFFFF6666, true);
-      y += 28;
+      y = this.drawResultBanner(g, px, panelW, y);
     }
-    if (this.questions.isEmpty()) {
+    if (this.fallbackQuestions.isEmpty()) {
       y = this.drawWrapped(g, "Keine Aufgaben geladen.", px + 12, y, textW, 0xFFFF6666);
     }
-    for (int i = 0; i < this.questions.size(); i++) {
-      DeutschExamBank.ChoiceQuestion q = this.questions.get(i);
+    for (int i = 0; i < this.fallbackQuestions.size(); i++) {
+      DeutschExamBank.ChoiceQuestion q = this.fallbackQuestions.get(i);
       y =
-          this.drawWrapped(
-                  g, "Frage " + (i + 1) + ". " + q.prompt(), px + 12, y + 2, textW, 0xFFFFFFFF)
-              + 3;
-      Integer chosen = this.selected.get(i);
-      for (int j = 0; j < q.options().size(); j++) {
-        String option = q.options().get(j);
-        boolean sel = chosen != null && chosen == j;
-        boolean isCorrect = j == q.correctIndex();
-        int bg = sel ? 0xFF2B4C7E : 0xFF1E2538;
-        int fg = sel ? 0xFFFFE169 : 0xFFD6DCF0;
-        if (this.submitted && isCorrect) {
-          bg = 0xFF1D4D2A;
-          fg = 0xFF8CFF9E;
-        } else if (this.submitted && sel) {
-          bg = 0xFF4A1F24;
-          fg = 0xFFFF8888;
-        }
-        String label = (sel ? "[●] " : "[ ] ") + (char) ('A' + j) + ") " + option;
-        int startY = y;
-        for (FormattedCharSequence line : this.font.split(Component.literal(label), textW - 14)) {
-          int lineH = 10;
-          if (y + lineH >= top && y <= bottom) {
-            g.fill(px + 12, y - 1, px + panelW - 12, y + lineH + 1, bg);
-            g.drawString(this.font, line, px + 16, y, fg, false);
-          }
-          y += lineH + 1;
-        }
-        if (!this.submitted) {
-          int y1 = Math.max(top, startY - 1);
-          int y2 = Math.min(bottom, y + 2);
-          if (y2 > y1) {
-            this.optionHits.add(new OptionRect(px + 12, y1, px + panelW - 12, y2, i, j));
-          }
-        }
-        y += 3;
+          this.drawOptionBlock(
+              g,
+              px,
+              panelW,
+              top,
+              bottom,
+              textW,
+              y,
+              i,
+              "Frage " + (i + 1) + ". " + q.prompt(),
+              q.options(),
+              q.correctIndex(),
+              this.selected.get(i));
+      y += 7;
+    }
+    return y;
+  }
+
+  private int drawResultBanner(GuiGraphics g, int px, int panelW, int y) {
+    String resultLine =
+        "ERGEBNIS: "
+            + this.resultScore
+            + "% / Ziel "
+            + this.targetScore
+            + "% — "
+            + (this.passed() ? "BESTANDEN!" : "NICHT BESTANDEN")
+            + " ("
+            + this.correctCount
+            + "/"
+            + this.questionCount()
+            + ")";
+    g.fill(px + 8, y - 2, px + panelW - 8, y + 18, this.passed() ? 0xFF163D22 : 0xFF42191E);
+    g.drawString(
+        this.font, resultLine, px + 12, y + 4, this.passed() ? 0xFF66FF88 : 0xFFFF6666, true);
+    return y + 28;
+  }
+
+  private int drawOptionBlock(
+      GuiGraphics g,
+      int px,
+      int panelW,
+      int top,
+      int bottom,
+      int textW,
+      int y,
+      int questionIndex,
+      String prompt,
+      List<String> options,
+      int correctIndex,
+      Integer chosen) {
+    y = this.drawWrapped(g, prompt, px + 12, y + 2, textW, 0xFFFFFFFF) + 3;
+    for (int j = 0; j < options.size(); j++) {
+      String option = options.get(j);
+      boolean sel = chosen != null && chosen == j;
+      boolean isCorrect = j == correctIndex;
+      int bg = sel ? 0xFF2B4C7E : 0xFF1E2538;
+      int fg = sel ? 0xFFFFE169 : 0xFFD6DCF0;
+      if (this.submitted && isCorrect) {
+        bg = 0xFF1D4D2A;
+        fg = 0xFF8CFF9E;
+      } else if (this.submitted && sel) {
+        bg = 0xFF4A1F24;
+        fg = 0xFFFF8888;
       }
-      y += 6;
+      String label = (sel ? "[●] " : "[ ] ") + (char) ('A' + j) + ") " + option;
+      int startY = y;
+      for (FormattedCharSequence line : this.font.split(Component.literal(label), textW - 14)) {
+        if (y + 10 >= top && y <= bottom) {
+          g.fill(px + 12, y - 1, px + panelW - 12, y + 11, bg);
+          g.drawString(this.font, line, px + 16, y, fg, false);
+        }
+        y += 11;
+      }
+      if (!this.submitted) {
+        int y1 = Math.max(top, startY - 1);
+        int y2 = Math.min(bottom, y + 2);
+        if (y2 > y1) {
+          this.optionHits.add(new OptionRect(px + 12, y1, px + panelW - 12, y2, questionIndex, j));
+        }
+      }
+      y += 3;
     }
     return y;
   }

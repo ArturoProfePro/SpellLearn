@@ -103,6 +103,8 @@ class LearnerRaceTest {
     var deField =
         com.spelllearn.mod.learning.core.GermanDomain.class.getDeclaredField("courseDone");
     assertFalse(java.lang.reflect.Modifier.isPublic(deField.getModifiers()));
+    var deTaught = com.spelllearn.mod.learning.core.GermanDomain.class.getDeclaredField("taught");
+    assertFalse(java.lang.reflect.Modifier.isPublic(deTaught.getModifiers()));
 
     LearningProfile p = new LearningProfile();
     assertTrue(p.chooseRace(LearnerRace.BOTH));
@@ -110,6 +112,10 @@ class LearnerRaceTest {
         UnsupportedOperationException.class, () -> p.english().ieltsExampleCounts().put("x", 1));
     org.junit.jupiter.api.Assertions.assertThrows(
         UnsupportedOperationException.class, () -> p.german().courseDone().add("de-b1-01"));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        UnsupportedOperationException.class, () -> p.german().taught().add("de-b1-01"));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        UnsupportedOperationException.class, () -> p.german().learned().add("de-b1-01"));
     org.junit.jupiter.api.Assertions.assertThrows(
         UnsupportedOperationException.class, () -> p.rewards().add("recall:en"));
   }
