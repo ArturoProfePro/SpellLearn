@@ -215,7 +215,8 @@ public final class IeltsOfflineBank {
                   IeltsTextSanitizer.clean(str(o, "prompt")),
                   IeltsTextSanitizer.clean(str(o, "targetWords")),
                   num(o, "minutes", 40),
-                  IeltsTextSanitizer.clean(str(o, "tip"))));
+                  IeltsTextSanitizer.clean(str(o, "tip")),
+                  str(o, "imageResource")));
         }
       }
       writingCache = List.copyOf(out);
@@ -540,5 +541,6 @@ public final class IeltsOfflineBank {
       String prompt,
       String targetWords,
       int minutes,
-      String tip) {}
+      String tip,
+      String imageResource) {}
 }

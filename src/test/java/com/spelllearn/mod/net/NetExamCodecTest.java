@@ -31,5 +31,19 @@ class NetExamCodecTest {
     Net.IeltsOpenExam decoded = Net.IeltsOpenExam.read(buf);
     assertEquals("en", decoded.program());
     assertEquals("", decoded.lessonId());
+    assertEquals("", decoded.practicePrompt());
+  }
+
+  @Test
+  void ieltsOpenExamCarriesPracticePromptSelector() {
+    Net.IeltsOpenExam msg =
+        new Net.IeltsOpenExam(9, 3, -1, "Debug Writing · task1", 2, 60, "en", "", "task1");
+    FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+    msg.write(buf);
+    Net.IeltsOpenExam decoded = Net.IeltsOpenExam.read(buf);
+    assertEquals(9, decoded.examId());
+    assertEquals(3, decoded.skillCode());
+    assertEquals("en", decoded.program());
+    assertEquals("task1", decoded.practicePrompt());
   }
 }

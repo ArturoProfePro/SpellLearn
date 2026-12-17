@@ -62,9 +62,14 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
 5. Контент:
    - Deutsch: редактируй `content/Deutsch-B1-B2-Plan.md`, затем
      `python3 tools/generate_deutsch_course.py` (не править только JSON вручную);
-   - IELTS speaking: `tools/expand_ielts_speaking_bank.py` / `expand_speaking_dynamic.py`;
-   - внешние IELTS банки: `tools/export_engnovate_ielts.py` (пути через `--site-dir`/env,
-     внешние корпуса не коммитятся);
+   - English IELTS banks: источники `content/ielts-speaking-topics-2026.json` и
+     `content/ielts-writing-topics-2026.json`; пересборка
+     `python3 tools/import_ielts_extras.py [--refresh-images]` (Task 1 PNG-графики кладутся в
+     `src/main/resources/assets/spelllearn/ielts/charts/`; синтетический `IeltsChartRenderer`
+     удалён и запрещён policy-check);
+   - старые хелперы IELTS speaking: `tools/expand_ielts_speaking_bank.py` /
+     `expand_speaking_dynamic.py`; внешние банки: `tools/export_engnovate_ielts.py` (пути через
+     `--site-dir`/env, внешние корпуса не коммитятся);
    - дерево: `tools/generate_rpg_tree.py` → 203 узла / 274 ребра в
      `micro-pack/overrides/config/puffish_skills/`.
 6. Квесты: `micro-pack/overrides/config/ftbquests/quests/chapters/*.snbt`; награды только

@@ -2,7 +2,6 @@ package com.spelllearn.mod.battle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
@@ -85,9 +84,6 @@ class IeltsEdgeCaseAuditTest {
 
   @Test
   void task1ChartAndWritingPacingHandleNullUnknownAndExtremeTiers() {
-    assertNull(IeltsTask1Chart.forPrompt(null));
-    assertNull(IeltsTask1Chart.forPrompt(""));
-    assertNull(IeltsTask1Chart.forPrompt("unknown-id"));
     assertEquals("", IeltsTask1Chart.stripDataBlock(null));
     assertEquals(
         "Describe the chart.",

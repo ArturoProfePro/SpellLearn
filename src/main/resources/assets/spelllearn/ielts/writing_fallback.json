@@ -44,7 +44,7 @@
     "task": "task2",
     "questionType": "Discussion",
     "topic": "Education",
-    "prompt": "Some feel that schools should be mixed with both girls and boys attending while others feel the genders ought to be separated. Discuss both views and give your own opinion",
+    "prompt": "Some feel that schools should be mixed with both girls and boys attending while others feel the genders ought to be separated. Discuss both views and give your own opinion.",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
@@ -65,56 +65,6 @@
     "questionType": "Discussion",
     "topic": "Government",
     "prompt": "Many think that religion should be taught in schools while others think it should be avoided. Discuss both sides and give your opinion.",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
-  },
-  {
-    "id": "t2-07",
-    "task": "task2",
-    "questionType": "Discussion",
-    "topic": "Government",
-    "prompt": "Many think that religion should be taught in schools while others think it should be avoided. Discuss both sides and give your opinion",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
-  },
-  {
-    "id": "t2-08",
-    "task": "task2",
-    "questionType": "Discussion",
-    "topic": "Government",
-    "prompt": "Many think that religion should be taught in schools while others think it should be avoided. Discuss both sides and give your opinions.",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
-  },
-  {
-    "id": "t2-09",
-    "task": "task2",
-    "questionType": "Discussion",
-    "topic": "Government",
-    "prompt": "Many think that religion should be taught in schools, while others think it should be avoided. Discuss both sides and give your opinion",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
-  },
-  {
-    "id": "t2-10",
-    "task": "task2",
-    "questionType": "Discussion",
-    "topic": "Government",
-    "prompt": "Many think that religion should be taught in schools, while others think it should be avoided. Discuss both sides and give your opinion.",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
-  },
-  {
-    "id": "t2-11",
-    "task": "task2",
-    "questionType": "Discussion",
-    "topic": "Government",
-    "prompt": "Many think that religion should be taught in schools while others think it should be avoided. Discuss both sides and give your own opinion.",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
@@ -144,7 +94,7 @@
     "task": "task2",
     "questionType": "Opinion (Agree/Disagree)",
     "topic": "Business and Companies",
-    "prompt": "arge companies should pay higher salaries to CEOs and executives compared to other workers. To what extent do you agree or disagree? (Write 250 words.)",
+    "prompt": "Large companies should pay higher salaries to CEOs and executives compared to other workers. To what extent do you agree or disagree?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
@@ -174,7 +124,7 @@
     "task": "task2",
     "questionType": "Opinion (Agree/Disagree)",
     "topic": "Crime",
-    "prompt": "Studies show that crime rates are lower among those with educational degrees. Therefore, the best way to reuce the crime rate is to educate criminals while they are still in prison. To what extend do you agree or disagree?",
+    "prompt": "Studies show that crime rates are lower among those with educational degrees. Therefore, the best way to reduce the crime rate is to educate criminals while they are still in prison. To what extend do you agree or disagree?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
@@ -185,66 +135,6 @@
     "questionType": "Opinion (Agree/Disagree)",
     "topic": "Education",
     "prompt": "Nowadays, distance learning programs have gained popularity, but some people argue that online courses can never be as good as those taken at a college or university in person. To what extent do you agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-19",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays, distance-learning programs have gained popularity, but some people argue that online courses can never be as good as those taken at a college or university in person. To what extent do you agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-20",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays, distance-learning programs have gained in popularity, but some people argue that online courses can never be taken as good as those taken at a college or university in person. To what extent do you agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-21",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays, distance learning programs have gained popularity, but some people argue that online courses can never be as good as taken at a college or university in person. To what extend you agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-22",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays , distance- learning programs have gained in popularity , but some people argue that online courses can never be taken as good as those taken at college or university in person. To what extent do you agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-23",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays, distance - learning programs have gained in popularity , but some people argue that online courses can never be taken as good as those taken at collage or university in person. To what extant do yoy agree or disagree?",
-    "targetWords": "295–315",
-    "minutes": 40,
-    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
-  },
-  {
-    "id": "t2-24",
-    "task": "task2",
-    "questionType": "Opinion (Agree/Disagree)",
-    "topic": "Education",
-    "prompt": "Nowadays, distant-learning programs have gained in popularity, but some people argue that online courses can never be as good as those taken at a college or university in person. To what extent do you agree or disagree?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
@@ -304,7 +194,7 @@
     "task": "task2",
     "questionType": "Advantages / Disadvantages",
     "topic": "Entertainment",
-    "prompt": "People these days watch TV, films and other programmes alone rather than with other people. Do the advantages of this development outweigh the disadvantages",
+    "prompt": "People these days watch TV, films and other programmes alone rather than with other people. Do the advantages of this development outweigh the disadvantages?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
@@ -334,7 +224,7 @@
     "task": "task2",
     "questionType": "Advantages / Disadvantages",
     "topic": "Internet",
-    "prompt": "In the past, knowledge was contained in books. Nowadays, knowledge is uploaded to the internet. Do the advantages of this outweigh the disadvantages",
+    "prompt": "In the past, knowledge was contained in books. Nowadays, knowledge is uploaded to the internet. Do the advantages of this outweigh the disadvantages?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
@@ -344,7 +234,7 @@
     "task": "task2",
     "questionType": "Problem & Solution",
     "topic": "Cities",
-    "prompt": "Today, many people do not know their neghbours in large cities. What problems does this cause? What can be done about this?",
+    "prompt": "Today, many people do not know their neighbours in large cities. What problems does this cause? What can be done about this?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Lowest average Band (6.07) — match every Solution directly to a Cause with a concrete mechanism, not vague 'raise awareness'."
@@ -354,7 +244,7 @@
     "task": "task2",
     "questionType": "Problem & Solution",
     "topic": "Crime",
-    "prompt": "In many countries, crimes rates amongst younger people has been rising. Discuss the causes and solutions for this problem.",
+    "prompt": "In many countries, crime rates among younger people have been rising. Discuss the causes and solutions for this problem.",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Lowest average Band (6.07) — match every Solution directly to a Cause with a concrete mechanism, not vague 'raise awareness'."
@@ -374,7 +264,7 @@
     "task": "task2",
     "questionType": "Problem & Solution",
     "topic": "Health",
-    "prompt": "Even though doctors advise old people to get more exercise, many old people do not get enough. What are the reasons for this? What are some possible solutions for this",
+    "prompt": "Even though doctors advise old people to get more exercise, many old people do not get enough. What are the reasons for this? What are some possible solutions for this?",
     "targetWords": "295–315",
     "minutes": 40,
     "tip": "Lowest average Band (6.07) — match every Solution directly to a Cause with a concrete mechanism, not vague 'raise awareness'."
@@ -419,7 +309,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/eb60941190068490",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!",
+    "imageResource": "ielts/charts/t1-01.png"
   },
   {
     "id": "t1-02",
@@ -431,7 +322,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/ca95bd4ab522946d",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!",
+    "imageResource": "ielts/charts/t1-02.png"
   },
   {
     "id": "t1-03",
@@ -443,7 +335,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/a4398fc18f9d0e27",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!",
+    "imageResource": "ielts/charts/t1-03.png"
   },
   {
     "id": "t1-04",
@@ -455,7 +348,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/eab49485854a960b",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!",
+    "imageResource": "ielts/charts/t1-04.png"
   },
   {
     "id": "t1-05",
@@ -467,7 +361,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/f94aab25c631c4ad",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'."
+    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'.",
+    "imageResource": "ielts/charts/t1-05.png"
   },
   {
     "id": "t1-06",
@@ -479,7 +374,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/82cefd91b425cc03",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'."
+    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'.",
+    "imageResource": "ielts/charts/t1-06.png"
   },
   {
     "id": "t1-07",
@@ -491,7 +387,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/9038bd2d27d75d6e",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'."
+    "tip": "Group by trend (rising vs falling), NOT year-by-year. Use 'peaking at', 'remained relatively stable', 'conversely'.",
+    "imageResource": "ielts/charts/t1-07.png"
   },
   {
     "id": "t1-08",
@@ -503,7 +400,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/fb90902c854b9162",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product."
+    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product.",
+    "imageResource": "ielts/charts/t1-08.png"
   },
   {
     "id": "t1-09",
@@ -515,7 +413,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/a722fe4c8c0d5306",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product."
+    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product.",
+    "imageResource": "ielts/charts/t1-09.png"
   },
   {
     "id": "t1-10",
@@ -527,7 +426,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/ea72c7d59e8eb822",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product."
+    "tip": "Use Present Simple Passive (is heated, are sorted). Overview = total stages + start & end product.",
+    "imageResource": "ielts/charts/t1-10.png"
   },
   {
     "id": "t1-11",
@@ -539,7 +439,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/ef98984a85f2c2a5",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Overview must capture 1 key feature from EACH visual. BP1 = Chart 1, BP2 = Chart 2."
+    "tip": "Overview must capture 1 key feature from EACH visual. BP1 = Chart 1, BP2 = Chart 2.",
+    "imageResource": "ielts/charts/t1-11.png"
   },
   {
     "id": "t1-12",
@@ -551,7 +452,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/c835b54a46b54b42",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Overview must capture 1 key feature from EACH visual. BP1 = Chart 1, BP2 = Chart 2."
+    "tip": "Overview must capture 1 key feature from EACH visual. BP1 = Chart 1, BP2 = Chart 2.",
+    "imageResource": "ielts/charts/t1-12.png"
   },
   {
     "id": "t1-13",
@@ -563,7 +465,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/f8c0e03785898784",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Group rows into High vs Low or Growth vs Decline. Never list every single cell mechanically."
+    "tip": "Group rows into High vs Low or Growth vs Decline. Never list every single cell mechanically.",
+    "imageResource": "ielts/charts/t1-13.png"
   },
   {
     "id": "t1-14",
@@ -575,7 +478,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/a7708b880e518760",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Group rows into High vs Low or Growth vs Decline. Never list every single cell mechanically."
+    "tip": "Group rows into High vs Low or Growth vs Decline. Never list every single cell mechanically.",
+    "imageResource": "ielts/charts/t1-14.png"
   },
   {
     "id": "t1-15",
@@ -587,7 +491,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/d70ba8f4a254d860",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use Past Simple Passive (was demolished, was converted into) + compass directions. Band 7+ median = 184 words."
+    "tip": "Use Past Simple Passive (was demolished, was converted into) + compass directions. Band 7+ median = 184 words.",
+    "imageResource": "ielts/charts/t1-15.png"
   },
   {
     "id": "t1-16",
@@ -599,7 +504,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/9f129705e03a3984",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use Past Simple Passive (was demolished, was converted into) + compass directions. Band 7+ median = 184 words."
+    "tip": "Use Past Simple Passive (was demolished, was converted into) + compass directions. Band 7+ median = 184 words.",
+    "imageResource": "ielts/charts/t1-16.png"
   },
   {
     "id": "t1-17",
@@ -611,7 +517,8 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/fa8c8134c5c39c4b",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use fractions & proportions ('accounted for just over a third', 'constituted the smallest share')."
+    "tip": "Use fractions & proportions ('accounted for just over a third', 'constituted the smallest share').",
+    "imageResource": "ielts/charts/t1-17.png"
   },
   {
     "id": "t1-18",
@@ -623,6 +530,3145 @@
     "imageUrl": "https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/e3628e8c98205313",
     "targetWords": "Sprint 75w+ / Full 150w+",
     "minutes": 20,
-    "tip": "Use fractions & proportions ('accounted for just over a third', 'constituted the smallest share')."
+    "tip": "Use fractions & proportions ('accounted for just over a third', 'constituted the smallest share').",
+    "imageResource": "ielts/charts/t1-18.png"
+  },
+  {
+    "id": "t1-q3-01",
+    "task": "task1",
+    "questionType": "Chart",
+    "topic": "Chart",
+    "prompt": "The graph below gives information on the numbers of participants for different activities at one social centre in Melbourne, Australia for the period 2000 to 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2024/10/cambridge-ielts-19-academic-writing-test-1–1.png",
+    "imageResource": "ielts/charts/t1-q3-01.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-01",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "Some people think young people should follow the traditions of their society. Others think that they should be free to behave as themselves. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t1-q3-02",
+    "task": "task1",
+    "questionType": "Chart",
+    "topic": "Chart",
+    "prompt": "The graph below shows the quantities of goods transported in the UK between 1974 and 2002 by four different modes of transport. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/06/cambridge-ielts-08-academic-writing-test-4-1-diagram-6a261f14bed2a.jpg",
+    "imageResource": "ielts/charts/t1-q3-02.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-02",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Transport",
+    "prompt": "The proliferation of private cars on the roads in many parts of the world has led to serious problems of pollution and may contribute to global warming. Some people think that governments should spend money for the development of public transportation systems in order to help alleviate this problem. Others think it is better to spend money for the development of electric and other types of cars that may cause less pollution. Do you think it is better for governments to spend money developing public transportation or developing new kinds of cars? Why or why not?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t1-q3-03",
+    "task": "task1",
+    "questionType": "Chart",
+    "topic": "Chart",
+    "prompt": "The graph below gives information about international tourist arrivals in different parts of the world. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/05/ielts-trainer-1-academic-writing-test-3-1-diagram-69fe8ce756b0b.jpg",
+    "imageResource": "ielts/charts/t1-q3-03.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-03",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Technology",
+    "prompt": "The use of mobile phones has increased dramatically in recent years. What are the positive and negative effects of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t1-q3-04",
+    "task": "task1",
+    "questionType": "Pie Chart",
+    "topic": "Pie Chart",
+    "prompt": "The pie charts below give information about the composition of household rubbish in the United Kingdom in two different years. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/08/ielts-simulation-tests-academic-writing-test-8-1-diagram-6a867f97f0a55.jpg",
+    "imageResource": "ielts/charts/t1-q3-04.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-04",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Some employers reward members of staff for their exceptional contribution to the company by giving them extra money. This practice can act as an incentive for some but may also have a negative impact on others. To what extent is this style of management effective? Are there better ways of encouraging employees to work hard?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t1-q3-05",
+    "task": "task1",
+    "questionType": "Table",
+    "topic": "Table",
+    "prompt": "The chart and table below show the results of a survey of library users at a university. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/06/cambridge-ielts-21-academic-writing-test-4-1-diagram-6a3cfa2909fd5.jpg",
+    "imageResource": "ielts/charts/t1-q3-05.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-05",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Reading",
+    "prompt": "In the future, nobody will buy printed books or newspapers because they will be able to read everything they want online without paying. To what extent do you agree or disagree with this statement?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t1-q3-06",
+    "task": "task1",
+    "questionType": "Multiple Graphs",
+    "topic": "Multiple Graphs",
+    "prompt": "The charts below show the proportions of the world's oil resources held in different areas, together with the proportions consumed annually in the same areas. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/08/official-ielts-practice-materials-academic-writing-test-2-1-diagram-6a7d2ce95e8b9.jpg",
+    "imageResource": "ielts/charts/t1-q3-06.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-06",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Society",
+    "prompt": "Many aspects of the way people dress today are influenced by global fashion trends. How has global fashion become such a strong influence on people's lives? Do you think this is a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t1-q3-07",
+    "task": "task1",
+    "questionType": "Map",
+    "topic": "Map",
+    "prompt": "The plans below show a college café before it was redesigned and how it looks now. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/06/cambridge-ielts-21-academic-writing-test-2-1-diagram-6a3cf69ce3c3c.jpg",
+    "imageResource": "ielts/charts/t1-q3-07.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-07",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "Some people say that the main environmental problem of our time is the loss of particular species of plants and animals. Others say that there are more important environmental problems. Discuss both these views and give your own opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t1-q3-08",
+    "task": "task1",
+    "questionType": "Multiple Graphs",
+    "topic": "Multiple Graphs",
+    "prompt": "The charts below show the main reasons for study among students of different age groups and the amount of support they received from employers. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/06/cambridge-ielts-05-academic-writing-test-2-1-diagram-6a276ab61aba1.jpg",
+    "imageResource": "ielts/charts/t1-q3-08.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q3-08",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "Some people think that paying taxes is their only duty, while others believe that we have more responsibilities towards society. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t1-q2-01",
+    "task": "task1",
+    "questionType": "Chart",
+    "topic": "Chart",
+    "prompt": "The chart below shows the percentage of households in owned and rented accommodation in England and Wales between 1918 and 2011. Summarise the information by selecting and reporting the main features and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2023/08/cambridge-ielts-13-academic-writing-test-2-1.png",
+    "imageResource": "ielts/charts/t1-q2-01.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q2-01",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Transport",
+    "prompt": "Some cities have vehicle-free days when private cars, trucks, and motorcycles are banned from the city center. People are encouraged to use public transportation such as buses, taxis, and the metro on vehicle-free days. Do the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t1-q2-02",
+    "task": "task1",
+    "questionType": "Table",
+    "topic": "Table",
+    "prompt": "The table and charts below give information on the police budget for 2017 and 2018 in one area of Britain. The table shows where the money came from and the charts show how it was distributed. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2023/08/cambridge-ielts-17-academic-writing-test-2-1.png",
+    "imageResource": "ielts/charts/t1-q2-02.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q2-02",
+    "task": "task2",
+    "questionType": "Opinion (Pos/Neg)",
+    "topic": "Society",
+    "prompt": "Countries are becoming more and more similar because people can buy the same products anywhere in the world. Do you think this is a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Take a clear position on whether the trend is positive or negative; support with 2 developed reasons and examples."
+  },
+  {
+    "id": "t1-q2-03",
+    "task": "task1",
+    "questionType": "Multiple Graphs",
+    "topic": "Multiple Graphs",
+    "prompt": "The charts below show the proportion of expenditure by students, on average, at one university, in 2000 and 2010. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/05/ielts-trainer-2-academic-writing-test-2-1-diagram-6a0277077da8d.jpg",
+    "imageResource": "ielts/charts/t1-q2-03.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q2-03",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Technology",
+    "prompt": "Since science and technology are becoming more and more important in modern society, schools should spend more time on teaching these subjects rather than on arts and humanities. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-q2-04",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Interviews form the basic selecting criteria for most large companies. However, some people think that the interview is not a reliable method of choosing whom to employ and that there are other better methods. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-q2-05",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "As well as making money, businesses also have a responsibility towards society. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t1-q2-04",
+    "task": "task1",
+    "questionType": "Pie Chart",
+    "topic": "Pie Chart",
+    "prompt": "The graph and pie chart below give information on in-house training courses in a large financial company. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/04/ielts-practice-test-plus-1-academic-writing-test-5-1-diagram-69e1b2bb1f2f5.jpg",
+    "imageResource": "ielts/charts/t1-q2-04.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t1-q2-05",
+    "task": "task1",
+    "questionType": "Bar Chart",
+    "topic": "Bar Chart",
+    "prompt": "The graph and bar chart below show the average monthly rainfall and temperature for one region of East Africa. Summarise the information by selecting and reporting the main features, and making comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/04/ielts-practice-test-plus-3-academic-writing-test-5-1-diagram-69e1917eb9f6c.jpg",
+    "imageResource": "ielts/charts/t1-q2-05.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q2-06",
+    "task": "task2",
+    "questionType": "Opinion (Pos/Neg)",
+    "topic": "Food & Diet",
+    "prompt": "In many countries nowadays, consumers can go to a supermarket and buy food produced all over the world. Do you think this is a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Take a clear position on whether the trend is positive or negative; support with 2 developed reasons and examples."
+  },
+  {
+    "id": "t1-q2-06",
+    "task": "task1",
+    "questionType": "Pie Chart",
+    "topic": "Pie Chart",
+    "prompt": "The pie chart below shows the main reasons why agricultural land becomes less productive. The table shows how these causes affected three regions of the world during the 1990s. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+    "imageUrl": "https://engnovate.com/wp-content/uploads/2026/04/ielts-recent-actual-test-4-academic-writing-test-3-1-diagram-69e64b34c2297.jpg",
+    "imageResource": "ielts/charts/t1-q2-06.png",
+    "targetWords": "Sprint 75w+ / Full 150w+",
+    "minutes": 20,
+    "tip": "Make explicit comparisons ('twice as high', 'surpassing', 'making it the largest'). No 'firstly/secondly/moreover'!"
+  },
+  {
+    "id": "t2-q2-07",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "In some countries an increasing number of people are suffering from health problems as a result of eating too much fast food. It is therefore necessary for governments to impose a higher tax on this kind of food. To what extent do you agree or disagree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-001",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Art",
+    "prompt": "Some people think that the government is wasting money on the arts and that this money could be better spent elsewhere. To what extent do you agree with this view?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-002",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Art",
+    "prompt": "Many people think that museums and galleries should only show work from local artists rather than work from other countries. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-003",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Art",
+    "prompt": "Art is considered an essential part of all cultures throughout the world. However, these days fewer and fewer people appreciate art and turn their focus to science, technology and business. Why do you think that is? What could be done to encourage more people to take interest in the arts?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-004",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Art",
+    "prompt": "Some people think that art is an essential subject for children at school while others think it is a waste of time. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-005",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Art",
+    "prompt": "Artists need a certain amount of freedom to develop their creativity. Some people think that artists should have total freedom to express any thoughts and ideas. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-006",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Art",
+    "prompt": "Most artists earn low salaries and should therefore receive funding from the government in order for them to continue with their work. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-007",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Business & Money",
+    "prompt": "In some countries, a few people earn extremely high salaries. Some people think that this is good for a country, while others believe that the government should control salaries and limit the amount people can earn. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-008",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Business & Money",
+    "prompt": "More and more business meetings are taking place online. What are the advantages and disadvantages of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-009",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "Due to the development and rapid expansion of supermarkets in some countries, many small, local business are unable to compete. Some people think that the closure of local business will bring about the death of local communities. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-010",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "Companies should provide sports and social facilities for local communities. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-011",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "If the product is good and meets consumer needs than advertising is unnecessary. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-012",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Business & Money",
+    "prompt": "Large businesses have big budgets for marketing and promotion and as a result, people gravitate towards buying their products. What problems does this cause? What could be done to encourage people to buy local products?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-013",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "Some countries encourage foreign companies to open in their country. Many people think that the government should focus on encouraging local business rather than foreign businesses. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-014",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Business & Money",
+    "prompt": "An increasing number of people are buying what they need online. What are the advantages and disadvantages for both individuals and companies to shopping online?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-015",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "Marketing and promotion is the key to a successful business. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-016",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Business & Money",
+    "prompt": "The performance of staff can have a significant impact on the success of a company. What can companies do to increase staff productivity?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-017",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Business & Money",
+    "prompt": "Some companies have uniforms for their staff which must be worn at all times. What are the advantages for a company of having a uniform? Are there any benefits of having a uniform for the staff?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-018",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "In many countries, it is common for families to own and run their own business. Some people think this is the best way to run a business, while others consider this a potential source of problems. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-019",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Business & Money",
+    "prompt": "Some people think that when recruiting, companies should aim to take on people who are innovative and able to work independently while others considered they should recruit people who are able to work in a team and follow instructions. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-020",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Business & Money",
+    "prompt": "Some people think that the only way to have success in business is to have a unique product. What factors, do you think, influence the success of a company?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-021",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "Small businesses should avoid recruiting young women who do not have their own family in order to avoid paying maternity leave later on. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-022",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Business & Money",
+    "prompt": "Sales companies should recruit people who are hungry for money as they will make the most dedicated workers. Do you think money is the driving force behind hard work? What factors should be taken into consideration when recruiting staff for sales positions?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-023",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Business & Money",
+    "prompt": "The reason that most individuals are in debit is due to the overuse as well as irresponsible use of credit cards. Banks should not issue credit cards unless they are completely sure of an individual’s ability to pay back their debits. To what extent do you agree with this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-024",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Business & Money",
+    "prompt": "Some people believe that the higher a product is priced, the more likely it is that people will want to buy it. To what extent does price influence potential buyers? What other factors influence people to buy a product?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-025",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Business & Money",
+    "prompt": "Some people think that the only way to judge someone’s success in business is by the amount of money they make. Is money a true indicator of the success of a business? In what other ways could success in a business be measured?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-026",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Business & Money",
+    "prompt": "It is common practice for some students to take a gap year between high school and university in order to do charitable work abroad in underdeveloped countries. What are the advantages and disadvantages for young people of doing volunteer work?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-027",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Business & Money",
+    "prompt": "Rich countries are getting richer while poor countries are getting poorer. What is the cause of this? What could be done to solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-028",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Business & Money",
+    "prompt": "Some people think that it is better for a country’s economy for people to spend money, while others believe that it would be better for people to save money. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-029",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Communication & Personality",
+    "prompt": "Some people fail in school, but end up being successful in life. Why do you think that is the case? What is the most important thing to succeed in life?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-030",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think that ambition is essential for success. To what extent do you agree? Note: this question could also be about charisma, orator skills and people skills.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-031",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "The first impression you have of a person is the best way to judge a person. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-032",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Communication & Personality",
+    "prompt": "Some people enjoy change in life, while other people try to avoid it. What are the advantages and disadvantages of both approaches?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-033",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "People were happier in previous generations compared to now. To what extent do you agree. Note: This question can also be about stress.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-034",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think that teenagers are happier than adults, but others do not agree. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-035",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Nowadays celebrities are more famous for their glamour and wealth than for their achievements, and this sets a bad example to young people. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-036",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Some celebrities feel that the media violates their personal space and shares their private life publicly, while others feel it is just part of being famous. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-037",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "The way someone dresses speaks volumes about their personality. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-038",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "With an increasing population communicating via the internet and text messaging, face to face communication will become a thing of the past. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-039",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Communication & Personality",
+    "prompt": "More and more businesses as well as individuals are choosing to communicate either professionally or socially using technology rather than being face to face. Discuss the advantages and disadvantages of using technology for communicating.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-040",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Communication & Personality",
+    "prompt": "Many young children have unsupervised access to the internet and are using the internet to socialise with others. This has can lead to a number of dangerous situations which can be threatening for children. What problems do children face when going online without parental supervision? How can these problems be solved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-041",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think that being able to communicate with others online is breaking down geographical barriers and enabling people, who would normally never have the chance to meet, to communicate. What are the advantages of international communication online? Are there any disadvantages to this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-042",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "With the development of online communication, people will never be alone and will always be able to make new friends. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-043",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Communication through text messaging and other instant forms of online communication are short and basic. Some people think this will be the death of grammar and spelling. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-044",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think that intelligence is innate, while others think that we can improve our intelligence through learning. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-045",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Our personalities are predetermined as a result of our genes before we are born and there is nothing that can be done to alter our character traits. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-046",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Communication & Personality",
+    "prompt": "Many management interviews are based around assessing not only a person’s level of experience and knowledge but also their personality. Is leadership an innate skill? What other characteristics do companies look for in a manager?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-047",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think that women are generally more peaceful than men as their characters are naturally more nurturing than aggressive. To what extent do you agree with this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-048",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Communication & Personality",
+    "prompt": "Some people think our first impression of someone is important, while others think we should not judge another person so quickly and should take our time to know them better. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-049",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "The crime rate nowadays is decreasing compared to the past due to advance technology which can prevent and solve crime. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-050",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Crime & Punishment",
+    "prompt": "Many criminals commit further crimes as soon as they released from prison. What do you think are the causes of this? What possible solutions can you suggest?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-051",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Crime & Punishment",
+    "prompt": "It is often thought that the increase in juvenile crime can be attributed to violence in the media. Do you agree that this is the main cause of juvenile crime? What solutions can you offer to deal with this situation?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-052",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "In some societies, the number of crimes committed by teenagers is growing. Some people think that regardless of age, teenagers who commit major crimes should receive adult punishment. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-053",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "Some countries are struggling with an increase in the rate of crime. Many people think that having more police on the streets is the only way to reduce crime. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-054",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "Some people think that women should not be allowed to work in the police force. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-055",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Crime & Punishment",
+    "prompt": "Many crimes are often related to the consumption of alcohol. Some people think that the best way to reduce the crime rate is to ban alcohol. Do you think this is an effective measure against crime? What other solutions can you suggest?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-056",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "Some people think certain prisoners should be made to do unpaid community work instead of being put behind bars. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-057",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Crime & Punishment",
+    "prompt": "Many people believe that having a fixed punishment for all crimes is more efficient. What are the advantages and disadvantages of having a fixed punishment?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-058",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Crime & Punishment",
+    "prompt": "Some people think that the government should be responsible for crime prevention, while others believe that it is the responsibility of the individual to protect themselves. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-059",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "The death penalty is the best way to control and reduce serious crime. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-060",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "While it is sometimes thought that prison is the best place for criminals, others believe that there are better ways to deal with them. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-061",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Crime & Punishment",
+    "prompt": "Crime rate, in most countries, is often higher in urban areas than in rural areas. Why do you think that is? What can be done to reduce the crime rate?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-062",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "Some people think that poverty is the reason behind most crimes. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-063",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Crime & Punishment",
+    "prompt": "Internet crime is increasing rapidly as more and more people are using the internet to make financial transactions. What can be done to tackle this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-064",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Crime & Punishment",
+    "prompt": "Some people think that the parents of children who commit crime should also receive a punishment. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-065",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Education",
+    "prompt": "Some educationalists think that international exchange visits will benefit teenagers at the school. To what extent do the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-066",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "For centuries, important parts of education have remained such as reading, writing and maths. With the advent of computers, some people think that computer skill be made as a fourth skill to be added to the list. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-067",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "The government should allocate more funding to teaching sciences rather than other subjects in order for a country to develop and progress. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-068",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Discipline is an ever increasing problem in modern schools. Some people think that discipline should be the responsibility of teachers, while others think that this is the role of parents. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-069",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Some people believe that children should not be given homework everyday, while others believe that they must get homework everyday in order to be successful at school. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-070",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Education",
+    "prompt": "Some children receive almost no encouragement from their parents regarding their performance at school, while other children receive too much pressure from their over enthusiastic parents which can have a negative impact on the child. Why do you think some parents put too much pressure on their children to perform well at school? What do you think the role of a parent should be in their child’s education?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-071",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "The role of education is to prepare children for the modern world. Schools should cut art and music out of the curriculum so that children can focus on useful subjects such as information technology. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-072",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "Some people think that students in high school should not waste their time studying literature, such as poems and novels. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-073",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Some parents believe that their children should do educational activities during their free time. Others say that in this way children are under pressure. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-074",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Education",
+    "prompt": "Some people think that teachers should be able to ask disruptive children to leave the class. Do you think it is the best way to deal with a disruptive child in the classroom? What other solutions are there?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-075",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "Education should be accessible to people of all economic backgrounds. All levels of education, from primary school to tertiary education, should be free. To what extent do you agree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-076",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "The current trend in education is to move away from traditional exams and instead have continuous assessment over the school year. What do you think of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-077",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Education",
+    "prompt": "Some people think that educated people are more valuable than people who have learned skills through experience. Do you think that educated people are the most valuable for society? What kinds of skills can people learn through experience that can benefit society?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-078",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Being able to speak a foreign language is an advantage these days. Some people think that children should start learning a foreign language at primary school, while others think children should begin in secondary school. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-079",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "The gap between education in richer countries and education in poorer countries is a growing concern. What solutions can you suggest to deal with this situation?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-080",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Education",
+    "prompt": "Some schools are very strict about their school uniforms and the appearance of their pupils, while other schools have a very relaxed dress code. What are the advantages and disadvantages of children of having a school uniform?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-081",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Education",
+    "prompt": "In some high schools, part of the curriculum requires students to participate in community work such as helping the elderly or disabled. In what way do children benefit from this? Do you think it should be part of the curriculum?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-082",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "The best way to help underachieving pupils is to have compulsory after school activities which they must attend. This way they will become more involved in school and their grades will improve. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-083",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Some people think that schools should invest more money in technology, such as more computers, while others think more money should be spent on teacher. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-084",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "Some people think that parents have the greatest influence on their child’s academic development, while others think that a child’s teacher has more influence. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-085",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "In some countries, girls and boys are educated in different schools rather than in the same school. What are the advantages and disadvantage of this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-086",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Education",
+    "prompt": "In nearly all science courses at university, there are significantly more male students than female students. What is the reason for this? What could be done to balance out the numbers?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-087",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "Some people think that it is beneficial for old people to learn something new while others believe that once a person is past 65 years of age it is too late to learn. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-088",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Education",
+    "prompt": "It is thought by some that a school teacher’s role is to motivate and inspire students. However, other people believe that a teacher’s primary role is to pass on knowledge. What do you think is the role of a teacher?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-089",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Education",
+    "prompt": "Fewer schools are requiring children to learn and improve their hand writing skills. Do the advantages outweigh the disadvantages of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-090",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "Human activity has had a negative impact on plants and animals around the world. Some people think that this cannot be changed, while others believe actions can be taken to bring about a change. Discuss both and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-091",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Environment",
+    "prompt": "It is often said that governments spend too much money on projects to protect wildlife, while there are other problems that are more important? Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-092",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Some people think the best way to solve global environmental problems is to increase the cost of fuel. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-093",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "Some people think an international car-free day is an effective way to reduce air pollution. Others think there are more effective ways do to this. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-094",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "While some people consider global warming to be the most pressing environmental problem which we have at the moment, others believe that deforestation has a more devastating impact on our world. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-095",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "The government should reduce the amount of money spent on local environmental problems and instead increase funding into urgent and more threatening issues such as global warming. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-096",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Environment",
+    "prompt": "With increasing populations and ever growing urban centers, many countries are losing their natural beauty spots. What benefits are there to protecting places of natural beauty? How can this be solved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-097",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Although many people value their public parks, this space could be better used for other purposes such as residential areas for the ever growing population or to develop business and boost economies. To what extent do you agree or disagree with this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-098",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Environment",
+    "prompt": "With deforestation, urban development and illegal hunting, many animal species are becoming endangered as they lose their habitat and some are even threatened to the point of extinction. Do you think it is important to protect animals? What measures can be taken to deal with this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-099",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Environment",
+    "prompt": "Global warming is one of the biggest threats to our environment. What causes global warming? What solutions are there to this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-100",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Both governments and individuals are spending vast amounts of money protecting animals and their habitat. This money could be better spent dealing with fundamental issues in society such as poverty and health care. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-101",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "As a result of growth in some urban centers, the environment in those cities is deteriorating. How could this issue be tackled by both the government and individuals?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-102",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Environment",
+    "prompt": "Some people think that current environmental issues are global problems and should therefore be dealt with by the government while others believe that these problems can only be tackled by individuals. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-103",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Global environmental issues are the responsibility of rich nations not of poorer nations. Do you agree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-104",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Many people believe that global environmental problems should be dealt with internationally rather than domestically. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-105",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Environment",
+    "prompt": "Many animals are being hunted to the brink of extinction in order to fulfil the demand and greed of mankind for decorative purposes as well as for other reasons, such as traditional medicine. How can this issue be tackled?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-106",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Restricting air travel is the only way to prevent air pollution. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-107",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Family & Children",
+    "prompt": "Nowadays parents put too much pressure on their children to succeed. What is the reason for doing this? Is this a negative or positive development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-108",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Family & Children",
+    "prompt": "Some people think it is better for children to grow up in the city, while others think that life in the countryside is more suitable. What are the advantages and disadvantages of both places?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-109",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Family & Children",
+    "prompt": "In many modern societies, grandchildren rarely spend any quality time with their grandparents. What do you think are the consequences of this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-110",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Family & Children",
+    "prompt": "Nowadays, it seems that different generations within the family spend less time doing activities together. Why is that? Is it a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-111",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Family & Children",
+    "prompt": "Children can learn effectively by watching television. Therefore they should be encouraged to watch television regularly at home and at school. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-112",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Family & Children",
+    "prompt": "Some people think that the role of parents is to discipline their children and teach them about right and wrong. Other people consider that the main responsibility of parents is to nurture their children and provide them with a safe environment to grow up in. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-113",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Family & Children",
+    "prompt": "Most modern families have both parents working and as a result children spend less and less time with their parents. What is the reason for this? What problems can this cause?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-114",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Family & Children",
+    "prompt": "The nuclear family is well adapted to move geographically due to its size. Do you think children benefit in any way from moving? Do you think the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-115",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Family & Children",
+    "prompt": "In the past, the older generation were a source of knowledge and experience. Nowadays, the older generation have little understanding or experience of the modern world. Has this had any negative impact on the way the elderly are treated by society and the family? What could be done to solve this situation?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-116",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Family & Children",
+    "prompt": "In many western countries there is an increasing number of couples choosing to have no children. What are the advantages and disadvantages to couples having no children?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-117",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Family & Children",
+    "prompt": "These days people are living into their 90’s and beyond. As a result, there is increasing concern about care for the elderly. Do you think it is the responsibility of the family to care for their elderly members or should the government be held responsible?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-118",
+    "task": "task2",
+    "questionType": "Opinion (Pos/Neg)",
+    "topic": "Family & Children",
+    "prompt": "Children these days have more freedom than in pervious generations. Do you think this is a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Take a clear position on whether the trend is positive or negative; support with 2 developed reasons and examples."
+  },
+  {
+    "id": "t2-liz-119",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Family & Children",
+    "prompt": "The values we gain from our parents and family have more influence over our future success than any skills or knowledge learned in school. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-120",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "With a growing world population one of the most pressing issues is that of feeding such a large number of people. Some people think that GM foods offer a viable solution to this problem. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-121",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "Some people think that educating people about the problems of eating too much fast food has no effect and that other measures should be taken to tackle this issue. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-122",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Food & Diet",
+    "prompt": "People should only buy food sourced locally. What are the advantages and disadvantages of this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-123",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "The government should ban convenience foods to improve public health. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-124",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Food & Diet",
+    "prompt": "Some people think that the increase in the number of obese people should be the responsibility of the government, while others think it should be the responsibility of individuals. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-125",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Food & Diet",
+    "prompt": "With a growing population, many people believe that we should focus on producing more GM foods. What are the advantages and disadvantages of doing this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-126",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "Putting a tax on sugar is a good way to reduce the number of people incurring health problems from eating too much sugary foods and drinks. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-127",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Food & Diet",
+    "prompt": "An increasing number of children are overweight which could result many problems when they grow older both in terms of their health and health care costs. Why do you think so many children are overweight? What could be done to solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-128",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "Unless fast foods and ready-made meals are banned, traditional methods of cooking will soon be lost. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-129",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Food & Diet",
+    "prompt": "With a fast pace of modern life more and more people are turning towards fast food for their main meals. Do you think the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-130",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Food & Diet",
+    "prompt": "Everyone should adopt a vegetarian diet because eating meat can cause serious health problems.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-131",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Food & Diet",
+    "prompt": "Many processed foods and ready-made meals contain preservatives and chemicals. What are the advantages to this? Do you think the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-132",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Food & Diet",
+    "prompt": "Over the last few decades, the media has promoted the image of young thin women as being ideal. What problems has this caused? What solutions can you suggest to this issue?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-133",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Government",
+    "prompt": "Should governments make decisions about people’s lifestyle, or should people make their own decisions?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-134",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Government",
+    "prompt": "A government has a responsibility to its citizens to ensure their safety. Therefore, some people think that the government should increase spending on defense but spend less on social benefits. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-135",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Government",
+    "prompt": "Some people think that the government is responsible for the rise in obesity in children, while others think it is the fault of the parents. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-136",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Government",
+    "prompt": "Some people think that the government should give money to creative people, such as artists and musicians. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-137",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Government",
+    "prompt": "The government should lower the budget on the arts in order to allocate more money to education. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-138",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Government",
+    "prompt": "Some people think that only the government can make significant changes in society, while others think that individuals can have a lot of influence. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-139",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "The prevention of health problems and illness is more important than treatment and medicine. Government funding should reflect this. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-140",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Health",
+    "prompt": "The number of people who are at risk of serious health problems due to being overweight is increasing. What is the reason for the growth in overweight people in society? How can this problem be solved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-141",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Health",
+    "prompt": "The amount of time spend on sport and exercise should be increased in schools in order to tackle the problem of overweight children? Do you think this the best way to deal with the problem? What other solutions can you suggest?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-142",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "More and more people are suffering from health problems caused by a modern life style which cannot be treated with modern medicines. Some people think that a return to traditional medicine should be encouraged. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-143",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "Health care should not be provided for free regardless of a person’s income. The heath of a person is in their own hands and they should, therefore, be held accountable for that. Do you agree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-144",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "The best way to improve health is to exercise daily. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-145",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Health",
+    "prompt": "Some people think that public health is a the responsibility of the government while others think that people should be responsible for their own health. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-146",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "Doctors should be responsible for educating their patients about how to improve their health. Do you agree with this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-147",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Health",
+    "prompt": "Walking is known to be beneficial for health and yet fewer and fewer people are walking these days. What are the reasons for this? What can be done to tackle this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-148",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "In some countries, most people prefer to rent their homes rather than buying them. What are the advantages and disadvantages of renting a home?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-149",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Planting trees is very important for the environment. Some people says trees should be planted in the vacant areas of cities and towns, while other says housing facilities should be build instead. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-150",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Cities should be designed to be attractive for local people and foreign tourists. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-151",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Services, such as shops, schools and commercial centres should be relocated out of the city center. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-152",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Some people think that old buildings should be protected, while others believe that they should be replaced by newer buildings. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-153",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Many countries are experiencing population growth and need more homes. Should these new homes be constructed in existing cities or should new towns be built in the countryside?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-154",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Nowadays, a lot of buildings, such as offices and schools, are now being built with an open plan design. Why is that? Do you see this as a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-155",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Housing, Buildings & Urban Planning",
+    "prompt": "Cities should prioritise parks rather than housing developments. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-156",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Language",
+    "prompt": "As computers translate quickly and accurately, learning foreign languages is a waste of time? To what extent do you agree or disagree.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-157",
+    "task": "task2",
+    "questionType": "Opinion (Pos/Neg)",
+    "topic": "Language",
+    "prompt": "Scientists predict that all people will choose to talk the same global language in the future. Do you think this is a positive or negative development?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Take a clear position on whether the trend is positive or negative; support with 2 developed reasons and examples."
+  },
+  {
+    "id": "t2-liz-158",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Language",
+    "prompt": "Some schools are no longer teaching children how to write with a pen. Do you think children should learn handwriting skills?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-159",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Language",
+    "prompt": "Some people think that a person can never understand the culture of a country unless they speak the language. Do you agree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-160",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Language",
+    "prompt": "Some people think that you can never become fluent in a language unless you have spent time living or working in that country. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-161",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Language",
+    "prompt": "Some people think that all children in school should learn a foreign language at an early age. What are the advantages and disadvantages of doing this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-162",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Leisure",
+    "prompt": "Shopping is the favorite pastime for most of the young people. Why do you think is that? Do you think they should be encouraged to do some other useful activities?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-163",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Leisure",
+    "prompt": "Having more money and less free time is better than earning less money and having more free time. Discuss both views and state your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-164",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Media & Advertising",
+    "prompt": "Some companies sponsor sports as a way to advertise themselves. Some people think it is good, while others think there are disadvantages to this. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-165",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "Violence in the media promotes violence in society. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-166",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Media & Advertising",
+    "prompt": "Most people think that the truth should be objective rather than subjective when it comes to the news. Do you think all news is true? What is the function of a newspaper?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-167",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Media & Advertising",
+    "prompt": "More and more newspapers and news channels are using photographs to support their news articles and stories. Some people think that photographs are not a reliable source of news, while others consider photographs to be irrefutable. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-168",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Media & Advertising",
+    "prompt": "The majority of news being reported is bad news such as wars, famines, accidents and crime. Why do you think that is? Do you think the news should be a balance of both good and bad news?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-169",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "In the last few decades, there have been more and more cases of famous people being hounded by the press. Some people think that famous people in the media should have no right to privacy. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-170",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "With the development of online media, there is no future for the radio. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-171",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Media & Advertising",
+    "prompt": "Some people believe that what children watch on television influences their behaviour. Others say that amount of time spent watching television influences their behaviour. Discuss both views and give your own opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-172",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "Some people think that cinemas will one day close due to the popularity of online streaming services for films and series. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-173",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Media & Advertising",
+    "prompt": "Companies spend millions each year on advertising online, in magazines and on billboards. These adverts can encourage people to buy goods that they do not really need. What are the positive and negative affects of consumerism?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-174",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "One of the prime times for advertising on TV is when children get back from school. Some people think that advertisements aimed at children should not be allowed. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-175",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Media & Advertising",
+    "prompt": "Some people prefer to watch foreign films rather than locally produced films. Why is this? Do you think the government should spend more money supporting the local film industry?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-176",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "Some people think that foreign films have a negative impact on local culture. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-177",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "Films that are based on historical events ought to be completely accurate. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-178",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Media & Advertising",
+    "prompt": "Many people buy products that they do not really need and replace old products with new ones unnecessarily. Why do people buy things they do not really need? Do you think this is a good thing?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-179",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Media & Advertising",
+    "prompt": "Many people think that fast food companies should not be allowed to advertise, while others believe that all companies should have the right to advertise. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-180",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Reading",
+    "prompt": "Some people think books are losing importance as a source of information and entertainment. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-181",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Reading",
+    "prompt": "Children who start reading earlier in life perform better later on in their school studies. How important are early reading skills in a child’s academic performance? What other preschool factors influence a child’s academic success?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-182",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Reading",
+    "prompt": "Some people think that children who spend a lot of time reading children’s story books are wasting their time which could be better used doing other more useful activities. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-183",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Reading",
+    "prompt": "Some people think that e-books are the death of paper books, while others think that paper books will never disappear. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-184",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Reading",
+    "prompt": "Libraries should focus on improving their technological resources rather than on building a larger collection of paper books. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-185",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Reading",
+    "prompt": "Public libraries will soon no longer be housed in a building as all facilities and books will be available online for everyone to access. Discuss the advantages and disadvantages of public libraries only existing online.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-186",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Society",
+    "prompt": "Many countries aim to improve their living standard by economic development, but some important social values are lost as a result. Do you think the advantages of economic development outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-187",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "In many countries women no longer feel the need to get married. Some people believe that this is because women are able to earn their own income and therefore do not require the financial security that marriage can bring. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-188",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "Most societies has its homeless people. Some people think that the best way to help them is to give them money. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-189",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "More developing countries are given aid from international organisations to help them in their development plans. Some people argue that financial aid is important but others suggest that practical aid and advice are more important? Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-190",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "Globalisation has both advantages and disadvantages. Discuss both and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-191",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Society",
+    "prompt": "In many countries, people are moving away from rural areas and towards urban areas. Why do you think that is? What problems can this cause?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-192",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Society",
+    "prompt": "With the development of modern society is the loss of traditional ways of life. Is it important to keep our traditional ways of life? How can this be achieved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-193",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Society",
+    "prompt": "Every culture, throughout time, has recorded its history in one way or another. In what ways can history be passed on to the next generation? Why is history important to society?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-194",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "All societies have their own music and art. In what way are music and art important for society and for the individual?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-195",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Society",
+    "prompt": "The population of most cities is growing as people move to cities to find work and new opportunities. What problems does overpopulation in cities cause? How can these problems be solved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-196",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Society",
+    "prompt": "In many cities there is a lack of space to develop and as a result, in order to modernise, old buildings are demolished and replaced with new buildings. What are the disadvantages of knocking down old buildings? Do the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-197",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Society",
+    "prompt": "Some people think that a life is good for people while others believe that constant change can be too demanding on people. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-198",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "It is sometimes thought that people who travel outside of their own country are more tolerant and understanding of others. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-199",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Space Exploration",
+    "prompt": "Some scientists think that there are intelligent life forms on other planets and messages should be sent to contact them. Other scientists think it is a bad idea and would be dangerous. Discuss both views and give your own opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-200",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Space Exploration",
+    "prompt": "The government is spending a lot of money to discover life on other planets. Some people think that government is wasting money and should spend more money addressing the problems of public. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-201",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Space Exploration",
+    "prompt": "Some people think that space exploration is a waste of resources, while others think that it is essential for mankind to continue to explore the universe in which we live. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-202",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Sport & Exercise",
+    "prompt": "Some people think that dangerous sports should be banned, while others think people should be free to choose. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-203",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Sport & Exercise",
+    "prompt": "Some people think that sport teaches children how to compete, while others believe that children learn team work. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-204",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "Some people think that introducing children to team sports is the best way to teach children teamwork. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-205",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "Ensuring that children have regular physical exercise should be the responsibility of parents and therefore schools should not waste valuable school time having sports lessons as part of the curriculum. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-206",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Sport & Exercise",
+    "prompt": "Many countries want to host international sports event, while other countries think that hosting sports events has more problems than benefits. Discuss both views & give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-207",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "Some people think that companies should provide employees with exercise time during the day. What is your opinion about this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-208",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "With an increasing overweight population some people think universities should make sport a compulsory module on all degree courses. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-209",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "Professional sports people are often idolised by young children. Some people think that they, therefore, have a responsibility to be good role models at all times for children. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-210",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Sport & Exercise",
+    "prompt": "Some people think that sports involving violence, such as boxing and martial arts, should be banned from TV as well as from international sporting competitions. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-211",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Technology",
+    "prompt": "Many things that used to be done in the home by hands are now being done by machines. Does this development bring more advantages or disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-212",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Technology",
+    "prompt": "Some people argue that technological inventions, such as mobile phones, are making people socially less interactive. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-213",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Technology",
+    "prompt": "Modern technology is now very common in most work places. How do you think this has changed the way we work? Do you think there are disadvantages to relying too much on technology?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-214",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Technology",
+    "prompt": "Some people think that the range of technology currently available is increasing the gap between rich people and poor people. Others think that it is causing the opposite effect. Discuss both views and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-215",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Technology",
+    "prompt": "New household appliances have resulted in more free time for women and has enabled them to both work and run a home with dependent children. What are the advantages for a family when the mother works? Do you think the disadvantages outweigh the advantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-216",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Technology",
+    "prompt": "With the development of technology children are now living in a world that is completely different to what it was 50 years ago. What problems does this cause for society and the family?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-217",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Technology",
+    "prompt": "An increasing number of people are now using the internet to meet new people and socialise. Some people think this has brought people closer together while others think people are becoming more isolated. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-218",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Technology",
+    "prompt": "More and more children as accessing the internet unsupervised and at a younger age. This can sometimes put children at risk. What problems do you think parents face when dealing with their children using the internet? How can this problem be solved?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-219",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Technology",
+    "prompt": "Nowadays children watch a lot of TV and play video games. However, some people think that these activities are not good for a child’s mental health. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-220",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Technology",
+    "prompt": "It is common nowadays for each member of the family to have their own piece of modern technology. Some people think this will lead to a break down in family relationships and communication. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-221",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Tourism and Travel",
+    "prompt": "Tourism is an important industry in many countries. What benefits do you think tourism brings to individuals and society?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-222",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Tourism and Travel",
+    "prompt": "As a result of tourism and the increasing number of people travelling, there is an growing demand for more flights. What problems does this have on the environment? What measures could be taken to solve the problems?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-223",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Tourism and Travel",
+    "prompt": "Eco-tourism usually involves people visiting remote areas. Some people think this will have a negative impact on local cultures and communities. What problems can result from eco-tourism? What measures can be taken to protect local culture and communities?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-224",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Tourism and Travel",
+    "prompt": "With more people choosing to watch travel programs on TV and social media, fewer people will be willing to pay the costs of traveling abroad. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-225",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Tourism and Travel",
+    "prompt": "Some people believe that to protect local culture, tourism should be banned in some areas, while others think that change is inevitable and banning tourism will have no benefits. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-226",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Tourism and Travel",
+    "prompt": "As a result of tourism, some historical buildings and sites are being damaged beyond repair. What could be done to prevent this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-227",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Tourism and Travel",
+    "prompt": "Some people think that when a person travels into a different culture they should adapt to the local practices and customs. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-228",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Tourism and Travel",
+    "prompt": "The development of tourism contributed to English becoming the most prominent language in the world. Some people think this will lead to English becoming the only language to be spoken globally. What are the advantages and disadvantages to having one language in the world?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-229",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Tourism and Travel",
+    "prompt": "Many people around the world now take regular international flights. Do the advantages of this trend outweigh the disadvantages to the environment?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-230",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Tourism and Travel",
+    "prompt": "Raising the cost of international flights is the best way to reduce air pollution. Do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-231",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Transport",
+    "prompt": "In some cities and towns all over the world, the high volume of traffic is a problem. What are the causes of this and what actions can be taken to solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-232",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Transport",
+    "prompt": "Some people think that in order to solve traffic and transportation problems people should be encouraged to live in cities rather than in suburbs or in the countryside. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-233",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Transport",
+    "prompt": "The impact that the growing demand for more flights has had on the environment is a major concern for many countries. Some people believe that one way to limit the number of people travelling by air is to increase tax on flights. To what extent do you think this could solve the problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-234",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Transport",
+    "prompt": "Some people think that it should be compulsory for people to retake their driving test every 5 years. What are the advantages and disadvantages of doing this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-235",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Transport",
+    "prompt": "One way to solve the problem of congestion on the roads is to increase the tax on private vehicles. How could this alleviate congestion? What other measures can you suggest to deal with congestion in cities?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-236",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Transport",
+    "prompt": "Some people think that in order to deal with the problem of congestion in cities, privately owned vehicles should be banned in city centers, while others consider this to be an unrealistic solution. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-237",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Transport",
+    "prompt": "A poor infrastructure hinders under-developed countries from progressing and modernising. Some people think that this should be the first problem tackled by foreign aid. To what extent do you agree with this opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-238",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Transport",
+    "prompt": "One way to solve the problem of congestion in cities is to build sky trains which run overhead rather than on or under the ground. What are the advantages and disadvantages of using this solution to solve congestion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-239",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Work",
+    "prompt": "Some employers want to be able to contact their staff at all times, even on holidays. Does this development have more advantages than disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-240",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "More and more people are moving away from an agricultural background to relocate to cities in order to look for work. What will be the consequences of this? What solutions can you offer?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-241",
+    "task": "task2",
+    "questionType": "Discussion",
+    "topic": "Work",
+    "prompt": "Completing university education is thought by some to be the best way to get a good job. On the other hand, other people think that getting experience and developing soft skills is more important. Discuss both sides and give your opinion.",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro (both views + YOUR opinion) -> BP1 (View A + example) -> BP2 (View B / your side + example) -> Conclusion."
+  },
+  {
+    "id": "t2-liz-242",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "First impressions are important. Some people think that doing well in interviews is the key to securing a good job. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-243",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Finding job satisfaction is considered to be a luxury in many developing countries. Why do you think that is? Do you think job satisfaction is important?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-244",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Many people find it hard to balance their work with other parts of their lives. What are the reasons for this? How can this problem be overcome?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-245",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Work",
+    "prompt": "More companies should employ older people. What are the advantages and disadvantages for a company of doing this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-246",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Doctors, nurses and teachers make a great contribution to society and should be payed more than entertainment and sports celebrities. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-247",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Work",
+    "prompt": "Many children are encouraged by their parents to get a part time job in their free time. What are the advantages and disadvantages to children of doing so?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-248",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "In many developing countries, there is an increasing movement of workers from rural areas into the cities. Why do you think this happens? What problems can this cause?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-249",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "In some developing countries, it is difficult to get good teachers to work in rural areas which can have a negative impact on the education of children in those rural communities. Why do you think good teachers do not want to work in rural areas in developing countries? What could be done to solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-250",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Having a good university degree guarantees people a good job. To what extent do you agree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-251",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Work",
+    "prompt": "The number of people working online from home has grown in some countries. What advantages and disadvantages can come of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-liz-252",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Some people with a good education and experience in their field decide to move abroad to work. Why do you think that is? What problems does this cause?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-253",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Paying all workers the same salary in a company promotes harmony and respect amongst colleagues. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-254",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Getting promotion is one of the biggest drives for people to apply themselves and work hard in the modern work place. Why do you think people are so driven to get promotion? What other factors influence people to work hard?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-liz-255",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Bringing in foreign workers to fill positions that domestic workers are unwilling to do can cause problems in the local community and should therefore be stopped. Do what extent do you agree with this?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-256",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Some people think that employers should ensure a supportive and pleasant work environment where each employee is respected and valued equally while others think employers should focus instead on providing better facilities and equipment. What is your opinion?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-liz-257",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Work",
+    "prompt": "Some people think that people should choose their job based on income in order to provide security for their family. Do you think money is an important factor when choosing a job? What other factors should be considered?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-w9-01",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Food & Diet",
+    "prompt": "Nowadays more and more people consume fast food on a regular basis. What are the advantages and disadvantages of this trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-02",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Some people think that the main purpose of schools is to turn children into good citizens and workers, rather than to benefit them as individuals. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-03",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Work",
+    "prompt": "More and more companies allow their employees to work from home or “remotely” rather than going into an office each day. Do the advantages of this policy outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-04",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Some people claim that not enough of the waste from homes is recycled. They say that the only way to increase recycling is for governments to make it a legal requirement. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-05",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Education",
+    "prompt": "In many countries students take a year off after finishing school and work or travel during this period. Should students take a gap year before attending universities? What are the advantages and disadvantages of it?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-06",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Sport & Exercise",
+    "prompt": "In many professional sports, there is an increase in the number of athletes using banned substances to improve their performance. What are the causes of the phenomenon and what are some of the possible solutions?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-w9-07",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Communication & Personality",
+    "prompt": "Many people think modern communication technology is having some negative effects on social relationships. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-08",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Health",
+    "prompt": "In modern world, it is no longer necessary to use animals for food or use animal products, for instance, clothing and medicines. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-09",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Work",
+    "prompt": "In many workplaces, online communication is getting more common than meeting face to face. Do the advantages of this development outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-10",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Environment",
+    "prompt": "In many countries, people do not recycle waste materials, such as bottles and newspapers. What are the reasons for this? What could be done to solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-w9-11",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Work",
+    "prompt": "Nowadays more and more older people compete with younger people for the same jobs. What can be the reason for this? What would you suggest as a solution?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-w9-12",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "Some people say that it is possible to tell a lot about a person’s culture and character from their choice of clothes. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-13",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Education",
+    "prompt": "More and more students are choosing to study at colleges and universities in a foreign country. Do the benefits of studying abroad outweigh the drawbacks?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-14",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Government",
+    "prompt": "It is important for all towns and cities to have large public spaces such as squares and parks. Do you agree or disagree with this statement?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-15",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Society",
+    "prompt": "Young people are often influenced by their peers. This is called peer group pressure. Do the advantages outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-16",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "People often think about creating an ideal society, but most of the time fail in making this happen. What is your opinion about an ideal society? How can we create an ideal society?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-17",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Art",
+    "prompt": "Many museums charge for admission while others are free. Do you think the advantages of charging people for admission to museums outweigh the disadvantages?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-18",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Food & Diet",
+    "prompt": "Some people think that shops should not be allowed to sell food or drinks that are scientifically proven to be bad for people’s health. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-19",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Society",
+    "prompt": "Historical objects should be brought back to their country of origin. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-20",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Work",
+    "prompt": "Professional workers like doctors, nurses and teachers make a greater contribution to society and so should be paid more than sports and entertainment personalities. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-21",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Environment",
+    "prompt": "Wild animals have no place in the 21st century, so protecting them is a waste of resources. To what extent do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
+  },
+  {
+    "id": "t2-w9-22",
+    "task": "task2",
+    "questionType": "Problem & Solution",
+    "topic": "Family & Children",
+    "prompt": "Children find it difficult to concentrate on or pay attention to school. What are the reasons? How can we solve this problem?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "4 paragraphs: Intro -> causes (with example) -> solutions (who does what) -> Conclusion."
+  },
+  {
+    "id": "t2-w9-23",
+    "task": "task2",
+    "questionType": "Double Question",
+    "topic": "Society",
+    "prompt": "Some consumers are increasingly choosing to buy goods that are produced in their local area, rather than imported goods. What are the reasons for this? Is this a positive or a negative trend?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Answer BOTH questions clearly in the Intro, then devote one body paragraph to each question with examples."
+  },
+  {
+    "id": "t2-w9-24",
+    "task": "task2",
+    "questionType": "Advantages / Disadvantages",
+    "topic": "Family & Children",
+    "prompt": "Some parents buy their children a large number of toys to play with. What are the advantages and disadvantages for the child of having a large number of toys?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "If 'outweigh', make your stronger side clearly more developed (2 points vs 1, or deeper impact) so the conclusion is logical."
+  },
+  {
+    "id": "t2-w9-25",
+    "task": "task2",
+    "questionType": "Opinion (Agree/Disagree)",
+    "topic": "Education",
+    "prompt": "Some people say that in all levels of education, from primary to universities, too much time is spent on learning facts and not enough on learning practical skills. Do you agree or disagree?",
+    "targetWords": "295–315",
+    "minutes": 40,
+    "tip": "Pick ONE clear side (safer for Band 7.0+). State position in Intro, give 2 distinct arguments with 'for instance' in BP1 & BP2."
   }
 ]

@@ -34,6 +34,7 @@ def check_forbidden_sources() -> None:
         "src/main/java/com/spelllearn/mod/learning/server/SpellEffects.java",
         "src/main/java/com/spelllearn/mod/battle/IeltsGrammarDrill.java",
         "src/main/java/com/spelllearn/mod/client/IeltsGrammarDrillScreen.java",
+        "src/main/java/com/spelllearn/mod/client/IeltsChartRenderer.java",
     ]
     for rel in forbidden_files:
         if (ROOT / rel).exists():
@@ -44,6 +45,7 @@ def check_forbidden_sources() -> None:
         (r"\bSkillBookScreen\b", "legacy SkillBookScreen reference"),
         (r"\bFriCommands\b", "legacy /fri command class"),
         (r"\bIeltsGrammarDrill(Screen)?\b", "removed 3-question grammar drill reference"),
+        (r"\bIeltsChartRenderer\b", "removed synthetic Task 1 chart renderer reference"),
     ]
     for path in (ROOT / "src/main/java").rglob("*.java"):
         text = path.read_text(encoding="utf-8")
@@ -292,10 +294,22 @@ def check_debug_commands() -> None:
         "debugSetCharges",
         "debugSetTrack",
         "debugSetDebug",
+        "openDebugPracticeExam",
     ):
         if required not in debug:
             fail(f"LearningDebugCommands missing: {required}")
-    for sub in ("race", "debug", "arena", "reset", "charges", "track", "wins", "bestiary", "info"):
+    for sub in (
+        "race",
+        "debug",
+        "arena",
+        "reset",
+        "charges",
+        "track",
+        "wins",
+        "bestiary",
+        "info",
+        "exam",
+    ):
         if f'literal("{sub}")' not in debug:
             fail(f"LearningDebugCommands missing subcommand: {sub}")
     if "LearningDebugCommands::onRegister" not in mod:
@@ -322,6 +336,88 @@ def check_ui_rules() -> None:
             fail(f"{name} must scale/clip long text to its panel")
     if "compact" not in codex or "actionTop" not in codex:
         fail("LearningScreen must keep the compact 480x270-safe layout")
+
+
+def check_ielts_content() -> None:
+    """Guards the expanded English IELTS banks and real bundled Task 1 chart images."""
+    ielts_dir = ROOT / "src/main/resources/assets/spelllearn/ielts"
+    try:
+        speaking = json.loads((ielts_dir / "prompts_en.json").read_text(encoding="utf-8"))
+        writing = json.loads((ielts_dir / "writing_fallback.json").read_text(encoding="utf-8"))
+        reading = json.loads((ielts_dir / "reading_fallback.json").read_text(encoding="utf-8"))
+        listening = json.loads((ielts_dir / "listening_fallback.json").read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        fail(f"cannot load IELTS banks: {exc}")
+        return
+    tier_counts = {str(t): len(speaking.get("tiers", {}).get(str(t), [])) for t in range(1, 6)}
+    speaking_prompts = sum(tier_counts.values())
+    if speaking_prompts < 586 or any(count < 95 for count in tier_counts.values()):
+        fail(f"English speaking bank regressed: {tier_counts}")
+    rounds = sum(
+        len(p.get("rounds", []))
+        for prompts in speaking.get("tiers", {}).values()
+        for p in prompts
+    )
+    if rounds < 984:
+        fail(f"English speaking round count regressed: {rounds}")
+    if len(reading) < 420:
+        fail(f"English reading bank regressed: {len(reading)}")
+    listening_playable = [
+        x for x in listening if str(x.get("audioPath", "")).strip() and x.get("questions")
+    ]
+    if len(listening) < 320 or len(listening_playable) < 299:
+        fail(
+            f"English listening bank regressed: rows={len(listening)} playable={len(listening_playable)}"
+        )
+    task1 = [w for w in writing if w.get("task") == "task1"]
+    task2 = [w for w in writing if w.get("task") == "task2"]
+    if len(task1) < 32 or len(task2) < 327 or len(writing) < 359:
+        fail(
+            f"English writing bank regressed: total={len(writing)} task1={len(task1)} task2={len(task2)}"
+        )
+    seen_ids: set[str] = set()
+    seen_prompts: set[tuple[str, str]] = set()
+    seen_images: set[str] = set()
+    accounts_asset = ROOT / "src/main/resources/assets/spelllearn"
+    for w in writing:
+        wid = str(w.get("id", ""))
+        if wid in seen_ids:
+            fail(f"duplicate writing exam id: {wid}")
+        seen_ids.add(wid)
+        prompt_key = (str(w.get("task", "")), re.sub(r"\W+", " ", str(w.get("prompt", "")).lower()).strip())
+        if prompt_key in seen_prompts:
+            fail(f"duplicate writing prompt: {wid}")
+        seen_prompts.add(prompt_key)
+        if w.get("task") != "task1":
+            continue
+        resource = str(w.get("imageResource", "")).strip()
+        if not resource.startswith("ielts/charts/") or not resource.endswith(".png"):
+            fail(f"Task 1 {wid} must bundle a PNG imageResource, got {resource!r}")
+            continue
+        if resource in seen_images:
+            fail(f"duplicate Task 1 chart image resource: {resource}")
+        seen_images.add(resource)
+        path = accounts_asset / resource
+        if not path.is_file():
+            fail(f"missing bundled Task 1 chart PNG: {resource}")
+            continue
+        data = path.read_bytes()
+        if len(data) < 1024 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            fail(f"invalid bundled Task 1 chart PNG: {resource}")
+    referenced_charts = {Path(r).name for r in seen_images}
+    for png in (ielts_dir / "charts").glob("t1-*.png"):
+        if png.name not in referenced_charts:
+            fail(f"unreferenced bundled Task 1 chart PNG: {png.name}")
+    screen = read("src/main/java/com/spelllearn/mod/client/IeltsWritingScreen.java")
+    if "Task1ChartImages.get(" not in screen:
+        fail("IeltsWritingScreen must render real Task 1 chart images via Task1ChartImages")
+    images = read("src/main/java/com/spelllearn/mod/client/Task1ChartImages.java")
+    if "NativeImage.read" not in images or "DynamicTexture" not in images:
+        fail("Task1ChartImages must decode bundled PNGs into dynamic textures")
+    for doc_name in ("README.md", "docs/LEARNING_ENGINE_CONTEXT.md", "CHANGELOG.md"):
+        doc = read(doc_name)
+        if not any(url in doc for url in ("ieltsliz.com", "engnovate.com", "Writing9", "writing9.com")):
+            fail(f"{doc_name} must document the IELTS content expansion sources")
 
 
 def check_pack() -> None:
@@ -523,6 +619,7 @@ def main() -> int:
     check_race_invariants()
     check_debug_commands()
     check_ui_rules()
+    check_ielts_content()
     check_pack()
     check_bestiary()
     check_spellbook_sync()

@@ -26,6 +26,17 @@ public class SpellLearnMod {
   public static final Logger LOGGER = LoggerFactory.getLogger("SpellLearn");
   public static final LearningService LEARNING = new LearningService();
 
+  /**
+   * Operator debug bridge: opens a practice exam screen without learning code importing
+   * BattleManager.
+   */
+  public static void openDebugPracticeExam(
+      net.minecraft.server.level.ServerPlayer player,
+      com.spelllearn.mod.battle.IeltsSkill skill,
+      String selector) {
+    BattleManager.openPracticeExam(player, skill, selector == null ? "" : selector);
+  }
+
   public SpellLearnMod() {
     try {
       LegacyMigration.migrateStartup(FMLPaths.CONFIGDIR.get(), FMLPaths.GAMEDIR.get());

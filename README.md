@@ -47,8 +47,12 @@ operator-only `/learn-debug race reset|set`).
 - **Deutsch B1→B2 (Vlad Popov + Studienkolleg).** `Programm [T]`: 20 уроков, план, словарь,
   тренажёры Hören/Sprechen. На мобе ближний удар запускает немецкий экзамен Lesen/Hören/Schreiben/
   Sprechen из банка Studienkolleg (100 тестов, 1071 пропуск) и заданий плана.
-- **Экзамены IELTS.** Reading, Listening, Writing (Task 1/2 + разбор ошибок и аннотаций), Speaking
-  (запись голоса, разбор, повторы, статистика ошибок). История экзаменов — `J`.
+- **Экзамены IELTS.** Reading (420 экзаменов, 4471 вопрос), Listening (299 экзаменов с аудио из 320 записей),
+  Writing (359 тем: 32 Task 1 с настоящими встроенными PNG-графиками и зумом по клику + 327
+  Task 2 всех типов), Speaking (586 промптов, 984 раунда, 5620 целевых слов; запись голоса,
+  разбор, повторы, статистика ошибок). Контент расширен по IELTS Liz Speaking Topics 2026 и
+  100 Essay Questions, Engnovate Academic Writing Forecast Q3/Q2 2026 и Writing9. История
+  экзаменов — `J`.
 - **AI Settings (`H` / меню).** Gemini, Groq, OpenCode Go, свой OpenAI-совместимый API, прокси;
   в singleplayer ключ применяется сразу, на сервере задаётся владельцем сервера. Ключи не
   коммитятся и не пишутся в логи. Подробнее: [`docs/OPENCODE_GO.md`](docs/OPENCODE_GO.md).
@@ -70,7 +74,7 @@ operator-only `/learn-debug race reset|set`).
 | `G` | Curios: надеть книгу заклинаний в слот Spell Book |
 | `B` / `U` | Iron's Spells: колесо заклинаний / каст из книги |
 | `/learn` | Единственная игровая команда — открывает Codex (то же, что `K`) |
-| `/learn-debug ...` | Operator-only (permission 2) отладка: `race reset|set <en|de|both> [player]`, `debug on|off`, `arena`, `reset`, `charges <0..5>`, `track <en|de>`, `wins set <mob> <n>`, `wins reset`, `bestiary`, `info` |
+| `/learn-debug ...` | Operator-only (permission 2) отладка: `race reset|set <en|de|both> [player]`, `debug on|off`, `arena`, `reset`, `charges <0..5>`, `track <en|de>`, `wins set <mob> <n>`, `wins reset`, `bestiary`, `info`, `exam <writing|reading|listening> [task1|task2|<promptId>]` (открыть экран теста для live-проверки) |
 
 Клавиши `B/U` (Iron's Spells), `G` (Curios), `;` (рюкзак) и `'` (Simply Tooltips) проверены на
 конфликты в `micro-pack/overrides/options.txt`.

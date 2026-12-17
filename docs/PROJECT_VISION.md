@@ -93,8 +93,14 @@
 7. **Мобы не должны делать игрока неуязвимым**: `peacefulCombat` не должен silently
    отключать весь урон мобов по умолчанию в паке; урон от обычных атак/выстрелов или
    экзамен/штраф — не бессмертие.
-8. **Учебный контент** (EN 52 words, DE 52 words, теория DE, курс DE) проверяется тестами;
-   при изменении контента обновлять тесты и документацию.
+8. **Учебный контент** (EN 52 words, DE 52 words, теория DE, курс DE, English IELTS banks)
+   проверяется тестами; при изменении контента обновлять тесты и документацию. English IELTS:
+   586 speaking промптов / 984 раунда / 5620 целевых слов (IELTS Liz Speaking 2026), 420 Reading,
+   320 записей Listening (299 с аудио после фильтра), 359 Writing (32 Task 1 + 327 Task 2 из Engnovate Q3/Q2 2026, IELTS Liz 100
+   Essay Questions и Writing9). Task 1 показывает **только настоящие встроенные PNG-графики**
+   из `assets/spelllearn/ielts/charts/` (клик — зум); синтетический `IeltsChartRenderer` и
+   рисованные chart-spec не возвращать. Источники и генератор: `content/ielts-*-2026.json`,
+   `tools/import_ielts_extras.py`.
 9. **Микро-пак лёгкий и воспроизводимый**: `micro-pack/manifest.json` + `tools/build_micro_pack.py`;
    не тащить лишние моды; после изменений пересобрать `.mrpack`, обновить LOCKFILES и
    синхронизировать инстансы/сервер.
@@ -106,7 +112,8 @@
     и тестов есть **operator-only** дерево `/learn-debug ...` (permission level 2):
     `race reset|set <en|de|both> [player]`, `debug on|off [player]`, `arena`, `reset [player]`,
     `charges <0..5> [player]`, `track <en|de> [player]`, `wins set <mob> <n> [player]`,
-    `wins reset [player]`, `bestiary [player]`, `info [player]`. Обычным игрокам оно недоступно.
+    `wins reset [player]`, `bestiary [player]`, `info [player]`,
+    `exam <writing|reading|listening> [task1|task2|<promptId>] [player]`. Обычным игрокам оно недоступно.
 12. **Единое дерево и Iron's Magic**: Pufferfish's Skills содержит одну категорию `spelllearn`
     (~203 узла, генерируется `tools/generate_rpg_tree.py`), объединяющую English/Deutsch,
     Combat/Survival и Iron's Magic (Mana/Precision/Ward + 9 школ). Отдельный аддон Dynamic
@@ -164,12 +171,14 @@
   - `server/BattleManager` — мобы, `ActiveExam`, IELTS screen exams, босс-гаунтлеты,
     `AttackEntityEvent` (melee -> экзамен), `LivingAttackEvent` (урон/условия).
   - `battle/IeltsBank` (Speaking prompts), `battle/IeltsOfflineBank`
-    (Reading/Listening/Writing banks + санитизация текста), `IeltsSkill`, `IeltsGrader`.
-  - `client/ClientIelts`, `Ielts*Screen` — клиентские экраны IELTS.
+    (Reading/Listening/Writing banks + `WritingExam.imageResource` + санитизация текста),
+    `IeltsSkill`, `IeltsGrader`.
+  - `client/ClientIelts`, `Ielts*Screen` — клиентские экраны IELTS; `client/Task1ChartImages`
+    декодирует встроенные PNG Task 1 в динамические текстуры для превью и зума.
 - Deutsch-режим (целевая интеграция):
   - `DeutschExamBank` / `DeutschExam` screens (чтение/аудирование/письмо/говорение из
     `deutsch_exam_bank.json` — Studienkolleg + `course_de_b1_b2.json`), `BattleManager` routing
-    по программе игрока, `Net.IeltsOpenExam` с program/lesson id, награды/прогресс через
+    по программе игрока, `Net.IeltsOpenExam` с program/lesson id/practicePrompt, награды/прогресс через
     `LearningService`/`courseDone`.
 - Конфиг/пак/контроль:
   - `tools/policy_check.py`, `tools/ai_precommit_review.py`, `.githooks/pre-commit` — жёсткий

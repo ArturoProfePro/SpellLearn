@@ -6,6 +6,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.spelllearn.mod.SpellLearnMod;
+import com.spelllearn.mod.battle.IeltsOfflineBank;
+import com.spelllearn.mod.battle.IeltsSkill;
 import com.spelllearn.mod.learning.core.LearnerRace;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -166,7 +168,24 @@ public final class LearningDebugCommands {
                     .executes(c -> info(c, self(c)))
                     .then(
                         Commands.argument("player", EntityArgument.player())
-                            .executes(c -> info(c, target(c))))));
+                            .executes(c -> info(c, target(c)))))
+            .then(
+                Commands.literal("exam")
+                    .then(
+                        Commands.argument("skill", StringArgumentType.word())
+                            .executes(
+                                c ->
+                                    openExam(
+                                        c, self(c), StringArgumentType.getString(c, "skill"), ""))
+                            .then(
+                                Commands.argument("selector", StringArgumentType.word())
+                                    .executes(
+                                        c ->
+                                            openExam(
+                                                c,
+                                                self(c),
+                                                StringArgumentType.getString(c, "skill"),
+                                                StringArgumentType.getString(c, "selector")))))));
   }
 
   private static ServerPlayer self(CommandContext<CommandSourceStack> ctx)
@@ -295,6 +314,48 @@ public final class LearningDebugCommands {
   private static int refreshBestiary(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
     SpellLearnMod.LEARNING.debugRefreshBestiary(target);
     ctx.getSource().sendSuccess(() -> ok("bestiary response resent to " + name(target)), false);
+    return 1;
+  }
+
+  private static int openExam(
+      CommandContext<CommandSourceStack> ctx,
+      ServerPlayer target,
+      String rawSkill,
+      String rawSelector) {
+    IeltsSkill skill = IeltsSkill.parse(rawSkill);
+    if (skill == null) {
+      ctx.getSource()
+          .sendFailure(ok("unknown exam '" + rawSkill + "' (use writing, reading or listening)"));
+      return 0;
+    }
+    String selector = rawSelector == null ? "" : rawSelector.strip();
+    String examMode = SpellLearnMod.LEARNING.examMode(target);
+    if (skill == IeltsSkill.SPEAKING && !"de".equals(examMode)) {
+      ctx.getSource()
+          .sendFailure(
+              ok("English speaking has no standalone screen; use writing, reading or listening"));
+      return 0;
+    }
+    if (!selector.isBlank() && skill != IeltsSkill.WRITING) {
+      ctx.getSource().sendFailure(ok("selector only applies to writing (task1|task2|<promptId>)"));
+      return 0;
+    }
+    if (!selector.isBlank()) {
+      boolean task = "task1".equalsIgnoreCase(selector) || "task2".equalsIgnoreCase(selector);
+      if (!task && IeltsOfflineBank.indexOfWritingId(selector) < 0) {
+        ctx.getSource()
+            .sendFailure(
+                ok(
+                    "unknown writing prompt '"
+                        + selector
+                        + "' (use task1, task2 or a prompt id like t1-q3-01)"));
+        return 0;
+      }
+      selector = task ? selector.toLowerCase(java.util.Locale.ROOT) : selector;
+    }
+    SpellLearnMod.openDebugPracticeExam(target, skill, selector);
+    String shown = selector.isBlank() ? skill.label : skill.label + " · " + selector;
+    ctx.getSource().sendSuccess(() -> ok("opening " + shown + " exam for " + name(target)), false);
     return 1;
   }
 

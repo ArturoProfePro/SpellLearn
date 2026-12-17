@@ -46,14 +46,22 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   bound word; `V`/typed recall only train words and give charges. Grimoire (`L` in Codex) shows
   dynamic bindings. Keep the server-side book refresh (`SyncRequest` + equip signature tick) so newly
   equipped books appear without relog.
+- **English IELTS content.** Speaking bank = 586 prompts / 984 rounds / 5620 targets (IELTS Liz
+  Speaking 2026), Reading = 420 exams, Listening = 299 playable exams (320 raw rows, 21
+  without audio filtered), Writing = 359 prompts (32 Task 1 +
+  327 Task 2). Task 1 must render real bundled PNG charts from
+  `src/main/resources/assets/spelllearn/ielts/charts/` with click-to-zoom; never restore the
+  removed synthetic `IeltsChartRenderer`/chart-spec visuals. Sources live in
+  `content/ielts-*-2026.json`; regenerate with `tools/import_ielts_extras.py`.
 - **UI.** Player-facing surfaces are `K` Codex with embedded `P` SpellCast, `V` voice recall, `L`
   Grimoire, `T` Theory/Programm, `M` Bestiary, `J` Exam History, `H` AI Settings, `Z` FTB Quests,
   `O` unified Pufferfish tree, plus `R` voice spell cast. The only player-facing command is
   `/learn` (opens Codex); `/fri`, `/ielts`, `/voice`, `/learn` subcommands, rap-battle scoring and
   removed surfaces must stay gone. Operator-only (permission level 2) server-side
   `/learn-debug ...` is allowed for debugging/testing: `race reset|set`, `debug on|off`, `arena`,
-  `reset`, `charges`, `track`, `wins set|reset`, `bestiary`, `info` — it must stay permission-gated
-  and server-side. AI Settings (`ApiScreen`) is reachable from main/pause menus, world creation,
+  `reset`, `charges`, `track`, `wins set|reset`, `bestiary`, `info`, `exam
+  <writing|reading|listening> [task1|task2|<promptId>]` — it must stay permission-gated and
+  server-side. AI Settings (`ApiScreen`) is reachable from main/pause menus, world creation,
   Codex `H`, and Forge Mods config.
 - **Bestiary (`M`).** Must list **every registered `Mob` entity type** (vanilla + modded) from a
   server-authoritative `BestiaryResponse`: localized name, registry id, role/threat, exam tier,
@@ -126,6 +134,7 @@ Generators:
 ```bash
 python3 tools/generate_deutsch_course.py      # content/Deutsch-B1-B2-Plan.md -> course_de_b1_b2.json (+ --audio optional)
 python3 tools/generate_rpg_tree.py            # regenerates unified spelllearn tree (203 nodes / 274 edges)
+python3 tools/import_ielts_extras.py --refresh-images  # rebuild English IELTS banks + chart PNGs
 python3 tools/expand_ielts_speaking_bank.py   # adds original IELTS speaking prompts
 ```
 
@@ -173,7 +182,10 @@ screenshots.
 ### Content / catalog change
 - Learn catalogs: `src/main/resources/assets/spelllearn/learning/{packs.json,theory.json,course_de_b1_b2.json}`.
 - IELTS banks: `src/main/resources/assets/spelllearn/ielts/*.json`; keep `IeltsBankTest`,
-  `CourseCatalogTest`, `DeutschExamBankTest`, `LearningContentInvariantsTest` green.
+  `IeltsOfflineBankTest`, `IeltsTask1ChartTest`, `CourseCatalogTest`, `DeutschExamBankTest`,
+  `LearningContentInvariantsTest` green. English extras: edit `content/ielts-*-2026.json` and run
+  `python3 tools/import_ielts_extras.py --refresh-images` (Task 1 PNGs under
+  `assets/spelllearn/ielts/charts/`, no synthetic chart renderer).
 - Deutsch source plan: `content/Deutsch-B1-B2-Plan.md`; regenerate via
   `tools/generate_deutsch_course.py` (do not hand-edit only the generated JSON without source).
 - Deutsch exam bank: sources `content/Aufnahmetest-Studienkolleg-100-Tests.md` +

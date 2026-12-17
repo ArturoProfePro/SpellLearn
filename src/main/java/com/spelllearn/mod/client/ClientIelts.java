@@ -112,11 +112,37 @@ public final class ClientIelts {
         int planIdx = IeltsOfflineBank.indexOfWritingId(planId);
 
         if (practice) {
-          if (!writingCursorManuallyMoved && planIdx >= 0) {
-            cursor = planIdx;
-            writingCursor = planIdx;
+          String selector = pkt.practicePrompt() == null ? "" : pkt.practicePrompt().strip();
+          if (!selector.isBlank()) {
+            if ("task1".equalsIgnoreCase(selector) || "task2".equalsIgnoreCase(selector)) {
+              taskFilter = selector.toLowerCase(java.util.Locale.ROOT);
+              exam = IeltsOfflineBank.pickWritingForTask(taskFilter, RNG, RECENT_WRITING);
+              if (exam != null) {
+                int idx = IeltsOfflineBank.indexOfWritingId(exam.id());
+                if (idx >= 0) {
+                  cursor = idx;
+                  writingCursor = idx;
+                }
+                writingCursorManuallyMoved = true;
+              }
+            } else {
+              int idx = IeltsOfflineBank.indexOfWritingId(selector);
+              if (idx >= 0) {
+                cursor = idx;
+                writingCursor = idx;
+                exam = IeltsOfflineBank.pickWriting(cursor);
+                taskFilter = exam.task();
+                writingCursorManuallyMoved = true;
+              }
+            }
           }
-          exam = IeltsOfflineBank.pickWriting(cursor);
+          if (exam == null) {
+            if (!writingCursorManuallyMoved && planIdx >= 0) {
+              cursor = planIdx;
+              writingCursor = planIdx;
+            }
+            exam = IeltsOfflineBank.pickWriting(cursor);
+          }
         } else {
           if (!writingCursorManuallyMoved && planIdx >= 0) {
             IeltsOfflineBank.WritingExam planExam = IeltsOfflineBank.pickWriting(planIdx);

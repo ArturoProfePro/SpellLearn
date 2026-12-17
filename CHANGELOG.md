@@ -6,6 +6,16 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Expanded English IELTS banks: Speaking 586 prompts / 984 rounds / 5620 target words from
+  IELTS Liz Speaking Topics 2026; Writing 359 prompts (32 Task 1 + 327 Task 2) from Engnovate
+  Academic Writing Forecast Q3/Q2 2026, IELTS Liz 100 Essay Questions and Writing9.
+- 32 real bundled Task 1 chart PNGs under `assets/spelllearn/ielts/charts/` with click-to-zoom
+  rendering; removed the synthetic `IeltsChartRenderer`/chart-spec visuals.
+- Reproducible `tools/import_ielts_extras.py` import from `content/ielts-*-2026.json`; policy
+  check and JUnit tests guard speaking/writing counts, unique prompts and decodable chart PNGs.
+- Operator-only `/learn-debug exam <writing|reading|listening> [task1|task2|<promptId>]` opens
+  the exact practice exam screen for live UI checks; `IeltsOpenExam` carries `practicePrompt`
+  (Net protocol VERSION 13).
 - Production repository polish: contribution/agent guides, CI/release workflows, repeatable
   micro-pack release builder (mrpack + TLauncher zip + checksums), security policy.
 - Automatic one-way compatibility migration (`LegacyMigration`) for existing worlds/configs:

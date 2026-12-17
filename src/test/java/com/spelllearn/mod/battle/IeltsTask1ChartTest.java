@@ -3,23 +3,49 @@ package com.spelllearn.mod.battle;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class IeltsTask1ChartTest {
 
   @Test
-  void allTask1PromptsResolveToValidChartSpecs() {
+  void allTask1PromptsHaveDecodableBundledChartPngResources() throws IOException {
     List<IeltsOfflineBank.WritingExam> task1 = IeltsOfflineBank.writingExamsByTask("task1");
-    assertEquals(18, task1.size());
+    assertTrue(task1.size() >= 32, "Expected Task 1 bank with bundled images, got " + task1.size());
+    Set<String> resources = new HashSet<>();
     for (IeltsOfflineBank.WritingExam exam : task1) {
-      IeltsTask1Chart.Spec spec = IeltsTask1Chart.forPrompt(exam.id());
-      assertNotNull(spec, "Expected visual chart spec for " + exam.id());
-      assertFalse(spec.title().isBlank(), "Missing title for " + exam.id());
-      assertValidSpec(exam.id(), spec);
+      assertFalse(exam.imageResource().isBlank(), "Missing image resource for " + exam.id());
+      assertTrue(
+          exam.imageResource().startsWith("ielts/charts/") && exam.imageResource().endsWith(".png"),
+          "Task 1 chart must be a bundled PNG resource: " + exam.imageResource());
+      assertTrue(
+          resources.add(exam.imageResource()), "Duplicate chart image: " + exam.imageResource());
+      String path = "/assets/spelllearn/" + exam.imageResource();
+      try (InputStream in = IeltsTask1ChartTest.class.getResourceAsStream(path)) {
+        assertNotNull(in, "Missing bundled chart image: " + path);
+        byte[] all = in.readAllBytes();
+        assertTrue(all.length >= 1024, "Bundled chart image suspiciously tiny: " + path);
+        assertTrue(
+            all.length >= 8
+                && (all[0] & 0xFF) == 0x89
+                && all[1] == 'P'
+                && all[2] == 'N'
+                && all[3] == 'G',
+            "Bundled chart is not a PNG: " + path);
+        BufferedImage image = ImageIO.read(new java.io.ByteArrayInputStream(all));
+        assertNotNull(image, "Bundled chart PNG does not decode: " + path);
+        assertTrue(image.getWidth() >= 200, "Chart too narrow (" + image.getWidth() + "): " + path);
+        assertTrue(
+            image.getHeight() >= 100, "Chart too short (" + image.getHeight() + "): " + path);
+      }
     }
   }
 
@@ -35,60 +61,5 @@ class IeltsTask1ChartTest {
 
     String t2 = "Some people think art is essential. Discuss both views.";
     assertEquals(t2, IeltsTask1Chart.stripDataBlock(t2));
-    assertNull(IeltsTask1Chart.forPrompt("t2-01"));
-  }
-
-  @Test
-  void pieChartsSumToApproximately100Percent() {
-    checkPieSum(IeltsTask1Chart.forPrompt("t1-18").pies().get(0), "t1-18");
-    for (IeltsTask1Chart.PieData pd : IeltsTask1Chart.forPrompt("t1-17").pies()) {
-      checkPieSum(pd, "t1-17:" + pd.title());
-    }
-    IeltsTask1Chart.Spec pieSub = IeltsTask1Chart.forPrompt("t1-12").subCharts().get(1);
-    checkPieSum(pieSub.pies().get(0), "t1-12");
-  }
-
-  private static void checkPieSum(IeltsTask1Chart.PieData pie, String label) {
-    double sum = 0.0;
-    for (IeltsTask1Chart.PieSlice sl : pie.slices()) {
-      assertTrue(sl.value() > 0.0, "Non-positive slice in " + label);
-      sum += sl.value();
-    }
-    assertTrue(Math.abs(sum - 100.0) <= 0.5, "Pie sum != 100 for " + label + ": " + sum);
-  }
-
-  private static void assertValidSpec(String id, IeltsTask1Chart.Spec spec) {
-    switch (spec.kind()) {
-      case BAR, LINE, HBAR -> {
-        assertFalse(spec.categories().isEmpty(), "Empty categories for " + id);
-        assertFalse(spec.series().isEmpty(), "Empty series for " + id);
-        for (IeltsTask1Chart.Series s : spec.series()) {
-          assertEquals(
-              spec.categories().size(),
-              s.values().length,
-              "Mismatched values length for " + id + " / " + s.name());
-        }
-      }
-      case PIE -> {
-        assertEquals(1, spec.pies().size(), "Expected 1 pie for " + id);
-        assertFalse(spec.pies().get(0).slices().isEmpty());
-      }
-      case MULTI_PIE -> assertTrue(spec.pies().size() >= 2, "Expected >=2 pies for " + id);
-      case TABLE -> {
-        assertTrue(spec.tableHeaders().size() >= 3, "Missing table headers for " + id);
-        assertFalse(spec.tableRows().isEmpty(), "Missing table rows for " + id);
-      }
-      case PROCESS -> {
-        assertFalse(spec.processNodes().isEmpty(), "Missing process nodes for " + id);
-        assertFalse(spec.processEdges().isEmpty(), "Missing process edges for " + id);
-      }
-      case MAP_COMPARE -> assertEquals(2, spec.mapPanels().size(), "Expected 2 maps for " + id);
-      case COMPOSITE -> {
-        assertTrue(spec.subCharts().size() >= 2, "Expected >=2 subcharts for " + id);
-        for (IeltsTask1Chart.Spec sub : spec.subCharts()) {
-          assertValidSpec(id + ":" + sub.title(), sub);
-        }
-      }
-    }
   }
 }

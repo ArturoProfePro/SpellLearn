@@ -2528,6 +2528,11 @@ public final class BattleManager {
   }
 
   public static void openPracticeExam(ServerPlayer player, IeltsSkill skill) {
+    openPracticeExam(player, skill, "");
+  }
+
+  public static void openPracticeExam(
+      ServerPlayer player, IeltsSkill skill, String practicePrompt) {
     if (busy(player.getUUID())) {
       player.sendSystemMessage(
           Component.literal("Finish your current battle/exam first!")
@@ -2540,12 +2545,15 @@ public final class BattleManager {
     }
     int examId = nextId++;
     int targetScore = 60;
+    String selector = practicePrompt == null ? "" : practicePrompt.strip();
     BattleManager.ActiveExam exam =
         new BattleManager.ActiveExam(examId, null, null, 2, skill, targetScore, false, "en", "");
     ACTIVE_EXAMS.put(
         player.getUUID(), exam, player.server.getTickCount(), IeltsExamTimeouts.forSkill(skill));
+    String label = selector.isBlank() ? "Practice Mode" : "Debug Writing · " + selector;
     Net.toPlayer(
-        player, new Net.IeltsOpenExam(examId, skill.code, -1, "Practice Mode", 2, targetScore));
+        player,
+        new Net.IeltsOpenExam(examId, skill.code, -1, label, 2, targetScore, "en", "", selector));
   }
 
   public static void onIeltsExamResult(ServerPlayer player, Net.IeltsExamResult res) {

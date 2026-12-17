@@ -8,6 +8,46 @@
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
 
 
+## 0C. Актуальное состояние (2026-12-17, расширение English IELTS + реальные PNG Task 1)
+
+- **English IELTS banks расширены и воспроизводимы.** Speaking: **586 промптов, 984 раунда,
+  5620 целевых слов** (было 200/360/2080), распределение по тирам `142/142/111/95/96` промптов
+  и `142/142/222/190/288` раундов; все 553 вопроса IELTS Liz Speaking Topics 2026 (204 Part 1,
+  71 cue card Part 2, 278 Part 3) покрыты без изменения старых `p1_*/p2_*/p3_*` ID и daily plan.
+  Reading: 420 экзаменов (4471 вопрос), Listening: 320 записей / 299 играбельных экзаменов
+  с `audioPath` (21 запись без аудио отфильтровывается при загрузке). Writing: **359 тем** — 32
+  Task 1 (реальные PNG-графики) + 327 Task 2: Opinion (Agree/Disagree) 128, Discussion 75,
+  Double Question 56, Advantages/Disadvantages 43, Problem & Solution 19, Opinion (Pos/Neg) 7.
+  Источники: `ieltsliz.com/ielts-speaking-topics-2026/`,
+  `ieltsliz.com/100-ielts-essay-questions/`, `engnovate.com` Academic Writing Forecast Q3/Q2
+  2026, `writing9.com/ielts-writing-task-2-topics`. Исходники — `content/ielts-speaking-topics-2026.json`
+  и `content/ielts-writing-topics-2026.json`; пересборка —
+  `python3 tools/import_ielts_extras.py [--refresh-images]` (детерминированные ID `liz_*`,
+  `t1-q3-*`, `t2-q2-*`, `t2-liz-*`, `t2-w9-*`, дедупликация и чистка устаревших PNG).
+- **Task 1 показывает настоящие графики.** 32 PNG лежат в
+  `src/main/resources/assets/spelllearn/ielts/charts/` (32 уникальных `imageResource` в
+  `writing_fallback.json`), `IeltsOfflineBank.WritingExam` получил поле `imageResource`.
+  `client/Task1ChartImages` читает PNG из ресурсов через `NativeImage.read` и кеширует
+  `DynamicTexture`; `IeltsWritingScreen` рисует вопрос (скрытый `DATA`-блок режется
+  `IeltsTask1Chart.stripDataBlock`) и картинку в прокручиваемой панели (scissor), клик по
+  графику открывает зум по размеру экрана (клик/Esc закрывают). Синтетические
+  `IeltsChartRenderer` и chart-spec удалены; `IeltsTask1Chart` оставлен только для
+  `stripDataBlock`. Старые 18 Task 1 сохраняют скрытый `DATA` для текстового AI-судьи.
+- **Чистка Writing-банка.** Убраны дубли старых Task 2 (`t2-07..11`, `t2-19..24`) и дубли
+  источников (телефонный Task 1, повторы Writing9), поправлены опечатки/пунктуация; ID из
+  `daily_plan.json` (`t2-04`, `t2-33`, `t2-maria-prison`, `t1-01` и др.) сохранены.
+- **Контроль.** 270 JUnit-тестов: `IeltsTask1ChartTest` декодирует каждый PNG через `ImageIO`
+  (размер/сигнатура/уникальность), `IeltsOfflineBankTest` проверяет пороги банков/уникальность
+  ID и промптов, `IeltsBankTest` — пороги Speaking и наличие `liz_*`, `NetExamCodecTest` —
+  `practicePrompt`; `tools/policy_check.py` проверяет счётчики банков, `imageResource`,
+  PNG-файлы, отсутствие `IeltsChartRenderer` и источники в доках.
+- **Live UI (GUI scale 4, окно 1920×1080 → 480×270):** `/learn-debug exam writing t1-q3-01`
+  открыл Writing Task 1 с реальным графиком (прокрутка слева, scissor, футер `Click chart to
+  zoom`), клик по графику открыл полноэкранный зум PNG; `t1-01` (legacy DATA) показывает
+  только вопрос + реальную PNG-картинку без DATA-блока. Скриншоты:
+  `/tmp/ui_task1_scrolled.png`, `/tmp/ui_task1_zoom.png`, `/tmp/ui_task1_base_scrolled.png`.
+  Кнопка `Cancel` у practice-экрана закрывает экзамен без штрафа (`[IELTS] Practice exam cancelled`).
+
 ## 0B. Актуальное состояние (2026-12-16, раса/домены, UI 480×270, AI fallback, pre-commit)
 
 - **Раса обучения выбирается один раз при первом входе в мир.** `LearnerRace` (`en`, `de`, `both`)
@@ -65,7 +105,8 @@
   `LearningDebugCommands`): `race reset [player]`, `race set <en|de|both> [player]`,
   `debug on|off [player]`, `arena`, `reset [player]`, `charges <0..5> [player]`,
   `track <en|de> [player]` (только раса `both`), `wins set <mob> <n> [player]`,
-  `wins reset [player]`, `bestiary [player]`, `info [player]`. `race reset` очищает домены и
+  `wins reset [player]`, `bestiary [player]`, `info [player]`, `exam <writing|reading|listening>
+  [task1|task2|<promptId>]` (открывает practice-экран для live-проверки). `race reset` очищает домены и
   возвращает экран выбора расы; `race set` принудительно фиксирует расу для теста; `wins set`
   пишет `spelllearn_wins` через `BestiaryProgress` и обновляет бестиарий. Игровая команда остаётся
   одна — `/learn`.
@@ -113,7 +154,7 @@
     (переключение кликом/стрелками).
   - Раса фиксируется навсегда; `Mode`/`SetProgram` отклоняются.
   - `BattleManager` роутит DE до `WorldSetup.done`/IELTS; `ActiveExam` хранит `program` +
-    `lessonId`; `Net.IeltsOpenExam` (VERSION 12) передаёт их клиенту; `ClientIelts` открывает
+    `lessonId`/`practicePrompt`; `Net.IeltsOpenExam` (VERSION 13) передаёт их клиенту; `ClientIelts` открывает
     `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
     `DeutschSpeakingScreen` из `learning/client/`.
   - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, загружает немецкий банк

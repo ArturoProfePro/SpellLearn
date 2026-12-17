@@ -691,14 +691,7 @@ public final class IeltsWritingScreen extends Screen {
           break;
         }
       } else if (this.chartHitW > 0) {
-        this.drawFitted(
-            g,
-            "Hover chart for values · Click chart to zoom",
-            margin + 8,
-            footerMsgY,
-            textW,
-            0xFF7D8BA8,
-            false);
+        this.drawFitted(g, "Click chart to zoom", margin + 8, footerMsgY, textW, 0xFF7D8BA8, false);
       } else if (this.promptMaxScroll > 0) {
         this.drawFitted(
             g,
@@ -721,19 +714,32 @@ public final class IeltsWritingScreen extends Screen {
     super.render(g, this.chartZoomed ? -1 : mouseX, this.chartZoomed ? -1 : mouseY, partialTick);
 
     if (this.chartZoomed && !this.done && this.prompt != null) {
-      IeltsTask1Chart.Spec zoomSpec = IeltsTask1Chart.forPrompt(this.prompt.id());
-      if (zoomSpec != null) {
+      Task1ChartImages.Loaded zoomImage = Task1ChartImages.get(this.prompt);
+      if (zoomImage != null && zoomImage.available()) {
+        int maxW = Math.max(80, this.width - 28);
+        int maxH = Math.max(80, this.height - 28);
+        float scale = Math.min(maxW / (float) zoomImage.width(), maxH / (float) zoomImage.height());
+        int zw = Math.max(1, Math.round(zoomImage.width() * scale));
+        int zh = Math.max(1, Math.round(zoomImage.height() * scale));
+        int zx = (this.width - zw) / 2;
+        int zy = (this.height - zh) / 2;
         g.pose().pushPose();
         g.pose().translate(0.0F, 0.0F, 260.0F);
         g.fill(0, 0, this.width, this.height, 0xCC060912);
-        int zw = Math.min(this.width - 28, 680);
-        int zh =
-            Math.min(
-                this.height - 28,
-                Math.max(220, IeltsChartRenderer.measureHeight(zoomSpec, zw, true)));
-        int zx = (this.width - zw) / 2;
-        int zy = (this.height - zh) / 2;
-        IeltsChartRenderer.render(g, this.font, zoomSpec, zx, zy, zw, zh, mouseX, mouseY, true);
+        g.fill(zx - 3, zy - 3, zx + zw + 3, zy + zh + 3, 0xFFF5F6FA);
+        g.fill(zx - 1, zy - 1, zx + zw + 1, zy + zh + 1, 0xFF345078);
+        g.blit(
+            zoomImage.texture(),
+            zx,
+            zy,
+            zw,
+            zh,
+            0.0F,
+            0.0F,
+            zoomImage.width(),
+            zoomImage.height(),
+            zoomImage.width(),
+            zoomImage.height());
         g.pose().popPose();
       }
     }
@@ -763,8 +769,8 @@ public final class IeltsWritingScreen extends Screen {
     }
     y += 4;
 
-    IeltsTask1Chart.Spec chartSpec = IeltsTask1Chart.forPrompt(this.prompt.id());
-    if (chartSpec != null) {
+    Task1ChartImages.Loaded chartImage = Task1ChartImages.get(this.prompt);
+    if (chartImage != null && chartImage.available()) {
       String questionOnly = IeltsTask1Chart.stripDataBlock(this.prompt.prompt());
       for (FormattedCharSequence line : this.font.split(Component.literal(questionOnly), textW)) {
         if (y >= top - 12 && y <= scrollBot + 4) {
@@ -773,7 +779,9 @@ public final class IeltsWritingScreen extends Screen {
         y += 10;
       }
       y += 6;
-      int ch = IeltsChartRenderer.measureHeight(chartSpec, textW, false);
+      int ch =
+          Math.max(
+              40, (int) Math.round(textW * (chartImage.height() / (double) chartImage.width())));
       int visTop = Math.max(top, y);
       int visBot = Math.min(scrollBot, y + ch);
       if (visBot > visTop) {
@@ -785,7 +793,20 @@ public final class IeltsWritingScreen extends Screen {
         this.chartHitW = 0;
       }
       if (y + ch >= top && y <= scrollBot) {
-        IeltsChartRenderer.render(g, this.font, chartSpec, x, y, textW, ch, mouseX, mouseY, false);
+        g.fill(x - 1, y - 1, x + textW + 1, y + ch + 1, 0xFF345078);
+        g.fill(x, y, x + textW, y + ch, 0xFFF5F6FA);
+        g.blit(
+            chartImage.texture(),
+            x,
+            y,
+            textW,
+            ch,
+            0.0F,
+            0.0F,
+            chartImage.width(),
+            chartImage.height(),
+            chartImage.width(),
+            chartImage.height());
       }
       y += ch + 6;
     } else {

@@ -56,6 +56,26 @@ class IeltsBankTest {
   }
 
   @Test
+  void expandedSpeakingBankIncludesAllIeltsLiz2026Tiers() {
+    int prompts = 0;
+    int rounds = 0;
+    int lizPrompts = 0;
+    for (int t = 1; t <= 5; t++) {
+      List<IeltsBank.Prompt> tier = IeltsBank.forTier(t);
+      prompts += tier.size();
+      for (IeltsBank.Prompt p : tier) {
+        rounds += p.rounds().size();
+        if (p.id().startsWith("liz_")) {
+          lizPrompts++;
+        }
+      }
+    }
+    assertTrue(prompts >= 586, "Expected expanded speaking bank, got " + prompts);
+    assertTrue(rounds >= 984, "Expected expanded speaking rounds, got " + rounds);
+    assertTrue(lizPrompts >= 386, "Expected all IELTS Liz 2026 prompts, got " + lizPrompts);
+  }
+
+  @Test
   void bandHelpersSnapAndFormatProperly() {
     assertEquals(55, IeltsBank.targetScore(1));
     assertEquals(60, IeltsBank.targetScore(2));
