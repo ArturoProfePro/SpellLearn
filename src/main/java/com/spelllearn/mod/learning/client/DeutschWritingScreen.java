@@ -19,9 +19,19 @@ public final class DeutschWritingScreen extends DeutschExamScreen {
   private int maxScroll;
 
   public DeutschWritingScreen(
-      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+      int examId,
+      int mobEntityId,
+      String mobName,
+      int tier,
+      int targetScore,
+      CourseCatalog.Lesson lesson) {
     super("Deutsch · Schreiben", examId, mobEntityId, mobName, 3, targetScore, lesson);
-    this.task = DeutschExamBank.writingTask(lesson);
+    this.task = DeutschExamBank.pickWritingTask(tier, examId * 53L + 11L, lesson);
+  }
+
+  public DeutschWritingScreen(
+      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+    this(examId, mobEntityId, mobName, 1, targetScore, lesson);
   }
 
   @Override
@@ -79,13 +89,13 @@ public final class DeutschWritingScreen extends DeutschExamScreen {
     if (words < 10) {
       return;
     }
-    int score = DeutschExamBank.writingScorePercent(this.lesson, text);
+    int score = DeutschExamBank.writingScorePercent(this.task, text);
     this.submitted = true;
     if (this.editor != null) {
       this.editor.active = false;
       this.editor.visible = false;
     }
-    this.sendResult(score, this.lesson.title() + " · " + words + " Wörter");
+    this.sendResult(score, this.task.topic() + " · " + words + " Wörter");
     if (this.submitBtn != null) {
       this.submitBtn.setMessage(Component.literal("Schließen"));
     }
@@ -112,7 +122,8 @@ public final class DeutschWritingScreen extends DeutschExamScreen {
     g.enableScissor(margin + 2, top + 2, margin + leftW - 2, top + leftH - 2);
     int y = top + 8 - this.scroll;
     if (this.lesson != null) {
-      y = this.drawWrapped(g, this.lesson.title(), margin + 9, y, textW, 0xFF66E3FF);
+      String heading = this.task.topic().isBlank() ? this.lesson.title() : this.task.topic();
+      y = this.drawWrapped(g, heading, margin + 9, y, textW, 0xFF66E3FF);
       if (!this.lesson.ruTitle().isBlank()) {
         y = this.drawWrapped(g, this.lesson.ruTitle(), margin + 9, y, textW, 0xFF9FB0D6);
       }

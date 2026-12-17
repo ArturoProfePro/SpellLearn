@@ -28,9 +28,19 @@ public final class DeutschListeningScreen extends DeutschExamScreen {
   private Button playBtn;
 
   public DeutschListeningScreen(
-      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+      int examId,
+      int mobEntityId,
+      String mobName,
+      int tier,
+      int targetScore,
+      CourseCatalog.Lesson lesson) {
     super("Deutsch · Hören", examId, mobEntityId, mobName, 2, targetScore, lesson);
-    this.listening = lesson.listening();
+    this.listening = DeutschExamBank.listeningExercise(tier, examId * 31L + 7L, lesson);
+  }
+
+  public DeutschListeningScreen(
+      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+    this(examId, mobEntityId, mobName, 1, targetScore, lesson);
   }
 
   @Override

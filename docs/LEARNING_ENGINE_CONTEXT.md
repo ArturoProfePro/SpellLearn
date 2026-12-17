@@ -105,7 +105,8 @@
 - **Раса = постоянный режим игры (см. раздел 0B).** При первом входе выбирается `LearnerRace`:
   - `en` (EN · IELTS): моб-экзамены IELTS как раньше; English-домен.
   - `de` (DE · B1→B2): немецкий режим; ближний удар по мобу запускает немецкий экзамен
-    `Sprechen/Lesen/Hören/Schreiben` по урокам `course_de_b1_b2.json`; IELTS-экзамены, IELTS-план,
+    `Sprechen/Lesen/Hören/Schreiben` по банку `assets/spelllearn/deutsch/deutsch_exam_bank.json`
+    (100 тестов Studienkolleg + материалы `Deutsch-B1-B2-Plan.md`); IELTS-экзамены, IELTS-план,
     IELTS-setup и импорт IELTS-ошибок этому игроку не показываются. Победа засчитывает урок
     (`courseDone`) и запускает `onTheory` + `onExam` хуки с `track=de`; German-домен.
   - `both` (Полиглот): доступны оба encapsulated-домена, режим экзамена определяет активный трек
@@ -115,8 +116,9 @@
     `lessonId`; `Net.IeltsOpenExam` (VERSION 12) передаёт их клиенту; `ClientIelts` открывает
     `DeutschReadingScreen` / `DeutschListeningScreen` / `DeutschWritingScreen` /
     `DeutschSpeakingScreen` из `learning/client/`.
-  - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, строит MCQ по лексике,
-    writing task/оценку, grading аудирования, percent/speaking score.
+  - `DeutschExamBank` (pure content) выбирает урок по tier/пройденным, загружает немецкий банк
+    (`reading`/`writing`/`speaking`/`listening`, выбор задачи по tier и seed) с fallback на MCQ по
+    лексике и lesson-задания; считает writing/speaking score, percent и grading аудирования.
 - **Deutsch-программа интегрирована, а не отдельная вкладка.** В Codex нет кнопки `B1→B2`;
   German-трек показывает `Programm [T]` (`CourseScreen`) и прогресс `Programm X/20`;
   `Theory/Programm [T]` для DE открывает программу.
@@ -417,9 +419,19 @@ net     -> api/core records + Forge networking
   24 plan rows, ~450 vocab items, listening questions/answers pairs, speaking tasks/phrases)
   и при `--audio` генерирует немецкие OGG через Piper (`de_DE-thorsten-medium`, 20 файлов в
   `assets/spelllearn/learning/course/audio/`, ~5.7 МБ).
+- `content/Aufnahmetest-Studienkolleg-100-Tests.md` — исходник 100 тестов (уровни A2–C1,
+  1071 пропуск, ответы и объяснения). `tools/generate_deutsch_exam_bank.py` объединяет его с
+  планом и `course_de_b1_b2.json` в `src/main/resources/assets/spelllearn/deutsch/deutsch_exam_bank.json`:
+  100 reading-экзаменов (C-Test, Lückentext, Sprachbausteine, Mixed Bag), 140 writing-заданий
+  (100 по тестам + 40 по урокам плана), 149 speaking-заданий (49 из уроков + 100 по тестам) и
+  20 listening-экзаменов (аудио/вопросы уроков + доп. вопросы).
 - `CourseCatalog` (content) загружает JSON без Minecraft-зависимостей; `CourseCatalogTest`
   проверяет 20 уроков (8 B1 + 10 B2 + 2 C1), 24 строки плана, 5 extras, непустые listening
   вопросы/ответы/транскрипты, наличие OGG-ресурсов, speaking tasks/phrases и словарь.
+- На мобе `DeutschExamBank` выбирает reading/writing/speaking/listening по tier и seed; при
+  отсутствии банка экраны откатываются к прежним lesson-заданиям (`readingQuestions`, `writingTask`,
+  `lesson.speaking()`, `lesson.listening()`). `DeutschReadingScreen` показывает текст Studienkolleg
+  с полями для пропусков и разбором ответов (объяснения после `Abgeben`).
 - `LearningProfile.courseDone` (Set lessonId) сохраняется в JSON-профиле, синкается в
   `Sync.courseDone`, обновляется пакетом C2S `CourseProgress` (id 18, LearningNet version 3)
   через `LearningService.onCourseProgress`; завершение урока один раз запускает

@@ -35,10 +35,20 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
   private float lastMatch = -1F;
 
   public DeutschSpeakingScreen(
-      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+      int examId,
+      int mobEntityId,
+      String mobName,
+      int tier,
+      int targetScore,
+      CourseCatalog.Lesson lesson) {
     super("Deutsch · Sprechen", examId, mobEntityId, mobName, 0, targetScore, lesson);
-    this.exercise = lesson.speaking();
+    this.exercise = DeutschExamBank.pickSpeakingExercise(tier, examId * 37L + 5L, lesson);
     this.required = Math.min(3, Math.max(1, this.exercise.phrases().size()));
+  }
+
+  public DeutschSpeakingScreen(
+      int examId, int mobEntityId, String mobName, int targetScore, CourseCatalog.Lesson lesson) {
+    this(examId, mobEntityId, mobName, 1, targetScore, lesson);
   }
 
   private String currentPhrase() {
@@ -46,6 +56,13 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
       return "";
     }
     return this.exercise.phrases().get(this.phraseIndex % this.exercise.phrases().size());
+  }
+
+  private String currentTitle() {
+    if (!this.exercise.tasks().isEmpty()) {
+      return this.exercise.tasks().get(0).title();
+    }
+    return this.lesson == null ? "Sprechen" : this.lesson.title();
   }
 
   private void advancePhrase() {
@@ -226,7 +243,7 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
         this.submitted = true;
         this.status = "Sprechen abgeschlossen!";
         this.statusColor = 0xFF66FF88;
-        this.sendResult(score, this.lesson.title() + " · " + this.ratios.size() + " Phrasen");
+        this.sendResult(score, this.currentTitle() + " · " + this.ratios.size() + " Phrasen");
       } else {
         this.status = "Erkannt (" + Math.round(this.lastMatch * 100F) + "%). Nächste Phrase.";
         this.statusColor = 0xFF66FF88;
@@ -291,8 +308,8 @@ public final class DeutschSpeakingScreen extends DeutschExamScreen {
                     + this.ratios.size()
                     + "/"
                     + this.required
-                    + " · Lektion: "
-                    + this.lesson.title(),
+                    + " · Aufgabe: "
+                    + this.currentTitle(),
                 px + 12,
                 y,
                 textW,

@@ -43,19 +43,39 @@ public final class ClientIelts {
         case READING ->
             mc.setScreen(
                 new DeutschReadingScreen(
-                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+                    pkt.examId(),
+                    pkt.mobEntityId(),
+                    pkt.mobName(),
+                    pkt.tier(),
+                    pkt.targetScore(),
+                    lesson));
         case LISTENING ->
             mc.setScreen(
                 new DeutschListeningScreen(
-                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+                    pkt.examId(),
+                    pkt.mobEntityId(),
+                    pkt.mobName(),
+                    pkt.tier(),
+                    pkt.targetScore(),
+                    lesson));
         case WRITING ->
             mc.setScreen(
                 new DeutschWritingScreen(
-                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+                    pkt.examId(),
+                    pkt.mobEntityId(),
+                    pkt.mobName(),
+                    pkt.tier(),
+                    pkt.targetScore(),
+                    lesson));
         default ->
             mc.setScreen(
                 new DeutschSpeakingScreen(
-                    pkt.examId(), pkt.mobEntityId(), pkt.mobName(), pkt.targetScore(), lesson));
+                    pkt.examId(),
+                    pkt.mobEntityId(),
+                    pkt.mobName(),
+                    pkt.tier(),
+                    pkt.targetScore(),
+                    lesson));
       }
       return;
     }

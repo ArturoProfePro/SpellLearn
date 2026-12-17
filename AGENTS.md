@@ -32,9 +32,9 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   `rewardLedger`; use the encapsulated profile API and add a hard JUnit test for every new
   profile/domain field or API.
 - **Program semantics.** `en` = IELTS Academic (Reading/Listening/Writing/Speaking) only; `de` =
-  Deutsch B1→B2 by Vlad Popov (course lessons + Lesen/Hören/Schreiben/Sprechen exams) and **no**
-  English IELTS plan/mistakes/exams for that player; `both` = both tracks with active track selecting
-  the combat exam mode.
+  Deutsch B1→B2 by Vlad Popov + Studienkolleg exam bank (Lesen/Hören/Schreiben/Sprechen exams)
+  and **no** English IELTS plan/mistakes/exams for that player; `both` = both tracks with active
+  track selecting the combat exam mode.
 - **Combat.** Mob melee starts the selected race's exam; ranged/spell damage stays vanilla; players
   are never invulnerable (`peacefulCombat = false` in the pack); PvP stays vanilla; **no new mobs or
   encounters**; a finished exam is resolved server-authoritatively. Stuck exams use the three-layer
@@ -176,6 +176,9 @@ screenshots.
   `CourseCatalogTest`, `DeutschExamBankTest`, `LearningContentInvariantsTest` green.
 - Deutsch source plan: `content/Deutsch-B1-B2-Plan.md`; regenerate via
   `tools/generate_deutsch_course.py` (do not hand-edit only the generated JSON without source).
+- Deutsch exam bank: sources `content/Aufnahmetest-Studienkolleg-100-Tests.md` +
+  `course_de_b1_b2.json`; regenerate via `tools/generate_deutsch_exam_bank.py` into
+  `src/main/resources/assets/spelllearn/deutsch/deutsch_exam_bank.json` (do not hand-edit only JSON).
 - Pufferfish tree: edit `tools/generate_rpg_tree.py`, regenerate, keep 203 nodes/274 edges and
   `micro-pack/overrides/config/puffish_skills/**` synced.
 - Quest chapters: `micro-pack/overrides/config/ftbquests/quests/chapters/*.snbt`; rewards must be

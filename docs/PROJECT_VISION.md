@@ -17,8 +17,9 @@
   - `en`: мобы при ближнем ударе запускают IELTS-экзамен (Speaking/Reading/Listening/Writing),
     прогресс и награды идут только в English-домен;
   - `de`: мобы при ближнем ударе запускают **немецкий экзамен по материалам программы
-    Deutsch B1→B2** (Sprechen / Lesen / Hören / Schreiben из уроков и экзаменационных
-    разделов Vlad Popov), английский IELTS этому игроку не показывается и не навязывается;
+    Deutsch B1→B2 и Studienkolleg** (Sprechen / Lesen / Hören / Schreiben: банк из 100
+    тестов Studienkolleg, письменных/устных заданий и уроков плана Vlad Popov), английский IELTS
+    этому игроку не показывается и не навязывается;
   - `both`: доступны оба трека, режим боя следует активному треку.
 - **Домены инкапсулированы жёстко.** `LearningProfile` хранит `LearnerRace`, приватные
   `EnglishDomain` (IELTS-сессии, счётчики ошибок, English `TrackState`) и `GermanDomain`
@@ -167,8 +168,9 @@
   - `client/ClientIelts`, `Ielts*Screen` — клиентские экраны IELTS.
 - Deutsch-режим (целевая интеграция):
   - `DeutschExamBank` / `DeutschExam` screens (чтение/аудирование/письмо/говорение из
-    `CourseCatalog`), `BattleManager` routing по программе игрока, `Net.IeltsOpenExam`
-    с program/lesson id, награды/прогресс через `LearningService`/`courseDone`.
+    `deutsch_exam_bank.json` — Studienkolleg + `course_de_b1_b2.json`), `BattleManager` routing
+    по программе игрока, `Net.IeltsOpenExam` с program/lesson id, награды/прогресс через
+    `LearningService`/`courseDone`.
 - Конфиг/пак/контроль:
   - `tools/policy_check.py`, `tools/ai_precommit_review.py`, `.githooks/pre-commit` — жёсткий
     pre-commit шлюз (детерминированные инварианты + тесты/lint + независимое ИИ-ревью).
