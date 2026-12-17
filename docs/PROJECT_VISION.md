@@ -58,7 +58,7 @@
 - Forge 1.20.1 мод `SpellLearn` + микро-пак `SpellLearn` (46 jar).
 - Legacy `BattleManager`/IELTS-цикл: моб-экзамены, босс-гаунтлеты, награды/штрафы.
 - Модульный learning-слой: `PlayerPersisted.spelllearn_learning`, server-authoritative,
-  EN/DE active recall, SRS, заряды 0..5, дневные цели, голосовой каст Iron's заклинаний из
+  EN/DE active recall (160 + 160 слов), Anki-батчи по 20 слов, SRS по дням, заряды 0..5, дневные цели, голосовой каст Iron's заклинаний из
   экипированной книги (R + слово), единое Path-of-Exile-подобное дерево Pufferfish's Skills
   `spelllearn` (~203 узла: English/Deutsch, Combat/Survival, Iron's Magic + 9 школ),
   FTB Quests Learning Path + гайд по паку.
@@ -97,11 +97,14 @@
 7. **Мобы не должны делать игрока неуязвимым**: `peacefulCombat` не должен silently
    отключать весь урон мобов по умолчанию в паке; урон от обычных атак/выстрелов или
    экзамен/штраф — не бессмертие.
-8. **Учебный контент** (EN 52 words, DE 52 words, теория DE, курс DE, English IELTS banks)
+8. **Учебный контент** (EN 160 words, DE 160 words, теория DE, курс DE, English IELTS banks)
    проверяется тестами; при изменении контента обновлять тесты и документацию. English IELTS:
    586 speaking промптов / 984 раунда / 5620 целевых слов (IELTS Liz Speaking 2026), 420 Reading,
    320 записей Listening (299 с аудио после фильтра), 359 Writing (32 Task 1 + 327 Task 2 из Engnovate Q3/Q2 2026, IELTS Liz 100
-   Essay Questions и Writing9). Task 1 показывает **только настоящие встроенные PNG-графики**
+   Essay Questions и Writing9). Active recall: EN 160 + DE 160 слов, 8 батчей по 20, Anki-интервалы
+   по дням (1/3/6/9/12/14), due-повторы важнее новых; следующий батч открывается после 20
+   выученных слов (`WordPlanner.BATCH_SIZE`), `LearningNet` VERSION 8 передаёт `packWords/batch/batchCount`;
+   пересборка словарей — `tools/expand_vocab_packs.py`. Task 1 показывает **только настоящие встроенные PNG-графики**
    из `assets/spelllearn/ielts/charts/` (клик — зум); синтетический `IeltsChartRenderer` и
    рисованные chart-spec не возвращать. Источники и генератор: `content/ielts-*-2026.json`,
    `tools/import_ielts_extras.py`.
@@ -145,8 +148,8 @@
 - `src/main/java/com/spelllearn/mod/learning/` — learning engine:
   - `core/` — `LearnerRace` (постоянная раса/программа), `LearningProfile` (persisted, приватные
     `EnglishDomain`/`GermanDomain`, race-scoped reward ledger), `LearningProfileCodec` (v2 +
-    миграция v1), `LearningProgram` (legacy-хелперы режима), `WordBindings`, `LearningRules`,
-    `SpeechMatch`.
+    миграция v1), `LearningProgram` (legacy-хелперы режима), `WordBindings`, `WordPlanner`
+    (Anki-батчи по 20 и выбор по дням), `LearningRules` (дневные nextDay-интервалы), `SpeechMatch`.
   - `core/EnglishDomain` — только English/IELTS поля и `TrackState en`; `core/GermanDomain` —
     только Deutsch `taught`, `courseDone`, `learned()` и `TrackState de`.
   - `content/` — `LearningCatalog` (packs.json), `TheoryCatalog` (theory.json), `CourseCatalog`
@@ -163,7 +166,7 @@
     (Codex, адаптивная раскладка 480×270), `GrimoireScreen` (Spellbook Grimoire), `TheoryScreen`,
     `CourseScreen`/listening/speaking, `SpellCastScreen`, `MobGradeScreen` (Bestiary всех
     зарегистрированных мобов с прогрессом экзаменов), `Course*`.
-  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 7 (Sync с `race`, `ChooseRace` id 21,
+  - `net/LearningNet` — отдельный Forge SimpleChannel VERSION 8 (Sync с `race`, `ChooseRace` id 21,
     `BestiaryRequest`/`BestiaryResponse` id 22/23, `SyncRequest` id 24 для обновления книги,
     feedback/attempt/voice cast/exam history/...).
   - `client/ExamHistoryScreen` — чистая история экзаменов (`J`) из серверного

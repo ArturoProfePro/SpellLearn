@@ -14,7 +14,7 @@ public record LearningStats(int total, int fresh, int due, int mastered, int inP
     if (pack == null || state == null) {
       return new LearningStats(0, 0, 0, 0, 0);
     }
-    for (WordEntry word : pack.words()) {
+    for (WordEntry word : WordPlanner.availableWords(pack, state)) {
       total++;
       WordStat stat = state.words.get(word.id());
       if (stat == null) {

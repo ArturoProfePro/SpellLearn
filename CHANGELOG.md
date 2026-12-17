@@ -6,6 +6,12 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Expanded active-recall dictionaries: English and German packs now contain 160 words each
+  (original 52 IDs kept + 108 B1→B2/IELTS words), divided into 8 Anki-style batches of 20.
+  `WordPlanner` unlocks the next 20-word batch after every word in the current batch is recalled
+  correctly; day-based intervals (1/3/6/9/12/14 days, `nextDay`) prioritize due reviews over new
+  cards. Codex shows `Batch X/8` progress via `LearningNet` VERSION 8 `packWords/batch/batchCount`;
+  `tools/expand_vocab_packs.py` rebuilds the curated packs (`AnkiBatchTest`).
 - Expanded English IELTS banks: Speaking 586 prompts / 984 rounds / 5620 target words from
   IELTS Liz Speaking Topics 2026; Writing 359 prompts (32 Task 1 + 327 Task 2) from Engnovate
   Academic Writing Forecast Q3/Q2 2026, IELTS Liz 100 Essay Questions and Writing9.

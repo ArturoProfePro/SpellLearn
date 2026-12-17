@@ -8,6 +8,37 @@
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
 
 
+## 0D. Актуальное состояние (2026-12-18, Active Recall 160+160 слов, Anki-батчи по 20)
+
+- **Словари:** English и German `packs.json` — по **160 слов** (8 батчей × 20). Базовые 52 ID/слова
+  сохранены без изменений, добавлено по 108 слов уровня IELTS Academic / Deutsch B1→B2:
+  English — abundant, acquire, allocate, assess, comprehensive, demonstrate, evaluate,
+  hypothesis, infrastructure, justify и др.; German — der Einfluss, die Entwicklung, die
+  Verantwortung, der Klimawandel, die Bewerbung, das Vorstellungsgespräch, beeinflussen,
+  entwickeln, vergleichen, verbessern, nachhaltig, außerdem, trotzdem и др. 13 spell-тегов
+  сбалансированы (12/13 активаторов на пул). Пересборка —
+  `python3 tools/expand_vocab_packs.py`.
+- **Anki-батчи и дни:** `WordPlanner.BATCH_SIZE = 20`; `availableWords` отдаёт первый батч (20
+  слов), следующий открывается после >=1 верного ответа на каждое слово предыдущего батча
+  (legacy-прогресс не скрывает уже затронутые батчи); `currentBatch/batchCount` — для UI.
+  `WordPlanner.choose` работает только по доступным словам (locked не попадают в планировщик и
+  `WordBindings`), due-повторы важнее fresh; `LearningRules.recordEvidenceCorrect/Wrong` хранит
+  дневные интервалы `nextDay` 1/3/6/9/12/14 (ошибка → следующий день). При открытии нового
+  батча сервер пишет `[Learning] Dictionary updated: batch X/8 unlocked (...)`, а в Codex
+  показывается `Anki ... · Batch X/8` / `Due: ... · Batch X/8 (active/pack words)`.
+- **Протокол/контроль:** `LearningNet.VERSION = 8`; `TrackView` расширен
+  `packWords/batch/batchCount`, codec round-trip обновлён (`LearningNetCodecTest`);
+  `AnkiBatchTest` покрывает старт с 20 слов, разблокировку на 20/40, ошибки, дневные
+  интервалы и legacy-прогресс; `LearningContentInvariantsTest` проверяет 160 слов, баланс
+  тегов и сохранность базовых ID; `tools/policy_check.py` (`check_vocab_anki_batches`)
+  проверяет packs/WordPlanner/сеть/UI/доки. Всего 275 JUnit-тестов.
+- **Live UI (2026-12-18, GUI scale 4 → 480×270):** Codex с обоими треками (`race=both`,
+  active `de`) показывает `Anki 0/20 · Due 0 · Batch 1/8 · Programm 0/20` в карточках и
+  `Due: 0 · Batch 1/8 · 20/160w` в Today's Trial без обрезаний/наложений; скриншот
+  `/tmp/ui_codex_batch2.png`. В English-треке legacy-прогресс поднял `Batch 2/8` и
+  `40/160 words` (скриншот `/tmp/ui_codex_batch.png`); длинная строка Due была сокращена после
+  live-проверки.
+
 ## 0C. Актуальное состояние (2026-12-17, расширение English IELTS + реальные PNG Task 1)
 
 - **English IELTS banks расширены и воспроизводимы.** Speaking: **586 промптов, 984 раунда,
@@ -36,7 +67,7 @@
 - **Чистка Writing-банка.** Убраны дубли старых Task 2 (`t2-07..11`, `t2-19..24`) и дубли
   источников (телефонный Task 1, повторы Writing9), поправлены опечатки/пунктуация; ID из
   `daily_plan.json` (`t2-04`, `t2-33`, `t2-maria-prison`, `t1-01` и др.) сохранены.
-- **Контроль.** 270 JUnit-тестов: `IeltsTask1ChartTest` декодирует каждый PNG через `ImageIO`
+- **Контроль.** 275 JUnit-тестов: `IeltsTask1ChartTest` декодирует каждый PNG через `ImageIO`
   (размер/сигнатура/уникальность), `IeltsOfflineBankTest` проверяет пороги банков/уникальность
   ID и промптов, `IeltsBankTest` — пороги Speaking и наличие `liz_*`, `NetExamCodecTest` —
   `practicePrompt`; `tools/policy_check.py` проверяет счётчики банков, `imageResource`,
@@ -53,7 +84,7 @@
 - **Раса обучения выбирается один раз при первом входе в мир.** `LearnerRace` (`en`, `de`, `both`)
   — единственный источник правды о допустимых треках; `RaceSelectScreen` обязателен и не
   закрывается по Esc (выбор также клавишами `1/2/3`). Сервер принимает `LearningNet.ChooseRace`
-  (id 21, `VERSION = 7`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
+  (id 21, `VERSION = 8`), `LearningService.onChooseRace` фиксирует расу в `LearningProfile.race`;
   повторный выбор и `SetProgram` всегда отклоняются (`Race is locked`). `SetTrack` разрешён
   только для `both` (Полиглот); `en`/`de` жёстко привязаны к своему треку.
 - **Домены инкапсулированы.** `LearningProfile` (VERSION 2) хранит приватные `EnglishDomain`
@@ -92,7 +123,7 @@
   `BattleManager.winsFor` (`spelllearn_wins`), `remaining = max(0, required-wins)`. UI
   `MobGradeScreen` показывает локализованное имя, registry id, threat/role (fallback-грейд по
   tier для неизвестных модовых мобов), `wins/required`, `left N`/`DONE`, общий счётчик
-  `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 7`.
+  `EXAMS LEFT` в шапке и футере. Read-only; новых мобов/поведения нет. Протокол `VERSION = 8`.
 - **Синхронизация экипированной книги Iron's:** `LearningService` раз в 5 тиков сверяет
   сигнатуру экипированной книги (`IronSpellsBridge.equippedSignature`: Curios → рука →
   инвентарь, современный `irons_spellbooks:spell_container` и legacy `ISB_Spells`) и при
@@ -303,8 +334,11 @@ net     -> api/core records + Forge networking
   импортированных IELTS-примеров для session-aware delta);
 - `LearningProfileCodec` — JSON-кодек профиля;
 - `AnswerNormalizer` — NFC/lower/trim/whitespace;
-- `WordPlanner` — ежедневный выбор слова с приоритетом ошибок;
-- `LearningRules` — инварианты зарядов/кулдауна/статистики;
+- `WordPlanner` — ежедневный Anki-выбор слова: батчи по 20 (`BATCH_SIZE`), первый батч открыт,
+  следующий открывается после >=1 верного ответа на каждое слово батча; due-повторы важнее
+  fresh-слов; `availableWords/currentBatch/batchCount`;
+- `LearningRules` — инварианты зарядов/кулдауна/статистики и дневные Anki-интервалы
+  (`nextDay`: 1/3/6/9/12/14 дней, ошибка → следующий день);
 - `LearningProgram` — назначение программы игрока: пустой Set = оба трека (default), иначе
   только `en`/`de`; parse/describe/resolveActive (fallback на назначенный трек);
 - `WordBindings` — динамическая привязка `spellId -> wordId` для заклинаний экипированной книги
@@ -358,7 +392,11 @@ net     -> api/core records + Forge networking
   `Spell words changed: ...` в чат. В debug (`Cast`) по `R` остаётся debug cast экипированного
   навыка; постоянная HUD-плашка слева сверху удалена (`ClientEvents` больше не регистрирует
   `learning_hud`, подсказки — actionbar/чат);
-- SRS/мастерство: `WordPlanner` учитывает `nextDay` (не повторяет future-слова в тот же день),
+- SRS/мастерство (Anki-батчи): `WordPlanner` делит словарь на батчи по 20; стартует первый
+  батч (20 слов), следующий открывается, когда каждое слово текущего батча получило >=1
+  верный ответ (legacy-прогресс сохраняет уже затронутые батчи); при открытии нового батча
+  сервер шлёт `[Learning] Dictionary updated: batch X/8 unlocked`; `WordPlanner` учитывает
+  `nextDay` (не повторяет future-слова в тот же день),
   приоритет: due ошибки > due повторение > due mastered > fresh; при ошибке слово сразу меняется
   на другое (`chooseExcluding`), чтобы нельзя было скопировать ответ; `streak` растёт не чаще
   раза в календарный день (`lastStreakDay`), интервалы `1/3/6/9/12/14` дней; mastery = streak 3;
@@ -508,12 +546,15 @@ net     -> api/core records + Forge networking
 
 `src/main/resources/assets/spelllearn/learning/packs.json`:
 
-- `en` — 52 английских слова (51 базовое/IELTS + `remedy`; включая IELTS Task 1/2: fluctuate,
+- `en` — **160** английских слов (52 базовых/IELTS + 108 новых B2/C1 Academic: abundant, advocate,
+  coherent, comprehensive, demonstrate, evaluate, hypothesis, infrastructure, justify и др.;
+  включая IELTS Task 1/2: fluctuate,
   plummet, surge, plateau, proportion, respectively, exceed, mitigate, exacerbate, detrimental,
   ubiquitous, disparity, viable, incentive); у неоднозначных есть `accept` (`according to`,
   `for instance`, `though`, `happened`, `rise`, `soar`, `plunge`);
-- `de` — 52 немецких слова/фразы (38 базовых + 14 новых для навыков: Heilung, Schutz, Feuer,
-  Eis, Blitz, Licht и др.); существительные требуют артикль (`der Apfel`, `das Haus`, ...),
+- `de` — **160** немецких слов/фраз (52 базовых + 108 новых B1→B2: Einfluss, Entwicklung,
+  Verantwortung, Nachhaltigkeit, Bewerbung, Vorstellungsgespräch, beeinflussen, entwickeln,
+  vergleichen, verbessern, außerdem, trotzdem и др.); существительные требуют артикль (`der Apfel`, `das Haus`, ...),
   у фраз есть `accept` с `ich ...`/`zur Schule` и т.п.; `AnswerNormalizer` снимает хвостовую
   пунктуацию и кавычки;
 - каждое слово: `id`, `word`, `prompt`, `example`, `spell`;
@@ -657,7 +698,9 @@ quest-book/ACQUIRE-слой; английский theory не навязывае
 - `RpgTreeConfigTest`: единая категория `spelllearn`, 203 узла, 274 связи, все атрибуты Iron's/
   Pufferfish валидны, граф связный от корня `hub`, `experience.json` использует
   `pufferfish_unofficial_additions:spell_casting`;
-- контент: EN 52 слова, DE 52 слова/фразы, по 4 слова на legacy-тег; все 12 DE theory
+- контент: EN **160** слов, DE **160** слов/фраз, 8 батчей по 20 (52 базовых сохранены,
+  +108 подобраны под B1→B2/IELTS); 13 spell-тегов сбалансированы (12/13 активаторов на пул);
+  все 12 DE theory
   `practiceWordId` существуют; English theory пустая (practice-first, без теории-гейта);
 - `LearningCatalog.packs()` сохраняет порядок `en`, `de` (не зависит от hash-порядка Map.copyOf);
 - `LearnerRace`/`LearningProfile`: раса выбирается один раз (`chooseRace`), чужие домены

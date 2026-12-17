@@ -30,8 +30,8 @@ class LearningStatsTest {
     future.nextDay = 100;
 
     LearningStats stats = LearningStats.of(pack, state, 20);
-    assertEquals(pack.words().size(), stats.total());
-    assertEquals(pack.words().size() - 3, stats.fresh());
+    assertEquals(20, stats.total(), "only the first 20-word batch starts unlocked");
+    assertEquals(17, stats.fresh());
     assertEquals(1, stats.due());
     assertEquals(1, stats.mastered(), "past errors do not block mastery after 3-streak");
     assertEquals(1, stats.inProgress());
@@ -56,6 +56,20 @@ class LearningStatsTest {
     assertEquals(1, stats.inProgress());
     assertEquals(
         stats.total(), stats.fresh() + stats.due() + stats.mastered() + stats.inProgress());
+  }
+
+  @Test
+  void learningTwentyWordsUnlocksNextBatchOfTwenty() {
+    LearningPack pack = LearningCatalog.loadDefault().pack("en");
+    TrackState state = new TrackState();
+    for (int i = 0; i < 19; i++) {
+      state.stat(pack.words().get(i).id()).correct = 1;
+    }
+    assertEquals(20, LearningStats.of(pack, state, 20).total());
+    state.stat(pack.words().get(19).id()).correct = 1;
+    LearningStats unlocked = LearningStats.of(pack, state, 20);
+    assertEquals(40, unlocked.total());
+    assertEquals(20, unlocked.fresh());
   }
 
   @Test

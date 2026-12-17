@@ -60,6 +60,13 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   `src/main/resources/assets/spelllearn/ielts/charts/` with click-to-zoom; never restore the
   removed synthetic `IeltsChartRenderer`/chart-spec visuals. Sources live in
   `content/ielts-*-2026.json`; regenerate with `tools/import_ielts_extras.py`.
+- **Active recall & Anki batches.** English and German packs have 160 words each (8 batches of
+  20; original 52 IDs preserved). `WordPlanner` unlocks the next 20 words after every word in
+  the current batch has at least one correct recall; locked words never enter the planner or
+  dynamic spell bindings. `LearningRules` keeps day-based Anki intervals (`nextDay`
+  1/3/6/9/12/14; wrong -> next day) and due reviews outrank fresh cards. `LearningNet` VERSION 8
+  carries `packWords/batch/batchCount` in `TrackView`; regenerate packs with
+  `tools/expand_vocab_packs.py`.
 - **UI.** Player-facing surfaces are `K` Codex with embedded `P` SpellCast, `V` voice recall, `L`
   Grimoire, `T` Theory/Programm, `M` Bestiary, `J` Exam History, `H` AI Settings, `Z` FTB Quests,
   `O` unified Pufferfish tree, plus `R` voice spell cast. The only player-facing command is
@@ -142,6 +149,7 @@ Generators:
 python3 tools/generate_deutsch_course.py      # content/Deutsch-B1-B2-Plan.md -> course_de_b1_b2.json (+ --audio optional)
 python3 tools/generate_rpg_tree.py            # regenerates unified spelllearn tree (203 nodes / 274 edges)
 python3 tools/import_ielts_extras.py --refresh-images  # rebuild English IELTS banks + chart PNGs
+python3 tools/expand_vocab_packs.py          # rebuild 160-word EN/DE active-recall packs (8x20 batches)
 python3 tools/expand_ielts_speaking_bank.py   # adds original IELTS speaking prompts
 ```
 
@@ -188,6 +196,8 @@ screenshots.
 
 ### Content / catalog change
 - Learn catalogs: `src/main/resources/assets/spelllearn/learning/{packs.json,theory.json,course_de_b1_b2.json}`.
+  EN/DE packs: edit curated lists in `tools/expand_vocab_packs.py` and run it (do not hand-edit only
+  JSON); keep 160 words divisible by 20, unique words/IDs, balanced 13 spell tags, base 52 IDs stable.
 - IELTS banks: `src/main/resources/assets/spelllearn/ielts/*.json`; keep `IeltsBankTest`,
   `IeltsOfflineBankTest`, `IeltsTask1ChartTest`, `CourseCatalogTest`, `DeutschExamBankTest`,
   `LearningContentInvariantsTest` green. English extras: edit `content/ielts-*-2026.json` and run

@@ -32,6 +32,8 @@ class WordBindingsTest {
     assertEquals(book.size(), words.size(), "each spell must use a different activator word");
     for (String wordId : words) {
       assertNotNull(pack.word(wordId));
+      int index = Integer.parseInt(wordId.substring("en-".length()));
+      assertTrue(index <= 20, "locked batch word bound before unlock: " + wordId);
     }
   }
 
@@ -62,7 +64,7 @@ class WordBindingsTest {
   @Test
   void activatorTagsMapToIronSpellFamilies() {
     LearningPack pack = LearningCatalog.loadDefault().pack("en");
-    assertEquals(4, WordBindings.activatorsForSpell(pack, "heal").size());
+    assertTrue(WordBindings.activatorsForSpell(pack, "heal").size() >= 4);
     assertTrue(WordBindings.activatorsForSpell(pack, "burning_dash").size() >= 4);
     assertTrue(WordBindings.preferredTags("fireball").contains("fireball"));
     assertTrue(WordBindings.preferredTags("burning_dash").contains("dash"));

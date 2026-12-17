@@ -122,8 +122,10 @@ class LearningContentInvariantsTest {
       }
     }
     assertTrue(tagged >= 10, "English pack should link grammar categories to words");
-    assertEquals(52, en.words().size());
-    assertEquals(52, LearningCatalog.loadDefault().pack("de").words().size());
+    assertEquals(160, en.words().size());
+    assertEquals(160, LearningCatalog.loadDefault().pack("de").words().size());
+    assertEquals(0, en.words().size() % com.spelllearn.mod.learning.core.WordPlanner.BATCH_SIZE);
+    assertEquals(0, LearningCatalog.loadDefault().pack("de").words().size() % 20);
     WordEntry according = en.word("en-32");
     assertNotNull(according);
     assertTrue(according.accept().contains("according to"));
@@ -138,7 +140,7 @@ class LearningContentInvariantsTest {
   }
 
   @Test
-  void everyWordTagPoolHasFourActivatorsInBothPacks() {
+  void everyWordTagPoolHasBalancedAtLeastFourActivatorsInBothPacks() {
     LearningCatalog catalog = LearningCatalog.loadDefault();
     List<String> tags =
         List.of(
@@ -158,10 +160,16 @@ class LearningContentInvariantsTest {
     for (String track : List.of("en", "de")) {
       LearningPack pack = catalog.pack(track);
       assertNotNull(pack);
+      long min = Long.MAX_VALUE;
+      long max = 0;
       for (String tag : tags) {
         long count = pack.words().stream().filter(word -> tag.equals(word.spell())).count();
-        assertEquals(4L, count, track + " tag " + tag + " needs 4 activator words");
+        assertTrue(count >= 4L, track + " tag " + tag + " needs at least 4 activator words");
+        min = Math.min(min, count);
+        max = Math.max(max, count);
       }
+      assertTrue(
+          max - min <= 1L, track + " spell activator tags must stay balanced: " + min + "/" + max);
     }
   }
 }

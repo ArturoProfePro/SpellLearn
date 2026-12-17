@@ -73,6 +73,10 @@ public final class WordBindings {
     if (pack == null || spellIds == null || spellIds.isEmpty() || pack.words().isEmpty()) {
       return out;
     }
+    List<WordEntry> available = WordPlanner.availableWords(pack, state);
+    if (available.isEmpty()) {
+      return out;
+    }
     Set<String> used = new HashSet<>();
     Set<String> seenSpells = new HashSet<>();
     for (String spellId : spellIds) {
@@ -80,7 +84,7 @@ public final class WordBindings {
         continue;
       }
       List<WordEntry> fresh = new ArrayList<>();
-      for (WordEntry word : pack.words()) {
+      for (WordEntry word : available) {
         if (!used.contains(word.id())) {
           fresh.add(word);
         }
@@ -88,10 +92,10 @@ public final class WordBindings {
       if (fresh.isEmpty()) {
         break;
       }
-      List<WordEntry> tagged = activatorsForSpell(pack, spellId);
+      List<String> tags = preferredTags(spellId);
       List<WordEntry> candidates = new ArrayList<>();
-      for (WordEntry word : tagged) {
-        if (!used.contains(word.id())) {
+      for (WordEntry word : available) {
+        if (!used.contains(word.id()) && word.spell() != null && tags.contains(word.spell())) {
           candidates.add(word);
         }
       }

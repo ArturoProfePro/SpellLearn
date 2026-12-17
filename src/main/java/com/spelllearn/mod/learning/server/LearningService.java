@@ -1165,6 +1165,10 @@ public final class LearningService {
     boolean goalMet = false;
     boolean cast = false;
     boolean masteredNow = false;
+    boolean batchUnlocked = false;
+    int unlockedWords = 0;
+    int unlockedBatch = 0;
+    int totalBatches = WordPlanner.batchCount(pack);
     String grimoireReport = "";
     String message;
     String responseSpell = WordBindings.boundSpellForWord(state.spellBindings, current.id());
@@ -1173,9 +1177,14 @@ public final class LearningService {
     }
 
     if (success) {
+      int activeBefore = WordPlanner.availableWords(pack, state).size();
       boolean firstCorrectToday = stat.lastCorrectDay != day;
       LearningRules.applyCorrect(state, stat, day);
       firstCorrect = profile.grantReward("recall:" + packet.track());
+      int activeAfter = WordPlanner.availableWords(pack, state).size();
+      batchUnlocked = activeAfter > activeBefore;
+      unlockedWords = activeAfter;
+      unlockedBatch = WordPlanner.currentBatch(pack, state);
       boolean nowMastered = stat.streak >= 3;
       masteredNow = !wasMastered && nowMastered;
       String masterySuffix = "";
@@ -1184,6 +1193,16 @@ public final class LearningService {
         stat.masteryRewarded = true;
         firstMastery = profile.grantReward("mastery:" + packet.track() + ":" + current.id());
         masterySuffix = firstMasteryFlag ? " · Mastered ★" : " · Mastered again";
+      }
+      if (batchUnlocked) {
+        masterySuffix +=
+            " · Batch "
+                + unlockedBatch
+                + "/"
+                + totalBatches
+                + " unlocked ("
+                + unlockedWords
+                + " words)";
       }
       if (firstCorrectToday && LearningRules.recordDailyCorrect(state, packet.track(), day)) {
         state.charges = LearningRules.MAX_CHARGES;
@@ -1227,6 +1246,18 @@ public final class LearningService {
             cast,
             responseSpell));
     this.sync(player);
+    if (batchUnlocked) {
+      player.displayClientMessage(
+          Component.literal(
+              "[Learning] Dictionary updated: batch "
+                  + unlockedBatch
+                  + "/"
+                  + totalBatches
+                  + " unlocked ("
+                  + unlockedWords
+                  + " active words)."),
+          false);
+    }
     if (!grimoireReport.isBlank()) {
       player.displayClientMessage(
           Component.literal("[Learning] Grimoire updated from your mistakes and progress."), false);
@@ -1788,7 +1819,10 @@ public final class LearningService {
               stats.due(),
               LearningRules.dailyCorrect(state, day),
               LearningRules.dailyGoal(pack.id()),
-              state.dayStreak));
+              state.dayStreak,
+              pack.words().size(),
+              WordPlanner.currentBatch(pack, state),
+              WordPlanner.batchCount(pack)));
     }
 
     String active = profile.activeTrack();

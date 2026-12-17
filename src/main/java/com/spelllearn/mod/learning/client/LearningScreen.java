@@ -443,8 +443,10 @@ public final class LearningScreen extends Screen {
         int barY = dailyY + (stacked ? 10 : 11);
         LearningUi.progressBar(
             g, barX, barY, barW, stacked ? 4 : 6, dailyPct, active ? accent : LearningUi.GOLD_DARK);
-        String line =
-            "Mastered " + view.mastered() + "/" + view.totalWords() + " · Due " + view.due();
+        String line = "Anki " + view.mastered() + "/" + view.totalWords() + " · Due " + view.due();
+        if (view.batchCount() > 0) {
+          line += " · Batch " + view.batch() + "/" + view.batchCount();
+        }
         List<TheoryNode> nodes = THEORY.forTrack(view.track());
         if ("de".equals(view.track())) {
           line += " · Programm " + LearningClient.courseDone().size() + "/20";
@@ -594,16 +596,11 @@ public final class LearningScreen extends Screen {
     LearningUi.progressBar(
         g, rightCol, barsY + 12, colW, this.compact ? 5 : 7, masteredPct, accent);
     String dueLine = "Due: " + view.due();
-    List<TheoryNode> theoryNodes = THEORY.forTrack(view.track());
-    if ("de".equals(view.track())) {
-      dueLine += " · Programm: " + LearningClient.courseDone().size() + "/20";
-    } else if (!theoryNodes.isEmpty()) {
-      Set<String> theoryDone = new HashSet<>(view.theoryDone());
-      dueLine +=
-          " · Theory: "
-              + TheoryProgress.completedCount(theoryNodes, theoryDone)
-              + "/"
-              + theoryNodes.size();
+    if (view.batchCount() > 0) {
+      dueLine += " · Batch " + view.batch() + "/" + view.batchCount();
+      if (view.packWords() > view.totalWords()) {
+        dueLine += " · " + view.totalWords() + "/" + view.packWords() + "w";
+      }
     }
     this.drawScaled(
         g, dueLine, rightCol, barsY + (this.compact ? 21 : 24), colW, LearningUi.MUTED, false);

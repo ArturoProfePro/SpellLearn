@@ -7,9 +7,84 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-/** Picks the current word from a pack using spaced-repetition evidence. */
+/**
+ * Picks the current word from a pack using day-based spaced-repetition evidence (Anki lite).
+ *
+ * <p>Vocabulary is released in batches of {@link #BATCH_SIZE} words. The first batch is always
+ * available; when every word in a batch has been recalled correctly at least once, the next batch
+ * enters the active dictionary while earlier words stay in review. Day intervals live in {@link
+ * LearningRules} ({@code nextDay}) and due reviews always outrank fresh cards.
+ */
 public final class WordPlanner {
+  public static final int BATCH_SIZE = 20;
+
   private WordPlanner() {}
+
+  /**
+   * Words currently unlocked for recall/review (the first batch, plus completed-batch prefixes).
+   */
+  public static List<WordEntry> availableWords(LearningPack pack, TrackState state) {
+    if (pack == null || pack.words().isEmpty()) {
+      return List.of();
+    }
+    List<WordEntry> words = pack.words();
+    int total = words.size();
+    int batches = batchCount(pack);
+    int unlocked = 1;
+    while (unlocked < batches && batchLearned(words, state, unlocked - 1)) {
+      unlocked++;
+    }
+    if (state != null && state.words != null) {
+      // Legacy saves may already contain correct answers beyond batch 1; never hide them.
+      for (int i = 0; i < total; i++) {
+        WordStat stat = state.words.get(words.get(i).id());
+        if (stat != null && stat.correct > 0) {
+          int required = i / BATCH_SIZE + 1;
+          if (required > unlocked) {
+            unlocked = Math.min(batches, required);
+          }
+        }
+      }
+    }
+    int active = Math.min(total, unlocked * BATCH_SIZE);
+    return List.copyOf(words.subList(0, active));
+  }
+
+  public static int batchCount(LearningPack pack) {
+    if (pack == null || pack.words().isEmpty()) {
+      return 0;
+    }
+    return (pack.words().size() + BATCH_SIZE - 1) / BATCH_SIZE;
+  }
+
+  /** 1-based batch currently being learned/unlocked; 0 for an empty pack. */
+  public static int currentBatch(LearningPack pack, TrackState state) {
+    int active = availableWords(pack, state).size();
+    if (active <= 0) {
+      return 0;
+    }
+    return Math.min(batchCount(pack), (active - 1) / BATCH_SIZE + 1);
+  }
+
+  public static boolean batchLearned(LearningPack pack, TrackState state, int batchIndex) {
+    return pack != null && batchLearned(pack.words(), state, batchIndex);
+  }
+
+  private static boolean batchLearned(List<WordEntry> words, TrackState state, int batchIndex) {
+    int from = batchIndex * BATCH_SIZE;
+    int to = Math.min(words.size(), from + BATCH_SIZE);
+    if (from >= to) {
+      return true;
+    }
+    for (int i = from; i < to; i++) {
+      WordStat stat =
+          state == null || state.words == null ? null : state.words.get(words.get(i).id());
+      if (stat == null || stat.correct <= 0) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   public static WordEntry choose(LearningPack pack, TrackState state, UUID player, long day) {
     return chooseInternal(pack, state, player, day, "");
@@ -36,7 +111,7 @@ public final class WordPlanner {
     }
 
     List<WordEntry> all = new ArrayList<>();
-    for (WordEntry word : pack.words()) {
+    for (WordEntry word : availableWords(pack, state)) {
       if (!word.id().equals(excludedId)) {
         all.add(word);
       }

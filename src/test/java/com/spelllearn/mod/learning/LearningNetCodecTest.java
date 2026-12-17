@@ -26,7 +26,10 @@ class LearningNetCodecTest {
             3,
             4,
             8,
-            2);
+            2,
+            160,
+            1,
+            8);
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
     view.write(buf);
     LearningNet.TrackView decoded = LearningNet.TrackView.read(buf);
@@ -46,6 +49,9 @@ class LearningNetCodecTest {
     assertEquals(4, decoded.dailyCorrect());
     assertEquals(8, decoded.dailyGoal());
     assertEquals(2, decoded.dayStreak());
+    assertEquals(160, decoded.packWords());
+    assertEquals(1, decoded.batch());
+    assertEquals(8, decoded.batchCount());
   }
 
   @Test

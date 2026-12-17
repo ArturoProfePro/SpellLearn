@@ -31,7 +31,7 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
   - `adapter/ielts`: импорт ошибок IELTS в словарь;
   - `server`: `LearningService` (синк, награды, экзамены), `IronSpellsBridge` (reflection к
     Iron's Spells/Curios), `BestiaryProgress`, `LearningDebugCommands` (`/learn-debug`);
-  - `net`: `LearningNet` (SimpleChannel, `VERSION = 7`, пакеты `Sync`, `SyncRequest` id 24,
+  - `net`: `LearningNet` (SimpleChannel, `VERSION = 8`, пакеты `Sync`, `SyncRequest` id 24,
     `BestiaryRequest/Response` 22/23, `ChooseRace` 21 и др.);
   - `client`: Codex, Grimoire, SpellCast, Theory/Course, MobGrade, RaceSelect, API screens.
 - `com.spelllearn.mod.battle` — логика IELTS/Deutsch: банки, скоринг, ошибки, тайминги, `Verses`/
@@ -62,6 +62,9 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
 5. Контент:
    - Deutsch: редактируй `content/Deutsch-B1-B2-Plan.md`, затем
      `python3 tools/generate_deutsch_course.py` (не править только JSON вручную);
+   - Active recall словари: `packs.json` (160 EN + 160 DE слов, 8 батчей по 20); пересборка
+     `python3 tools/expand_vocab_packs.py` (правит `packs.json`, сохраняя базовые 52 слова и ID);
+     планировщик `WordPlanner` — Anki-интервалы по дням + батчи по 20;
    - English IELTS banks: источники `content/ielts-speaking-topics-2026.json` и
      `content/ielts-writing-topics-2026.json`; пересборка
      `python3 tools/import_ielts_extras.py [--refresh-images]` (Task 1 PNG-графики кладутся в

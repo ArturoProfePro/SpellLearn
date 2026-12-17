@@ -288,8 +288,8 @@ def check_race_invariants() -> None:
         if required not in net:
             fail(f"LearningNet missing bestiary packet/record: {required}")
     version = re.search(r'VERSION\s*=\s*"(\d+)"', net)
-    if not version or int(version.group(1)) < 6:
-        fail("LearningNet protocol VERSION must be >= 6 for race + bestiary sync")
+    if not version or int(version.group(1)) < 8:
+        fail("LearningNet protocol VERSION must be >= 8 for race, bestiary and Anki batches")
     if "race" not in re.search(r"public record Sync\((.*?)\)", net, re.S).group(1):
         fail("LearningNet.Sync must carry the chosen race")
     screen = read(
@@ -360,6 +360,78 @@ def check_ui_rules() -> None:
             fail(f"{name} must scale/clip long text to its panel")
     if "compact" not in codex or "actionTop" not in codex:
         fail("LearningScreen must keep the compact 480x270-safe layout")
+
+
+def check_vocab_anki_batches() -> None:
+    """Guards expanded active-recall packs and the day-based batch/Anki scheduler."""
+    packs_path = ROOT / "src/main/resources/assets/spelllearn/learning/packs.json"
+    try:
+        data = json.loads(packs_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        fail(f"cannot load learning packs: {exc}")
+        return
+    tracks = {t.get("id"): t for t in data.get("tracks", []) if isinstance(t, dict)}
+    tags = [
+        "dash",
+        "haste",
+        "prospect",
+        "heal",
+        "shield",
+        "fireball",
+        "frost",
+        "leap",
+        "lightning",
+        "veil",
+        "lumen",
+        "strength",
+        "tide",
+    ]
+    for track_id in ("en", "de"):
+        track = tracks.get(track_id)
+        if not track:
+            fail(f"learning packs missing track: {track_id}")
+            continue
+        words = track.get("words", [])
+        if len(words) < 160 or len(words) % 20 != 0:
+            fail(f"{track_id} pack must have >=160 words divisible by 20, got {len(words)}")
+        ids = set()
+        texts = set()
+        for w in words:
+            wid = str(w.get("id", ""))
+            word = str(w.get("word", "")).strip().lower()
+            if wid in ids or word in texts:
+                fail(f"{track_id} pack duplicate word/id: {wid} {word}")
+            ids.add(wid)
+            texts.add(word)
+            if not str(w.get("prompt", "")).strip() or not str(w.get("example", "")).strip():
+                fail(f"{track_id} word {wid} missing prompt/example")
+        counts = [sum(1 for w in words if w.get("spell") == tag) for tag in tags]
+        if min(counts) < 4 or max(counts) - min(counts) > 1:
+            fail(f"{track_id} spell tag pools not balanced/min4: {counts}")
+    planner = read("src/main/java/com/spelllearn/mod/learning/core/WordPlanner.java")
+    for required in ("BATCH_SIZE = 20", "availableWords(", "currentBatch(", "batchCount("):
+        if required not in planner:
+            fail(f"WordPlanner missing Anki batch rule: {required}")
+    stats = read("src/main/java/com/spelllearn/mod/learning/core/LearningStats.java")
+    if "WordPlanner.availableWords" not in stats:
+        fail("LearningStats must count only unlocked batch words")
+    rules = read("src/main/java/com/spelllearn/mod/learning/core/LearningRules.java")
+    for required in ("nextDay", "intervalDays", "recordEvidenceCorrect"):
+        if required not in rules:
+            fail(f"LearningRules missing day-based Anki scheduling: {required}")
+    net = read("src/main/java/com/spelllearn/mod/learning/net/LearningNet.java")
+    version = re.search(r'VERSION\s*=\s*"(\d+)"', net)
+    if not version or int(version.group(1)) < 8:
+        fail("LearningNet protocol VERSION must be >= 8 for Anki batch fields")
+    for required in ("packWords", "batchCount", "batch"):
+        if required not in net:
+            fail(f"LearningNet.TrackView missing batch field: {required}")
+    screen = read("src/main/java/com/spelllearn/mod/learning/client/LearningScreen.java")
+    if "Batch " not in screen:
+        fail("LearningScreen must show active Anki batch progress")
+    docs = read("README.md") + read("docs/PROJECT_VISION.md") + read("AGENTS.md")
+    if "Anki" not in docs or "160" not in docs:
+        fail("docs must describe 160-word packs and Anki batch scheduling")
 
 
 def check_ielts_content() -> None:
@@ -643,6 +715,7 @@ def main() -> int:
     check_race_invariants()
     check_debug_commands()
     check_ui_rules()
+    check_vocab_anki_batches()
     check_ielts_content()
     check_pack()
     check_bestiary()

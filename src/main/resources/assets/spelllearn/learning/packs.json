@@ -467,6 +467,762 @@
           "prompt": "средство / лекарство",
           "example": "Rest and tea are a simple remedy for a cold.",
           "spell": "heal"
+        },
+        {
+          "id": "en-53",
+          "word": "abundant",
+          "prompt": "обильный / в изобилии",
+          "example": "The region has abundant natural resources.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-54",
+          "word": "acquire",
+          "prompt": "приобретать",
+          "example": "Children acquire language quickly.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-55",
+          "word": "adequate",
+          "prompt": "достаточный",
+          "example": "The budget is adequate for the project.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-56",
+          "word": "advocate",
+          "prompt": "защищать / сторонник",
+          "example": "Many experts advocate stricter safety rules.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-57",
+          "word": "allocate",
+          "prompt": "распределять",
+          "example": "The council will allocate more funds to schools.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-58",
+          "word": "ambiguous",
+          "prompt": "двусмысленный",
+          "example": "The wording of the question is ambiguous.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-59",
+          "word": "anticipate",
+          "prompt": "предвидеть / ожидать",
+          "example": "We anticipate a rise in demand next year.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-60",
+          "word": "apparent",
+          "prompt": "кажущийся / явный",
+          "example": "It soon became apparent that the plan had failed.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-61",
+          "word": "arbitrary",
+          "prompt": "произвольный",
+          "example": "The rule seemed arbitrary and unfair.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-62",
+          "word": "assess",
+          "prompt": "оценивать (проверять знания)",
+          "example": "Teachers assess progress through regular tests.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-63",
+          "word": "assumption",
+          "prompt": "предположение",
+          "example": "The argument rests on a false assumption.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-64",
+          "word": "attain",
+          "prompt": "добиваться (усилием)",
+          "example": "She worked hard to attain a high score.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-65",
+          "word": "attribute",
+          "prompt": "приписывать / связывать",
+          "example": "Researchers attribute the decline to poor diet.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-66",
+          "word": "bias",
+          "prompt": "предвзятость",
+          "example": "A good judge must avoid personal bias.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-67",
+          "word": "capacity",
+          "prompt": "вместимость / способность",
+          "example": "The stadium has a capacity of fifty thousand people.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-68",
+          "word": "clarify",
+          "prompt": "прояснять",
+          "example": "Please clarify your main point in the introduction.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-69",
+          "word": "coherent",
+          "prompt": "связный",
+          "example": "A coherent essay needs clear transitions.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-70",
+          "word": "coincide",
+          "prompt": "совпадать",
+          "example": "The festival will coincide with the school holidays.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-71",
+          "word": "collaborate",
+          "prompt": "сотрудничать",
+          "example": "Scientists from several countries collaborate on the project.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-72",
+          "word": "compelling",
+          "prompt": "убедительный",
+          "example": "The report presents compelling evidence for change.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-73",
+          "word": "compensate",
+          "prompt": "компенсировать",
+          "example": "The company will compensate customers for the delay.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-74",
+          "word": "competent",
+          "prompt": "компетентный",
+          "example": "She is a competent and reliable manager.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-75",
+          "word": "complement",
+          "prompt": "дополнять",
+          "example": "The new library will complement the existing facilities.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-76",
+          "word": "comprehensive",
+          "prompt": "всеобъемлющий",
+          "example": "The survey provides a comprehensive overview of the issue.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-77",
+          "word": "compromise",
+          "prompt": "компромисс",
+          "example": "Both sides reached a reasonable compromise.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-78",
+          "word": "conceive",
+          "prompt": "представлять / задумывать",
+          "example": "It is hard to conceive a world without electricity.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-79",
+          "word": "concurrent",
+          "prompt": "одновременный",
+          "example": "The study examined concurrent trends in five countries.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-80",
+          "word": "conduct",
+          "prompt": "проводить",
+          "example": "Researchers will conduct interviews with local residents.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-81",
+          "word": "confine",
+          "prompt": "ограничивать",
+          "example": "Please confine your answer to the question asked.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-82",
+          "word": "conform",
+          "prompt": "соответствовать",
+          "example": "All new buildings must conform to safety standards.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-83",
+          "word": "consensus",
+          "prompt": "консенсус / общее согласие",
+          "example": "There is broad consensus among scientists on this issue.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-84",
+          "word": "considerable",
+          "prompt": "значительный",
+          "example": "The project requires a considerable amount of time.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-85",
+          "word": "consistent",
+          "prompt": "последовательный",
+          "example": "His performance has been consistent throughout the season.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-86",
+          "word": "constitute",
+          "prompt": "составлять",
+          "example": "Women constitute nearly half of the workforce.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-87",
+          "word": "constrain",
+          "prompt": "сдерживать / ограничивать",
+          "example": "Limited funding may constrain further research.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-88",
+          "word": "consume",
+          "prompt": "потреблять",
+          "example": "Modern households consume more energy than before.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-89",
+          "word": "contemporary",
+          "prompt": "современный",
+          "example": "The museum displays both classical and contemporary art.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-90",
+          "word": "contradict",
+          "prompt": "противоречить",
+          "example": "The new data contradict the earlier findings.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-91",
+          "word": "controversial",
+          "prompt": "спорный",
+          "example": "The proposal proved highly controversial.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-92",
+          "word": "conventional",
+          "prompt": "обычный / традиционный",
+          "example": "Conventional farming methods use large amounts of water.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-93",
+          "word": "convert",
+          "prompt": "превращать / переоборудовать",
+          "example": "They plan to convert the old factory into apartments.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-94",
+          "word": "convey",
+          "prompt": "передавать",
+          "example": "The graph conveys a clear message about inequality.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-95",
+          "word": "crucial",
+          "prompt": "ключевой / важнейший",
+          "example": "Early education is crucial for future success.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-96",
+          "word": "cumulative",
+          "prompt": "совокупный",
+          "example": "The cumulative effect of small savings can be surprising.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-97",
+          "word": "decline",
+          "prompt": "снижаться / спад",
+          "example": "Sales began to decline after the summer.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-98",
+          "word": "dedicate",
+          "prompt": "посвящать",
+          "example": "She decided to dedicate her career to medicine.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-99",
+          "word": "deficit",
+          "prompt": "дефицит",
+          "example": "The country faces a growing trade deficit.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-100",
+          "word": "define",
+          "prompt": "определять",
+          "example": "It is important to define the terms clearly.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-101",
+          "word": "deliberate",
+          "prompt": "преднамеренный / обдуманный",
+          "example": "The change was a deliberate attempt to save money.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-102",
+          "word": "demonstrate",
+          "prompt": "демонстрировать / доказывать",
+          "example": "The results demonstrate the benefits of regular exercise.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-103",
+          "word": "denote",
+          "prompt": "обозначать",
+          "example": "In this chart, red denotes a decrease.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-104",
+          "word": "derive",
+          "prompt": "получать / происходить",
+          "example": "Many English words derive from Latin.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-105",
+          "word": "diminish",
+          "prompt": "уменьшаться",
+          "example": "The importance of print media continues to diminish.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-106",
+          "word": "discriminate",
+          "prompt": "различать / дискриминировать",
+          "example": "The law forbids employers to discriminate by age.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-107",
+          "word": "dismiss",
+          "prompt": "отвергать / увольнять",
+          "example": "We should not dismiss the idea without discussion.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-108",
+          "word": "displace",
+          "prompt": "вытеснять / перемещать",
+          "example": "Automation could displace many low-skilled workers.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-109",
+          "word": "distinct",
+          "prompt": "отдельный / чёткий",
+          "example": "There are two distinct groups in the survey.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-110",
+          "word": "distort",
+          "prompt": "искажать",
+          "example": "Poor statistics can distort the true picture.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-111",
+          "word": "diverse",
+          "prompt": "разнообразный",
+          "example": "The city has a diverse population.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-112",
+          "word": "dominate",
+          "prompt": "доминировать",
+          "example": "A few large firms dominate the market.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-113",
+          "word": "drastic",
+          "prompt": "радикальный / резкий",
+          "example": "The government introduced drastic cuts in spending.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-114",
+          "word": "duration",
+          "prompt": "продолжительность",
+          "example": "Participants were asked about the duration of their commute.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-115",
+          "word": "dynamic",
+          "prompt": "динамичный",
+          "example": "The city has a dynamic and growing economy.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-116",
+          "word": "efficient",
+          "prompt": "эффективный",
+          "example": "Public transport is a more efficient way to move people.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-117",
+          "word": "elaborate",
+          "prompt": "подробно объяснять",
+          "example": "Could you elaborate on your second point?",
+          "spell": "tide"
+        },
+        {
+          "id": "en-118",
+          "word": "eliminate",
+          "prompt": "устранять",
+          "example": "The new system will eliminate unnecessary paperwork.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-119",
+          "word": "emerge",
+          "prompt": "возникать / появляться",
+          "example": "New patterns emerged from the data.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-120",
+          "word": "empirical",
+          "prompt": "эмпирический",
+          "example": "The theory needs stronger empirical support.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-121",
+          "word": "enable",
+          "prompt": "давать возможность",
+          "example": "Online tools enable students to study at home.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-122",
+          "word": "encounter",
+          "prompt": "сталкиваться / встречать",
+          "example": "Travellers may encounter delays during the holiday.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-123",
+          "word": "endorse",
+          "prompt": "одобрять / поддерживать",
+          "example": "Several experts endorsed the new policy.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-124",
+          "word": "enhance",
+          "prompt": "улучшать / усиливать",
+          "example": "Planting trees can enhance the quality of city life.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-125",
+          "word": "ensure",
+          "prompt": "обеспечивать",
+          "example": "Regular checks ensure that the equipment is safe.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-126",
+          "word": "equivalent",
+          "prompt": "эквивалентный",
+          "example": "A degree is not always equivalent to practical experience.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-127",
+          "word": "establish",
+          "prompt": "устанавливать / основывать",
+          "example": "The study aims to establish a clear link between the two factors.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-128",
+          "word": "evaluate",
+          "prompt": "оценивать (эффективность)",
+          "example": "We need to evaluate the policy's long-term effects.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-129",
+          "word": "evident",
+          "prompt": "очевидный",
+          "example": "It is evident that the policy has helped families.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-130",
+          "word": "evolve",
+          "prompt": "развиваться / эволюционировать",
+          "example": "Languages evolve over many centuries.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-131",
+          "word": "exaggerate",
+          "prompt": "преувеличивать",
+          "example": "The media often exaggerate small risks.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-132",
+          "word": "exclude",
+          "prompt": "исключать",
+          "example": "The survey excluded people under eighteen.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-133",
+          "word": "exhibit",
+          "prompt": "демонстрировать / выставлять",
+          "example": "The gallery will exhibit works by local artists.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-134",
+          "word": "exploit",
+          "prompt": "использовать / эксплуатировать",
+          "example": "Companies should not exploit natural resources without limits.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-135",
+          "word": "expose",
+          "prompt": "подвергать воздействию / разоблачать",
+          "example": "Pollution exposes nearby residents to serious risks.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-136",
+          "word": "facilitate",
+          "prompt": "облегчать / способствовать",
+          "example": "Better roads will facilitate trade between the regions.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-137",
+          "word": "feasible",
+          "prompt": "осуществимый",
+          "example": "The plan is feasible if we have enough time.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-138",
+          "word": "finite",
+          "prompt": "конечный / ограниченный",
+          "example": "Fossil fuels are a finite resource.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-139",
+          "word": "flexible",
+          "prompt": "гибкий",
+          "example": "The course offers a flexible schedule for working adults.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-140",
+          "word": "fundamental",
+          "prompt": "фундаментальный",
+          "example": "Access to clean water is a fundamental right.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-141",
+          "word": "generate",
+          "prompt": "генерировать / производить",
+          "example": "Wind farms generate renewable electricity.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-142",
+          "word": "genuine",
+          "prompt": "подлинный / искренний",
+          "example": "She showed genuine concern for her neighbours.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-143",
+          "word": "hierarchy",
+          "prompt": "иерархия",
+          "example": "The company has a strict management hierarchy.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-144",
+          "word": "hypothesis",
+          "prompt": "гипотеза",
+          "example": "The experiment was designed to test the hypothesis.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-145",
+          "word": "identical",
+          "prompt": "идентичный",
+          "example": "The two samples were almost identical.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-146",
+          "word": "ideology",
+          "prompt": "идеология",
+          "example": "Political ideology can shape economic decisions.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-147",
+          "word": "illustrate",
+          "prompt": "иллюстрировать",
+          "example": "The example illustrates the main advantage of the system.",
+          "spell": "heal"
+        },
+        {
+          "id": "en-148",
+          "word": "imply",
+          "prompt": "подразумевать",
+          "example": "The results imply that the policy is working.",
+          "spell": "shield"
+        },
+        {
+          "id": "en-149",
+          "word": "impose",
+          "prompt": "вводить / навязывать",
+          "example": "The government imposed a tax on sugary drinks.",
+          "spell": "fireball"
+        },
+        {
+          "id": "en-150",
+          "word": "incorporate",
+          "prompt": "включать / внедрять",
+          "example": "The report incorporates feedback from local residents.",
+          "spell": "frost"
+        },
+        {
+          "id": "en-151",
+          "word": "indicate",
+          "prompt": "указывать / показывать",
+          "example": "The figures indicate a steady improvement.",
+          "spell": "leap"
+        },
+        {
+          "id": "en-152",
+          "word": "inevitable",
+          "prompt": "неизбежный",
+          "example": "Change is inevitable in a rapidly growing city.",
+          "spell": "lightning"
+        },
+        {
+          "id": "en-153",
+          "word": "infer",
+          "prompt": "делать вывод",
+          "example": "From the data we can infer a clear trend.",
+          "spell": "veil"
+        },
+        {
+          "id": "en-154",
+          "word": "infrastructure",
+          "prompt": "инфраструктура",
+          "example": "Good transport infrastructure supports economic growth.",
+          "spell": "lumen"
+        },
+        {
+          "id": "en-155",
+          "word": "inherent",
+          "prompt": "неотъемлемый / присущий",
+          "example": "Risk is inherent in any investment.",
+          "spell": "strength"
+        },
+        {
+          "id": "en-156",
+          "word": "inhibit",
+          "prompt": "сдерживать / препятствовать",
+          "example": "High costs can inhibit innovation.",
+          "spell": "tide"
+        },
+        {
+          "id": "en-157",
+          "word": "initiate",
+          "prompt": "инициировать / запускать",
+          "example": "The school initiated a recycling programme.",
+          "spell": "dash"
+        },
+        {
+          "id": "en-158",
+          "word": "innovate",
+          "prompt": "внедрять инновации",
+          "example": "Small firms must innovate to stay competitive.",
+          "spell": "haste"
+        },
+        {
+          "id": "en-159",
+          "word": "integrate",
+          "prompt": "интегрировать",
+          "example": "The new policy aims to integrate migrants into the workforce.",
+          "spell": "prospect"
+        },
+        {
+          "id": "en-160",
+          "word": "justify",
+          "prompt": "оправдывать / обосновывать",
+          "example": "Nothing can justify such careless spending.",
+          "spell": "heal"
         }
       ]
     },
@@ -868,6 +1624,762 @@
           "prompt": "ночь",
           "example": "Die Nacht ist still und dunkel.",
           "spell": "lumen"
+        },
+        {
+          "id": "de-53",
+          "word": "der Einfluss",
+          "prompt": "влияние",
+          "example": "Der Einfluss sozialer Medien wächst.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-54",
+          "word": "die Erfahrung",
+          "prompt": "опыт",
+          "example": "Ich habe viel Erfahrung im Unterrichten.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-55",
+          "word": "die Entscheidung",
+          "prompt": "решение (выбор)",
+          "example": "Diese Entscheidung war schwierig.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-56",
+          "word": "die Möglichkeit",
+          "prompt": "возможность",
+          "example": "Es gibt viele Möglichkeiten, Deutsch zu üben.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-57",
+          "word": "die Bedeutung",
+          "prompt": "значение",
+          "example": "Die Bedeutung des Wortes ist klar.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-58",
+          "word": "die Entwicklung",
+          "prompt": "развитие",
+          "example": "Die Entwicklung der Stadt ist beeindruckend.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-59",
+          "word": "die Gesellschaft",
+          "prompt": "общество",
+          "example": "Die Gesellschaft verändert sich schnell.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-60",
+          "word": "die Gesundheit",
+          "prompt": "здоровье",
+          "example": "Gesundheit ist wichtiger als Geld.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-61",
+          "word": "die Umwelt",
+          "prompt": "окружающая среда",
+          "example": "Wir müssen die Umwelt schützen.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-62",
+          "word": "die Zukunft",
+          "prompt": "будущее",
+          "example": "In der Zukunft leben wir vielleicht auf dem Mars.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-63",
+          "word": "die Verantwortung",
+          "prompt": "ответственность",
+          "example": "Jeder trägt Verantwortung für sein Handeln.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-64",
+          "word": "die Bildung",
+          "prompt": "образование",
+          "example": "Bildung öffnet neue Türen.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-65",
+          "word": "die Wissenschaft",
+          "prompt": "наука",
+          "example": "Die Wissenschaft hat viele Fortschritte gemacht.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-66",
+          "word": "die Forschung",
+          "prompt": "исследование",
+          "example": "Die Forschung braucht viel Geduld.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-67",
+          "word": "die Technik",
+          "prompt": "техника",
+          "example": "Moderne Technik erleichtert unseren Alltag.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-68",
+          "word": "die Wirtschaft",
+          "prompt": "экономика",
+          "example": "Die Wirtschaft wächst langsam.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-69",
+          "word": "die Regierung",
+          "prompt": "правительство",
+          "example": "Die Regierung hat ein neues Gesetz beschlossen.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-70",
+          "word": "die Demokratie",
+          "prompt": "демократия",
+          "example": "In einer Demokratie kann jeder wählen.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-71",
+          "word": "die Meinung",
+          "prompt": "мнение",
+          "example": "Meiner Meinung nach ist das richtig.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-72",
+          "word": "die Diskussion",
+          "prompt": "дискуссия",
+          "example": "Die Diskussion dauerte eine Stunde.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-73",
+          "word": "die Lösung",
+          "prompt": "решение (выход из ситуации)",
+          "example": "Wir suchen eine Lösung für das Problem.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-74",
+          "word": "die Aufgabe",
+          "prompt": "задача",
+          "example": "Diese Aufgabe ist nicht leicht.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-75",
+          "word": "die Prüfung",
+          "prompt": "экзамен",
+          "example": "Ich habe die Prüfung bestanden.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-76",
+          "word": "die Fremdsprache",
+          "prompt": "иностранный язык",
+          "example": "Ich lerne zwei Fremdsprachen.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-77",
+          "word": "die Kultur",
+          "prompt": "культура",
+          "example": "Wir besuchen oft kulturelle Veranstaltungen.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-78",
+          "word": "die Tradition",
+          "prompt": "традиция",
+          "example": "Diese Tradition gibt es seit Jahrhunderten.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-79",
+          "word": "die Gewohnheit",
+          "prompt": "привычка",
+          "example": "Eine gesunde Gewohnheit braucht Zeit.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-80",
+          "word": "die Erinnerung",
+          "prompt": "воспоминание",
+          "example": "Ich habe schöne Erinnerungen an meine Kindheit.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-81",
+          "word": "der Vorteil",
+          "prompt": "преимущество",
+          "example": "Ein Vorteil ist die kurze Entfernung.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-82",
+          "word": "der Nachteil",
+          "prompt": "недостаток",
+          "example": "Der Nachteil ist der hohe Preis.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-83",
+          "word": "der Grund",
+          "prompt": "причина / основание",
+          "example": "Nennen Sie mir bitte den Grund dafür.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-84",
+          "word": "die Ursache",
+          "prompt": "причина (источник)",
+          "example": "Die Ursache des Problems liegt im Verkehr.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-85",
+          "word": "die Folge",
+          "prompt": "последствие",
+          "example": "Die Folgen des Klimawandels sind sichtbar.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-86",
+          "word": "die Wirkung",
+          "prompt": "действие / эффект",
+          "example": "Die Medizin hat eine starke Wirkung.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-87",
+          "word": "das Ziel",
+          "prompt": "цель",
+          "example": "Mein Ziel ist es, B2 zu erreichen.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-88",
+          "word": "der Plan",
+          "prompt": "план",
+          "example": "Wir haben einen guten Plan.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-89",
+          "word": "die Idee",
+          "prompt": "идея",
+          "example": "Das ist eine interessante Idee.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-90",
+          "word": "die Chance",
+          "prompt": "шанс",
+          "example": "Nutze deine Chance!",
+          "spell": "strength"
+        },
+        {
+          "id": "de-91",
+          "word": "die Gefahr",
+          "prompt": "опасность",
+          "example": "Rauchen ist eine Gefahr für die Gesundheit.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-92",
+          "word": "das Risiko",
+          "prompt": "риск",
+          "example": "Jede Investition birgt ein Risiko.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-93",
+          "word": "die Sicherheit",
+          "prompt": "безопасность",
+          "example": "Die Sicherheit steht an erster Stelle.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-94",
+          "word": "der Respekt",
+          "prompt": "уважение",
+          "example": "Wir sollten Respekt vor anderen zeigen.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-95",
+          "word": "das Vertrauen",
+          "prompt": "доверие",
+          "example": "Vertrauen muss man aufbauen.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-96",
+          "word": "die Freundschaft",
+          "prompt": "дружба",
+          "example": "Eine gute Freundschaft hält lange.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-97",
+          "word": "der Nachbar",
+          "prompt": "сосед",
+          "example": "Mein Nachbar hilft mir oft.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-98",
+          "word": "die Bewegung",
+          "prompt": "движение",
+          "example": "Bewegung an der frischen Luft ist gesund.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-99",
+          "word": "die Ernährung",
+          "prompt": "питание",
+          "example": "Eine gesunde Ernährung ist wichtig.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-100",
+          "word": "die Krankheit",
+          "prompt": "болезнь",
+          "example": "Die Krankheit dauerte zwei Wochen.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-101",
+          "word": "die Behandlung",
+          "prompt": "лечение",
+          "example": "Die Behandlung war erfolgreich.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-102",
+          "word": "der Stress",
+          "prompt": "стресс",
+          "example": "Zu viel Stress schadet dem Körper.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-103",
+          "word": "die Reise",
+          "prompt": "путешествие",
+          "example": "Die Reise nach Berlin war schön.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-104",
+          "word": "der Urlaub",
+          "prompt": "отпуск",
+          "example": "Wir fahren im Urlaub an die Ostsee.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-105",
+          "word": "die Unterkunft",
+          "prompt": "жильё",
+          "example": "Die Unterkunft war sauber und günstig.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-106",
+          "word": "die Landschaft",
+          "prompt": "пейзаж",
+          "example": "Die Landschaft ist im Herbst besonders schön.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-107",
+          "word": "der Klimawandel",
+          "prompt": "изменение климата",
+          "example": "Der Klimawandel ist eine globale Herausforderung.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-108",
+          "word": "die Energie",
+          "prompt": "энергия",
+          "example": "Erneuerbare Energie wird immer wichtiger.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-109",
+          "word": "der Verkehr",
+          "prompt": "транспорт / движение",
+          "example": "Der Verkehr in der Stadt ist laut.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-110",
+          "word": "die Technologie",
+          "prompt": "технология",
+          "example": "Neue Technologien verändern die Arbeitswelt.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-111",
+          "word": "die Digitalisierung",
+          "prompt": "цифровизация",
+          "example": "Die Digitalisierung schreitet schnell voran.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-112",
+          "word": "der Arbeitsplatz",
+          "prompt": "рабочее место",
+          "example": "Mein Arbeitsplatz ist nah am Zentrum.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-113",
+          "word": "die Bewerbung",
+          "prompt": "заявление / резюме",
+          "example": "Ich habe meine Bewerbung abgeschickt.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-114",
+          "word": "das Vorstellungsgespräch",
+          "prompt": "собеседование",
+          "example": "Das Vorstellungsgespräch war erfolgreich.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-115",
+          "word": "der Arbeitgeber",
+          "prompt": "работодатель",
+          "example": "Der Arbeitgeber bietet flexible Arbeitszeiten.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-116",
+          "word": "die Karriere",
+          "prompt": "карьера",
+          "example": "Sie macht eine steile Karriere.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-117",
+          "word": "das Gehalt",
+          "prompt": "зарплата",
+          "example": "Das Gehalt ist angemessen.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-118",
+          "word": "die Stelle",
+          "prompt": "должность / место",
+          "example": "Er bewirbt sich um eine neue Stelle.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-119",
+          "word": "die Ausbildung",
+          "prompt": "обучение / профподготовка",
+          "example": "Die Ausbildung dauert drei Jahre.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-120",
+          "word": "das Studium",
+          "prompt": "учёба в вузе",
+          "example": "Mein Studium beginnt im September.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-121",
+          "word": "die Universität",
+          "prompt": "университет",
+          "example": "Die Universität ist international bekannt.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-122",
+          "word": "die Fähigkeit",
+          "prompt": "способность",
+          "example": "Er hat die Fähigkeit, schnell zu lernen.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-123",
+          "word": "beeinflussen",
+          "prompt": "влиять",
+          "example": "Soziale Medien beeinflussen unsere Meinung.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-124",
+          "word": "entwickeln",
+          "prompt": "развивать",
+          "example": "Das Unternehmen entwickelt neue Produkte.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-125",
+          "word": "entscheiden",
+          "prompt": "решать (принимать решение)",
+          "example": "Wir müssen heute entscheiden.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-126",
+          "word": "erlauben",
+          "prompt": "разрешать",
+          "example": "Meine Eltern erlauben mir die Reise.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-127",
+          "word": "verbieten",
+          "prompt": "запрещать",
+          "example": "Die Regierung will Plastik verbieten.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-128",
+          "word": "vergleichen",
+          "prompt": "сравнивать",
+          "example": "Vergleiche die beiden Angebote!",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-129",
+          "word": "beschreiben",
+          "prompt": "описывать",
+          "example": "Können Sie das Bild beschreiben?",
+          "spell": "strength"
+        },
+        {
+          "id": "de-130",
+          "word": "erklären",
+          "prompt": "объяснять",
+          "example": "Der Lehrer erklärt die Grammatik.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-131",
+          "word": "behaupten",
+          "prompt": "утверждать",
+          "example": "Er behauptet, dass das stimmt.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-132",
+          "word": "bestätigen",
+          "prompt": "подтверждать",
+          "example": "Bitte bestätigen Sie die Buchung.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-133",
+          "word": "ablehnen",
+          "prompt": "отклонять",
+          "example": "Sie hat das Angebot abgelehnt.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-134",
+          "word": "unterstützen",
+          "prompt": "поддерживать",
+          "example": "Freunde unterstützen einander.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-135",
+          "word": "fördern",
+          "prompt": "поддерживать / продвигать",
+          "example": "Die Regierung fördert erneuerbare Energien.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-136",
+          "word": "verhindern",
+          "prompt": "предотвращать",
+          "example": "Regeln können Unfälle verhindern.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-137",
+          "word": "verbessern",
+          "prompt": "улучшать",
+          "example": "Ich möchte mein Deutsch verbessern.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-138",
+          "word": "verändern",
+          "prompt": "изменять",
+          "example": "Die Digitalisierung verändert die Arbeitswelt.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-139",
+          "word": "lösen",
+          "prompt": "решать (задачу/проблему)",
+          "example": "Wir müssen das Problem schnell lösen.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-140",
+          "word": "vermeiden",
+          "prompt": "избегать",
+          "example": "Man sollte Fehler vermeiden.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-141",
+          "word": "nachhaltig",
+          "prompt": "устойчивый",
+          "example": "Nachhaltige Entwicklung ist unser Ziel.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-142",
+          "word": "umweltfreundlich",
+          "prompt": "экологичный",
+          "example": "Öffentliche Verkehrsmittel sind umweltfreundlich.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-143",
+          "word": "zuverlässig",
+          "prompt": "надёжный",
+          "example": "Mein Computer ist sehr zuverlässig.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-144",
+          "word": "pünktlich",
+          "prompt": "пунктуальный",
+          "example": "Deutsche Züge sind meistens pünktlich.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-145",
+          "word": "fleißig",
+          "prompt": "трудолюбивый",
+          "example": "Sie ist eine fleißige Studentin.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-146",
+          "word": "ehrlich",
+          "prompt": "честный",
+          "example": "Sei bitte ehrlich zu mir.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-147",
+          "word": "höflich",
+          "prompt": "вежливый",
+          "example": "Der Verkäufer war sehr höflich.",
+          "spell": "heal"
+        },
+        {
+          "id": "de-148",
+          "word": "hilfsbereit",
+          "prompt": "готовый помочь",
+          "example": "Unsere Nachbarn sind hilfsbereit.",
+          "spell": "shield"
+        },
+        {
+          "id": "de-149",
+          "word": "geduldig",
+          "prompt": "терпеливый",
+          "example": "Lehrer müssen geduldig sein.",
+          "spell": "fireball"
+        },
+        {
+          "id": "de-150",
+          "word": "neugierig",
+          "prompt": "любознательный",
+          "example": "Kinder sind von Natur aus neugierig.",
+          "spell": "frost"
+        },
+        {
+          "id": "de-151",
+          "word": "selbstständig",
+          "prompt": "самостоятельный",
+          "example": "Sie arbeitet selbstständig.",
+          "spell": "leap"
+        },
+        {
+          "id": "de-152",
+          "word": "verantwortlich",
+          "prompt": "ответственный",
+          "example": "Wir sind für die Umwelt verantwortlich.",
+          "spell": "lightning"
+        },
+        {
+          "id": "de-153",
+          "word": "erfolgreich",
+          "prompt": "успешный",
+          "example": "Sie hat die Prüfung erfolgreich bestanden.",
+          "spell": "veil"
+        },
+        {
+          "id": "de-154",
+          "word": "deutlich",
+          "prompt": "ясный / заметный",
+          "example": "Der Unterschied ist deutlich zu sehen.",
+          "spell": "lumen"
+        },
+        {
+          "id": "de-155",
+          "word": "ähnlich",
+          "prompt": "похожий",
+          "example": "Die beiden Ideen sind ähnlich.",
+          "spell": "strength"
+        },
+        {
+          "id": "de-156",
+          "word": "unterschiedlich",
+          "prompt": "разный",
+          "example": "Die Meinungen sind sehr unterschiedlich.",
+          "spell": "tide"
+        },
+        {
+          "id": "de-157",
+          "word": "wesentlich",
+          "prompt": "существенный",
+          "example": "Das ist ein wesentlicher Punkt.",
+          "spell": "dash"
+        },
+        {
+          "id": "de-158",
+          "word": "außerdem",
+          "prompt": "кроме того",
+          "example": "Außerdem ist der Eintritt frei.",
+          "spell": "haste"
+        },
+        {
+          "id": "de-159",
+          "word": "trotzdem",
+          "prompt": "несмотря на это",
+          "example": "Es war kalt, trotzdem sind wir spazieren gegangen.",
+          "spell": "prospect"
+        },
+        {
+          "id": "de-160",
+          "word": "deshalb",
+          "prompt": "поэтому",
+          "example": "Ich bin müde, deshalb gehe ich früh ins Bett.",
+          "spell": "heal"
         }
       ]
     }

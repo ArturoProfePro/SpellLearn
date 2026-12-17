@@ -17,7 +17,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Small independent channel for the additive learning/spell system. */
 public final class LearningNet {
-  private static final String VERSION = "7";
+  private static final String VERSION = "8";
   private static final SimpleChannel CHANNEL =
       NetworkRegistry.newSimpleChannel(
           new ResourceLocation("spelllearn", "learning"),
@@ -191,7 +191,10 @@ public final class LearningNet {
       int due,
       int dailyCorrect,
       int dailyGoal,
-      int dayStreak) {
+      int dayStreak,
+      int packWords,
+      int batch,
+      int batchCount) {
     public TrackView {
       theoryDone = theoryDone == null ? List.of() : List.copyOf(theoryDone);
       cooldownRemainingMs = Math.max(0L, cooldownRemainingMs);
@@ -201,6 +204,46 @@ public final class LearningNet {
       dailyCorrect = Math.max(0, dailyCorrect);
       dailyGoal = Math.max(0, dailyGoal);
       dayStreak = Math.max(0, dayStreak);
+      packWords = Math.max(0, packWords);
+      batch = Math.max(0, batch);
+      batchCount = Math.max(0, batchCount);
+    }
+
+    public TrackView(
+        String track,
+        String title,
+        String language,
+        String wordId,
+        String prompt,
+        String spell,
+        int charges,
+        List<String> theoryDone,
+        long cooldownRemainingMs,
+        int totalWords,
+        int mastered,
+        int due,
+        int dailyCorrect,
+        int dailyGoal,
+        int dayStreak) {
+      this(
+          track,
+          title,
+          language,
+          wordId,
+          prompt,
+          spell,
+          charges,
+          theoryDone,
+          cooldownRemainingMs,
+          totalWords,
+          mastered,
+          due,
+          dailyCorrect,
+          dailyGoal,
+          dayStreak,
+          totalWords,
+          totalWords > 0 ? 1 : 0,
+          totalWords > 0 ? 1 : 0);
     }
 
     public TrackView(
@@ -271,8 +314,7 @@ public final class LearningNet {
         String spell,
         int charges,
         List<String> theoryDone) {
-      this(
-          track, title, language, wordId, prompt, spell, charges, theoryDone, 0L, 0, 0, 0, 0, 0, 0);
+      this(track, title, language, wordId, prompt, spell, charges, theoryDone, 0L);
     }
 
     public TrackView(
@@ -283,7 +325,7 @@ public final class LearningNet {
         String prompt,
         String spell,
         int charges) {
-      this(track, title, language, wordId, prompt, spell, charges, List.of(), 0L, 0, 0, 0, 0, 0, 0);
+      this(track, title, language, wordId, prompt, spell, charges, List.of());
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -302,6 +344,9 @@ public final class LearningNet {
       buf.writeVarInt(this.dailyCorrect);
       buf.writeVarInt(this.dailyGoal);
       buf.writeVarInt(this.dayStreak);
+      buf.writeVarInt(this.packWords);
+      buf.writeVarInt(this.batch);
+      buf.writeVarInt(this.batchCount);
     }
 
     public static TrackView read(FriendlyByteBuf buf) {
@@ -315,6 +360,9 @@ public final class LearningNet {
           buf.readVarInt(),
           buf.readList(b -> b.readUtf(64)),
           buf.readLong(),
+          buf.readVarInt(),
+          buf.readVarInt(),
+          buf.readVarInt(),
           buf.readVarInt(),
           buf.readVarInt(),
           buf.readVarInt(),
