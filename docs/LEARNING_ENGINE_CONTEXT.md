@@ -91,13 +91,14 @@
   5620 целевых слов** (было 200/360/2080), распределение по тирам `142/142/111/95/96` промптов
   и `142/142/222/190/288` раундов; все 553 вопроса IELTS Liz Speaking Topics 2026 (204 Part 1,
   71 cue card Part 2, 278 Part 3) покрыты без изменения старых `p1_*/p2_*/p3_*` ID и daily plan.
-  Reading/Listening: **все 480 Reading-тестов (1440 секций, 19 200 баллов, 18 841 группа
-  вопросов, 237 checkbox-групп) и все 290 Listening-тестов (1160 raw-секций, 11 600 баллов,
-  11 181 группа, 343 checkbox-группы; 789 секций / 203 теста с R2-аудио, 371 секция источника
-  с недоступным аудио хранится с пустым `audioPath` и не выдаётся в бою)**. Групповые
-  инструкции (`ExamQuestion.instructions`), `numbers`/`marks` для multi-select, таблицы/конспекты/
-  сводки, matching headings, map/plan-подписи, evidence/explanation и `ListeningExam.transcript`
-  сохранены; парсеры `tools/scrape_engnovate_site.py` + `tools/export_engnovate_ielts.py`.
+  Reading/Listening: **399 Reading-тестов (1197 секций, 15 960 баллов, 15 644 группы вопросов,
+  212 checkbox-групп) и 113 Listening-тестов (452 секции, 4520 баллов, 4312 групп, 165
+  checkbox-групп; все 452 секции с рабочим R2-аудио)**. Тесты с контентными картинками (81
+  Reading + 133 Listening) и Listening без рабочего аудио (ещё 44) отфильтрованы; в банке нет
+  неиграбельных секций. Групповые инструкции (`ExamQuestion.instructions`), `numbers`/`marks`
+  для multi-select, таблицы/конспекты/сводки, matching headings, evidence/explanation и
+  `ListeningExam.transcript` сохранены; парсеры `tools/scrape_engnovate_site.py` +
+  `tools/export_engnovate_ielts.py`.
   Writing: **359 тем** — 32
   Task 1 (реальные PNG-графики) + 327 Task 2: Opinion (Agree/Disagree) 128, Discussion 75,
   Double Question 56, Advantages/Disadvantages 43, Problem & Solution 19, Opinion (Pos/Neg) 7.
@@ -133,26 +134,30 @@
 
 ## 0C-II. Актуальное состояние (2026-12-18, полный Engnovate Reading/Listening)
 
-- **Банки Reading/Listening пересобраны с офлайн-сайта.** Закешированы 770 страниц и answer API
-  (`external/engnovate/site`, gitignored; `tools/scrape_engnovate_site.py`). Экспорт
-  (`tools/export_engnovate_ielts.py`) даёт 480 Reading-тестов = 1440 секций / 19 200 баллов /
-  18 841 группу вопросов и 290 Listening-тестов = 1160 секций / 11 600 баллов / 11 181 группу.
-  40 баллов на тест восстанавливаются по `numbers` (у multi-select один объект покрывает 2–5
-  номеров); все `id` и номера 1–40 без пропусков проверяются `IeltsEngnovateBankTest` и
+- **Банки Reading/Listening пересобраны с офлайн-сайта (с фильтром неиграбельных тестов).**
+  Закешированы 770 страниц и answer API (`external/engnovate/site`, gitignored;
+  `tools/scrape_engnovate_site.py`). Экспорт (`tools/export_engnovate_ielts.py`) исключает
+  целые тесты с контентными `<img>` (81 Reading и 133 Listening) и Listening-тесты без рабочего
+  HTTP-аудио (ещё 44 без пересечения; всего исключено 81 Reading и 177 Listening). Остаётся
+  **399 Reading-тестов = 1197 секций / 15 960 баллов / 15 644 группы** и **113 Listening-тестов
+  = 452 секции / 4520 баллов / 4312 групп, все 452 секции с R2-аудио**. 40 баллов на тест
+  восстанавливаются по `numbers` (у multi-select один объект покрывает 2–5 номеров); все `id`
+  и номера 1–40 без пропусков проверяются `IeltsEngnovateBankTest` и
   `IeltsOfflineBankTest`.
 - **Сохранённость контента.** Per-question `instructions` (group heading + инструкции/легенды),
-  таблицы/конспекты/сводки, matching headings (включая legend в опциях), map/plan labels,
-  checkbox-группы (`kind="multi"`), ответы/evidence/explanation и Listening `transcript`
-  (1160/1160) сохранены. `IeltsReadingScreen`/`IeltsListeningScreen` показывают групповые
-  инструкции, checkbox-мультивыбор с частичным зачётом (`IeltsGrader.scoreQuestion`) и
-  оборачивают длинные ответы/заголовки на 480×270.
-- **Аудио-ограничение сайта.** 789 Listening-секций (203 теста) имеют рабочие R2 MP3 (проверены
-  HTTP 206 `audio/mpeg`); 371 секция (87 тестов) имеют только недоступный `/api/tests/.../audio/N`
-  (HTTP 404) — они остаются в `rawListeningExams()` с пустым `audioPath`, а `listeningExams()`
-  отдаёт 789 играбельных. Полный контент и 40 баллов теста сохранены и для них.
+  таблицы/конспекты/сводки, matching headings (включая legend в опциях), checkbox-группы
+  (`kind="multi"`), ответы/evidence/explanation и Listening `transcript` (452/452) сохранены.
+  `IeltsReadingScreen`/`IeltsListeningScreen` показывают групповые инструкции, checkbox-
+  мультивыбор с частичным зачётом (`IeltsGrader.scoreQuestion`) и оборачивают длинные
+  ответы/заголовки на 480×270.
+- **Аудио/картинки.** В банке больше нет неиграбельных секций: все оставшиеся 452 Listening-
+  секции имеют рабочие R2 MP3 (проверены HTTP 206 `audio/mpeg`), а тесты с картами, планами,
+  диаграммами и picture-choice удалены целиком, поскольку UI пока не рендерит изображения.
+  `rawListeningExams()` и `listeningExams()` теперь совпадают по размеру (452).
 - **Проверка против сайта и live UI (2026-12-18).** Playwright MCP открыл 5 репрезентативных
   страниц офлайн-сайта (Reading test 1/2, Cambridge 10 GT test 2, Listening test 1/2) и подтвердил
-  `h1`, 3/4 секции, 40 номеров, транскрипты, checkbox-группы и тексты вопросов. Live-клиент на
+  `h1`, 3/4 секции, 40 номеров, транскрипты, checkbox-группы и тексты вопросов (до фильтрации
+  image/audio тестов; live-скриншоты ниже относятся к тому же UI). Live-клиент на
   GUI scale 4 (1920×1080 → 480×270) проверил Reading (multi-select, word-list summary,
   matching headings, partial 1/3 и review), Listening (таблица, notes, plan labels, transcript
   review, кнопки/заголовки без наложений); скриншоты:

@@ -17,9 +17,9 @@ import org.junit.jupiter.api.Test;
 class IeltsEngnovateBankTest {
 
   @Test
-  void readingBankCoversAll480SiteTestsWith40GradableMarksEach() {
+  void readingBankCoversAll399ImageFreeSiteTestsWith40GradableMarksEach() {
     List<IeltsOfflineBank.ReadingExam> bank = IeltsOfflineBank.readingExams();
-    assertEquals(1440, bank.size());
+    assertEquals(1197, bank.size());
     Map<String, List<IeltsOfflineBank.ReadingExam>> tests = new HashMap<>();
     for (IeltsOfflineBank.ReadingExam exam : bank) {
       tests.computeIfAbsent(testSlug(exam.id()), k -> new ArrayList<>()).add(exam);
@@ -28,7 +28,7 @@ class IeltsEngnovateBankTest {
         assertGradable(q, exam.id());
       }
     }
-    assertEquals(480, tests.size());
+    assertEquals(399, tests.size());
     for (Map.Entry<String, List<IeltsOfflineBank.ReadingExam>> entry : tests.entrySet()) {
       List<IeltsOfflineBank.ReadingExam> sections = entry.getValue();
       assertEquals(3, sections.size(), entry.getKey());
@@ -41,9 +41,9 @@ class IeltsEngnovateBankTest {
   }
 
   @Test
-  void listeningBankCoversAll290SiteTestsAndPreservesTranscripts() {
+  void listeningBankCoversAll113PlayableImageFreeSiteTestsAndPreservesTranscripts() {
     List<IeltsOfflineBank.ListeningExam> raw = IeltsOfflineBank.rawListeningExams();
-    assertEquals(1160, raw.size());
+    assertEquals(452, raw.size());
     Map<String, List<IeltsOfflineBank.ListeningExam>> tests = new HashMap<>();
     Set<String> playableTests = new HashSet<>();
     int playableSections = 0;
@@ -63,10 +63,10 @@ class IeltsEngnovateBankTest {
         assertGradable(q, exam.id());
       }
     }
-    assertEquals(290, tests.size());
-    assertEquals(789, playableSections);
-    assertEquals(203, playableTests.size());
-    assertEquals(789, IeltsOfflineBank.listeningExams().size());
+    assertEquals(113, tests.size());
+    assertEquals(452, playableSections);
+    assertEquals(113, playableTests.size());
+    assertEquals(452, IeltsOfflineBank.listeningExams().size());
     for (Map.Entry<String, List<IeltsOfflineBank.ListeningExam>> entry : tests.entrySet()) {
       List<IeltsOfflineBank.ListeningExam> sections = entry.getValue();
       assertEquals(4, sections.size(), entry.getKey());
@@ -111,34 +111,44 @@ class IeltsEngnovateBankTest {
     assertTrue(multi.evidence().contains("Q3:"));
     assertTrue(multi.explanation().contains("Q3:"));
 
+    assertTrue(
+        IeltsOfflineBank.readingExams().stream()
+            .noneMatch(
+                e -> e.id().startsWith("achieve-ielts-practice-tests-academic-reading-test-4-")),
+        "Reading tests containing content images must be excluded");
+
     IeltsOfflineBank.ListeningExam l =
-        listeningSection("achieve-ielts-practice-tests-academic-listening-test-1-p1-s1");
+        listeningSection("barrons-ielts-practice-exams-academic-listening-test-2-p1-s1");
     assertTrue(l.audioPath().startsWith("https://"));
-    assertTrue(l.transcript().stream().anyMatch(p -> p.contains("climbing wall")));
+    assertTrue(l.transcript().stream().anyMatch(p -> p.contains("Plainfield Community Center")));
     IeltsOfflineBank.ExamQuestion t1 = question(l.questions(), 1);
     assertEquals(
-        "Table: University Clubs: Extra activities | Monday: discussions | Tuesday: [____] | Wednesday: [Q2]",
+        "Table: Days: Wednesday, Saturday | Class/Activity: [____] | Age Group: children, teens",
         t1.prompt());
     IeltsOfflineBank.ExamQuestion t2 = question(l.questions(), 2);
-    assertTrue(t2.prompt().contains("Tuesday: [Q1]"));
-    assertTrue(t2.prompt().contains("Wednesday: [____]"));
+    assertTrue(t2.prompt().contains("Days: [____]"));
+    assertTrue(t2.prompt().contains("[Q3]"));
 
-    IeltsOfflineBank.ExamQuestion plan =
+    IeltsOfflineBank.ExamQuestion multiListening =
         question(
-            listeningSection("achieve-ielts-practice-tests-academic-listening-test-2-p2-s2")
+            listeningSection("barrons-ielts-practice-exams-academic-listening-test-2-p2-s2")
                 .questions(),
-            13);
-    assertEquals("Label 13 on the plan", plan.prompt());
-    assertTrue(plan.options().contains("A: Arts section"));
-
-    IeltsOfflineBank.ExamQuestion map =
-        question(
-            listeningSection("barrons-ielts-practice-exams-academic-listening-test-3-p2-s2")
-                .questions(),
-            13);
-    assertEquals("text", map.kind());
-    assertEquals("Label 13 on the map", map.prompt());
-    assertEquals("Hill Park", map.answer());
+            11);
+    assertEquals("multi", multiListening.kind());
+    assertEquals(List.of(11, 12, 13, 14, 15), multiListening.numbers());
+    assertEquals("A / D / E / F / I", multiListening.answer());
+    assertTrue(
+        IeltsOfflineBank.rawListeningExams().stream()
+            .noneMatch(
+                e ->
+                    e.id().startsWith("achieve-ielts-practice-tests-academic-listening-test-1-")
+                        || e.id()
+                            .startsWith("barrons-ielts-practice-exams-academic-listening-test-3-")),
+        "Listening tests with content images or broken source audio must be excluded");
+    assertTrue(
+        IeltsOfflineBank.rawListeningExams().stream()
+            .allMatch(e -> e.audioPath() != null && e.audioPath().startsWith("http")),
+        "Every remaining Listening section must have playable HTTP audio");
   }
 
   private static void assertGradable(IeltsOfflineBank.ExamQuestion q, String examId) {

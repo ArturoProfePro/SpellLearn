@@ -54,14 +54,16 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   dynamic bindings. Keep the server-side book refresh (`SyncRequest` + equip signature tick) so newly
   equipped books appear without relog.
 - **English IELTS content.** Speaking bank = 586 prompts / 984 rounds / 5620 targets (IELTS Liz
-  Speaking 2026), Writing = 359 prompts (32 Task 1 + 327 Task 2). Reading = all 480 Engnovate
-  offline-site tests (1440 sections, 19 200 marks, 18 841 question groups, 237 multi-select
-  checkbox groups); Listening = all 290 tests (1160 raw sections, 11 600 marks, 789 playable
-  R2-audio sections across 203 tests; the other 371 source sections have broken/missing audio and
-  stay in the raw bank with blank `audioPath`). Preserve per-question group instructions, tables/
-  notes/summaries, matching headings, map/plan labels, checkbox `numbers`/multi-marks, answers/
-  evidence/explanations and Listening transcripts; never silently drop tests or truncate
-  prompts/options. Task 1 must render real bundled PNG charts from
+  Speaking 2026), Writing = 359 prompts (32 Task 1 + 327 Task 2). Reading = 399 image-free
+  Engnovate offline-site tests (1197 sections, 15 960 marks, 15 644 question groups, 212
+  multi-select checkbox groups); Listening = 113 fully playable image-free tests (452 sections,
+  4520 marks, 4312 question groups, 165 checkbox groups, all with HTTP R2 audio). The exporter
+  intentionally excludes 81 Reading tests with content images and 177 Listening tests (133 with
+  content images + 44 with missing/non-HTTP audio; 56 overlap) because the mod does not render
+  images and broken audio is unplayable; every remaining test must keep all 40 marks. Preserve
+  per-question group instructions, tables/notes/summaries, matching headings, checkbox
+  `numbers`/multi-marks, answers/evidence/explanations and Listening transcripts; never truncate
+  prompts/options or re-add image/audio-broken tests. Task 1 must render real bundled PNG charts from
   `src/main/resources/assets/spelllearn/ielts/charts/` with click-to-zoom; never restore the
   removed synthetic `IeltsChartRenderer`/chart-spec visuals. Sources live in
   `content/ielts-*-2026.json`; regenerate Speaking/Writing with `tools/import_ielts_extras.py`,

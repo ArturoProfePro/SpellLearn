@@ -19,7 +19,7 @@ class IeltsOfflineBankTest {
   @Test
   void fallbackReadingListeningAndWritingBanksLoadCleanly() {
     List<IeltsOfflineBank.ReadingExam> reading = IeltsOfflineBank.readingExams();
-    assertEquals(1440, reading.size(), "All 480 Reading tests must have 3 sections each");
+    assertEquals(1197, reading.size(), "399 image-free Reading tests must have 3 sections each");
     for (IeltsOfflineBank.ReadingExam r : reading) {
       assertFalse(r.title().isBlank());
       assertFalse(r.passageTitle().isBlank());
@@ -35,9 +35,12 @@ class IeltsOfflineBankTest {
       }
     }
 
-    assertEquals(1160, IeltsOfflineBank.rawListeningExams().size());
+    assertEquals(452, IeltsOfflineBank.rawListeningExams().size());
     List<IeltsOfflineBank.ListeningExam> listening = IeltsOfflineBank.listeningExams();
-    assertEquals(789, listening.size(), "789 Listening sections have playable R2 audio");
+    assertEquals(
+        452,
+        listening.size(),
+        "All 113 remaining Listening tests (452 sections) have playable R2 audio");
     for (IeltsOfflineBank.ListeningExam l : listening) {
       assertFalse(l.title().isBlank());
       assertTrue(l.audioPath().startsWith("http"), l.id());
@@ -174,7 +177,7 @@ class IeltsOfflineBankTest {
           .computeIfAbsent(ex.id().replaceFirst("-p\\d+-s\\d+$", ""), k -> new ArrayList<>())
           .add(ex);
     }
-    assertEquals(480, readingTests.size());
+    assertEquals(399, readingTests.size());
     readingTests.forEach(
         (slug, sections) -> {
           assertEquals(3, sections.size(), slug);
@@ -193,7 +196,7 @@ class IeltsOfflineBankTest {
           .computeIfAbsent(ex.id().replaceFirst("-p\\d+-s\\d+$", ""), k -> new ArrayList<>())
           .add(ex);
     }
-    assertEquals(290, listeningTests.size());
+    assertEquals(113, listeningTests.size());
     listeningTests.forEach(
         (slug, sections) -> {
           assertEquals(4, sections.size(), slug);
@@ -210,7 +213,7 @@ class IeltsOfflineBankTest {
             .map(e -> e.id().replaceFirst("-p\\d+-s\\d+$", ""))
             .distinct()
             .count();
-    assertEquals(203, playableTests);
+    assertEquals(113, playableTests);
 
     // Checkbox groups are stored as one multi-marks group with the site's answer split.
     IeltsOfflineBank.ExamQuestion multi =

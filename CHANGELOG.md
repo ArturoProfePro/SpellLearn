@@ -9,13 +9,15 @@ All notable changes to SpellLearn are documented here. Format follows
 - E2E AI Speaking judge coverage (`SpeakingJudgeE2ETest`): deterministic 45 s WAV through the real
   two-stage `AiJudge.judge` path plus an opt-in live mode for saved recordings
   (`SPELLLEARN_E2E_AUDIO` / `SPELLLEARN_E2E_CONFIG`); live-tested on six 41–59 s recordings.
-- Complete Engnovate offline Reading and Listening banks: all 480 Reading tests (1440 sections,
-  19,200 marks) and all 290 Listening tests (1160 raw sections, 11,600 marks, including 789
-  playable R2-audio sections across 203 tests and 371 source sections with missing audio stored
-  in `rawListeningExams()`). Preserved group instructions, tables/notes/summaries, matching
-  headings, map/plan labels, 237/343 multi-select checkbox groups with partial scoring, evidence/
-  explanations and all 1160 Listening transcripts via `tools/scrape_engnovate_site.py` +
-  `tools/export_engnovate_ielts.py` (`IeltsEngnovateBankTest`, expanded bank/grader tests).
+- Complete text/audio-safe Engnovate Reading and Listening banks: **399 Reading tests (1197
+  sections, 15,960 marks, 212 checkbox groups)** and **113 Listening tests (452 sections, 4,520
+  marks, 165 checkbox groups; all 452 with working R2 audio and transcripts)**. The exporter
+  intentionally drops whole tests with content images (81 Reading + 133 Listening) and Listening
+  tests with missing/non-HTTP audio (44 more without image overlap; 56 overlap) because the mod
+  does not render images and broken audio is unplayable. Preserved group instructions, tables/
+  notes/summaries, matching headings, checkbox `numbers`/partial scoring, evidence/explanations,
+  and Listening transcripts via `tools/scrape_engnovate_site.py` + `tools/export_engnovate_ielts.py`
+  (`IeltsEngnovateBankTest`, expanded bank/grader tests).
 - Google TTS examiner/correction voice replaces the removed Kokoro-82M daemon:
   `IeltsTtsPlayer` fetches Google `translate_tts` (UK English / Russian, cached, sentence chunks)
   and decodes MP3 to 24 kHz PCM via `ffmpeg` or `mpg123`; local Piper/Flite/Narrator remain as

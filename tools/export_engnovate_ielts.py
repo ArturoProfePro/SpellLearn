@@ -951,39 +951,77 @@ class TestParser:
         return out
 
 
+def content_image_count(tp: TestParser) -> int:
+    """Counts content images in question sections or passage/transcript blocks."""
+    count = 0
+    for img in tp.doc.iter():
+        if img.tag != 'img':
+            continue
+        node = img.parent
+        while node is not None:
+            classes = node.classes()
+            sid = node.attrs.get('id', '')
+            if (
+                any(f'ielts-{tp.skill}-question-section' in c for c in classes)
+                or any(f'ielts-{tp.skill}-questions' in c for c in classes)
+                or sid.startswith(f'ielts-{tp.skill}-transcript')
+            ):
+                count += 1
+                break
+            node = node.parent
+    return count
+
+
 def build_all(skill: str, limit: int | None = None):
+    """Builds sections for whole site tests that are fully text/audio self-contained.
+
+    Tests containing any content image (maps, plans, diagrams, picture choices) are dropped
+    because the mod has no bundled image renderer. Listening tests with any missing/non-HTTP
+    part audio are dropped as whole tests so every surviving 40-mark test is fully playable.
+    """
     idx = json.loads((CACHE / 'index.json').read_text())['tests']
     tests = [t for t in idx if t['skill'] == skill]
-    if limit: tests = tests[:limit]
+    if limit:
+        tests = tests[:limit]
     out = []
     errors = []
-    for i, t in enumerate(tests):
+    stats = {'tests': len(tests), 'skipped_images': 0, 'skipped_audio': 0}
+    for t in tests:
         try:
             tp = TestParser(skill, t['slug'], SITE / skill / t['slug'])
-            out.extend(tp.build_sections())
+            if content_image_count(tp) > 0:
+                stats['skipped_images'] += 1
+                continue
+            sections = tp.build_sections()
+            if skill == 'listening' and any(
+                not str(section.get('audioPath', '') or '').strip().startswith('http')
+                for section in sections
+            ):
+                stats['skipped_audio'] += 1
+                continue
+            out.extend(sections)
         except Exception as e:
             errors.append((t['slug'], repr(e)))
-    return out, errors
+    return out, errors, stats
 
 def export_all(skills: list[str], out_res: Path) -> None:
     out_res.mkdir(parents=True, exist_ok=True)
     for skill in skills:
-        data, errors = build_all(skill)
+        data, errors, stats = build_all(skill)
         if errors:
             raise SystemExit(f'{skill}: {len(errors)} test(s) failed to parse: {errors[:5]}')
-        if skill == 'listening':
-            # Keep every test/question in the raw bank; the runtime loader skips blank audioPath.
-            for exam in data:
-                ap = str(exam.get('audioPath', '') or '').strip()
-                if not ap.startswith('http'):
-                    exam['audioPath'] = ''
         text = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         out = out_res / f'{skill}_fallback.json'
         out.write_text(text, encoding='utf-8')
         tests = {x['id'].rsplit('-p', 1)[0] for x in data}
         marks = sum(sum(len(q['numbers']) for q in x['questions']) for x in data)
         playable = sum(1 for x in data if str(x.get('audioPath', '')).startswith('http')) if skill == 'listening' else len(data)
-        print(f'{skill}: tests={len(tests)} sections={len(data)} question_objects={sum(len(x["questions"]) for x in data)} marks={marks} playable_sections={playable} bytes={len(text.encode("utf-8"))}')
+        print(
+            f'{skill}: cached_tests={stats["tests"]} kept_tests={len(tests)} '
+            f'skipped_images={stats["skipped_images"]} skipped_audio={stats["skipped_audio"]} '
+            f'sections={len(data)} question_objects={sum(len(x["questions"]) for x in data)} '
+            f'marks={marks} playable_sections={playable} bytes={len(text.encode("utf-8"))}'
+        )
 
 
 def main() -> int:

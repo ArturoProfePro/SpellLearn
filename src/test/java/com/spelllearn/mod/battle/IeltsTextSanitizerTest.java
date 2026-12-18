@@ -46,9 +46,9 @@ class IeltsTextSanitizerTest {
         assertFalse(q.prompt().isBlank(), exam.id() + " blank prompt");
       }
     }
-    assertEquals(789, IeltsOfflineBank.listeningExams().size());
+    assertEquals(452, IeltsOfflineBank.listeningExams().size());
     List<IeltsOfflineBank.ReadingExam> reading = IeltsOfflineBank.readingExams();
-    assertEquals(1440, reading.size());
+    assertEquals(1197, reading.size());
     for (IeltsOfflineBank.ReadingExam exam : reading) {
       for (IeltsOfflineBank.ExamQuestion q : exam.questions()) {
         String all = q.prompt() + " " + q.answer() + " " + q.evidence() + " " + q.explanation();

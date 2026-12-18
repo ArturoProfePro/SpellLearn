@@ -516,7 +516,7 @@ def check_ielts_content() -> None:
         )
 
     reading_tests = {test_slug(x.get("id", "")) for x in reading}
-    if len(reading) < 1440 or len(reading_tests) < 480 or total_marks(reading) < 19200:
+    if len(reading) < 1197 or len(reading_tests) < 399 or total_marks(reading) < 15960:
         fail(
             "English reading bank regressed: "
             f"sections={len(reading)} tests={len(reading_tests)} marks={total_marks(reading)}"
@@ -529,14 +529,14 @@ def check_ielts_content() -> None:
     listening_tests = {test_slug(x.get("id", "")) for x in listening}
     listening_transcripts = sum(1 for x in listening if x.get("transcript"))
     if (
-        len(listening) < 1160
-        or len(listening_tests) < 290
-        or len(listening_playable) < 789
-        or total_marks(listening) < 11600
-        or listening_transcripts < 1160
+        len(listening) < 452
+        or len(listening_tests) < 113
+        or len(listening_playable) != len(listening)
+        or total_marks(listening) < 4520
+        or listening_transcripts < 452
     ):
         fail(
-            "English listening bank regressed: "
+            "English listening bank regressed (must be fully playable, image-free): "
             f"rows={len(listening)} tests={len(listening_tests)} "
             f"playable={len(listening_playable)} marks={total_marks(listening)} "
             f"transcripts={listening_transcripts}"
@@ -547,7 +547,7 @@ def check_ielts_content() -> None:
     listening_multi = sum(
         1 for sec in listening for q in sec.get("questions", []) if q.get("kind") == "multi"
     )
-    if reading_multi < 237 or listening_multi < 343:
+    if reading_multi < 212 or listening_multi < 165:
         fail(
             f"English multi-select checkbox groups regressed: reading={reading_multi} listening={listening_multi}"
         )
@@ -564,8 +564,8 @@ def check_ielts_content() -> None:
             fail(f"English {skill_name} bank has {blank} question(s) with blank prompt/answer/instructions")
     for doc_name in ("README.md", "AGENTS.md", "docs/PROJECT_VISION.md", "docs/LEARNING_ENGINE_CONTEXT.md"):
         doc_text = read(doc_name)
-        if "1440" not in doc_text or "1160" not in doc_text or "789" not in doc_text:
-            fail(f"{doc_name} must document complete 1440/1160/789 IELTS Reading/Listening bank counts")
+        if "1197" not in doc_text or "452" not in doc_text or "399" not in doc_text or "113" not in doc_text:
+            fail(f"{doc_name} must document filtered 1197/399 Reading and 452/113 Listening bank counts")
     task1 = [w for w in writing if w.get("task") == "task1"]
     task2 = [w for w in writing if w.get("task") == "task2"]
     if len(task1) < 32 or len(task2) < 327 or len(writing) < 359:
