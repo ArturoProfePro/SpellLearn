@@ -69,7 +69,7 @@ class GroqTest {
 
     assertEquals("opencode", Groq.provider());
     assertEquals("mimo-v2.6-pro", Groq.model());
-    assertEquals("deepseek-v4.1-flash", Groq.textModel());
+    assertEquals("deepseek-v4.1-flash-fast", Groq.textModel());
     assertEquals("-", Groq.whisper());
   }
 
@@ -79,7 +79,7 @@ class GroqTest {
 
     assertTrue(Groq.transcribeFirst());
     assertEquals("mimo-v2.6-flash", Groq.model());
-    assertEquals("deepseek-v4.1-flash", Groq.textModel());
+    assertEquals("deepseek-v4.1-flash-fast", Groq.textModel());
   }
 
   @Test
@@ -148,7 +148,7 @@ class GroqTest {
       assertTrue(transcribe.contains("\"type\":\"input_audio\""));
       assertFalse(transcribe.contains("\"response_format\""));
       String judge = bodies.get(1);
-      assertTrue(judge.contains("\"model\":\"deepseek-v4.1-flash\""));
+      assertTrue(judge.contains("\"model\":\"deepseek-v4.1-flash-fast\""));
       assertTrue(judge.contains("I studied hard."));
       assertTrue(judge.contains("\"response_format\""));
     } finally {
@@ -270,6 +270,72 @@ class GroqTest {
     IllegalStateException err =
         assertThrows(IllegalStateException.class, () -> Groq.completionText(empty));
     assertTrue(err.getMessage().startsWith("no text"));
+  }
+
+  @Test
+  void longRecordingGetsMoreTranscriptionBudgetAndFastTextFallback() throws Exception {
+    JudgeConfig.opencodeKey = "oc_sk_test";
+    JudgeConfig.opencodeModel = "mimo-v2.6-flash";
+
+    assertTrue(Groq.OPENCODE_TRANSCRIBE_SHARE >= 0.7);
+    assertTrue(Groq.OPENCODE_TEXT_MODEL.endsWith("-fast"));
+    assertEquals("deepseek-v4.1-flash", Groq.OPENCODE_TEXT_FALLBACK_MODEL);
+    assertTrue(Groq.judgeTimeoutS("fast") >= 150);
+  }
+
+  @Test
+  void fastTextJudgeFallsBackWhenFastEndpointIsUnavailable() throws Exception {
+    AtomicInteger fastCalls = new AtomicInteger();
+    AtomicInteger fallbackCalls = new AtomicInteger();
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/opencode.ai/inference",
+        exchange -> {
+          String body =
+              new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+          if (body.contains("\"model\":\"deepseek-v4.1-flash-fast\"")) {
+            fastCalls.incrementAndGet();
+            byte[] out =
+                "{\"error\":{\"message\":\"model unavailable\"}}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(404, out.length);
+            exchange.getResponseBody().write(out);
+          } else if (body.contains("\"model\":\"deepseek-v4.1-flash\"")) {
+            fallbackCalls.incrementAndGet();
+            byte[] out = chatResponse("{\"score\":65}").getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, out.length);
+            exchange.getResponseBody().write(out);
+          } else {
+            byte[] out = "unexpected model".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(400, out.length);
+            exchange.getResponseBody().write(out);
+          }
+          exchange.close();
+        });
+    server.start();
+    try {
+      JudgeConfig.customUrl =
+          "http://127.0.0.1:" + server.getAddress().getPort() + "/opencode.ai/inference/";
+      JudgeConfig.customModel = "mimo-test";
+      JudgeConfig.customKey = "test-key";
+      JudgeConfig.customAudio = "chat";
+      JudgeConfig.opencodeKey = "";
+      JsonObject schema = new JsonObject();
+      schema.addProperty("type", "object");
+
+      String answer =
+          Groq.askText(
+                  new com.google.gson.JsonPrimitive("judge this"),
+                  schema,
+                  System.nanoTime() + 120_000_000_000L)
+              .get(15, TimeUnit.SECONDS);
+
+      assertEquals("{\"score\":65}", answer);
+      assertTrue(fastCalls.get() >= 1, "fast model should be tried first");
+      assertEquals(1, fallbackCalls.get(), "regular model should be used once as fallback");
+    } finally {
+      server.stop(0);
+    }
   }
 
   private static JsonObject responseObject(

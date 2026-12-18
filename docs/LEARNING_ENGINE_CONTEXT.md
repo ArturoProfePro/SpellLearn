@@ -30,7 +30,29 @@
   MP3 декодируется в PCM 24 кГц через `ffmpeg` (или `mpg123`). Локальные Piper/Flite/Narrator
   остаются fallback при недоступности сети/декодера. `ShowHud` пишет `Preparing Examiner Voice
   (Google TTS)...`; тесты `IeltsTtsPlayerTest` покрывают нарезку текста и URI голосов.
-  Итого **285 JUnit-тестов**.
+  Итого **289 JUnit-тестов**.
+
+## 0F. Актуальное состояние (2026-12-18, консистентный AI Speaking judge + E2E)
+
+- **Причина таймаутов в старом jar:** в логах 20:49–21:06 все длинные Speaking-записи (28–51 с)
+  падали в offline pacing fallback: `mimo-v2.6-flash` не успевал за 33 с (старый бюджет 55 с),
+  а после успешной транскрипции `deepseek-v4.1-flash` не успевал за 43.5 с. В новом jar бюджет
+  уже был поднят до 150 с, но второй этап всё ещё занимал ~40 с.
+- **Ускорение и консистентность:** текстовый судья OpenCode Go теперь
+  `deepseek-v4.1-flash-fast` (живой замер на IELTS-промпте: ~4–5 с вместо ~40 с), с
+  автоматическим fallback на `deepseek-v4.1-flash` при 404/5xx/таймауте. Транскрибация получает
+  70% бюджета (до ~105 с), после неё текстовому этапу гарантируется минимум 30 с; повтор после
+  таймаута получает +45 с. Клиент больше не отменяет ожидание через 100 с: `Session.AI_WAIT_NANOS`
+  = 300 с, что покрывает серверный бюджет + retry/fallback.
+- **E2E на длинных записях:** `SpeakingJudgeE2ETest` содержит офлайн-тест полного двухэтапного
+  `AiJudge.judge` на 45-секундном WAV через mock OpenCode API и опциональный live-тест
+  (`SPELLLEARN_E2E_AUDIO` / `SPELLLEARN_E2E_CONFIG`), который прогнали на 6 длинных WAV
+  (41–59 с): все прошли без offline fallback, 22–36 с на запись. В локальном конфиге
+  Prism включён `save_audio=true`, чтобы следующие записи сохранялись для повторного E2E.
+- **Kokoro окончательно удалён:** код/ресурсы мода без Kokoro, policy-check запрещает его
+  возвращение; удалён и локальный кэш `~/.local/share/kokoro-tts` (`kokoro_daemon.py`,
+  `kokoro-v1.0.int8.onnx`). Озвучка экзаменатора — Google TTS (en-GB `co.uk` / ru `ru`) с
+  Piper/Flite/Narrator fallback.
 
 ## 0D. Актуальное состояние (2026-12-18, Active Recall 160+160 слов, Anki-батчи по 20)
 
@@ -55,7 +77,7 @@
   `AnkiBatchTest` покрывает старт с 20 слов, разблокировку на 20/40, ошибки, дневные
   интервалы и legacy-прогресс; `LearningContentInvariantsTest` проверяет 160 слов, баланс
   тегов и сохранность базовых ID; `tools/policy_check.py` (`check_vocab_anki_batches`)
-  проверяет packs/WordPlanner/сеть/UI/доки. Всего 285 JUnit-тестов.
+  проверяет packs/WordPlanner/сеть/UI/доки. Всего 289 JUnit-тестов.
 - **Live UI (2026-12-18, GUI scale 4 → 480×270):** Codex с обоими треками (`race=both`,
   active `de`) показывает `Anki 0/20 · Due 0 · Batch 1/8 · Programm 0/20` в карточках и
   `Due: 0 · Batch 1/8 · 20/160w` в Today's Trial без обрезаний/наложений; скриншот
@@ -97,7 +119,7 @@
 - **Чистка Writing-банка.** Убраны дубли старых Task 2 (`t2-07..11`, `t2-19..24`) и дубли
   источников (телефонный Task 1, повторы Writing9), поправлены опечатки/пунктуация; ID из
   `daily_plan.json` (`t2-04`, `t2-33`, `t2-maria-prison`, `t1-01` и др.) сохранены.
-- **Контроль.** 285 JUnit-тестов: `IeltsTask1ChartTest` декодирует каждый PNG через `ImageIO`
+- **Контроль.** 289 JUnit-тестов: `IeltsTask1ChartTest` декодирует каждый PNG через `ImageIO`
   (размер/сигнатура/уникальность), `IeltsOfflineBankTest` проверяет пороги банков/уникальность
   ID и промптов, `IeltsBankTest` — пороги Speaking и наличие `liz_*`, `NetExamCodecTest` —
   `practicePrompt`; `tools/policy_check.py` проверяет счётчики банков, `imageResource`,

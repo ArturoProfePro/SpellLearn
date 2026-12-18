@@ -374,13 +374,20 @@ def check_ai_and_tts() -> None:
     for required in (
         "OPENCODE_AUDIO_MIN_TIMEOUT_S = 150",
         "OPENCODE_WRITING_MIN_TIMEOUT_S = 120",
-        "TEST_MIN_TIMEOUT_S = 55",
+        "OPENCODE_TEST_MIN_TIMEOUT_S = 55",
+        "OPENCODE_TEXT_MODEL = \"deepseek-v4.1-flash-fast\"",
+        "OPENCODE_TEXT_FALLBACK_MODEL = \"deepseek-v4.1-flash\"",
+        "OPENCODE_TRANSCRIBE_SHARE = 0.7",
+        "TIMEOUT_RETRY_EXTRA_NS = 45_000_000_000L",
         "isTransientFailure",
-        "TIMEOUT_RETRY_EXTRA_NS",
+        "askText",
         "new Groq.Fail(-1",
     ):
         if required not in groq:
             fail(f"Groq OpenCode Go timeout/retry guard missing: {required}")
+    session = re.sub(r"\s+", " ", read("src/main/java/com/spelllearn/mod/client/Session.java"))
+    if "AI_WAIT_NANOS = 300_000_000_000L" not in session or "this.judging ? AI_WAIT_NANOS" not in session:
+        fail("Session AI judge wait must cover the OpenCode 150 s budget + retries (300 s)")
     tts = read("src/main/java/com/spelllearn/mod/audio/IeltsTtsPlayer.java")
     for required in (
         "translate.google.",
@@ -395,8 +402,13 @@ def check_ai_and_tts() -> None:
     if "Google TTS" not in read("src/main/java/com/spelllearn/mod/client/ShowHud.java"):
         fail("ShowHud must label the examiner TTS as Google TTS")
     docs = read("docs/OPENCODE_GO.md") + read("docs/LEARNING_ENGINE_CONTEXT.md")
-    if "150" not in docs or "Google TTS" not in docs:
-        fail("docs must describe OpenCode Go 150 s budget and Google TTS")
+    if (
+        "150" not in docs
+        or "Google TTS" not in docs
+        or "deepseek-v4.1-flash-fast" not in docs
+        or "SPELLLEARN_E2E_AUDIO" not in docs
+    ):
+        fail("docs must describe the fast text judge, 150 s budget, E2E recordings and Google TTS")
 
 
 def check_vocab_anki_batches() -> None:

@@ -1423,7 +1423,7 @@ public final class AiJudge {
           prompt
               + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) matching:\n"
               + writingSchema();
-      return Groq.ask(Groq.textModel(), new JsonPrimitive(plainPrompt), null, deadline90s)
+      return Groq.askText(new JsonPrimitive(plainPrompt), null, deadline90s)
           .thenApply(s -> parseWriting(s, targetScore, essayText, isTask1));
     }
     JsonObject schema = writingSchema();

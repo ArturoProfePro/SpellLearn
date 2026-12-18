@@ -6,6 +6,9 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- E2E AI Speaking judge coverage (`SpeakingJudgeE2ETest`): deterministic 45 s WAV through the real
+  two-stage `AiJudge.judge` path plus an opt-in live mode for saved recordings
+  (`SPELLLEARN_E2E_AUDIO` / `SPELLLEARN_E2E_CONFIG`); live-tested on six 41–59 s recordings.
 - Complete Engnovate offline Reading and Listening banks: all 480 Reading tests (1440 sections,
   19,200 marks) and all 290 Listening tests (1160 raw sections, 11,600 marks, including 789
   playable R2-audio sections across 203 tests and 371 source sections with missing audio stored
@@ -50,6 +53,10 @@ All notable changes to SpellLearn are documented here. Format follows
   non-overlapping flow buttons, review mode hides irrelevant controls.
 
 ### Fixed
+- AI Speaking checks no longer time out on long answers: OpenCode text judging now uses
+  `deepseek-v4.1-flash-fast` with fallback to `deepseek-v4.1-flash`, transcription gets 70% of the
+  150 s budget, text judging keeps at least 30 s, timeout retries get +45 s, and the client waits
+  up to 300 s instead of cancelling after 100 s. Kokoro host cache removed; Google TTS remains active.
 - Reading/Listening screens now render per-group instructions, multi-select checkbox choices
   (`kind="multi"`, 2–5 marks), partial-credit review lines, and wrap long answer keys/headers to
   avoid overflow on GUI scale 4 (480×270); listening screens truncate long titles/status safely.

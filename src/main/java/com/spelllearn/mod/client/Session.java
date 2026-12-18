@@ -104,7 +104,8 @@ public final class Session {
   public float mobAccuracy;
   volatile long freezeAt;
   private Set<String> seenPartial = new HashSet<>();
-  private static final long AI_WAIT_NANOS = 100000000000L;
+  // Must comfortably exceed the server's OpenCode two-stage budget plus retries/fallback.
+  static final long AI_WAIT_NANOS = 300_000_000_000L;
   private static final int AUDIO_MAX = 5760000;
   private byte[] lastSentPcm;
   boolean awaitingReview;
@@ -552,7 +553,7 @@ public final class Session {
   private void tickBattle(double time, double beatPos) {
     long now = System.nanoTime();
     long judgingLimit =
-        this.awaitingReview ? 600_000_000_000L : (this.judging ? 100000000000L : 8000000000L);
+        this.awaitingReview ? 600_000_000_000L : (this.judging ? AI_WAIT_NANOS : 8000000000L);
     if (this.plan.isDuo() && !this.ai) {
       judgingLimit = 20000000000L;
     }

@@ -27,11 +27,13 @@ import java.util.concurrent.TimeUnit;
 
 final class Groq {
   private static final String GROQ = String.join("", "https://api.groq.com/open", "ai/v1");
-  static final String OPENCODE_TEXT_MODEL = "deepseek-v4.1-flash";
+  static final String OPENCODE_TEXT_MODEL = "deepseek-v4.1-flash-fast";
+  static final String OPENCODE_TEXT_FALLBACK_MODEL = "deepseek-v4.1-flash";
   static final int OPENCODE_TEST_MIN_TIMEOUT_S = 55;
   static final int OPENCODE_AUDIO_MIN_TIMEOUT_S = 150;
   static final int OPENCODE_WRITING_MIN_TIMEOUT_S = 120;
-  private static final long TIMEOUT_RETRY_EXTRA_NS = 25_000_000_000L;
+  static final double OPENCODE_TRANSCRIBE_SHARE = 0.7;
+  private static final long TIMEOUT_RETRY_EXTRA_NS = 45_000_000_000L;
   private static final double NO_SPEECH = 0.8;
 
   private Groq() {}
@@ -186,7 +188,7 @@ final class Groq {
   private static CompletableFuture<String> transcribeAndJudge(
       String prompt, String lang, List<Groq.Take> takes, JsonObject schema, long end) {
     boolean ru = lang.equals("ru");
-    long transcribeEnd = stageDeadline(end, 0.6);
+    long transcribeEnd = stageDeadline(end, OPENCODE_TRANSCRIBE_SHARE);
     CompletableFuture<String> all = CompletableFuture.completedFuture(prompt + note(ru, false));
 
     for (Groq.Take t : takes) {
@@ -201,7 +203,10 @@ final class Groq {
         p -> {
           SpellLearnMod.LOGGER.info(
               "AI judge text chars={} model={}", new Object[] {p.length(), textModel()});
-          return ask(textModel(), new JsonPrimitive(p), schema, end);
+          // Always leave the fast text judge a real minimum window even when a long
+          // recording took most of the transcription budget.
+          long textDeadline = Math.max(end, System.nanoTime() + 30_000_000_000L);
+          return askText(new JsonPrimitive(p), schema, textDeadline);
         });
   }
 
@@ -429,6 +434,41 @@ final class Groq {
                 })
             .thenCompose(f -> (CompletionStage<String>) f)
         : first;
+  }
+
+  /**
+   * Text judging uses the low-latency DeepSeek variant first and falls back to the regular model
+   * only if the fast endpoint is unavailable or fails after its retry.
+   */
+  static CompletableFuture<String> askText(JsonElement content, JsonObject schema, long deadline) {
+    String primary = textModel();
+    CompletableFuture<String> first = ask(primary, content, schema, deadline);
+    if (!opencode() || primary.equals(OPENCODE_TEXT_FALLBACK_MODEL)) {
+      return first;
+    }
+    return first
+        .<CompletableFuture<? super String>>handle(
+            (t, err) -> {
+              if (err == null) {
+                return CompletableFuture.completedFuture(t);
+              }
+              Throwable cause = unwrap(err);
+              if (!fallbackAllowed(cause)) {
+                return CompletableFuture.failedFuture(err);
+              }
+              long fallbackDeadline = Math.max(deadline, System.nanoTime() + 60_000_000_000L);
+              SpellLearnMod.LOGGER.warn(
+                  "AI judge text model {} failed ({}), falling back to {}",
+                  primary,
+                  cause.getMessage(),
+                  OPENCODE_TEXT_FALLBACK_MODEL);
+              return ask(OPENCODE_TEXT_FALLBACK_MODEL, content, schema, fallbackDeadline);
+            })
+        .thenCompose(f -> (CompletionStage<String>) f);
+  }
+
+  private static boolean fallbackAllowed(Throwable cause) {
+    return !(cause instanceof Groq.Fail f && (f.status == 401 || f.status == 403));
   }
 
   private static CompletableFuture<String> chatWithTransientRetry(
