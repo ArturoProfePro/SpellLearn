@@ -7,6 +7,7 @@ import com.spelllearn.mod.battle.IeltsStuckState;
 import com.spelllearn.mod.net.Net;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,6 +27,7 @@ public final class IeltsReadingScreen extends Screen {
   private IeltsOfflineBank.ReadingExam exam;
 
   private final Map<Integer, String> selectedOptions = new HashMap<>();
+  private final Map<Integer, LinkedHashSet<String>> multiSelections = new HashMap<>();
   private final Map<Integer, EditBox> textInputs = new HashMap<>();
   private final Map<Integer, String> draftTexts = new HashMap<>();
   private final List<OptionRect> optionHits = new ArrayList<>();
@@ -38,6 +40,7 @@ public final class IeltsReadingScreen extends Screen {
   private boolean resultSent;
   private int resultBand;
   private int correctCount;
+  private int totalMarks;
   private Button submitBtn;
   private Button nextBtn;
   private final long openedAtNs = System.nanoTime();
@@ -93,6 +96,7 @@ public final class IeltsReadingScreen extends Screen {
                   if (!this.submitted) {
                     this.exam = ClientIelts.nextReadingExam();
                     this.selectedOptions.clear();
+                    this.multiSelections.clear();
                     this.draftTexts.clear();
                     this.passageScroll = 0;
                     this.questionScroll = 0;
@@ -132,24 +136,39 @@ public final class IeltsReadingScreen extends Screen {
       EditBox b = this.textInputs.get(qIdx);
       return b != null ? b.getValue().strip() : this.draftTexts.getOrDefault(qIdx, "");
     }
+    if ("multi".equals(q.kind())) {
+      LinkedHashSet<String> picked = this.multiSelections.get(qIdx);
+      if (picked == null || picked.isEmpty()) {
+        return "";
+      }
+      List<String> ordered = new ArrayList<>();
+      for (String opt : q.options()) {
+        if (picked.contains(opt)) {
+          ordered.add(opt);
+        }
+      }
+      return String.join("\n", ordered);
+    }
     return this.selectedOptions.getOrDefault(qIdx, "");
   }
 
   private void gradeAndSubmit() {
     this.submitted = true;
     int ok = 0;
+    int marks = 0;
     List<IeltsOfflineBank.ExamQuestion> qs = this.exam.questions();
     for (int i = 0; i < qs.size(); i++) {
       EditBox b = this.textInputs.get(i);
       if (b != null) {
         b.setEditable(false);
       }
-      if (IeltsGrader.matchesAnswer(this.userAnswer(i), qs.get(i).answer())) {
-        ok++;
-      }
+      IeltsOfflineBank.ExamQuestion q = qs.get(i);
+      marks += q.marks();
+      ok += IeltsGrader.scoreQuestion(q.kind(), this.userAnswer(i), q.answer(), q.marks());
     }
     this.correctCount = ok;
-    this.resultBand = IeltsGrader.scoreToBandScore(ok, Math.max(1, qs.size()));
+    this.totalMarks = marks;
+    this.resultBand = IeltsGrader.scoreToBandScore(ok, Math.max(1, marks));
     if (this.submitBtn != null) {
       this.submitBtn.setMessage(Component.literal("Close & Return"));
     }
@@ -157,7 +176,7 @@ public final class IeltsReadingScreen extends Screen {
       this.nextBtn.active = false;
     }
 
-    String summary = this.exam.title() + " · " + ok + "/" + qs.size() + " correct";
+    String summary = this.exam.title() + " · " + ok + "/" + marks + " correct";
     this.resultSent = true;
     if (this.minecraft != null && this.minecraft.getConnection() != null) {
       Net.toServer(
@@ -210,7 +229,18 @@ public final class IeltsReadingScreen extends Screen {
       if (my >= top && my <= bot) {
         for (OptionRect r : this.optionHits) {
           if (mx >= r.x1 && mx <= r.x2 && my >= r.y1 && my <= r.y2) {
-            this.selectedOptions.put(r.qIdx, r.value);
+            IeltsOfflineBank.ExamQuestion q = this.exam.questions().get(r.qIdx);
+            if ("multi".equals(q.kind())) {
+              LinkedHashSet<String> picked =
+                  this.multiSelections.computeIfAbsent(r.qIdx, ignored -> new LinkedHashSet<>());
+              if (picked.contains(r.value)) {
+                picked.remove(r.value);
+              } else if (picked.size() < q.numbers().size()) {
+                picked.add(r.value);
+              }
+            } else {
+              this.selectedOptions.put(r.qIdx, r.value);
+            }
             return true;
           }
         }
@@ -233,18 +263,12 @@ public final class IeltsReadingScreen extends Screen {
 
     // Header
     long elapsed = Math.max(0L, (System.nanoTime() - this.openedAtNs) / 1_000_000_000L);
-    String hdr =
-        "IELTS READING · vs "
-            + this.mobName
-            + " · Target Band "
-            + IeltsBank.formatBand(this.targetScore);
-    g.drawString(this.font, hdr, margin, 11, 0xFFFFD24A, true);
     String rightHdr =
         this.submitted
             ? "Score "
                 + this.correctCount
                 + "/"
-                + this.exam.questions().size()
+                + (this.totalMarks > 0 ? this.totalMarks : this.exam.questions().size())
                 + " · Band "
                 + IeltsBank.formatBand(this.resultBand)
             : String.format("Scroll panels · %d:%02d", elapsed / 60, elapsed % 60);
@@ -252,8 +276,15 @@ public final class IeltsReadingScreen extends Screen {
         this.submitted
             ? (this.resultBand >= this.targetScore ? 0xFF55FF55 : 0xFFFF5555)
             : 0xFF9FB0D6;
-    g.drawString(
-        this.font, rightHdr, this.width - margin - this.font.width(rightHdr), 11, rightCol, true);
+    int rightHdrW = this.font.width(rightHdr);
+    g.drawString(this.font, rightHdr, this.width - margin - rightHdrW, 11, rightCol, true);
+    String hdr =
+        "IELTS READING · vs "
+            + this.mobName
+            + " · Target Band "
+            + IeltsBank.formatBand(this.targetScore);
+    String hdrFit = this.fitText(hdr, Math.max(20, this.width - margin * 2 - rightHdrW - 6));
+    g.drawString(this.font, hdrFit, margin, 11, 0xFFFFD24A, true);
 
     // Left panel: Passage
     g.fill(margin, top, margin + leftW, bot, 0xFF121723);
@@ -303,7 +334,7 @@ public final class IeltsReadingScreen extends Screen {
               + " ("
               + this.correctCount
               + "/"
-              + this.exam.questions().size()
+              + (this.submitted ? this.totalMarks : this.exam.questions().size())
               + ")",
           rightX + 10,
           qy + 4,
@@ -312,17 +343,29 @@ public final class IeltsReadingScreen extends Screen {
       qy += 24;
     }
 
-    for (FormattedCharSequence line :
-        this.font.split(Component.literal(this.exam.instructions()), qTextW)) {
-      g.drawString(this.font, line, rightX + 8, qy, 0xFFFFD24A, false);
-      qy += 10;
+    if (!this.exam.instructions().isBlank()) {
+      qy =
+          this.drawWrappedBlock(
+              g, this.exam.instructions(), rightX + 8, qy, qTextW, 0xFFFFD24A, top, bot);
+      qy += 6;
     }
-    qy += 6;
+    String lastGroupInstructions = null;
 
     List<IeltsOfflineBank.ExamQuestion> qs = this.exam.questions();
     for (int i = 0; i < qs.size(); i++) {
       IeltsOfflineBank.ExamQuestion q = qs.get(i);
-      String qHead = "Q" + q.number() + ". " + q.prompt();
+      String groupInstructions = q.instructions() == null ? "" : q.instructions().strip();
+      if (!groupInstructions.isEmpty() && !groupInstructions.equals(lastGroupInstructions)) {
+        if (qy > top + 8) {
+          qy += 4;
+        }
+        qy =
+            this.drawWrappedBlock(
+                g, groupInstructions, rightX + 8, qy, qTextW, 0xFFFFD24A, top, bot);
+        qy += 4;
+        lastGroupInstructions = groupInstructions;
+      }
+      String qHead = q.label() + ". " + q.prompt();
       for (FormattedCharSequence line : this.font.split(Component.literal(qHead), qTextW)) {
         if (qy >= top - 14 && qy <= bot + 4) {
           g.drawString(this.font, line, rightX + 8, qy, 0xFFFFFFFF, false);
@@ -342,12 +385,15 @@ public final class IeltsReadingScreen extends Screen {
         qy += 20;
       } else {
         String chosen = this.selectedOptions.getOrDefault(i, "");
+        LinkedHashSet<String> picked = this.multiSelections.get(i);
+        boolean multi = "multi".equals(q.kind());
         for (String opt : q.options()) {
-          boolean sel = opt.equals(chosen);
+          boolean sel = multi ? (picked != null && picked.contains(opt)) : opt.equals(chosen);
           int boxBg = sel ? 0xFF2B4C7E : 0xFF1E2538;
           int boxFg = sel ? 0xFFFFE169 : 0xFFD6DCF0;
+          String marker = multi ? (sel ? "[x] " : "[ ] ") : (sel ? "[●] " : "[ ] ");
           List<FormattedCharSequence> wrapped =
-              this.font.split(Component.literal((sel ? "[●] " : "[ ] ") + opt), qTextW - 14);
+              this.font.split(Component.literal(marker + opt), qTextW - 14);
           int optH = Math.max(14, wrapped.size() * 10 + 4);
           if (qy >= top - optH && qy <= bot + 4) {
             g.fill(rightX + 10, qy, rightX + rightW - 10, qy + optH, boxBg);
@@ -368,10 +414,20 @@ public final class IeltsReadingScreen extends Screen {
       }
 
       if (this.submitted) {
-        boolean isOk = IeltsGrader.matchesAnswer(this.userAnswer(i), q.answer());
-        String keyLine = (isOk ? "✓ Correct: " : "✗ Answer: ") + q.answer();
-        g.drawString(this.font, keyLine, rightX + 10, qy, isOk ? 0xFF55FF55 : 0xFFFF6666, false);
-        qy += 11;
+        int got = IeltsGrader.scoreQuestion(q.kind(), this.userAnswer(i), q.answer(), q.marks());
+        boolean isOk = got >= q.marks();
+        String keyLine =
+            (isOk
+                    ? "✓ Correct: "
+                    : (got > 0 ? "Partial (" + got + "/" + q.marks() + "): " : "✗ Answer: "))
+                + q.answer();
+        for (FormattedCharSequence kl : this.font.split(Component.literal(keyLine), qTextW - 8)) {
+          if (qy >= top - 14 && qy <= bot + 4) {
+            g.drawString(this.font, kl, rightX + 10, qy, isOk ? 0xFF55FF55 : 0xFFFF6666, false);
+          }
+          qy += 10;
+        }
+        qy += 1;
         if (!q.evidence().isBlank()) {
           for (FormattedCharSequence el :
               this.font.split(Component.literal("Evidence: " + q.evidence()), qTextW - 8)) {
@@ -390,4 +446,37 @@ public final class IeltsReadingScreen extends Screen {
   }
 
   private record OptionRect(int x1, int y1, int x2, int y2, int qIdx, String value) {}
+
+  private String fitText(String text, int maxWidth) {
+    if (text == null || text.isEmpty() || maxWidth <= 0) {
+      return "";
+    }
+    if (this.font.width(text) <= maxWidth) {
+      return text;
+    }
+    String ellipsis = "…";
+    int room = Math.max(0, maxWidth - this.font.width(ellipsis));
+    return this.font.plainSubstrByWidth(text, room) + ellipsis;
+  }
+
+  private int drawWrappedBlock(
+      GuiGraphics g, String text, int x, int y, int width, int color, int clipTop, int clipBottom) {
+    if (text == null || text.isEmpty()) {
+      return y;
+    }
+    for (String rawLine : text.split("\\r?\\n")) {
+      String line = rawLine.strip();
+      if (line.isEmpty()) {
+        y += 4;
+        continue;
+      }
+      for (FormattedCharSequence wrapped : this.font.split(Component.literal(line), width)) {
+        if (y >= clipTop - 14 && y <= clipBottom + 4) {
+          g.drawString(this.font, wrapped, x, y, color, false);
+        }
+        y += 10;
+      }
+    }
+    return y;
+  }
 }

@@ -99,9 +99,14 @@
    экзамен/штраф — не бессмертие.
 8. **Учебный контент** (EN 160 words, DE 160 words, теория DE, курс DE, English IELTS banks)
    проверяется тестами; при изменении контента обновлять тесты и документацию. English IELTS:
-   586 speaking промптов / 984 раунда / 5620 целевых слов (IELTS Liz Speaking 2026), 420 Reading,
-   320 записей Listening (299 с аудио после фильтра), 359 Writing (32 Task 1 + 327 Task 2 из Engnovate Q3/Q2 2026, IELTS Liz 100
-   Essay Questions и Writing9). Active recall: EN 160 + DE 160 слов, 8 батчей по 20, Anki-интервалы
+   586 speaking промптов / 984 раунда / 5620 целевых слов (IELTS Liz Speaking 2026), все 480
+   Reading-тестов Engnovate (1440 секций, 19 200 баллов) и все 290 Listening-тестов (1160 секций,
+   11 600 баллов; 789 секций / 203 теста с доступным R2-аудио, 371 секция без аудио в исходнике
+   хранится с пустым `audioPath`), 359 Writing (32 Task 1 + 327 Task 2 из Engnovate Q3/Q2 2026,
+   IELTS Liz 100 Essay Questions и Writing9). В Reading/Listening сохраняются групповые
+   инструкции, таблицы/конспекты/сводки, matching headings, map/plan-подписи, multi-select
+   checkbox-группы (`numbers`/`marks`), ответы/evidence/explanation и транскрипты Listening;
+   generic-текст вопросов не должен терять контекст или превращаться в обрывки. Active recall: EN 160 + DE 160 слов, 8 батчей по 20, Anki-интервалы
    по дням (1/3/6/9/12/14), due-повторы важнее новых; следующий батч открывается после 20
    выученных слов (`WordPlanner.BATCH_SIZE`), `LearningNet` VERSION 8 передаёт `packWords/batch/batchCount`;
    пересборка словарей — `tools/expand_vocab_packs.py`. Task 1 показывает **только настоящие встроенные PNG-графики**

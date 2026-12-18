@@ -71,8 +71,11 @@ python3 tools/build_micro_pack.py --no-install  # mrpack + TLauncher zip + SHA25
      `src/main/resources/assets/spelllearn/ielts/charts/`; синтетический `IeltsChartRenderer`
      удалён и запрещён policy-check);
    - старые хелперы IELTS speaking: `tools/expand_ielts_speaking_bank.py` /
-     `expand_speaking_dynamic.py`; внешние банки: `tools/export_engnovate_ielts.py` (пути через
-     `--site-dir`/env, внешние корпуса не коммитятся);
+     `expand_speaking_dynamic.py`; Reading/Listening Engnovate: `tools/scrape_engnovate_site.py`
+     кеширует все 480 Reading + 290 Listening страниц/ответов в gitignored
+     `external/engnovate/site`, затем `tools/export_engnovate_ielts.py` пересобирает
+     `reading_fallback.json`/`listening_fallback.json` (480/1440 и 290/1160 секций, 40 баллов
+     на тест; 789 играбельных Listening-секций с R2-аудио, 371 без аудио остаются в raw-банке);
    - дерево: `tools/generate_rpg_tree.py` → 203 узла / 274 ребра в
      `micro-pack/overrides/config/puffish_skills/`.
 6. Квесты: `micro-pack/overrides/config/ftbquests/quests/chapters/*.snbt`; награды только

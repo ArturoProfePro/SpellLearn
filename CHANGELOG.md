@@ -6,6 +6,13 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Complete Engnovate offline Reading and Listening banks: all 480 Reading tests (1440 sections,
+  19,200 marks) and all 290 Listening tests (1160 raw sections, 11,600 marks, including 789
+  playable R2-audio sections across 203 tests and 371 source sections with missing audio stored
+  in `rawListeningExams()`). Preserved group instructions, tables/notes/summaries, matching
+  headings, map/plan labels, 237/343 multi-select checkbox groups with partial scoring, evidence/
+  explanations and all 1160 Listening transcripts via `tools/scrape_engnovate_site.py` +
+  `tools/export_engnovate_ielts.py` (`IeltsEngnovateBankTest`, expanded bank/grader tests).
 - Google TTS examiner/correction voice replaces the removed Kokoro-82M daemon:
   `IeltsTtsPlayer` fetches Google `translate_tts` (UK English / Russian, cached, sentence chunks)
   and decodes MP3 to 24 kHz PCM via `ffmpeg` or `mpg123`; local Piper/Flite/Narrator remain as
@@ -43,6 +50,9 @@ All notable changes to SpellLearn are documented here. Format follows
   non-overlapping flow buttons, review mode hides irrelevant controls.
 
 ### Fixed
+- Reading/Listening screens now render per-group instructions, multi-select checkbox choices
+  (`kind="multi"`, 2–5 marks), partial-credit review lines, and wrap long answer keys/headers to
+  avoid overflow on GUI scale 4 (480×270); listening screens truncate long titles/status safely.
 - OpenCode Go AI timeout handling: timeouts are now marked transient and retried once, audio
   judging gets a 150 s two-stage budget (writing 120 s, test 55 s), fixing the IELTS Speaking
   33 s transcription timeout that dropped into offline fallback. Added local HTTP retry/deadline

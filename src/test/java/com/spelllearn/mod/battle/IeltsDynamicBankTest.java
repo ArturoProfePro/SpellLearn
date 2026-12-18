@@ -16,18 +16,21 @@ final class IeltsDynamicBankTest {
   @Test
   void massiveOfflineBanksAndSpeakingBankLoadedWithR2Audio() {
     List<IeltsOfflineBank.ReadingExam> reading = IeltsOfflineBank.readingExams();
-    assertTrue(reading.size() >= 150, "Expected >=150 Reading sections, got " + reading.size());
+    assertTrue(reading.size() >= 1440, "Expected >=1440 Reading sections, got " + reading.size());
 
     List<IeltsOfflineBank.ListeningExam> listening = IeltsOfflineBank.listeningExams();
     assertTrue(
-        listening.size() >= 150, "Expected >=150 Listening sections, got " + listening.size());
+        listening.size() >= 789,
+        "Expected >=789 playable Listening sections, got " + listening.size());
+    assertTrue(IeltsOfflineBank.rawListeningExams().size() >= 1160);
     long withHttpAudio =
         listening.stream()
             .filter(l -> l.audioPath() != null && l.audioPath().startsWith("http"))
             .count();
     assertTrue(
-        withHttpAudio >= 150,
-        "Expected >=150 Listening sections with HTTPS audio, got " + withHttpAudio);
+        withHttpAudio >= 789,
+        "Expected >=789 Listening sections with HTTPS audio, got " + withHttpAudio);
+    assertTrue(listening.stream().allMatch(l -> !l.transcript().isEmpty()));
 
     int speakingTotal = 0;
     for (int t = 1; t <= 5; t++) {

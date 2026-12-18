@@ -46,12 +46,17 @@ class IeltsTextSanitizerTest {
         assertFalse(q.prompt().isBlank(), exam.id() + " blank prompt");
       }
     }
-    assertTrue(IeltsOfflineBank.listeningExams().size() >= 150);
+    assertEquals(789, IeltsOfflineBank.listeningExams().size());
     List<IeltsOfflineBank.ReadingExam> reading = IeltsOfflineBank.readingExams();
-    for (IeltsOfflineBank.ReadingExam exam : reading.subList(0, Math.min(40, reading.size()))) {
+    assertEquals(1440, reading.size());
+    for (IeltsOfflineBank.ReadingExam exam : reading) {
       for (IeltsOfflineBank.ExamQuestion q : exam.questions()) {
-        assertFalse(q.prompt().contains("ielts_listening_answer"));
-        assertFalse(q.prompt().contains("spellcheck="));
+        String all = q.prompt() + " " + q.answer() + " " + q.evidence() + " " + q.explanation();
+        assertFalse(all.contains("ielts_listening_answer"), exam.id() + ": " + q.prompt());
+        assertFalse(all.contains("ielts_reading_answer"), exam.id() + ": " + q.prompt());
+        assertFalse(all.contains("spellcheck="), exam.id() + ": " + q.prompt());
+        assertFalse(all.contains("type=\"text\""), exam.id() + ": " + q.prompt());
+        assertFalse(q.prompt().isBlank(), exam.id() + " blank prompt");
       }
     }
   }

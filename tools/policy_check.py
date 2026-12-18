@@ -145,7 +145,9 @@ def check_project_identity() -> None:
             text = path.read_text(encoding="utf-8")
         except Exception:
             continue
-        if "freestyle" in text.lower():
+        # Match legacy namespace tokens/identifiers; the ordinary English word "freestyle"
+        # (e.g. "freestyle dining" in a verbatim IELTS passage) is legitimate site content.
+        if re.search(r"com\.freestyle|FreestyleMod|FreestyleRPG|freestyle_|freestyle-|freestyle\.", text):
             fail(f"{path.relative_to(ROOT)}: legacy Freestyle namespace leaked into resources")
 
 
@@ -491,15 +493,67 @@ def check_ielts_content() -> None:
     )
     if rounds < 984:
         fail(f"English speaking round count regressed: {rounds}")
-    if len(reading) < 420:
-        fail(f"English reading bank regressed: {len(reading)}")
-    listening_playable = [
-        x for x in listening if str(x.get("audioPath", "")).strip() and x.get("questions")
-    ]
-    if len(listening) < 320 or len(listening_playable) < 299:
-        fail(
-            f"English listening bank regressed: rows={len(listening)} playable={len(listening_playable)}"
+    def test_slug(value: str) -> str:
+        return re.sub(r"-p\d+-s\d+$", "", str(value))
+
+    def total_marks(bank: list[dict]) -> int:
+        return sum(
+            len(q.get("numbers") or [q.get("number")])
+            for section in bank
+            for q in section.get("questions", [])
         )
+
+    reading_tests = {test_slug(x.get("id", "")) for x in reading}
+    if len(reading) < 1440 or len(reading_tests) < 480 or total_marks(reading) < 19200:
+        fail(
+            "English reading bank regressed: "
+            f"sections={len(reading)} tests={len(reading_tests)} marks={total_marks(reading)}"
+        )
+    listening_playable = [
+        x
+        for x in listening
+        if str(x.get("audioPath", "")).startswith("http") and x.get("questions")
+    ]
+    listening_tests = {test_slug(x.get("id", "")) for x in listening}
+    listening_transcripts = sum(1 for x in listening if x.get("transcript"))
+    if (
+        len(listening) < 1160
+        or len(listening_tests) < 290
+        or len(listening_playable) < 789
+        or total_marks(listening) < 11600
+        or listening_transcripts < 1160
+    ):
+        fail(
+            "English listening bank regressed: "
+            f"rows={len(listening)} tests={len(listening_tests)} "
+            f"playable={len(listening_playable)} marks={total_marks(listening)} "
+            f"transcripts={listening_transcripts}"
+        )
+    reading_multi = sum(
+        1 for sec in reading for q in sec.get("questions", []) if q.get("kind") == "multi"
+    )
+    listening_multi = sum(
+        1 for sec in listening for q in sec.get("questions", []) if q.get("kind") == "multi"
+    )
+    if reading_multi < 237 or listening_multi < 343:
+        fail(
+            f"English multi-select checkbox groups regressed: reading={reading_multi} listening={listening_multi}"
+        )
+    for skill_name, bank in (("reading", reading), ("listening", listening)):
+        blank = sum(
+            1
+            for sec in bank
+            for q in sec.get("questions", [])
+            if not str(q.get("prompt", "")).strip()
+            or not str(q.get("answer", "")).strip()
+            or not str(q.get("instructions", "")).strip()
+        )
+        if blank:
+            fail(f"English {skill_name} bank has {blank} question(s) with blank prompt/answer/instructions")
+    for doc_name in ("README.md", "AGENTS.md", "docs/PROJECT_VISION.md", "docs/LEARNING_ENGINE_CONTEXT.md"):
+        doc_text = read(doc_name)
+        if "1440" not in doc_text or "1160" not in doc_text or "789" not in doc_text:
+            fail(f"{doc_name} must document complete 1440/1160/789 IELTS Reading/Listening bank counts")
     task1 = [w for w in writing if w.get("task") == "task1"]
     task2 = [w for w in writing if w.get("task") == "task2"]
     if len(task1) < 32 or len(task2) < 327 or len(writing) < 359:

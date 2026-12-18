@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -17,23 +19,39 @@ class IeltsOfflineBankTest {
   @Test
   void fallbackReadingListeningAndWritingBanksLoadCleanly() {
     List<IeltsOfflineBank.ReadingExam> reading = IeltsOfflineBank.readingExams();
-    assertTrue(reading.size() >= 420, "Expected expanded reading bank, got " + reading.size());
+    assertEquals(1440, reading.size(), "All 480 Reading tests must have 3 sections each");
     for (IeltsOfflineBank.ReadingExam r : reading) {
       assertFalse(r.title().isBlank());
+      assertFalse(r.passageTitle().isBlank());
       assertFalse(r.paragraphs().isEmpty());
-      assertTrue(r.questions().size() >= 5, "Reading exam needs >=5 questions: " + r.id());
+      assertTrue(r.questions().size() >= 3, "Reading section needs >=3 question groups: " + r.id());
       for (IeltsOfflineBank.ExamQuestion q : r.questions()) {
-        assertFalse(q.prompt().isBlank());
-        assertFalse(q.answer().isBlank());
+        assertFalse(q.prompt().isBlank(), r.id() + " Q" + q.number());
+        assertFalse(q.answer().isBlank(), r.id() + " Q" + q.number());
+        assertFalse(q.instructions().isBlank(), r.id() + " Q" + q.number());
+        if (!"text".equals(q.kind())) {
+          assertTrue(q.options().size() >= 2, r.id() + " Q" + q.number());
+        }
       }
     }
 
+    assertEquals(1160, IeltsOfflineBank.rawListeningExams().size());
     List<IeltsOfflineBank.ListeningExam> listening = IeltsOfflineBank.listeningExams();
-    assertTrue(
-        listening.size() >= 299, "Expected expanded listening bank, got " + listening.size());
+    assertEquals(789, listening.size(), "789 Listening sections have playable R2 audio");
     for (IeltsOfflineBank.ListeningExam l : listening) {
       assertFalse(l.title().isBlank());
-      assertTrue(l.questions().size() >= 5, "Listening exam needs >=5 questions: " + l.id());
+      assertTrue(l.audioPath().startsWith("http"), l.id());
+      assertFalse(l.transcript().isEmpty(), l.id());
+      assertTrue(
+          l.questions().size() >= 3, "Listening section needs >=3 question groups: " + l.id());
+      for (IeltsOfflineBank.ExamQuestion q : l.questions()) {
+        assertFalse(q.prompt().isBlank(), l.id() + " Q" + q.number());
+        assertFalse(q.answer().isBlank(), l.id() + " Q" + q.number());
+        assertFalse(q.instructions().isBlank(), l.id() + " Q" + q.number());
+        if (!"text".equals(q.kind())) {
+          assertTrue(q.options().size() >= 2, l.id() + " Q" + q.number());
+        }
+      }
     }
 
     List<IeltsOfflineBank.WritingExam> writing = IeltsOfflineBank.writingExams();
@@ -146,5 +164,87 @@ class IeltsOfflineBankTest {
       assertTrue(s == IeltsSkill.READING || s == IeltsSkill.WRITING);
       assertTrue(planSeen.add(s));
     }
+  }
+
+  @Test
+  void allEngnovateTestsReconstructToFortyMarksAndCheckboxGroupsScoreCorrectly() {
+    Map<String, List<IeltsOfflineBank.ReadingExam>> readingTests = new HashMap<>();
+    for (IeltsOfflineBank.ReadingExam ex : IeltsOfflineBank.readingExams()) {
+      readingTests
+          .computeIfAbsent(ex.id().replaceFirst("-p\\d+-s\\d+$", ""), k -> new ArrayList<>())
+          .add(ex);
+    }
+    assertEquals(480, readingTests.size());
+    readingTests.forEach(
+        (slug, sections) -> {
+          assertEquals(3, sections.size(), slug);
+          assertEquals(40, totalMarks(sections), slug);
+          assertEquals(
+              Set.of(1, 2, 3),
+              sections.stream()
+                  .map(IeltsOfflineBank.ReadingExam::part)
+                  .collect(java.util.stream.Collectors.toSet()),
+              slug);
+        });
+
+    Map<String, List<IeltsOfflineBank.ListeningExam>> listeningTests = new HashMap<>();
+    for (IeltsOfflineBank.ListeningExam ex : IeltsOfflineBank.rawListeningExams()) {
+      listeningTests
+          .computeIfAbsent(ex.id().replaceFirst("-p\\d+-s\\d+$", ""), k -> new ArrayList<>())
+          .add(ex);
+    }
+    assertEquals(290, listeningTests.size());
+    listeningTests.forEach(
+        (slug, sections) -> {
+          assertEquals(4, sections.size(), slug);
+          assertEquals(40, totalMarksListening(sections), slug);
+          assertEquals(
+              Set.of(1, 2, 3, 4),
+              sections.stream()
+                  .map(IeltsOfflineBank.ListeningExam::part)
+                  .collect(java.util.stream.Collectors.toSet()),
+              slug);
+        });
+    long playableTests =
+        IeltsOfflineBank.listeningExams().stream()
+            .map(e -> e.id().replaceFirst("-p\\d+-s\\d+$", ""))
+            .distinct()
+            .count();
+    assertEquals(203, playableTests);
+
+    // Checkbox groups are stored as one multi-marks group with the site's answer split.
+    IeltsOfflineBank.ExamQuestion multi =
+        IeltsOfflineBank.readingExams().stream()
+            .filter(
+                e -> e.id().equals("achieve-ielts-practice-tests-academic-reading-test-2-p1-s1"))
+            .flatMap(e -> e.questions().stream())
+            .filter(q -> q.number() == 1)
+            .findFirst()
+            .orElseThrow();
+    assertEquals("multi", multi.kind());
+    assertEquals(List.of(1, 2, 3), multi.numbers());
+    assertEquals(3, multi.marks());
+    assertEquals("Q1–3", multi.label());
+    assertEquals("C / F / G", multi.answer());
+    assertEquals(7, multi.options().size());
+    String picked =
+        multi.options().get(2) + "\n" + multi.options().get(5) + "\n" + multi.options().get(6);
+    assertEquals(3, IeltsGrader.scoreQuestion("multi", picked, multi.answer(), 3));
+    String partial = multi.options().get(2) + "\n" + multi.options().get(5);
+    assertEquals(2, IeltsGrader.scoreQuestion("multi", partial, multi.answer(), 3));
+  }
+
+  private static int totalMarks(List<IeltsOfflineBank.ReadingExam> sections) {
+    return sections.stream()
+        .flatMap(e -> e.questions().stream())
+        .mapToInt(IeltsOfflineBank.ExamQuestion::marks)
+        .sum();
+  }
+
+  private static int totalMarksListening(List<IeltsOfflineBank.ListeningExam> sections) {
+    return sections.stream()
+        .flatMap(e -> e.questions().stream())
+        .mapToInt(IeltsOfflineBank.ExamQuestion::marks)
+        .sum();
   }
 }

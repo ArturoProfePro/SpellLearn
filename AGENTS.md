@@ -54,12 +54,19 @@ learning and spellcasting. The `micro-pack/` directory builds the distributable 
   dynamic bindings. Keep the server-side book refresh (`SyncRequest` + equip signature tick) so newly
   equipped books appear without relog.
 - **English IELTS content.** Speaking bank = 586 prompts / 984 rounds / 5620 targets (IELTS Liz
-  Speaking 2026), Reading = 420 exams, Listening = 299 playable exams (320 raw rows, 21
-  without audio filtered), Writing = 359 prompts (32 Task 1 +
-  327 Task 2). Task 1 must render real bundled PNG charts from
+  Speaking 2026), Writing = 359 prompts (32 Task 1 + 327 Task 2). Reading = all 480 Engnovate
+  offline-site tests (1440 sections, 19 200 marks, 18 841 question groups, 237 multi-select
+  checkbox groups); Listening = all 290 tests (1160 raw sections, 11 600 marks, 789 playable
+  R2-audio sections across 203 tests; the other 371 source sections have broken/missing audio and
+  stay in the raw bank with blank `audioPath`). Preserve per-question group instructions, tables/
+  notes/summaries, matching headings, map/plan labels, checkbox `numbers`/multi-marks, answers/
+  evidence/explanations and Listening transcripts; never silently drop tests or truncate
+  prompts/options. Task 1 must render real bundled PNG charts from
   `src/main/resources/assets/spelllearn/ielts/charts/` with click-to-zoom; never restore the
   removed synthetic `IeltsChartRenderer`/chart-spec visuals. Sources live in
-  `content/ielts-*-2026.json`; regenerate with `tools/import_ielts_extras.py`.
+  `content/ielts-*-2026.json`; regenerate Speaking/Writing with `tools/import_ielts_extras.py`,
+  and Reading/Listening with `tools/scrape_engnovate_site.py` (populates gitignored
+  `external/engnovate/site`) + `tools/export_engnovate_ielts.py`.
 - **Active recall & Anki batches.** English and German packs have 160 words each (8 batches of
   20; original 52 IDs preserved). `WordPlanner` unlocks the next 20 words after every word in
   the current batch has at least one correct recall; locked words never enter the planner or
@@ -149,6 +156,8 @@ Generators:
 python3 tools/generate_deutsch_course.py      # content/Deutsch-B1-B2-Plan.md -> course_de_b1_b2.json (+ --audio optional)
 python3 tools/generate_rpg_tree.py            # regenerates unified spelllearn tree (203 nodes / 274 edges)
 python3 tools/import_ielts_extras.py --refresh-images  # rebuild English IELTS banks + chart PNGs
+python3 tools/scrape_engnovate_site.py        # cache all 480 Reading + 290 Listening site pages/answers
+python3 tools/export_engnovate_ielts.py       # rebuild reading_fallback.json + listening_fallback.json
 python3 tools/expand_vocab_packs.py          # rebuild 160-word EN/DE active-recall packs (8x20 batches)
 python3 tools/expand_ielts_speaking_bank.py   # adds original IELTS speaking prompts
 ```

@@ -59,12 +59,17 @@ operator-only `/learn-debug race reset|set`).
 - **Озвучка экзаменатора.** Вопросы IELTS Speaking и разбор ошибок озвучиваются через
   Google TTS (en-GB / ru; MP3 → PCM через `ffmpeg` или `mpg123`), с локальным fallback
   Piper/Flite/Narrator. Kokoro-82M удалён.
-- **Экзамены IELTS.** Reading (420 экзаменов, 4471 вопрос), Listening (299 экзаменов с аудио из 320 записей),
-  Writing (359 тем: 32 Task 1 с настоящими встроенными PNG-графиками и зумом по клику + 327
-  Task 2 всех типов), Speaking (586 промптов, 984 раунда, 5620 целевых слов; запись голоса,
-  разбор, повторы, статистика ошибок). Контент расширен по IELTS Liz Speaking Topics 2026 и
-  100 Essay Questions, Engnovate Academic Writing Forecast Q3/Q2 2026 и Writing9. История
-  экзаменов — `J`.
+- **Экзамены IELTS.** Reading: все 480 тестов офлайн-сайта Engnovate (1440 секций, 19 200
+  баллов; 18 841 группа вопросов, включая 237 checkbox-групп). Listening: все 290 тестов
+  (1160 секций, 11 600 баллов; 789 секций / 203 теста с реально доступным R2-аудио, 371 секция
+  исходника без аудио — сохранены в банке с пустым `audioPath` и не выдаются в бою). Групповые
+  инструкции, таблицы/конспекты/сводки, matching headings, map/plan-подписи, multi-select
+  checkbox-вопросы, ответы/evidence и транскрипты сохранены. Writing (359 тем: 32 Task 1 с
+  настоящими встроенными PNG-графиками и зумом по клику + 327 Task 2 всех типов), Speaking
+  (586 промптов, 984 раунда, 5620 целевых слов; запись голоса, разбор, повторы, статистика
+  ошибок). Контент расширен по IELTS Liz Speaking Topics 2026 и 100 Essay Questions, Engnovate
+  Academic Writing Forecast Q3/Q2 2026, Writing9 и полному офлайн-каталогу Engnovate Reading /
+  Listening. История экзаменов — `J`.
 - **AI Settings (`H` / меню).** Gemini, Groq, OpenCode Go, свой OpenAI-совместимый API, прокси;
   в singleplayer ключ применяется сразу, на сервере задаётся владельцем сервера. Ключи не
   коммитятся и не пишутся в логи. Подробнее: [`docs/OPENCODE_GO.md`](docs/OPENCODE_GO.md).

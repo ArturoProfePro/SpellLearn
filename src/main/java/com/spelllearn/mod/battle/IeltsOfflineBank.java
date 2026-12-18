@@ -32,6 +32,7 @@ public final class IeltsOfflineBank {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static List<IeltsOfflineBank.ReadingExam> readingCache;
   private static List<IeltsOfflineBank.ListeningExam> listeningCache;
+  private static List<IeltsOfflineBank.ListeningExam> rawListeningCache;
   private static List<IeltsOfflineBank.WritingExam> writingCache;
 
   private IeltsOfflineBank() {}
@@ -105,6 +106,21 @@ public final class IeltsOfflineBank {
     return List.copyOf(out);
   }
 
+  private static List<Integer> intList(JsonObject o, String key) {
+    List<Integer> out = new ArrayList<>();
+    if (o.has(key) && o.get(key).isJsonArray()) {
+      for (JsonElement el : o.getAsJsonArray(key)) {
+        if (el.isJsonPrimitive()) {
+          try {
+            out.add(el.getAsInt());
+          } catch (Exception ignored) {
+          }
+        }
+      }
+    }
+    return List.copyOf(out);
+  }
+
   private static List<IeltsOfflineBank.ExamQuestion> questions(JsonObject o) {
     List<IeltsOfflineBank.ExamQuestion> out = new ArrayList<>();
     if (o.has("questions") && o.get("questions").isJsonArray()) {
@@ -119,15 +135,19 @@ public final class IeltsOfflineBank {
           if (prompt.isBlank()) {
             prompt = IeltsTextSanitizer.clean(str(q, "prompt"));
           }
+          int number = num(q, "number", out.size() + 1);
+          List<Integer> numbers = intList(q, "numbers");
           out.add(
               new IeltsOfflineBank.ExamQuestion(
-                  num(q, "number", out.size() + 1),
+                  number,
                   str(q, "kind"),
                   prompt,
                   List.copyOf(options),
                   IeltsTextSanitizer.clean(str(q, "answer")),
                   IeltsTextSanitizer.clean(str(q, "evidence")),
-                  IeltsTextSanitizer.clean(str(q, "explanation"))));
+                  IeltsTextSanitizer.clean(str(q, "explanation")),
+                  IeltsTextSanitizer.clean(str(q, "instructions")),
+                  numbers.isEmpty() ? List.of(number) : numbers));
         }
       }
     }
@@ -170,32 +190,48 @@ public final class IeltsOfflineBank {
     if (listeningCache == null) {
       JsonArray arr =
           loadArray("ielts_listening.json", "/assets/spelllearn/ielts/listening_fallback.json");
-      List<IeltsOfflineBank.ListeningExam> out = new ArrayList<>();
+      List<IeltsOfflineBank.ListeningExam> all = new ArrayList<>();
+      List<IeltsOfflineBank.ListeningExam> playable = new ArrayList<>();
       for (JsonElement el : arr) {
         if (el.isJsonObject()) {
           JsonObject o = el.getAsJsonObject();
           String audioPath = str(o, "audioPath");
-          if (audioPath.isBlank()) {
-            continue;
-          }
           List<IeltsOfflineBank.ExamQuestion> qs = questions(o);
           if (qs.isEmpty()) {
             continue;
           }
-          out.add(
+          List<String> transcript = new ArrayList<>();
+          for (String paragraph : strList(o, "transcript")) {
+            transcript.add(IeltsTextSanitizer.clean(paragraph));
+          }
+          IeltsOfflineBank.ListeningExam exam =
               new IeltsOfflineBank.ListeningExam(
                   str(o, "id"),
                   IeltsTextSanitizer.clean(str(o, "title")),
                   num(o, "part", 1),
                   audioPath,
                   num(o, "startTimeSec", 0),
+                  List.copyOf(transcript),
                   IeltsTextSanitizer.clean(str(o, "instructions")),
-                  qs));
+                  qs);
+          all.add(exam);
+          if (!audioPath.isBlank()) {
+            playable.add(exam);
+          }
         }
       }
-      listeningCache = List.copyOf(out);
+      rawListeningCache = List.copyOf(all);
+      listeningCache = List.copyOf(playable);
     }
     return listeningCache;
+  }
+
+  /** Raw listening bank, including source tests whose audio is missing on the offline site. */
+  public static synchronized List<IeltsOfflineBank.ListeningExam> rawListeningExams() {
+    if (rawListeningCache == null) {
+      listeningExams();
+    }
+    return rawListeningCache;
   }
 
   public static synchronized List<IeltsOfflineBank.WritingExam> writingExams() {
@@ -316,6 +352,7 @@ public final class IeltsOfflineBank {
         exam.part(),
         exam.audioPath(),
         exam.startTimeSec(),
+        exam.transcript(),
         exam.instructions(),
         List.copyOf(exam.questions().subList(0, LISTENING_WINDOW_SIZE)));
   }
@@ -513,7 +550,54 @@ public final class IeltsOfflineBank {
       List<String> options,
       String answer,
       String evidence,
-      String explanation) {}
+      String explanation,
+      String instructions,
+      List<Integer> numbers) {
+    public ExamQuestion {
+      options = options == null ? List.of() : List.copyOf(options);
+      instructions = instructions == null ? "" : instructions;
+      numbers = numbers == null || numbers.isEmpty() ? List.of(number) : List.copyOf(numbers);
+    }
+
+    public ExamQuestion(
+        int number,
+        String kind,
+        String prompt,
+        List<String> options,
+        String answer,
+        String evidence,
+        String explanation) {
+      this(number, kind, prompt, options, answer, evidence, explanation, "", List.of(number));
+    }
+
+    public int marks() {
+      return this.numbers.size();
+    }
+
+    public String label() {
+      if (this.numbers.size() <= 1) {
+        return "Q" + this.number;
+      }
+      boolean consecutive = true;
+      for (int i = 1; i < this.numbers.size(); i++) {
+        if (this.numbers.get(i) != this.numbers.get(i - 1) + 1) {
+          consecutive = false;
+          break;
+        }
+      }
+      if (consecutive) {
+        return "Q" + this.numbers.get(0) + "–" + this.numbers.get(this.numbers.size() - 1);
+      }
+      StringBuilder sb = new StringBuilder("Q");
+      for (int i = 0; i < this.numbers.size(); i++) {
+        if (i > 0) {
+          sb.append(", ");
+        }
+        sb.append(this.numbers.get(i));
+      }
+      return sb.toString();
+    }
+  }
 
   public record ReadingExam(
       String id,
@@ -530,8 +614,13 @@ public final class IeltsOfflineBank {
       int part,
       String audioPath,
       int startTimeSec,
+      List<String> transcript,
       String instructions,
-      List<IeltsOfflineBank.ExamQuestion> questions) {}
+      List<IeltsOfflineBank.ExamQuestion> questions) {
+    public ListeningExam {
+      transcript = transcript == null ? List.of() : List.copyOf(transcript);
+    }
+  }
 
   public record WritingExam(
       String id,

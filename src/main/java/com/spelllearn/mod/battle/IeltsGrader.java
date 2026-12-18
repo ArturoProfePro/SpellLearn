@@ -23,6 +23,8 @@ public final class IeltsGrader {
           Pattern.CASE_INSENSITIVE);
   private static final Pattern WOULD_COUNT =
       Pattern.compile("\\bI\\s+would\\b", Pattern.CASE_INSENSITIVE);
+  private static final Pattern OPTION_PREFIX =
+      Pattern.compile("^\\s*([A-Za-z0-9]{1,4})\\s*[:.)]\\s+.*$", Pattern.DOTALL);
 
   private IeltsGrader() {}
 
@@ -53,6 +55,62 @@ public final class IeltsGrader {
       }
     }
     return false;
+  }
+
+  /** Extracts an option key from labels such as "A: text", "i. heading" or "CL. lab". */
+  static String optionPrefix(String value) {
+    if (value == null) {
+      return "";
+    }
+    Matcher m = OPTION_PREFIX.matcher(value.strip());
+    return m.matches() ? m.group(1) : "";
+  }
+
+  /** Compares a clicked/selected option label or typed key against the official answer. */
+  public static boolean matchesChoice(String userInput, String officialAnswer) {
+    if (matchesAnswer(userInput, officialAnswer)) {
+      return true;
+    }
+    String key = optionPrefix(userInput);
+    return !key.isEmpty() && matchesAnswer(key, officialAnswer);
+  }
+
+  /**
+   * Scores one bank question. Multi-select (checkbox) groups give one mark per correct option
+   * matched, matching the Engnovate grader; every other type gives 0 or 1.
+   */
+  public static int scoreQuestion(String kind, String userInput, String officialAnswer, int marks) {
+    if (userInput == null || officialAnswer == null || userInput.isBlank()) {
+      return 0;
+    }
+    if ("multi".equals(kind)) {
+      java.util.Set<String> expected = new java.util.LinkedHashSet<>();
+      for (String raw : officialAnswer.split("\\s*/\\s*|\\s+OR\\s+")) {
+        String n = normalize(raw);
+        if (!n.isEmpty()) {
+          expected.add(n);
+        }
+      }
+      java.util.Set<String> actual = new java.util.LinkedHashSet<>();
+      for (String line : userInput.split("\n")) {
+        if (line.isBlank()) {
+          continue;
+        }
+        String key = optionPrefix(line);
+        actual.add(normalize(key.isEmpty() ? line : key));
+      }
+      int hit = 0;
+      for (String e : expected) {
+        if (actual.contains(e)) {
+          hit++;
+        }
+      }
+      return Math.min(Math.max(1, marks), hit);
+    }
+    if ("text".equals(kind)) {
+      return matchesAnswer(userInput, officialAnswer) ? 1 : 0;
+    }
+    return matchesChoice(userInput, officialAnswer) ? 1 : 0;
   }
 
   private static boolean equalsAllowingLeadingThe(String a, String b) {
