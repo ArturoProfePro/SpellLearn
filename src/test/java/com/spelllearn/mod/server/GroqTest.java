@@ -9,11 +9,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -150,6 +154,105 @@ class GroqTest {
     } finally {
       server.stop(0);
     }
+  }
+
+  @Test
+  void timeoutIsRetriedOnceAndSucceeds() throws Exception {
+    AtomicInteger requests = new AtomicInteger();
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.setExecutor(
+        Executors.newCachedThreadPool(
+            r -> {
+              Thread t = new Thread(r, "groq-timeout-test");
+              t.setDaemon(true);
+              return t;
+            }));
+    server.createContext(
+        "/chat/completions",
+        exchange -> {
+          int call = requests.incrementAndGet();
+          if (call == 1) {
+            try {
+              Thread.sleep(4200L);
+            } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+            }
+            try {
+              exchange.sendResponseHeaders(200, -1);
+            } catch (Exception ignored) {
+            }
+            exchange.close();
+            return;
+          }
+          byte[] out = chatResponse("ok").getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(200, out.length);
+          exchange.getResponseBody().write(out);
+          exchange.close();
+        });
+    server.start();
+    try {
+      JudgeConfig.customUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+      JudgeConfig.customModel = "test-model";
+      JudgeConfig.customKey = "test-key";
+      JudgeConfig.customAudio = "chat";
+      JudgeConfig.opencodeKey = "";
+      long deadline = System.nanoTime() + 300_000_000L;
+      String answer =
+          Groq.ask("test-model", new com.google.gson.JsonPrimitive("hello"), null, deadline)
+              .get(12, TimeUnit.SECONDS);
+      assertEquals("ok", answer);
+      assertEquals(2, requests.get(), "a timed-out request must be retried once");
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  void nonTransientHttpErrorIsNotRetried() throws Exception {
+    AtomicInteger requests = new AtomicInteger();
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/chat/completions",
+        exchange -> {
+          requests.incrementAndGet();
+          byte[] out = "{\"error\":{\"message\":\"bad request\"}}".getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(400, out.length);
+          exchange.getResponseBody().write(out);
+          exchange.close();
+        });
+    server.start();
+    try {
+      JudgeConfig.customUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+      JudgeConfig.customModel = "test-model";
+      JudgeConfig.customKey = "test-key";
+      JudgeConfig.customAudio = "chat";
+      JudgeConfig.opencodeKey = "";
+      long deadline = System.nanoTime() + 5_000_000_000L;
+      ExecutionException err =
+          org.junit.jupiter.api.Assertions.assertThrows(
+              ExecutionException.class,
+              () ->
+                  Groq.ask("test-model", new com.google.gson.JsonPrimitive("hello"), null, deadline)
+                      .get(6, TimeUnit.SECONDS));
+      assertTrue(String.valueOf(err.getCause().getMessage()).contains("HTTP 400"));
+      assertEquals(1, requests.get(), "a 4xx response must not be retried");
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  void openCodeBudgetsCoverSlowTranscriptionAndWriting() {
+    JudgeConfig.opencodeKey = "oc_sk_test";
+    JudgeConfig.opencodeModel = "mimo-v2.6-flash";
+
+    assertTrue(Groq.judgeTimeoutS("fast") >= 150);
+    assertTrue(Groq.judgeTimeoutS("accurate") >= 150);
+    assertTrue(Groq.writingTimeoutS() >= 120);
+    assertTrue(Groq.testTimeoutS("fast") >= 55);
+    assertTrue(Groq.isTransientFailure(new HttpTimeoutException("timeout")));
   }
 
   @Test

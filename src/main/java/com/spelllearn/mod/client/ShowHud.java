@@ -967,7 +967,7 @@ final class ShowHud {
     int sy = barY + 10;
     String statusLine =
         ttsPrep
-            ? "Preparing Examiner Voice (Kokoro-82M UK)... Timer starts when ready · ["
+            ? "Preparing Examiner Voice (Google TTS)... Timer starts when ready · ["
                 + keyName
                 + "] Skip"
             : (prep

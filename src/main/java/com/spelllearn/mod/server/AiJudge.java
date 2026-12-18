@@ -1418,7 +1418,7 @@ public final class AiJudge {
     boolean isTask1 =
         taskType != null && taskType.strip().toLowerCase(Locale.ROOT).startsWith("task1");
     if (JudgeConfig.groq(mode)) {
-      long deadline90s = System.nanoTime() + 90_000_000_000L;
+      long deadline90s = Groq.writingDeadline();
       String plainPrompt =
           prompt
               + "\n\nRespond ONLY with a single raw JSON object (no markdown fences) matching:\n"

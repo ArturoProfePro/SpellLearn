@@ -6,6 +6,10 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Google TTS examiner/correction voice replaces the removed Kokoro-82M daemon:
+  `IeltsTtsPlayer` fetches Google `translate_tts` (UK English / Russian, cached, sentence chunks)
+  and decodes MP3 to 24 kHz PCM via `ffmpeg` or `mpg123`; local Piper/Flite/Narrator remain as
+  fallbacks.
 - Expanded active-recall dictionaries: English and German packs now contain 160 words each
   (original 52 IDs kept + 108 B1→B2/IELTS words), divided into 8 Anki-style batches of 20.
   `WordPlanner` unlocks the next 20-word batch after every word in the current batch is recalled
@@ -39,6 +43,10 @@ All notable changes to SpellLearn are documented here. Format follows
   non-overlapping flow buttons, review mode hides irrelevant controls.
 
 ### Fixed
+- OpenCode Go AI timeout handling: timeouts are now marked transient and retried once, audio
+  judging gets a 150 s two-stage budget (writing 120 s, test 55 s), fixing the IELTS Speaking
+  33 s transcription timeout that dropped into offline fallback. Added local HTTP retry/deadline
+  tests (`GroqTest`).
 - Equipped Iron's spellbook is now detected automatically (Curios/hand/inventory; modern NBT +
   legacy `ISB_Spells`) via periodic equip-signature sync and `SyncRequest` on Codex/Grimoire open.
 - Spellbook NBT → bindings → `Sync` E2E test added (`SpellbookSyncEndToEndTest`).

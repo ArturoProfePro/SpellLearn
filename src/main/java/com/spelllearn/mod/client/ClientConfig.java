@@ -35,8 +35,8 @@ public final class ClientConfig {
   public static String proxy = "";
   public static String premiumKey = "";
   public static double aiWeight = 0.6;
-  public static int aiTimeoutFastS = 20;
-  public static int aiTimeoutS = 60;
+  public static int aiTimeoutFastS = 55;
+  public static int aiTimeoutS = 75;
 
   private ClientConfig() {}
 
@@ -85,7 +85,7 @@ public final class ClientConfig {
         aiTimeoutFastS =
             (int)
                 Math.max(
-                    5L, Math.min(60L, Math.round(num(p, "ai_timeout_fast_s", aiTimeoutFastS))));
+                    5L, Math.min(120L, Math.round(num(p, "ai_timeout_fast_s", aiTimeoutFastS))));
         aiTimeoutS =
             (int) Math.max(5L, Math.min(120L, Math.round(num(p, "ai_timeout_s", aiTimeoutS))));
         boolean old = p.containsKey("ai_model") || !p.containsKey("ai_model_fast");

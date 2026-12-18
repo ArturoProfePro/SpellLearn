@@ -362,6 +362,41 @@ def check_ui_rules() -> None:
         fail("LearningScreen must keep the compact 480x270-safe layout")
 
 
+def check_ai_and_tts() -> None:
+    """Guards OpenCode Go timeout retry budgets and the Google TTS replacement (no Kokoro)."""
+    for path in (ROOT / "src/main/java").rglob("*.java"):
+        text = path.read_text(encoding="utf-8")
+        if "kokoro" in text.lower():
+            fail(f"{path.relative_to(ROOT)}: Kokoro TTS must stay removed (Google TTS is active)")
+    groq = re.sub(r"\s+", " ", read("src/main/java/com/spelllearn/mod/server/Groq.java"))
+    for required in (
+        "OPENCODE_AUDIO_MIN_TIMEOUT_S = 150",
+        "OPENCODE_WRITING_MIN_TIMEOUT_S = 120",
+        "TEST_MIN_TIMEOUT_S = 55",
+        "isTransientFailure",
+        "TIMEOUT_RETRY_EXTRA_NS",
+        "new Groq.Fail(-1",
+    ):
+        if required not in groq:
+            fail(f"Groq OpenCode Go timeout/retry guard missing: {required}")
+    tts = read("src/main/java/com/spelllearn/mod/audio/IeltsTtsPlayer.java")
+    for required in (
+        "translate.google.",
+        "client=tw-ob",
+        "splitGoogleTextChunks",
+        "synthesizeGoogleRaw",
+        "findOnPath(\"ffmpeg\")",
+        "findOnPath(\"mpg123\")",
+    ):
+        if required not in tts:
+            fail(f"IeltsTtsPlayer Google TTS guard missing: {required}")
+    if "Google TTS" not in read("src/main/java/com/spelllearn/mod/client/ShowHud.java"):
+        fail("ShowHud must label the examiner TTS as Google TTS")
+    docs = read("docs/OPENCODE_GO.md") + read("docs/LEARNING_ENGINE_CONTEXT.md")
+    if "150" not in docs or "Google TTS" not in docs:
+        fail("docs must describe OpenCode Go 150 s budget and Google TTS")
+
+
 def check_vocab_anki_batches() -> None:
     """Guards expanded active-recall packs and the day-based batch/Anki scheduler."""
     packs_path = ROOT / "src/main/resources/assets/spelllearn/learning/packs.json"
@@ -715,6 +750,7 @@ def main() -> int:
     check_race_invariants()
     check_debug_commands()
     check_ui_rules()
+    check_ai_and_tts()
     check_vocab_anki_batches()
     check_ielts_content()
     check_pack()

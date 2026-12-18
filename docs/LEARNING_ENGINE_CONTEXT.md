@@ -8,6 +8,30 @@
 > **Сначала читай `docs/PROJECT_VISION.md`** — это главный источник смысла проекта.
 
 
+## 0E. Актуальное состояние (2026-12-18, фикс AI-таймаутов OpenCode Go + Google TTS)
+
+- **Почему AI в мире падал в offline-fallback (диагностика по логу):** в `Groq.call` таймаут
+  (`HttpTimeoutException`) превращался в `IllegalStateException`, поэтому `chatWithTransientRetry`
+  не распознавал его как transient и не делал повтор. У OpenCode Go аудио-судья Speaking делил
+  общий бюджет 55 с: этапу распознавания `mimo-v2.6-flash` доставалось 33 с — на реальной
+  записи 38 с он честно истёк (`timeout 33.0s`), после чего срабатывал offline pacing fallback.
+  Текстовый Writing-судья `deepseek-v4.1-flash` при этом успел за 52.8 с и вернул вердикт.
+- **Фикс AI:** таймаут теперь бросает `Groq.Fail(-1, ...)` и считается transient; `unwrap`
+  разворачивает `CompletionException`/`ExecutionException`, повтор выполняется один раз (+25 с).
+  Для OpenCode Go: аудио-судья — минимум **150 с** общего бюджета (60% распознавание, остаток
+  тексту), Writing — минимум **120 с**, проверка ключа — минимум **55 с**. `ClientConfig` дефолты
+  таймаутов выровнены на 55/75 с. Тесты `GroqTest`: локальный HTTP-сервер проверяет повтор
+  таймаута, отсутствие повтора на 4xx и бюджеты; `docs/OPENCODE_GO.md` обновлён.
+- **Google TTS вместо Kokoro:** `IeltsTtsPlayer` больше не запускает `kokoro-tts` daemon
+  (`Kokoro-82M`/`kokoro-v1.0.int8.onnx` удалены из кода и прогрева `ClientEvents`). Вопросы
+  Speaking и разбор ошибок синтезируются через Google `translate_tts`
+  (`https://translate.google.<tld>/translate_tts`, `client=tw-ob`; en → `co.uk`, ru → `ru`),
+  текст режется на фрагменты ≤180 символов (`splitGoogleTextChunks`), результат кешируется,
+  MP3 декодируется в PCM 24 кГц через `ffmpeg` (или `mpg123`). Локальные Piper/Flite/Narrator
+  остаются fallback при недоступности сети/декодера. `ShowHud` пишет `Preparing Examiner Voice
+  (Google TTS)...`; тесты `IeltsTtsPlayerTest` покрывают нарезку текста и URI голосов.
+  Итого **280 JUnit-тестов**.
+
 ## 0D. Актуальное состояние (2026-12-18, Active Recall 160+160 слов, Anki-батчи по 20)
 
 - **Словари:** English и German `packs.json` — по **160 слов** (8 батчей × 20). Базовые 52 ID/слова

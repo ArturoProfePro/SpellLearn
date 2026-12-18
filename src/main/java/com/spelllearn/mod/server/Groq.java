@@ -28,6 +28,10 @@ import java.util.concurrent.TimeUnit;
 final class Groq {
   private static final String GROQ = String.join("", "https://api.groq.com/open", "ai/v1");
   static final String OPENCODE_TEXT_MODEL = "deepseek-v4.1-flash";
+  static final int OPENCODE_TEST_MIN_TIMEOUT_S = 55;
+  static final int OPENCODE_AUDIO_MIN_TIMEOUT_S = 150;
+  static final int OPENCODE_WRITING_MIN_TIMEOUT_S = 120;
+  private static final long TIMEOUT_RETRY_EXTRA_NS = 25_000_000_000L;
   private static final double NO_SPEECH = 0.8;
 
   private Groq() {}
@@ -75,12 +79,38 @@ final class Groq {
     return opencode() || (JudgeConfig.hasCustom() && !"whisper".equals(JudgeConfig.customAudio));
   }
 
-  static long deadline(String mode) {
+  /**
+   * OpenCode Go is an inference gateway with variable queue latency: a real audio->text result was
+   * observed taking >33 s and a text-writing verdict ~53 s. Two-stage audio judging therefore gets
+   * a 150 s overall budget (60% transcription / rest text) so a slow but successful stage is not
+   * replaced by the offline pacing fallback. The Settings "Check" probe and writing keep smaller,
+   * still generous budgets.
+   */
+  static int testTimeoutS(String mode) {
     int sec = JudgeConfig.timeoutS(mode);
-    if (opencode()) {
-      sec = Math.max(sec, 55);
-    }
-    return System.nanoTime() + sec * 1000000000L;
+    return opencode() ? Math.max(sec, OPENCODE_TEST_MIN_TIMEOUT_S) : sec;
+  }
+
+  static int judgeTimeoutS(String mode) {
+    int sec = JudgeConfig.timeoutS(mode);
+    return opencode() ? Math.max(sec, OPENCODE_AUDIO_MIN_TIMEOUT_S) : sec;
+  }
+
+  static int writingTimeoutS() {
+    int sec = JudgeConfig.timeoutS("fast");
+    return opencode() ? Math.max(sec, OPENCODE_WRITING_MIN_TIMEOUT_S) : sec;
+  }
+
+  static long deadline(String mode) {
+    return System.nanoTime() + testTimeoutS(mode) * 1000000000L;
+  }
+
+  static long judgeDeadline(String mode) {
+    return System.nanoTime() + judgeTimeoutS(mode) * 1000000000L;
+  }
+
+  static long writingDeadline() {
+    return System.nanoTime() + writingTimeoutS() * 1000000000L;
   }
 
   private static Duration left(long deadline) {
@@ -108,7 +138,7 @@ final class Groq {
   static CompletableFuture<String> judge(
       String prompt, String lang, List<Groq.Take> takes, JsonObject schema, String mode) {
     boolean ru = lang.equals("ru");
-    long end = deadline(mode);
+    long end = judgeDeadline(mode);
     if (listens()) {
       if (transcribeFirst()) {
         SpellLearnMod.LOGGER.info(
@@ -409,15 +439,11 @@ final class Groq {
               if (err == null) {
                 return CompletableFuture.completedFuture(res);
               }
-              Throwable c = err.getCause() != null ? err.getCause() : err;
-              boolean transientFail =
-                  c instanceof HttpTimeoutException
-                      || (c instanceof Groq.Fail f
-                          && (f.status <= 0 || f.status == 429 || f.status >= 500));
-              if (!transientFail) {
+              Throwable c = unwrap(err);
+              if (!isTransientFailure(c)) {
                 return CompletableFuture.failedFuture(err);
               }
-              long retryDeadline = Math.max(deadline, System.nanoTime() + 25_000_000_000L);
+              long retryDeadline = Math.max(deadline, System.nanoTime() + TIMEOUT_RETRY_EXTRA_NS);
               SpellLearnMod.LOGGER.warn(
                   "AI judge transient error on {} ({}), retrying once...", model, c.getMessage());
               return CompletableFuture.supplyAsync(
@@ -426,6 +452,24 @@ final class Groq {
                   .thenCompose(ignored -> chat(model, content, schema, retryDeadline));
             })
         .thenCompose(f -> (CompletionStage<String>) f);
+  }
+
+  private static Throwable unwrap(Throwable err) {
+    Throwable c = err;
+    while (c != null
+        && (c instanceof java.util.concurrent.CompletionException
+            || c instanceof java.util.concurrent.ExecutionException)
+        && c.getCause() != null
+        && c.getCause() != c) {
+      c = c.getCause();
+    }
+    return c == null ? err : c;
+  }
+
+  static boolean isTransientFailure(Throwable err) {
+    Throwable c = unwrap(err);
+    return c instanceof HttpTimeoutException
+        || (c instanceof Groq.Fail f && (f.status <= 0 || f.status == 429 || f.status >= 500));
   }
 
   private static CompletableFuture<String> chat(
@@ -526,7 +570,7 @@ final class Groq {
                       model, timeout ? "timeout" : cause.getClass().getSimpleName(), took
                     });
                 if (timeout) {
-                  throw new IllegalStateException("timeout after " + took + " s");
+                  throw new Groq.Fail(-1, "timeout after " + took + " s");
                 } else {
                   throw new IllegalStateException(
                       cause.getClass().getSimpleName() + ": " + cause.getMessage());
