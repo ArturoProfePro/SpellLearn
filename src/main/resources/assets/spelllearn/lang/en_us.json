@@ -283,5 +283,15 @@
   "spelllearn.race.de.desc": "German only: Vlad Popov B1→B2 program, lessons, Deutsch exams and no IELTS.",
   "spelllearn.race.both.name": "Polyglot",
   "spelllearn.race.both.domain": "English + Deutsch",
-  "spelllearn.race.both.desc": "Both languages: English IELTS + Deutsch B1→B2 with an active track to switch by click/arrows."
+  "spelllearn.race.both.desc": "Both languages: English IELTS + Deutsch B1→B2 with an active track to switch by click/arrows.",
+  "spelllearn.discord.button": "Discord",
+  "spelllearn.discord.title": "SpellLearn · Listening",
+  "spelllearn.discord.toggle": "%s Mute Discord during Listening",
+  "spelllearn.discord.inline_on": "Discord: ON",
+  "spelllearn.discord.inline_off": "Discord: OFF",
+  "spelllearn.discord.hint": "During Listening (IELTS Listening / English and Hören / Deutsch), Discord audio and the microphone are muted, and their previous state is restored when Listening ends (a microphone that was off stays off). On Linux a separate implementation is required.",
+  "spelllearn.discord.available": "Available",
+  "spelllearn.discord.unavailable": "Not available on this OS yet",
+  "spelllearn.discord.backend": "Backend: %s",
+  "spelllearn.discord.back": "Back"
 }

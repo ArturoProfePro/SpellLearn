@@ -19,6 +19,7 @@ public final class ClientConfig {
   public static boolean fancyHud = true;
   public static boolean coldFx = true;
   public static boolean saveAudio = false;
+  public static boolean discordListeningMode = true;
   public static String blindTimer = "off";
   public static String aiKey = "";
   static final String MODEL_FAST = "gemini-3.8-flash";
@@ -52,6 +53,7 @@ public final class ClientConfig {
         fancyHud = bool(p, "fancyHud", fancyHud);
         coldFx = bool(p, "coldFx", coldFx);
         saveAudio = bool(p, "save_audio", saveAudio);
+        discordListeningMode = bool(p, "discord_listening_mode", discordListeningMode);
         blindTimer = normalizeBlindTimer(p.getProperty("blind_timer", blindTimer));
         aiKey = p.getProperty("ai_key", aiKey).trim();
         groqKey = p.getProperty("groq_key", groqKey).trim();
@@ -187,6 +189,7 @@ public final class ClientConfig {
     p.setProperty("fancyHud", Boolean.toString(fancyHud));
     p.setProperty("coldFx", Boolean.toString(coldFx));
     p.setProperty("save_audio", Boolean.toString(saveAudio));
+    p.setProperty("discord_listening_mode", Boolean.toString(discordListeningMode));
     p.setProperty("blind_timer", normalizeBlindTimer(blindTimer));
     p.setProperty("ai_key", aiKey);
     p.setProperty("groq_key", groqKey);
@@ -208,7 +211,7 @@ public final class ClientConfig {
     try (Writer w = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
       p.store(
           w,
-          "SpellLearn\nai_key - Gemini API key (aistudio.google.com/apikey), needed for the AI examiner\ngroq_key - free Groq API key (console.groq.com/keys): when set, the FAST examiner goes through Groq;\n  the accurate examiner is Gemini only. Optional: groq_model, groq_whisper\nopencode_key - OpenCode Go API key (oc_sk_...): when set, OpenCode Go audio is first transcribed with\n  opencode_model (default mimo-v2.6-flash), then judged as text with deepseek-v4.1-flash-fast (fallback: deepseek-v4.1-flash). No URL needed.\nai_weight - share of the AI score in the result, 0..1\nai_model_fast / ai_model_accurate - Gemini models of the fast and accurate examiner; ai_timeout_fast_s / ai_timeout_s - their timeouts (accurate default 60 s)\ncustom_url / custom_key / custom_model - your own chat-completions API (OpenRouter: https://openrouter.ai/api/v1):\n  when url and model are set, the FAST examiner goes there instead of Groq and Gemini\n  OpenCode Go: set opencode_key (oc_sk_...) instead; opencode_model defaults to mimo-v2.6-flash\n  custom_audio=chat - the recording is sent inside the chat message (the model must accept audio);\n  custom_audio=whisper - it is transcribed first at custom_url/audio/transcriptions (model custom_whisper)\nproxy - HTTP proxy for all examiner requests: host:port (e.g. 127.0.0.1:10809) or login:password@host:port; SOCKS is not supported\npremium_key - premium key from the mod author (VKM-...): both examiners then go through the VKM server, no other keys needed\nsave_audio - save your recorded turn as WAV in config/spelllearn-recordings for review/debugging\nKeys, custom API and proxy can be edited in the game: AI Settings button in the main menu, pause menu, world creation screen, K Codex (H) or Mods → SpellLearn → Config\nCandidate name and examiner mode are chosen once per world on the start screen, not here");
+          "SpellLearn\nai_key - Gemini API key (aistudio.google.com/apikey), needed for the AI examiner\ngroq_key - free Groq API key (console.groq.com/keys): when set, the FAST examiner goes through Groq;\n  the accurate examiner is Gemini only. Optional: groq_model, groq_whisper\nopencode_key - OpenCode Go API key (oc_sk_...): when set, OpenCode Go audio is first transcribed with\n  opencode_model (default mimo-v2.6-flash), then judged as text with deepseek-v4.1-flash-fast (fallback: deepseek-v4.1-flash). No URL needed.\nai_weight - share of the AI score in the result, 0..1\nai_model_fast / ai_model_accurate - Gemini models of the fast and accurate examiner; ai_timeout_fast_s / ai_timeout_s - their timeouts (accurate default 60 s)\ncustom_url / custom_key / custom_model - your own chat-completions API (OpenRouter: https://openrouter.ai/api/v1):\n  when url and model are set, the FAST examiner goes there instead of Groq and Gemini\n  OpenCode Go: set opencode_key (oc_sk_...) instead; opencode_model defaults to mimo-v2.6-flash\n  custom_audio=chat - the recording is sent inside the chat message (the model must accept audio);\n  custom_audio=whisper - it is transcribed first at custom_url/audio/transcriptions (model custom_whisper)\nproxy - HTTP proxy for all examiner requests: host:port (e.g. 127.0.0.1:10809) or login:password@host:port; SOCKS is not supported\npremium_key - premium key from the mod author (VKM-...): both examiners then go through the VKM server, no other keys needed\nsave_audio - save your recorded turn as WAV in config/spelllearn-recordings for review/debugging\ndiscord_listening_mode - true/false, default true: during IELTS Listening (English) and Deutsch Hören exams Discord audio and the microphone are muted, then restored to their previous state (a microphone that was off stays off); change it in AI Settings → Discord\nKeys, custom API and proxy can be edited in the game: AI Settings button in the main menu, pause menu, world creation screen, K Codex (H) or Mods → SpellLearn → Config\nCandidate name and examiner mode are chosen once per world on the start screen, not here");
     } catch (Exception var6) {
     }
   }

@@ -1,0 +1,61 @@
+Listening Mode live verification
+================================
+
+Date: 2026-12-19
+Host: Windows, TLauncher 2.9391, Forge 1.20.1-47.4.29, 52 mods
+Display: 1920x1080 fullscreen, GUI scale 4 (480x270 logical pixels)
+Build tested live: spelllearn-1.0.0.jar sha256 0a24c69e57fc5e1d55e6b5688121fe6a9812f1c5bdacd58c8751eb415f8f45ed
+(UI code is unchanged by the later Windows backend testability refactor.)
+
+Live screenshots (this directory: docs/screenshots/listening-mode/)
+-------------------------------------------------------------------
+- ai-settings-scale4.png: AI Settings; the Discord button sits between the title and
+  Premium without overlapping or clipping.
+- discord-settings-scale4.png: SpellLearn Listening screen; shows status "Доступно",
+  backend "windows-discord", checked toggle and wrapped hint; Back button fits.
+- listening-en-scale4.png: IELTS Listening; inline "Discord: вкл" button between
+  "Next Test" and "Cancel"; no overlap at 480x270.
+- listening-de-scale4.png: Deutsch Hören; inline "Discord: вкл" button between
+  "Abbrechen" and "Abgeben"; no overlap at 480x270.
+- listening-trainer-scale4.png: Hörverstehen trainer; inline "Discord: вкл" button
+  after "Ответы" in the Play row; fits at 480x270.
+- listening-trainer-off-scale4.png: same screen after toggling; label is
+  "Discord: выкл".
+
+Live behaviour checked in a temporary Creative test world (world deleted afterwards;
+the player's existing world was not modified):
+- Opening IELTS Listening started the helper: log
+  "[SpellLearn-ListeningMode-Helper]: Listening mode: READY processes=Discord,DiscordPTB,
+  DiscordCanary,DiscordDevelopment poll-ms=300 ..." and created
+  config/spelllearn/listening/discord.state.
+- Clicking the inline "Discord: вкл" button while the screen stayed open:
+  log "Discord Listening mode: off"; helper logged "INFO release render=0 capture=0"
+  and "RESTORED render=0 render-gone=0 capture=0 capture-gone=0"; the state file was
+  deleted; no helper process remained; config discord_listening_mode=false.
+- Clicking the inline button again: log "Discord Listening mode: on"; helper logged
+  READY; state file recreated; config discord_listening_mode=true.
+- Closing the Listening screen: helper logged release + RESTORED; state file deleted;
+  no helper process remained.
+- The inline toggle was exercised on the IELTS Listening screen and the Hörverstehen
+  trainer; the Deutsch Hören screen was opened and its layout/toggle verified at
+  GUI scale 4.
+- AI Settings -> Discord toggle was also toggled live before the inline feature; it
+  saves discord_listening_mode and persists across reopening/restart. The inline
+  buttons and AI Settings screen share ListeningMode.toggle().
+
+Limits of this live run:
+- Discord was not in a voice call, so a real Discord render session was not muted
+  during the UI test. The helper's render/capture mute and restore were exercised
+  directly on live javaw audio sessions by tools/windows/test-listening-helper.ps1
+  (143/143 checks passed; see tools/windows/README.md), including already-muted
+  sessions being left untouched.
+- The screenshots show "Audio error: Cannot run program \"ffmpeg\"" because this host
+  has no ffmpeg on PATH; that is an audio-playback prerequisite unrelated to
+  Listening Mode and does not affect the Discord/microphone state handling.
+
+Automated checks
+----------------
+- JUnit suite: 311 tests, 0 failures, 0 errors, 1 skipped (live OpenCode test).
+- tools/policy_check.py: OK.
+- ./gradlew spotlessCheck test lint: BUILD SUCCESSFUL.
+- Helper live suite (tools/windows/test-listening-helper.ps1): 143 passed, 0 failed.

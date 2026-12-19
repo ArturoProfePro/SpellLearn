@@ -75,6 +75,14 @@ operator-only `/learn-debug race reset|set`).
 - **AI Settings (`H` / меню).** Gemini, Groq, OpenCode Go, свой OpenAI-совместимый API, прокси;
   в singleplayer ключ применяется сразу, на сервере задаётся владельцем сервера. Ключи не
   коммитятся и не пишутся в логи. Подробнее: [`docs/OPENCODE_GO.md`](docs/OPENCODE_GO.md).
+- **Discord Listening Mode.** На время Listening (IELTS Listening / English, Deutsch Hören и
+  тренажёр Hörverstehen) звук Discord и микрофон выключаются, а после окончания возвращается
+  прежнее состояние (выключенный микрофон остаётся выключенным). Переключатель — в
+  `AI Settings → Discord` (кнопка `Discord` в окне AI Settings рядом с `Премиум`) и прямо на
+  экране Listening (кнопка `Discord: ON/OFF`); ключ `discord_listening_mode` в
+  `config/spelllearn-client.properties` (по умолчанию включено). На Windows работает сразу; на
+  Linux нужна отдельная реализация. Подробнее:
+  [`docs/LISTENING_MODE.md`](docs/LISTENING_MODE.md).
 - **FTB Quests (`Z`).** Глава `Learning Path` (6 авто-квестов с книгами заклинаний) и `Гайд по
   паку`; награды — нативные `item`-награды, идемпотентные через `rewardLedger`.
 
@@ -97,6 +105,11 @@ operator-only `/learn-debug race reset|set`).
 
 Клавиши `B/U` (Iron's Spells), `G` (Curios), `;` (рюкзак) и `'` (Simply Tooltips) проверены на
 конфликты в `micro-pack/overrides/options.txt`.
+
+Настройка **Discord Listening Mode** (выключать Discord и микрофон во время Listening) открывается
+в `AI Settings → Discord` — кнопка `Discord` в окне AI Settings; на каждом экране Listening есть
+также кнопка `Discord: ON/OFF`, переключающая настройку сразу, без выхода из экрана. На Windows
+работает сразу, на Linux нужна отдельная реализация.
 
 ## Установка
 

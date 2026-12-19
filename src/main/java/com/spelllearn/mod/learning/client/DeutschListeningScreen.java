@@ -1,6 +1,8 @@
 package com.spelllearn.mod.learning.client;
 
 import com.spelllearn.mod.audio.IeltsAudioPlayer;
+import com.spelllearn.mod.client.listening.ListeningMode;
+import com.spelllearn.mod.client.listening.ListeningModeUi;
 import com.spelllearn.mod.learning.content.CourseCatalog;
 import com.spelllearn.mod.learning.content.DeutschExamBank;
 import java.nio.file.Path;
@@ -45,6 +47,7 @@ public final class DeutschListeningScreen extends DeutschExamScreen {
 
   @Override
   protected void init() {
+    ListeningMode.begin(this);
     for (Map.Entry<Integer, EditBox> e : this.inputs.entrySet()) {
       this.drafts.put(e.getKey(), e.getValue().getValue());
     }
@@ -123,6 +126,22 @@ public final class DeutschListeningScreen extends DeutschExamScreen {
             .bounds(this.width - 14 - 120, footerY, 120, 20)
             .build();
     this.addRenderableWidget(this.submitBtn);
+    int discordGapLeft = 14 + 110 + 6;
+    int discordGapRight = this.width - 14 - 120 - 6;
+    if (discordGapRight - discordGapLeft >= 60) {
+      int discordW = Math.min(104, discordGapRight - discordGapLeft);
+      int discordX =
+          discordGapLeft + Math.max(0, (discordGapRight - discordGapLeft - discordW) / 2);
+      this.addRenderableWidget(
+          Button.builder(
+                  ListeningModeUi.toggleLabel(),
+                  b -> {
+                    ListeningMode.toggle();
+                    b.setMessage(ListeningModeUi.toggleLabel());
+                  })
+              .bounds(discordX, footerY, discordW, 20)
+              .build());
+    }
     if (!this.submitted
         && this.player != null
         && this.player.hasAudio()
@@ -168,6 +187,7 @@ public final class DeutschListeningScreen extends DeutschExamScreen {
 
   @Override
   protected void cleanup() {
+    ListeningMode.end(this);
     if (this.player != null) {
       this.player.close();
       this.player = null;

@@ -1,6 +1,8 @@
 package com.spelllearn.mod.learning.client;
 
 import com.spelllearn.mod.audio.IeltsAudioPlayer;
+import com.spelllearn.mod.client.listening.ListeningMode;
+import com.spelllearn.mod.client.listening.ListeningModeUi;
 import com.spelllearn.mod.learning.content.CourseCatalog;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -54,6 +56,7 @@ public final class CourseListeningScreen extends Screen {
 
   @Override
   protected void init() {
+    ListeningMode.begin(this);
     this.clearWidgets();
     this.computeLayout();
     if (this.player == null) {
@@ -141,6 +144,24 @@ public final class CourseListeningScreen extends Screen {
             LearningUi.GREEN,
             null));
 
+    int toggleX = x + 76 + 4;
+    int toggleRoom = this.width - this.margin - toggleX;
+    if (toggleRoom >= 56) {
+      this.addRenderableWidget(
+          LearningUi.RpgButton.of(
+              toggleX,
+              row1,
+              Math.min(104, toggleRoom),
+              20,
+              ListeningModeUi.toggleLabel().getString(),
+              b -> {
+                ListeningMode.toggle();
+                b.setMessage(ListeningModeUi.toggleLabel());
+              },
+              LearningUi.CYAN,
+              null));
+    }
+
     int row2 = this.height - 32;
     this.addRenderableWidget(
         LearningUi.RpgButton.of(
@@ -149,6 +170,7 @@ public final class CourseListeningScreen extends Screen {
   }
 
   private void closePlayer() {
+    ListeningMode.end(this);
     if (this.player != null) {
       this.player.close();
     }

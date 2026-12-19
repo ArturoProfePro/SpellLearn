@@ -202,5 +202,15 @@
   "spelllearn.race.de.desc": "Nur Deutsch: Vlad-Popov-Programm B1→B2, Lektionen, Deutsch-Prüfungen, kein IELTS.",
   "spelllearn.race.both.name": "Polyglott",
   "spelllearn.race.both.domain": "Englisch + Deutsch",
-  "spelllearn.race.both.desc": "Beide Sprachen: Englisch IELTS + Deutsch B1→B2 mit wechselbarem aktivem Track per Klick/Pfeilen."
+  "spelllearn.race.both.desc": "Beide Sprachen: Englisch IELTS + Deutsch B1→B2 mit wechselbarem aktivem Track per Klick/Pfeilen.",
+  "spelllearn.discord.button": "Discord",
+  "spelllearn.discord.title": "SpellLearn · Listening",
+  "spelllearn.discord.toggle": "%s Discord während Listening stummschalten",
+  "spelllearn.discord.inline_on": "Discord: an",
+  "spelllearn.discord.inline_off": "Discord: aus",
+  "spelllearn.discord.hint": "Während Listening (IELTS Listening / English und Hören / Deutsch) werden Discord-Sound und Mikrofon stummgeschaltet und danach in den vorherigen Zustand zurückversetzt (ein ausgeschaltetes Mikrofon bleibt aus). Unter Linux ist eine eigene Implementierung nötig.",
+  "spelllearn.discord.available": "Verfügbar",
+  "spelllearn.discord.unavailable": "Unter diesem Betriebssystem noch nicht verfügbar",
+  "spelllearn.discord.backend": "Backend: %s",
+  "spelllearn.discord.back": "Zurück"
 }

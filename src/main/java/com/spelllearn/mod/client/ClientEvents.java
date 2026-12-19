@@ -1,6 +1,7 @@
 package com.spelllearn.mod.client;
 
 import com.mojang.blaze3d.platform.InputConstants.Type;
+import com.spelllearn.mod.client.listening.ListeningMode;
 import com.spelllearn.mod.learning.client.LearningClient;
 import com.spelllearn.mod.learning.client.LearningCommands;
 import com.spelllearn.mod.voice.Voice;
@@ -195,6 +196,7 @@ public final class ClientEvents {
 
   private static void setup(FMLClientSetupEvent e) {
     ClientConfig.load();
+    ListeningMode.recover();
     Voice.loadAsync(Minecraft.getInstance().gameDirectory.toPath(), ClientBattle.lang());
   }
 

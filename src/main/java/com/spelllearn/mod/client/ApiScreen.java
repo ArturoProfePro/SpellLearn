@@ -48,6 +48,7 @@ public final class ApiScreen extends Screen {
   private int w;
   private int run;
   private boolean checking;
+  private float titleScale = 1.5F;
 
   public ApiScreen(Screen parent) {
     super(Component.translatableWithFallback("spelllearn.api.title", "SpellLearn · AI Settings"));
@@ -80,9 +81,19 @@ public final class ApiScreen extends Screen {
     }
 
     int left = this.width / 2 - this.w / 2;
+    int titleHalf = (int) Math.ceil(this.font.width(this.title) * 1.5F / 2.0F);
+    int titleLeft = this.width / 2 - titleHalf;
+    int titleRight = this.width / 2 + titleHalf + 8;
+
+    // Nudge the left pair away from a long localized title so nothing overlaps it.
+    int helpX = left - 12;
+    int micX = left + 52;
+    int shift = Math.min(Math.max(0, micX + 60 + 4 - titleLeft), Math.max(0, helpX - 4));
+    helpX -= shift;
+    micX -= shift;
     this.addRenderableWidget(
         new SetupScreen.Plate(
-            left - 12,
+            helpX,
             this.top - 3,
             60,
             16,
@@ -91,36 +102,61 @@ public final class ApiScreen extends Screen {
             () -> false));
     this.addRenderableWidget(
         new SetupScreen.Plate(
-            left + 52,
+            micX,
             this.top - 3,
             60,
             16,
             Component.translatableWithFallback("spelllearn.mic.title", "Микрофон"),
             b -> this.minecraft.setScreen(new MicScreen(this)),
             () -> false));
+
+    // Discord sits before Premium when both clear the title; on narrow screens it moves into
+    // the bottom button row instead of covering the title.
+    int panelRight = left + this.w + 12;
+    int gap = 4;
+    int avail = panelRight - titleRight;
+    int topW = Math.min(60, (avail - gap) / 2);
+    boolean discordTop = topW >= 50;
+    int checkX = this.width / 2 - 124;
+    int doneX = this.width / 2 + 4;
+    int bottomW = 120;
+    int rightStart = panelRight - 60;
+    if (discordTop) {
+      int premiumX = panelRight - topW;
+      int discordX = premiumX - gap - topW;
+      rightStart = discordX;
+      this.addRenderableWidget(discordPlate(discordX, this.top - 3, topW, 16));
+      this.addRenderableWidget(premiumPlate(premiumX, this.top - 3, topW, 16));
+    } else {
+      this.addRenderableWidget(premiumPlate(panelRight - 60, this.top - 3, 60, 16));
+      bottomW = Math.max(72, Math.min(120, (this.width - 48) / 3));
+      int start = this.width / 2 - (bottomW * 3 + gap * 2) / 2;
+      checkX = start;
+      this.addRenderableWidget(discordPlate(start + bottomW + gap, this.top + 216, bottomW, 20));
+      doneX = start + 2 * (bottomW + gap);
+    }
+
+    // The title stays centered; on tight widths it scales down a little instead of overlapping.
+    int cx = this.width / 2;
+    int maxHalf = Math.min(cx - (micX + 60) - 3, rightStart - cx - 3);
+    this.titleScale =
+        Math.max(
+            0.5F,
+            Math.min(1.5F, Math.max(0, maxHalf) * 2.0F / Math.max(1, this.font.width(this.title))));
     this.addRenderableWidget(
         new SetupScreen.Plate(
-            left + this.w + 12 - 60,
-            this.top - 3,
-            60,
-            16,
-            Component.translatableWithFallback("spelllearn.premium.title", "Премиум"),
-            b -> this.minecraft.setScreen(new PremiumScreen(this)),
-            () -> !ClientConfig.premiumKey.isEmpty()));
-    this.addRenderableWidget(
-        new SetupScreen.Plate(
-            this.width / 2 - 124,
+            checkX,
             this.top + 216,
-            120,
+            bottomW,
             20,
             Component.translatableWithFallback("spelllearn.api.check", "Проверить"),
             b -> this.check(),
             () -> false));
     this.addRenderableWidget(
         new SetupScreen.Plate(
-            this.width / 2 + 4,
+            doneX,
             this.top + 216,
-            120,
+            bottomW,
             20,
             Component.translatableWithFallback("spelllearn.setup.done", "Готово"),
             b -> {
@@ -130,6 +166,28 @@ public final class ApiScreen extends Screen {
               }
             },
             () -> true));
+  }
+
+  private SetupScreen.Plate discordPlate(int x, int y, int w, int h) {
+    return new SetupScreen.Plate(
+        x,
+        y,
+        w,
+        h,
+        Component.translatableWithFallback("spelllearn.discord.button", "Discord"),
+        b -> this.minecraft.setScreen(new DiscordListeningScreen(this)),
+        () -> false);
+  }
+
+  private SetupScreen.Plate premiumPlate(int x, int y, int w, int h) {
+    return new SetupScreen.Plate(
+        x,
+        y,
+        w,
+        h,
+        Component.translatableWithFallback("spelllearn.premium.title", "Премиум"),
+        b -> this.minecraft.setScreen(new PremiumScreen(this)),
+        () -> !ClientConfig.premiumKey.isEmpty());
   }
 
   private static boolean secret(int i) {
@@ -370,7 +428,7 @@ public final class ApiScreen extends Screen {
     int left = cx - this.w / 2;
     g.pose().pushPose();
     g.pose().translate(cx, this.top, 0.0F);
-    g.pose().scale(1.5F, 1.5F, 1.0F);
+    g.pose().scale(this.titleScale, this.titleScale, 1.0F);
     g.drawString(this.font, this.title, -this.font.width(this.title) / 2, 0, 16766554, true);
     g.pose().popPose();
     g.fill(left - 12, this.top + 18, left + this.w + 12, this.top + 190, -233828328);

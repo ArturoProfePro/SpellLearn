@@ -5,6 +5,8 @@ import com.spelllearn.mod.battle.IeltsBank;
 import com.spelllearn.mod.battle.IeltsGrader;
 import com.spelllearn.mod.battle.IeltsOfflineBank;
 import com.spelllearn.mod.battle.IeltsStuckState;
+import com.spelllearn.mod.client.listening.ListeningMode;
+import com.spelllearn.mod.client.listening.ListeningModeUi;
 import com.spelllearn.mod.net.Net;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -69,6 +71,7 @@ public final class IeltsListeningScreen extends Screen {
 
   @Override
   protected void init() {
+    ListeningMode.begin(this);
     for (Map.Entry<Integer, EditBox> e : this.textInputs.entrySet()) {
       this.draftTexts.put(e.getKey(), e.getValue().getValue());
     }
@@ -154,6 +157,20 @@ public final class IeltsListeningScreen extends Screen {
             .bounds(this.width - margin - 208, btnY, 82, 20)
             .build());
 
+    int discordGapLeft = margin + 84 + 6;
+    int discordGapRight = this.width - margin - 208 - 6;
+    int discordW = Math.max(64, Math.min(104, discordGapRight - discordGapLeft));
+    int discordX = discordGapLeft + Math.max(0, (discordGapRight - discordGapLeft - discordW) / 2);
+    this.addRenderableWidget(
+        Button.builder(
+                ListeningModeUi.toggleLabel(),
+                b -> {
+                  ListeningMode.toggle();
+                  b.setMessage(ListeningModeUi.toggleLabel());
+                })
+            .bounds(discordX, btnY, discordW, 20)
+            .build());
+
     if (!this.submitted && this.player.hasAudio() && !this.player.isPlaying()) {
       this.player.play();
       this.playBtn.setMessage(Component.literal("Pause"));
@@ -221,6 +238,7 @@ public final class IeltsListeningScreen extends Screen {
 
   @Override
   public void removed() {
+    ListeningMode.end(this);
     this.sendAbortOnce();
     this.player.close();
     super.removed();
@@ -228,6 +246,7 @@ public final class IeltsListeningScreen extends Screen {
 
   @Override
   public void onClose() {
+    ListeningMode.end(this);
     this.sendAbortOnce();
     this.player.close();
     super.onClose();

@@ -6,6 +6,16 @@ All notable changes to SpellLearn are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- Discord Listening Mode setting and UI: during the Listening screens (IELTS Listening, Deutsch
+  Hören and the Hörverstehen trainer) Discord audio and the microphone are muted, then restored to
+  their previous state (a microphone that was off stays off). New `DiscordListeningScreen` with the
+  `[✓]/[ ]` toggle, availability
+  status (`ListeningMode.available()` / `backendName()`) and localized hints (`spelllearn.discord.*`
+  in `en_us`/`ru_ru`/`de_de`); the `Discord` button in AI Settings (`ApiScreen`) opens it, and
+  `discord_listening_mode` (default `true`) is saved in `spelllearn-client.properties`. Every
+  Listening screen also has an inline `Discord: ON/OFF` button that toggles the same setting and
+  applies it immediately (off restores audio/mic mid-screen, on starts suppression again). Windows
+  backend via helper; Linux needs a separate implementation.
 - E2E AI Speaking judge coverage (`SpeakingJudgeE2ETest`): deterministic 45 s WAV through the real
   two-stage `AiJudge.judge` path plus an opt-in live mode for saved recordings
   (`SPELLLEARN_E2E_AUDIO` / `SPELLLEARN_E2E_CONFIG`); live-tested on six 41–59 s recordings.

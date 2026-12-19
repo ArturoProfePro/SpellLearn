@@ -39,6 +39,9 @@ analysis/
 __pycache__/
 *.pyc
 
+# Generated listening-helper test output (contains machine-local audio IDs)
+tools/windows/test-artifacts/
+
 # Local/private reference corpora and credentials
 reference-corpora/
 external/
