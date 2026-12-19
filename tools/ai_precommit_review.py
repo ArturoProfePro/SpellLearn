@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -144,18 +145,36 @@ ISSUES: - concise issue with file/symbol; ...
     out = ""
     result = None
     for model in models:
+        prompt_file = None
         try:
+            args = [
+                "opencode",
+                "run",
+                "--standalone",
+                "--model",
+                model,
+                "--title",
+                "precommit-ai-review",
+            ]
+            message = prompt
+            if os.name == "nt" and len(prompt) > 24000:
+                # Windows limits the whole command line to 32767 characters, which the
+                # AGENTS + vision + diff prompt exceeds. Attach it as a file in the repo
+                # root instead (opencode resolves a relative --file against cwd).
+                fd, prompt_path = tempfile.mkstemp(
+                    prefix=".precommit-ai-", suffix=".md", dir=str(ROOT)
+                )
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(prompt)
+                prompt_file = Path(prompt_path)
+                args += ["--file", prompt_file.name]
+                message = (
+                    "Review the pre-commit material in the attached file and reply only "
+                    "with the required two-line VERDICT/ISSUES output."
+                )
+            args.append(message)
             result = subprocess.run(
-                [
-                    "opencode",
-                    "run",
-                    "--standalone",
-                    "--model",
-                    model,
-                    "--title",
-                    "precommit-ai-review",
-                    prompt,
-                ],
+                args,
                 cwd=ROOT,
                 text=True,
                 capture_output=True,
@@ -167,6 +186,9 @@ ISSUES: - concise issue with file/symbol; ...
         except subprocess.TimeoutExpired:
             print(f"AI pre-commit review: {model} timed out after {timeout}s, trying next model...")
             continue
+        finally:
+            if prompt_file is not None:
+                prompt_file.unlink(missing_ok=True)
         out = strip_ansi((result.stdout or "") + "\n" + (result.stderr or "")).strip()
         if result.returncode == 0 and re.search(r"VERDICT:\s*(APPROVE|BLOCK)", out):
             break
